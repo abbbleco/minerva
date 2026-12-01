@@ -17,7 +17,7 @@ from hermes_cli.feeds import FeedStore, add_source, set_source_enabled
 def _isolated_cron(tmp_path, monkeypatch):
     """Point the cron store at a temp home. Plain helper (not a fixture):
     the local shim runner only injects ``tmp_path``/``monkeypatch``."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     monkeypatch.setattr("cron.jobs.CRON_DIR", home / "cron")
     monkeypatch.setattr("cron.jobs.JOBS_FILE", home / "cron" / "jobs.json")
     monkeypatch.setattr("cron.jobs.OUTPUT_DIR", home / "cron" / "output")
@@ -96,7 +96,7 @@ RSS = b"""<?xml version="1.0"?>
 
 def test_script_polls_and_summarizes_silently(tmp_path, monkeypatch):
     _premium(monkeypatch)
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     store = FeedStore(home)
     add_source(store, name="Example", url="https://example.invalid/feed.xml",
                interval_minutes=60)
@@ -117,17 +117,17 @@ def test_script_skips_quietly_without_premium(tmp_path, monkeypatch):
         raise nous_billing.PremiumRequiredError("pay up")
     monkeypatch.setattr(nous_billing, "get_subscription_state", lambda: {})
     monkeypatch.setattr(nous_billing, "require_premium_tier", boom)
-    assert feeds_poll.run(tmp_path / "hermes") == {"skipped": "non_premium"}
+    assert feeds_poll.run(tmp_path / "minerva") == {"skipped": "non_premium"}
 
 
 def test_script_skips_quietly_without_enabled_sources(tmp_path, monkeypatch):
     _premium(monkeypatch)
-    assert feeds_poll.run(tmp_path / "hermes") == {"skipped": "no_enabled_sources"}
+    assert feeds_poll.run(tmp_path / "minerva") == {"skipped": "no_enabled_sources"}
 
 
 def test_script_model_failure_leaves_item_unbriefed(tmp_path, monkeypatch):
     _premium(monkeypatch)
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     store = FeedStore(home)
     add_source(store, name="Example", url="https://example.invalid/feed.xml")
     def fail(messages, item):

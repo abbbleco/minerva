@@ -6,7 +6,7 @@ platforms: [linux, macos, windows]
 author: Minerva Agent (adapted from ShinMegamiBoson/OpenPlanter, MIT)
 license: MIT
 metadata:
-  hermes:
+  minerva:
     tags: [osint, investigation, public-records, sec, sanctions, corporate-registry, property, courts, due-diligence, journalism]
     category: research
     related_skills: [domain-intel, arxiv]

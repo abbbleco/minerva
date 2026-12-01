@@ -6,7 +6,7 @@ author: Ben Barclay (benbarclay), Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [Email, Inbox, Triage, Replies, Productivity]
     related_skills: [himalaya, google-workspace]
 ---

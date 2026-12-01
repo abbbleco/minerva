@@ -416,7 +416,7 @@ def display_skill_create_dir() -> str:
 
 
 def get_all_skills_dirs() -> List[Path]:
-    """Skill dirs: local ``~/.hermes/skills/`` first, then create_dir, then external.
+    """Skill dirs: local ``~/.minerva/skills/`` first, then create_dir, then external.
     Trusted project dirs are NOT included (higher precedence; see get_project_skills_dirs)."""
     dirs = [get_skills_dir()]
     create_dir = get_skill_create_dir()
@@ -426,13 +426,13 @@ def get_all_skills_dirs() -> List[Path]:
     return dirs
 
 
-# Project-local skills (<root>/.hermes/skills, <root>/.agents/skills; root = nearest
+# Project-local skills (<root>/.minerva/skills, <root>/.agents/skills; root = nearest
 # .git ancestor) are a prompt-injection vector if auto-sourced from any clone, so
 # they load only when the root is in ``skills.trusted_project_dirs``; then they
 # override same-named profile/bundled skills. cwd + trust list are session-fixed
 # so the skills index stays byte-stable.
 
-PROJECT_SKILLS_SUBDIRS = (os.path.join(".hermes", "skills"), os.path.join(".agents", "skills"))
+PROJECT_SKILLS_SUBDIRS = (os.path.join(".minerva", "skills"), os.path.join(".agents", "skills"))
 
 _PROJECT_ROOT_MAX_DEPTH = 64  # walk-up bound for pathological cwds
 
@@ -609,7 +609,7 @@ def normalize_skill_lookup_name(identifier: str) -> str:
         except Exception:
             pass
     # Prefer the lexical path under a trusted root before resolving symlinks:
-    # ~/.hermes/skills/<name> may be a symlink to a checkout elsewhere, and
+    # ~/.minerva/skills/<name> may be a symlink to a checkout elsewhere, and
     # resolving first would turn that trusted path into one skill_view rejects.
     for root in trusted_roots:
         if identifier_path.is_relative_to(root):
@@ -643,10 +643,10 @@ def is_external_skill_path(path) -> bool:
     return any(candidate.is_relative_to(_resolve_for_skill_ownership(root)) for root in roots)
 
 
-def _hermes_metadata(frontmatter: Dict[str, Any]) -> Dict[str, Any]:
-    """``metadata.hermes`` mapping from frontmatter, or ``{}`` when malformed."""
+def _minerva_metadata(frontmatter: Dict[str, Any]) -> Dict[str, Any]:
+    """``metadata.minerva`` mapping from frontmatter, or ``{}`` when malformed."""
     metadata = frontmatter.get("metadata")
-    minerva = metadata.get("hermes") if isinstance(metadata, dict) else None
+    minerva = metadata.get("minerva") if isinstance(metadata, dict) else None
     return minerva if isinstance (minerva, dict) else {}
 
 
@@ -657,14 +657,14 @@ _CONDITION_KEYS = ("fallback_for_toolsets", "requires_toolsets", "fallback_for_t
 
 def extract_skill_conditions(frontmatter: Dict[str, Any]) -> Dict[str, List]:
     """Extract conditional activation fields from parsed frontmatter (absent = ``[]``)."""
-    minerva = _hermes_metadata(frontmatter)
-    return {key: hermes.get(key, []) for key in _CONDITION_KEYS}
+    minerva = _minerva_metadata(frontmatter)
+    return {key: minerva.get(key, []) for key in _CONDITION_KEYS}
 
 
 def extract_skill_config_vars(frontmatter: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Extract ``metadata.hermes.config`` declarations (key/description/default/prompt).
+    """Extract ``metadata.minerva.config`` declarations (key/description/default/prompt).
     Entries missing ``key`` or ``description`` are skipped; ``prompt`` defaults to the description."""
-    raw = _hermes_metadata(frontmatter).get("config")
+    raw = _minerva_metadata(frontmatter).get("config")
     if isinstance(raw, dict):
         raw = [raw]
     if not raw or not isinstance(raw, list):

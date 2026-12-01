@@ -57,7 +57,7 @@ describe("fetchJSON error contract", () => {
       detail: {
         error: "state_db_corrupt",
         message: "state.db corrupt — run `minerva doctor` (then `minerva doctor --fix` or `minerva sessions repair`).",
-        path: "/home/u/.hermes/state.db",
+        path: "/home/u/.minerva/state.db",
       },
     };
     vi.stubGlobal(

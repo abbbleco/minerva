@@ -77,7 +77,7 @@ def test_model_not_found_chat_text_points_at_model_picker_not_http():
 def test_oauth_rejection_chat_text_names_the_provider_slug_and_the_failing_profile(tmp_path, monkeypatch):
     """A revoked Codex grant must send the user to THAT profile's own sign-in (profiles are
     islands, 93889b770da) and put the provider slug in the text the goal judge reads (#114012)."""
-    profile_home = tmp_path / ".hermes" / "profiles" / "codex"
+    profile_home = tmp_path / ".minerva" / "profiles" / "codex"
     profile_home.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(profile_home))

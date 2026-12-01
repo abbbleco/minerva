@@ -99,11 +99,11 @@ def _get_real_hermes_home() -> str | None:
     except Exception:
         # Same active-profile binding on the exception path (see
         # ``_get_hermes_config_resolved``): re-derive from ``get_hermes_home()``
-        # rather than ``_expand_tilde("~/.hermes")`` so the protected-instruction
+        # rather than ``_expand_tilde("~/.minerva")`` so the protected-instruction
         # exemption resolves against the active profile — not the subprocess /
         # default home — and substitute no unrelated home if the active security
         # path cannot be established (PR #107335). A ``None`` here fails closed at
-        # the consumer: the ``~/.hermes`` exemption is skipped, so the gate runs.
+        # the consumer: the ``~/.minerva`` exemption is skipped, so the gate runs.
         try:
             from hermes_constants import get_hermes_home
             return os.path.realpath(str(get_hermes_home()))
@@ -115,10 +115,10 @@ def _hermes_exempt_homes() -> tuple[str, ...]:
     """Realpaths of the Minerva home tree(s) the protected-instruction gate must stay out of:
     the ACTIVE profile's home, plus the Minerva ROOT when that home is a named profile
     (``<root>/profiles/<name>``). Exempting only the profile dir left the root's DIRECT files
-    (LEDGER.md / MEMORY.md / SOUL.md / AGENTS.md ...) to the ``.hermes`` component rule, which
-    gated them like a project-local ``<repo>/.hermes/config.yaml`` — fail-closed headless
+    (LEDGER.md / MEMORY.md / SOUL.md / AGENTS.md ...) to the ``.minerva`` component rule, which
+    gated them like a project-local ``<repo>/.minerva/config.yaml`` — fail-closed headless
     (#110630). They are the agent's own store, governed by their own guards, exactly like
-    ``~/.hermes`` under the default profile. The root is added only when the shape really is a
+    ``~/.minerva`` under the default profile. The root is added only when the shape really is a
     named profile (``named_profile_home``), so a coincidental ``profiles/`` dir elsewhere never
     exempts its parent; the home comes from the ACTIVE scope, never ``HERMES_HOME`` alone."""
     home = _get_real_hermes_home()
@@ -169,13 +169,13 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
         return (
             f"Refusing to write to Minerva config file: {filepath}\n"
             "Agent cannot modify security-sensitive configuration. "
-            "Edit ~/.hermes/config.yaml directly or use 'minerva config' instead.")
+            "Edit ~/.minerva/config.yaml directly or use 'minerva config' instead.")
     return None
 
 
 # ── Protected agent-instruction files (always-ask approval gate) ─────────
 # Files that steer FUTURE agent behavior are a prompt-injection persistence
-# vector (AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules / project .hermes tree).
+# vector (AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules / project .minerva tree).
 # Writes ALWAYS require human approval — even under --yolo — and fail closed
 # without a human channel. Basenames match in ANY directory, case-insensitively.
 # Ported from: RooCodeInc/Roo-Code RooProtectedController (Apache-2.0). Companion: the terminal-tool vector
@@ -228,11 +228,11 @@ def _protected_instruction_reason(filepath: str, task_id: str = "default",
     except (OSError, ValueError, RuntimeError):
         resolved = os.path.realpath(normalized)
 
-    # ~/.hermes itself is governed by its own guards (config.yaml hard-block,
+    # ~/.minerva itself is governed by its own guards (config.yaml hard-block,
     # mirror guard, write_approval); this gate targets PROJECT-LOCAL files only.
-    # Must run before the ``.hermes`` component rule, which would match the home.
+    # Must run before the ``.minerva`` component rule, which would match the home.
     # ``_hermes_exempt_homes`` also covers the ROOT when the active home is a named
-    # profile, so ~/.hermes/<file> cannot read as project-local ``.hermes`` config.
+    # profile, so ~/.minerva/<file> cannot read as project-local ``.minerva`` config.
     for real_home in _hermes_exempt_homes():
         if resolved == real_home or resolved.startswith(real_home + os.sep):
             return None
@@ -243,11 +243,11 @@ def _protected_instruction_reason(filepath: str, task_id: str = "default",
         if base_lower in _PROTECTED_INSTRUCTION_BASENAMES or any(
                 fnmatch.fnmatch(base_lower, pattern.lower()) for pattern in extra_patterns):
             return base
-        # Project-local .hermes config dirs (<repo>/.hermes/config.yaml) steer
+        # Project-local .minerva config dirs (<repo>/.minerva/config.yaml) steer
         # behavior too. Only the IMMEDIATE parent counts — matching any ancestor
-        # would gate every write inside a checkout living under ~/.hermes.
+        # would gate every write inside a checkout living under ~/.minerva.
         parts = candidate.replace("\\", "/").rstrip("/").split("/")
-        if len(parts) >= 2 and parts[-2] == ".hermes":
+        if len(parts) >= 2 and parts[-2] == ".minerva":
             return candidate
     return None
 
@@ -401,12 +401,12 @@ def _get_container_mirror_prefix_for_task(task_id: str = "default") -> str | Non
         if env is not None:
             persistent_docker = (env.__class__.__name__ == "DockerEnvironment"
                                  and bool(getattr(env, "_persistent", False)))
-            return "/root/.hermes" if persistent_docker else None
+            return "/root/.minerva" if persistent_docker else None
         config = _get_env_config()
     except Exception:
         return None
     if config.get("env_type") == "docker" and config.get("container_persistent", True):
-        return "/root/.hermes"
+        return "/root/.minerva"
     return None
 
 

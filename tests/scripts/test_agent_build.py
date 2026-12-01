@@ -62,7 +62,7 @@ def build_cli(data, out, tmp_path):
     return subprocess.run(
         [sys.executable, "-B", "-m", "scripts.build.agent", "--inputs", str(document), "--out", str(out)],
         cwd=tmp_path, env={"PATH": os.environ["PATH"], "HOME": str(home),
-                          "HERMES_HOME": str(home / ".hermes"), "PYTHONPATH": str(ROOT)},
+                          "HERMES_HOME": str(home / ".minerva"), "PYTHONPATH": str(ROOT)},
         capture_output=True, text=True, timeout=30,
     )
 
@@ -83,7 +83,7 @@ def test_contained_cli_assembly_runs_after_move_and_preserves_prepared_state(tmp
     assert (out / "app/hermes_cli/tui_dist/entry.js").is_file()
     assert json.loads((out / "app/hermes_cli/tui_dist/package.json").read_text())["type"] == "module"
     assert (out / "app/hermes_cli/web_dist/index.html").is_file()
-    assert not (tmp_path / "home/.hermes").exists()
+    assert not (tmp_path / "home/.minerva").exists()
     moved = tmp_path / "relocated payload"
     out.rename(moved)
     (tmp_path / "entry.py").write_text("raise RuntimeError('cwd shadowed source')", encoding="utf-8")
@@ -139,7 +139,7 @@ def test_referenced_installed_code_uses_derived_command_map_without_copying(tmp_
 @pytest.mark.platforms("posix")
 def test_fixed_root_keeps_privilege_shim_and_resolves_venv_command_symlink(tmp_path):
     out, data = inputs_fixture(tmp_path)
-    # Docker source already occupies /opt/hermes; its bin/hermes belongs to s6.
+    # Docker source already occupies /opt/minerva; its bin/hermes belongs to s6.
     shutil.copytree(data["code"], out, dirs_exist_ok=True)
     data.update(placement="fixed", repo=".", code=str(out), project=str(out / "pyproject.toml"), bin_dir="libexec", python=sys.executable)
     bindir = out / "bin"
@@ -281,7 +281,7 @@ def test_payload_smoke_uses_relocated_manifest_commands(tmp_path):
     assert external
     (out / 'libexec/hermes').symlink_to(external)
     for path in (external, 'libexec/hermes'):
-        manifest['runtime']['commands']['hermes'] = path
+        manifest['runtime']['commands']['minerva'] = path
         (out / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
         escaped = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)
         assert escaped.returncode != 0, escaped.stdout

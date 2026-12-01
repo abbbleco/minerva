@@ -49,7 +49,7 @@ class TestMem0V3Tools:
         provider = Mem0MemoryProvider()
         provider.initialize("test-session")
         provider._user_id = "u123"
-        provider._agent_id = "hermes"
+        provider._agent_id = "minerva"
         provider._backend = backend
         return provider
 
@@ -63,7 +63,7 @@ class TestMem0V3Tools:
         call = backend.captured[0]
         assert call[2]["infer"] is False
         assert call[2]["user_id"] == "u123"
-        assert call[2]["agent_id"] == "hermes"
+        assert call[2]["agent_id"] == "minerva"
         assert "event_id" in result
 
 
@@ -75,7 +75,7 @@ class TestMem0UpdateDelete:
         provider = Mem0MemoryProvider()
         provider.initialize("test-session")
         provider._user_id = "u123"
-        provider._agent_id = "hermes"
+        provider._agent_id = "minerva"
         provider._backend = backend
         return provider
 
@@ -107,7 +107,7 @@ class TestMem0V3Internal:
         provider = Mem0MemoryProvider()
         provider.initialize("test-session")
         provider._user_id = "u123"
-        provider._agent_id = "hermes"
+        provider._agent_id = "minerva"
         provider._backend = backend
         return provider
 
@@ -119,7 +119,7 @@ class TestMem0V3Internal:
         assert len(backend.captured) == 1
         call = backend.captured[0]
         assert call[2]["user_id"] == "u123"
-        assert call[2]["agent_id"] == "hermes"
+        assert call[2]["agent_id"] == "minerva"
         assert call[2]["infer"] is True
 
 
@@ -132,7 +132,7 @@ class TestSyncTurnTruncation:
         provider = Mem0MemoryProvider()
         provider.initialize("test-session")
         provider._user_id = "u123"
-        provider._agent_id = "hermes"
+        provider._agent_id = "minerva"
         provider._backend = backend
         return provider
 
@@ -207,7 +207,7 @@ class TestMem0Prefetch:
         provider = Mem0MemoryProvider()
         provider.initialize("test-session")
         provider._user_id = "u123"
-        provider._agent_id = "hermes"
+        provider._agent_id = "minerva"
         provider._backend = backend
         return provider
 

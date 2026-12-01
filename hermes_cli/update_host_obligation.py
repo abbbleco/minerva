@@ -9,7 +9,7 @@ SHARED process, and every other profile's CLI could neither see nor discharge th
 
 The record therefore lives beside the host rendezvous record, in
 :func:`gateway.host_rendezvous.host_state_dir` (``$HERMES_GATEWAY_LOCK_DIR`` else
-``$XDG_STATE_HOME/hermes/gateway-locks``) — the one cross-profile, per-OS-user state root the
+``$XDG_STATE_HOME/minerva/gateway-locks``) — the one cross-profile, per-OS-user state root the
 tree already has. It is written once per host, read by every profile's CLI, and cleared once.
 
 The same "one host process, not one per profile" identity is what

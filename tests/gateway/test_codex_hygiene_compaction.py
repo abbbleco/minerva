@@ -53,7 +53,7 @@ class LiveCodexAgent:
     of the code under test.
     """
 
-    def __init__(self, mode="hermes", session=None):
+    def __init__(self, mode="minerva", session=None):
         self.api_mode = "codex_app_server"
         self.codex_app_server_auto_compaction = mode
         self.session_id = "sess-1"
@@ -111,7 +111,7 @@ def _gateway(tmp_path, session_key="tg:123", agent=None):
 # ---------------------------------------------------------------------------
 
 def test_hermes_mode_compacts_live_thread_at_rpc_boundary(tmp_path):
-    agent = LiveCodexAgent(mode="hermes")
+    agent = LiveCodexAgent(mode="minerva")
     key = "tg:123"
     gw, db = _gateway(tmp_path, key, agent)
     # Pre-arm a persisted failure streak so success provably resets it
@@ -123,7 +123,7 @@ def test_hermes_mode_compacts_live_thread_at_rpc_boundary(tmp_path):
             gw,
             key,
             agent.session_id,
-            auto_mode="hermes",
+            auto_mode="minerva",
             history=_history(),
             approx_tokens=345_000,
             timeout_seconds=30.0,
@@ -155,7 +155,7 @@ def test_hermes_mode_without_cached_agent_skips_without_local_compression(tmp_pa
             gw,
             "tg:123",
             "sess-1",
-            auto_mode="hermes",
+            auto_mode="minerva",
             history=history,
             approx_tokens=345_000,
             timeout_seconds=5.0,
@@ -220,7 +220,7 @@ def test_unknown_mode_falls_back_to_native_semantics(tmp_path):
 # transcript mirror.
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("mode", ["native", "hermes", "off"])
+@pytest.mark.parametrize("mode", ["native", "minerva", "off"])
 def test_force_compacts_thread_never_local_fallback(mode):
     agent = LiveCodexAgent(mode=mode)
     messages = _history()
@@ -270,7 +270,7 @@ def test_timeout_records_persistent_cooldown(tmp_path):
             time.sleep(1.5)
             return self.result
 
-    agent = LiveCodexAgent(mode="hermes", session=HangingSession())
+    agent = LiveCodexAgent(mode="minerva", session=HangingSession())
     key = "tg:123"
     gw, db = _gateway(tmp_path, key, agent)
     db.create_session(agent.session_id, "gateway")
@@ -280,7 +280,7 @@ def test_timeout_records_persistent_cooldown(tmp_path):
             gw,
             key,
             agent.session_id,
-            auto_mode="hermes",
+            auto_mode="minerva",
             history=_history(),
             approx_tokens=345_000,
             timeout_seconds=1.0,
@@ -343,12 +343,12 @@ def test_codex_compaction_releases_the_live_sessions_read_dedup(tmp_path, entry,
         "default": {"dedup_generation_reads": {"/other/file.py"}},
     }
     monkeypatch.setattr(tracking, "_read_tracker", tracker)
-    agent = LiveCodexAgent(mode="hermes")
+    agent = LiveCodexAgent(mode="minerva")
 
     if entry == "hygiene":
         gw, _db = _gateway(tmp_path, "tg:123", agent)
         outcome = asyncio.run(run_codex_hygiene_compaction(
-            gw, "tg:123", agent.session_id, auto_mode="hermes", history=_history(),
+            gw, "tg:123", agent.session_id, auto_mode="minerva", history=_history(),
             approx_tokens=345_000, timeout_seconds=30.0))
         assert outcome == "compacted"
     else:
@@ -382,7 +382,7 @@ def test_hygiene_worker_inherits_caller_contextvars(tmp_path):
             seen["thread"] = threading.current_thread().name
             return super()._compress_context(messages, system_message, **kwargs)
 
-    agent = ScopeProbeAgent(mode="hermes")
+    agent = ScopeProbeAgent(mode="minerva")
     key = "tg:ctx"
     gw, _db = _gateway(tmp_path, key, agent)
 
@@ -390,7 +390,7 @@ def test_hygiene_worker_inherits_caller_contextvars(tmp_path):
         token = marker.set("profile-scope")
         try:
             return await run_codex_hygiene_compaction(
-                gw, key, agent.session_id, auto_mode="hermes",
+                gw, key, agent.session_id, auto_mode="minerva",
                 history=_history(), approx_tokens=345_000, timeout_seconds=30.0,
             )
         finally:

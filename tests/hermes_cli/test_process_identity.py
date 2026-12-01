@@ -95,8 +95,8 @@ def test_desktop_style_tag_parses():
 
 
 def test_install_id_stable_and_path_scoped():
-    a = pi.install_id(Path("/opt/hermes"))
-    assert a == pi.install_id(Path("/opt/hermes"))
+    a = pi.install_id(Path("/opt/minerva"))
+    assert a == pi.install_id(Path("/opt/minerva"))
     assert a != pi.install_id(Path("/opt/other"))
     assert len(a) == 12
 
@@ -138,7 +138,7 @@ def test_register_self_writes_and_prunes_dead(tmp_path):
 def test_register_self_survives_non_utf8_argv(tmp_path):
     ledger = tmp_path / "spawn-ledger.json"
     fake = _fake_psutil({999: 50.0})
-    bad_argv = ["hermes", "serve", os.fsdecode(b"/tmp/project-\xff")]  # surrogate-escaped path
+    bad_argv = ["minerva", "serve", os.fsdecode(b"/tmp/project-\xff")]  # surrogate-escaped path
     with patch.dict(sys.modules, {"psutil": fake}), \
          patch.object(pi, "_ledger_path", return_value=ledger), \
          patch.object(pi.os, "getpid", return_value=999), \
@@ -302,10 +302,10 @@ def test_desktop_ssh_backend_spawn_shape_is_desktop_owned(monkeypatch):
     monkeypatch.setenv("HERMES_DESKTOP", "1")
     monkeypatch.delenv("HERMES_DASHBOARD_SESSION_TOKEN", raising=False)
     ssh_argv = ["serve", "--isolated", "--host", "127.0.0.1", "--port", "0",
-                "--ssh-session-token-file", "/home/u/.hermes/desktop-ssh/abc.token"]
+                "--ssh-session-token-file", "/home/u/.minerva/desktop-ssh/abc.token"]
 
     assert pi.is_desktop_owned_backend(ssh_argv) is True
-    monkeypatch.setattr(sys, "argv", ["hermes", *ssh_argv])
+    monkeypatch.setattr(sys, "argv", ["minerva", *ssh_argv])
     assert pi.is_desktop_owned_backend() is True
     # The bare inherited flag (a Desktop terminal pane running `minerva serve`) is still not ownership.
     assert pi.is_desktop_owned_backend(["serve", "--host", "127.0.0.1", "--port", "0"]) is False

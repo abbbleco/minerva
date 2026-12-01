@@ -167,13 +167,13 @@ test('buildNativeAuthorizeUrl omits provider when not given and preserves prefix
 
   const parsed = new URL(url)
 
-  assert.equal(parsed.pathname, '/hermes/auth/native/authorize')
+  assert.equal(parsed.pathname, '/minerva/auth/native/authorize')
   assert.equal(parsed.searchParams.get('provider'), null)
 })
 
 test('nativeTokenUrl / nativeRefreshUrl build the right endpoints', () => {
   assert.equal(nativeTokenUrl('https://gw.example.com'), 'https://gw.example.com/auth/native/token')
-  assert.equal(nativeRefreshUrl('https://gw.example.com/hermes'), 'https://gw.example.com/hermes/auth/native/refresh')
+  assert.equal(nativeRefreshUrl('https://gw.example.com/hermes'), 'https://gw.example.com/minerva/auth/native/refresh')
 })
 
 // --- loopback callback parsing ---

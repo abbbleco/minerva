@@ -33,7 +33,7 @@ def _entry_provider(entry: dict) -> str:
 
 class OptionalSkillSource(SkillSource):
     """Skills from the repo's ``optional-skills/`` directory: official (Nous-maintained) but not
-    activated by default — absent from the system prompt and not copied to ~/.hermes/skills/ at
+    activated by default — absent from the system prompt and not copied to ~/.minerva/skills/ at
     setup. Discoverable via the Skills Hub as source "official" with "builtin" trust."""
 
     SOURCE_ID = "official"
@@ -115,7 +115,7 @@ class OptionalSkillSource(SkillSource):
         rel_id = skill_dir.resolve().relative_to(optional_root).as_posix()
 
         # Catalog stubs point at the real skill in an upstream-maintained repo
-        # (metadata.hermes.upstream); install pulls the live content from there.
+        # (metadata.minerva.upstream); install pulls the live content from there.
         try:
             skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8-sig")
         except (OSError, UnicodeDecodeError):
@@ -217,7 +217,7 @@ class OptionalSkillSource(SkillSource):
         return self._remote_dirs
 
     def _upstream_pointer_from_content(self, content: Union[str, bytes]) -> Optional[Dict[str, str]]:
-        """Parse ``metadata.hermes.upstream: {repo: owner/name, path: ...}`` out of SKILL.md content
+        """Parse ``metadata.minerva.upstream: {repo: owner/name, path: ...}`` out of SKILL.md content
         (a catalog stub); None for vendored skills."""
         if isinstance(content, bytes):
             try:
@@ -225,8 +225,8 @@ class OptionalSkillSource(SkillSource):
             except UnicodeDecodeError:
                 return None
         meta_block = _parse_frontmatter(content).get("metadata")
-        hermes_meta = meta_block.get("hermes") if isinstance(meta_block, dict) else None
-        upstream = hermes_meta.get("upstream") if isinstance(hermes_meta, dict) else None
+        minerva_meta = meta_block.get("minerva") if isinstance(meta_block, dict) else None
+        upstream = minerva_meta.get("upstream") if isinstance(minerva_meta, dict) else None
         if not isinstance(upstream, dict):
             return None
         repo = str(upstream.get("repo", "")).strip().strip("/")

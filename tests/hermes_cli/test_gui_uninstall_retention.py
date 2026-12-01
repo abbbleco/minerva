@@ -12,7 +12,7 @@ from hermes_constants import get_hermes_home
 @pytest.fixture(params=("complete", "record_only"))
 def installation(request, tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".minerva"))
     home = get_hermes_home()
     assert home.resolve().is_relative_to(tmp_path.resolve())
     root = home / "hermes-agent"
@@ -48,7 +48,7 @@ def installation(request, tmp_path, monkeypatch):
 
 
 def _run(monkeypatch, *args):
-    monkeypatch.setattr(sys, "argv", ["hermes", "uninstall", "--gui", *args])
+    monkeypatch.setattr(sys, "argv", ["minerva", "uninstall", "--gui", *args])
     return main.main()
 
 
@@ -69,7 +69,7 @@ def test_gui_dry_run_never_confirms_or_removes_installed_state(installation, mon
         assert "Uninstalled!" not in output
 
     # The sibling full-agent preview must also work without an interactive terminal.
-    monkeypatch.setattr(sys, "argv", ["hermes", "uninstall", "--dry-run"])
+    monkeypatch.setattr(sys, "argv", ["minerva", "uninstall", "--dry-run"])
     main.main()
     for path, data in {**protected, **gui_files}.items():
         assert path.read_bytes() == data

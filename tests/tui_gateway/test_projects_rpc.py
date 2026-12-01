@@ -365,7 +365,7 @@ def test_desktop_launch_cwd_is_not_persisted_as_a_workspace():
 
 def test_desktop_launch_cwd_is_marked_as_context_artifact():
     assert server._context_cwd_is_launch_artifact(
-        {"source": "desktop", "cwd": "/opt/hermes"}
+        {"source": "desktop", "cwd": "/opt/minerva"}
     ) is True
 
 
@@ -374,7 +374,7 @@ def test_explicit_desktop_and_terminal_cwds_are_context_workspaces():
         {"source": "desktop", "cwd": "/picked/repo", "explicit_cwd": True}
     ) is False
     assert server._context_cwd_is_launch_artifact(
-        {"source": "tui", "cwd": "/opt/hermes"}
+        {"source": "tui", "cwd": "/opt/minerva"}
     ) is False
 
 
@@ -389,7 +389,7 @@ def test_desktop_agent_rebuild_preserves_workspace_provenance(
     session = {
         "agent": object(),
         "attached_images": [],
-        "cwd": "/picked/repo" if explicit_cwd else "/opt/hermes",
+        "cwd": "/picked/repo" if explicit_cwd else "/opt/minerva",
         "edit_snapshots": {},
         "explicit_cwd": explicit_cwd,
         "history": ["old"],

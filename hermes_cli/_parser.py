@@ -15,7 +15,7 @@ from functools import lru_cache
 #: Console-script basenames (sans extension) that run the main CLI.
 #: `minerva` is the rebrand alias — every argv-identity matcher and prog
 #: display accepts both names.
-CLI_NAMES = ("hermes", "minerva")
+CLI_NAMES = ("minerva", "minerva")
 #: Basenames (with Windows `.exe` variants) the argv-identity matchers accept
 #: as a main-CLI entry token.
 CLI_ENTRY_BASENAMES = frozenset(
@@ -57,7 +57,7 @@ _OPTIONAL_VALUE_FLAGS_FALLBACK: frozenset[str] = frozenset({"-c", "--continue"})
 
 
 def _cfg_path() -> str:
-    """``~/.hermes/config.yaml`` spelled for the active profile, for help text.
+    """``~/.minerva/config.yaml`` spelled for the active profile, for help text.
 
     ``main._apply_profile_override`` builds this parser (via ``top_level_value_flag_sets``) BEFORE
     it re-homes the process to the sticky ``active_profile``; ``get_hermes_home()`` would emit the
@@ -352,7 +352,7 @@ def _build_chat_parser(subparsers) -> argparse.ArgumentParser:
 def _plugin_command_install_hint(prog: str, value: str):
     """Install command when *value* names a catalog memory plugin that resolves nowhere: its
     ``minerva <name>`` command exists only once the plugin is installed. Top level only; never raises."""
-    if prog != "hermes" or not re.fullmatch(r"[a-z0-9_-]{1,64}", value):
+    if prog != "minerva" or not re.fullmatch(r"[a-z0-9_-]{1,64}", value):
         return None
     try:
         from plugins.memory import find_provider_dir
@@ -375,7 +375,7 @@ class HermesArgumentParser(argparse.ArgumentParser):
 
     def _check_value(self, action, value):
         if isinstance(action, argparse._SubParsersAction) and value not in action.choices:
-            # ``self.prog`` is the invoked binary ("hermes"/"minerva") at the top level and
+            # ``self.prog`` is the invoked binary ("minerva"/"minerva") at the top level and
             # "<binary> gateway" for a nested group (argparse hands add_parser() the parent's
             # class), so the copy stays correct for both.
             lines = [f"{self.prog}: '{value}' is not a `{self.prog}` command."]
@@ -399,7 +399,7 @@ def build_top_level_parser():
     ``subparsers.add_parser(...)``.
     """
     parser = HermesArgumentParser(
-        prog=invocation_prog("hermes", *CLI_NAMES),
+        prog=invocation_prog("minerva", *CLI_NAMES),
         description="Minerva Agent - AI assistant with tool-calling capabilities",
         formatter_class=argparse.RawDescriptionHelpFormatter, epilog=_EPILOGUE)
     _add_top_level_flags(parser)

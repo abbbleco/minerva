@@ -1,7 +1,7 @@
 ---
-title: "Inspecting Minerva Desktop Dom — Read the live Minerva desktop DOM/CSS over CDP"
-sidebar_label: "Inspecting Minerva Desktop Dom"
-description: "Read the live Minerva desktop DOM/CSS over CDP"
+title: 'Inspecting Minerva Desktop Dom — Read the live Minerva desktop DOM/CSS over CDP'
+sidebar_label: 'Inspecting Minerva Desktop Dom'
+description: 'Read the live Minerva desktop DOM/CSS over CDP'
 ---
 
 {/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
@@ -12,15 +12,15 @@ Read the live Minerva desktop DOM/CSS over CDP.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Bundled (installed by default) |
-| Path | `skills/software-development/inspecting-hermes-desktop-dom` |
-| Version | `1.0.0` |
-| Author | Minerva Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `desktop`, `electron`, `cdp`, `dom`, `ui-verification`, `self-inspection` |
+|                |                                                                                                                                                                                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Bundled (installed by default)                                                                                                                                                                                                                                                                          |
+| Path           | `skills/software-development/inspecting-hermes-desktop-dom`                                                                                                                                                                                                                                             |
+| Version        | `1.0.0`                                                                                                                                                                                                                                                                                                 |
+| Author         | Minerva Agent                                                                                                                                                                                                                                                                                           |
+| License        | MIT                                                                                                                                                                                                                                                                                                     |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                                   |
+| Tags           | `desktop`, `electron`, `cdp`, `dom`, `ui-verification`, `self-inspection`                                                                                                                                                                                                                               |
 | Related skills | [`node-inspect-debugger`](../../bundled/software-development/software-development-node-inspect-debugger.md), [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md), [`dogfood`](../../bundled/software-development/software-development-dogfood.md) |
 
 ## Reference: full SKILL.md
@@ -42,7 +42,7 @@ Dev-server runs open a Chrome DevTools Protocol port on `127.0.0.1:9222`
 automatically. The renderer is a Chromium page, so everything DevTools can read,
 a script can read.
 
-**This does not replace looking at it.** CDP answers *factual* questions ("what
+**This does not replace looking at it.** CDP answers _factual_ questions ("what
 is the computed padding", "did this element render", "which selector matches").
 It cannot tell you whether the result looks good. Colour balance, spacing feel,
 and "is this ugly" still need the user's eyes or a screenshot. Answer facts with
@@ -140,10 +140,10 @@ When there is no port, or you must not disturb the user's window:
 
 ```bash
 cd apps/desktop
-HERMES_HOME=$HOME/.hermes/cache/scratch/cdp-probe-home \
+HERMES_HOME=$HOME/.minerva/cache/scratch/cdp-probe-home \
 HERMES_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
 HERMES_DESKTOP_CDP_PORT=9333 \
-  npx electron . --user-data-dir=$HOME/.hermes/cache/scratch/cdp-probe-userdata
+  npx electron . --user-data-dir=$HOME/.minerva/cache/scratch/cdp-probe-userdata
 ```
 
 The separate `--user-data-dir` dodges Electron's single-instance lock, so it

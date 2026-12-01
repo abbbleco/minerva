@@ -32,7 +32,7 @@ while os.getppid() == parent and time.monotonic() < deadline:
 def _gateway_argv(tmp_path: Path) -> list[str]:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
-    script = bin_dir / "hermes"
+    script = bin_dir / "minerva"
     script.write_text(_GATEWAY_STUB, encoding="utf-8")
     return [sys.executable, str(script), "gateway", "run"]
 

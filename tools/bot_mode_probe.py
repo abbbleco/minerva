@@ -56,7 +56,7 @@ def _swallow(fn, default):
 
 
 def _hermes_root(home: Path) -> Path:
-    """Root ~/.hermes for both the default profile and named profiles."""
+    """Root ~/.minerva for both the default profile and named profiles."""
     return home.parent.parent if home.parent.name == "profiles" else home
 
 
@@ -66,7 +66,7 @@ def _profile_name(home: Path) -> str:
 
 def _handle(name: str) -> str:
     # The mention middleware aliases the default profile as @hermes.
-    return "hermes" if name == "default" else name
+    return "minerva" if name == "default" else name
 
 
 def _roster(root: Path) -> list[tuple[str, Path]]:
@@ -175,7 +175,7 @@ def _display_name(name: str, profile_dir: Path) -> str:
 
 
 # Tokens the Desktop mention parser reserves; a bot titled "Hermes" never hijacks @hermes.
-_RESERVED_ALIASES = frozenset({"all", "everyone", "user", "default", "hermes"})
+_RESERVED_ALIASES = frozenset({"all", "everyone", "user", "default", "minerva"})
 
 
 def alias_forms(value: str) -> set[str]:

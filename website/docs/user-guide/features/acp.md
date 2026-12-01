@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
-title: "ACP Host Integration"
-description: "Use Minerva Agent inside ACP-compatible editors and collaboration platforms"
+title: 'ACP Host Integration'
+description: 'Use Minerva Agent inside ACP-compatible editors and collaboration platforms'
 ---
 
 # ACP Host Integration
@@ -51,7 +51,7 @@ has no ACP entry, so edit `config.yaml` directly:
 
 ```yaml
 platform_toolsets:
-  acp: [file, web, skills, github]   # only the github MCP server
+  acp: [file, web, skills, github] # only the github MCP server
 agent:
   disabled_toolsets: [code_execution]
 ```
@@ -64,7 +64,7 @@ client asks for them per session, and they are always added.
 Install Minerva normally, then add the ACP extra from the install checkout:
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 This installs the `agent-client-protocol` dependency and enables:
@@ -113,7 +113,7 @@ This is the standalone command. The terminal-auth flow (`minerva acp --setup`) a
 
 What it does:
 
-- Installs Node.js 26 into `~/.hermes/node/` if missing
+- Installs Node.js 26 into `~/.minerva/node/` if missing
 - `npm install -g agent-browser @askjo/camofox-browser` into that prefix (no sudo needed — `npm`'s `--prefix` points at the user-writable Minerva-managed Node)
 - Installs Playwright Chromium, or uses a detected system Chrome/Chromium when available
 
@@ -137,7 +137,7 @@ credentials, memory, skills, and state as `hermes` on that host.
 
 (This is distinct from [Buzz Desktop's managed runtime](#buzz-desktop), which
 spawns Minerva locally as a preset harness. The relay bridge is for joining Buzz
-*channels* as an agent identity, typically on a server.)
+_channels_ as an agent identity, typically on a server.)
 
 Prerequisites:
 
@@ -156,7 +156,7 @@ Start a bridge with:
 export BUZZ_RELAY_URL="wss://community.example.com"
 export BUZZ_PRIVATE_KEY="..."
 export BUZZ_API_TOKEN="..."
-export BUZZ_ACP_AGENT_COMMAND="hermes"
+export BUZZ_ACP_AGENT_COMMAND="minerva"
 export BUZZ_ACP_AGENT_ARGS="acp"
 
 buzz-acp
@@ -211,7 +211,7 @@ If you want to define Minerva manually, add it through VS Code settings under `a
 {
   "acp.agents": {
     "Minerva Agent": {
-      "command": "hermes",
+      "command": "minerva",
       "args": ["acp"]
     }
   }
@@ -230,7 +230,7 @@ Configure Minerva as a custom agent server in Zed settings:
   "agent_servers": {
     "hermes-agent": {
       "type": "custom",
-      "command": "hermes",
+      "command": "minerva",
       "args": ["acp"]
     }
   }
@@ -241,7 +241,7 @@ Configure Minerva as a custom agent server in Zed settings:
 
 Prerequisites:
 
-- Configure Minerva provider credentials first with `minerva model`, or set them in `~/.hermes/.env` / `~/.hermes/config.yaml`.
+- Configure Minerva provider credentials first with `minerva model`, or set them in `~/.minerva/.env` / `~/.minerva/config.yaml`.
 
 ### JetBrains
 
@@ -307,10 +307,10 @@ command from everyone else.
 
 ACP mode uses the same Minerva configuration as the CLI:
 
-- `~/.hermes/.env`
-- `~/.hermes/config.yaml`
-- `~/.hermes/skills/`
-- `~/.hermes/state.db`
+- `~/.minerva/.env`
+- `~/.minerva/config.yaml`
+- `~/.minerva/skills/`
+- `~/.minerva/state.db`
 
 Provider resolution uses Minerva' normal runtime resolver, so ACP inherits the currently configured provider and credentials. Minerva also advertises a terminal auth method (`--setup`) for first-run ACP clients; this opens Minerva' interactive model/provider setup.
 
@@ -320,9 +320,9 @@ These variables are set by an **ACP host process** (an editor or another agent
 harness) on the Minerva subprocess it spawns. They are not user configuration —
 do not set them by hand in `.env` or `config.yaml`.
 
-| Variable | Value | Effect |
-|----------|-------|--------|
-| `HERMES_ACP_SKIP_CONFIGURED_MCP` | `1` | Skip starting the **globally configured** MCP servers from `config.yaml` before the ACP JSON-RPC loop begins. |
+| Variable                         | Value | Effect                                                                                                        |
+| -------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| `HERMES_ACP_SKIP_CONFIGURED_MCP` | `1`   | Skip starting the **globally configured** MCP servers from `config.yaml` before the ACP JSON-RPC loop begins. |
 
 Minerva normally starts every MCP server configured in `config.yaml` before it
 enters the ACP JSON-RPC loop. A host that owns MCP itself — passing the
@@ -382,14 +382,14 @@ gateway prompts use — raise it if your editor keeps approval cards open longer
 
 ### Session-scoped edit auto-approval
 
-ACP exposes a third tier between *allow once* and *allow always*: **Allow for session**. Picking it from the editor's permission prompt records the approval inside the current ACP session only — every subsequent matching command in that session goes through without prompting, but a new ACP session (or restarting the editor) resets the slate and re-prompts the first time.
+ACP exposes a third tier between _allow once_ and _allow always_: **Allow for session**. Picking it from the editor's permission prompt records the approval inside the current ACP session only — every subsequent matching command in that session goes through without prompting, but a new ACP session (or restarting the editor) resets the slate and re-prompts the first time.
 
-| Option | Editor label | Scope | Persisted across restarts |
-|---|---|---|---|
-| `allow_once` | Allow once | This one tool call | No |
-| `allow_session` | Allow for session | All matching calls in this ACP session | No — cleared when the session ends |
-| `allow_always` | Allow always | All future sessions | Yes (written to the Minerva permanent allowlist) |
-| `deny` | Deny | This one tool call | No |
+| Option          | Editor label      | Scope                                  | Persisted across restarts                        |
+| --------------- | ----------------- | -------------------------------------- | ------------------------------------------------ |
+| `allow_once`    | Allow once        | This one tool call                     | No                                               |
+| `allow_session` | Allow for session | All matching calls in this ACP session | No — cleared when the session ends               |
+| `allow_always`  | Allow always      | All future sessions                    | Yes (written to the Minerva permanent allowlist) |
+| `deny`          | Deny              | This one tool call                     | No                                               |
 
 `allow_session` is the right default for an editor workflow where you trust an agent for the duration of a task but don't want to grant a long-lived allowlist entry. The safety trade-off is straightforward: the broader the scope, the less the editor will interrupt you, and the more damage a misbehaving agent (or prompt injection) can do before you notice. Start with `allow_once` for unfamiliar commands; promote to `allow_session` once you've seen the agent run the same pattern correctly a few times; reserve `allow_always` for truly idempotent commands you trust forever (e.g. `git status`).
 
@@ -403,7 +403,7 @@ Check:
 
 - For manual/local development, verify the host command points to `minerva acp`.
 - Minerva is installed and on your PATH.
-- The ACP extra is installed (`cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
+- The ACP extra is installed (`cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
 
 ### ACP starts but immediately errors
 
@@ -424,7 +424,7 @@ ACP mode uses Minerva' existing provider setup. Configure credentials with:
 hermes model
 ```
 
-or by editing `~/.hermes/.env`. The terminal auth flow (`minerva acp --setup`) can also trigger the interactive provider/model setup.
+or by editing `~/.minerva/.env`. The terminal auth flow (`minerva acp --setup`) can also trigger the interactive provider/model setup.
 
 ## See also
 

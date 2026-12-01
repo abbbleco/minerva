@@ -1852,12 +1852,12 @@ class SlackAdapter(BasePlatformAdapter):
         """Log + record the permanent config error for a missing SLACK_* token."""
         logger.error(
             "[Slack] %s not set — this is a permanent config error; set %s via `minerva "
-            "gateway setup` or in the active profile's ~/.hermes/.env file, then restart the "
+            "gateway setup` or in the active profile's ~/.minerva/.env file, then restart the "
             "gateway.", env_name, env_name)
         self._set_fatal_error(
             f"missing_{env_name.lower()}",
             f"{env_name} not configured. Use `minerva gateway setup` "
-            "or add it to your active profile's ~/.hermes/.env file, then restart the gateway.",
+            "or add it to your active profile's ~/.minerva/.env file, then restart the gateway.",
             retryable=False)
 
     def _hint_allow_bots(self) -> None:
@@ -6085,7 +6085,7 @@ class SlackAdapter(BasePlatformAdapter):
         ``<subcommand> [args]`` via the registry, else free-form text is a regular question."""
         slash_name = (command.get("command") or "").lstrip("/").strip()
         raw_text = str(command.get("text") or "")
-        if slash_name not in {"hermes", ""}:
+        if slash_name not in {"minerva", ""}:
             return f"/{slash_name}" if not raw_text else f"/{slash_name} {raw_text}"
         legacy_text = raw_text.strip()
         from hermes_cli.commands_platforms import slack_subcommand_map

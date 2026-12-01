@@ -384,7 +384,7 @@ class TestGatewayRuntimeStatus:
             "pid": 139,
             "gateway_state": "running",
             "kind": "hermes-gateway",
-            "argv": ["hermes", "gateway", "run"],
+            "argv": ["minerva", "gateway", "run"],
         }
         coder_home = Path("/opt/data/profiles/coder")
 
@@ -407,7 +407,7 @@ class TestGatewayRuntimeStatus:
             "pid": 139,
             "gateway_state": "running",
             "kind": "hermes-gateway",
-            "argv": ["hermes", "gateway", "run"],
+            "argv": ["minerva", "gateway", "run"],
             "start_time": 1000,
         }
         coder_home = Path("/opt/data/profiles/coder")
@@ -416,7 +416,7 @@ class TestGatewayRuntimeStatus:
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 1000)
         for cmdline in (
             "minerva -p coder gateway run --replace",
-            "/opt/hermes/.venv/bin/hermes --profile coder gateway run --replace",
+            "/opt/minerva/.venv/bin/hermes --profile coder gateway run --replace",
             "hermes_home=/opt/data/profiles/coder minerva gateway run --replace",
         ):
             monkeypatch.setattr(status, "_read_process_cmdline", lambda pid, c=cmdline: c)
@@ -430,10 +430,10 @@ class TestGatewayRuntimeStatus:
         """``--profile default`` names THE DEFAULT PROFILE: a hand-written launchd plist that
         mirrors the named-profile service shape must still count as the default home's gateway
         (#100817), while a foreign ``-p coder`` keeps being rejected."""
-        default_home = Path("/opt/hermes-data")
+        default_home = Path("/opt/minerva-data")
         for cmdline in (
             "minerva --profile default gateway run --replace --external-supervisor",
-            "/opt/hermes/.venv/bin/hermes -p default gateway run",
+            "/opt/minerva/.venv/bin/hermes -p default gateway run",
         ):
             assert status._command_line_belongs_to_profile(cmdline, default_home) is True, cmdline
         assert status._command_line_belongs_to_profile("minerva -p coder gateway run", default_home) is False
@@ -458,9 +458,9 @@ class TestGatewayRuntimeStatus:
             "HERMES_HOME=/fixture/profiles/ops/2 minerva gateway run",
         ):
             assert not status._command_line_belongs_to_profile(cmdline, home), cmdline
-        default_home = Path("/opt/hermes-data")
-        assert not status._command_line_belongs_to_profile("HERMES_HOME=/opt/hermes-data2 minerva gateway run", default_home)
-        assert status._command_line_belongs_to_profile("HERMES_HOME=/opt/hermes-data minerva gateway run", default_home)
+        default_home = Path("/opt/minerva-data")
+        assert not status._command_line_belongs_to_profile("HERMES_HOME=/opt/minerva-data2 minerva gateway run", default_home)
+        assert status._command_line_belongs_to_profile("HERMES_HOME=/opt/minerva-data minerva gateway run", default_home)
         assert status._command_line_belongs_to_profile("minerva gateway run", default_home)
 
     def test_command_line_belongs_to_profile_matches_own_home_spellings_only(self):
@@ -475,12 +475,12 @@ class TestGatewayRuntimeStatus:
         assert status._command_line_belongs_to_profile(
             "HERMES_HOME=/opt/data/profiles/coder with space minerva gateway run", home)
         assert status._command_line_belongs_to_profile(
-            r"HERMES_HOME=C:\Users\John Doe\.hermes minerva gateway run", Path(r"C:\Users\John Doe\.hermes"))
+            r"HERMES_HOME=C:\Users\John Doe\.minerva minerva gateway run", Path(r"C:\Users\John Doe\.minerva"))
         assert not status._command_line_belongs_to_profile(
             "HERMES_HOME=/opt/data/profiles/coder with spaces minerva gateway run", home)
         home = Path("/fixture/profiles/ops")
         assert status._command_line_belongs_to_profile("HERMES_HOME=/fixture/profiles/ops/ minerva gateway run", home)
-        assert status._command_line_belongs_to_profile("HERMES_HOME=/opt/hermes-data/ minerva gateway run", Path("/opt/hermes-data"))
+        assert status._command_line_belongs_to_profile("HERMES_HOME=/opt/minerva-data/ minerva gateway run", Path("/opt/minerva-data"))
         assert not status._command_line_belongs_to_profile("FOO=hermes_home=/fixture/profiles/ops minerva gateway run", home)
 
 
@@ -814,7 +814,7 @@ class TestScopedLocks:
             "pid": 873,
             "start_time": None,
             "kind": "hermes-gateway",
-            "argv": ["/Users/user/.hermes/hermes-agent/hermes_cli/main.py", "gateway", "run", "--replace"],
+            "argv": ["/Users/user/.minerva/hermes-agent/hermes_cli/main.py", "gateway", "run", "--replace"],
         }))
 
         # Post-#21561 the liveness probe routes through
@@ -1169,7 +1169,7 @@ class TestTakeoverMarker:
     def test_consume_rejects_marker_from_different_profile(self, tmp_path, monkeypatch):
         """Regression (#29092): a marker written by a gateway under a DIFFERENT
         HERMES_HOME must be rejected even when PID + start_time coincidentally
-        match — otherwise two profile services sharing a default ~/.hermes flap
+        match — otherwise two profile services sharing a default ~/.minerva flap
         each other in an infinite SIGTERM/Restart loop. The mismatched marker is
         left in place so the profile it was actually meant for can consume it.
         """

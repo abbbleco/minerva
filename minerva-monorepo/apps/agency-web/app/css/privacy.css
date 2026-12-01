@@ -6176,7 +6176,7 @@ strong {
 }
 
 .services-page-team_card-image {
-  object-fit: contain;
+  object-fit: cover;
   position: absolute;
   inset: 0%;
 }

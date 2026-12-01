@@ -1,5 +1,5 @@
 // batch-sign-binaries.mjs — Authenticode-sign every standalone binary inside
-// the packed Windows app tree (Hermes.exe's sibling DLLs and everything under
+// the packed Windows app tree (Minerva.exe's sibling DLLs and everything under
 // resources/agent-payload/tools/: node.exe, ffmpeg.exe, chromium, the minted
 // CLI launcher exes, pm tool binaries, …).
 //
@@ -174,6 +174,16 @@ export function azureSigningConfigured(env = process.env) {
   return Boolean(env.AZURE_SIGN_ENDPOINT && env.AZURE_SIGN_ACCOUNT && env.AZURE_SIGN_PROFILE)
 }
 
+/** True when a persistent self-signed PFX was staged by the workflow. */
+export function selfSignedConfigured(env = process.env) {
+  return Boolean(env.SELF_SIGNED_PFX_PATH && env.SELF_SIGNED_PFX_PASSWORD)
+}
+
+/** Azure Trusted Signing or the fork-local self-signed PFX. */
+export function signingConfigured(env = process.env) {
+  return azureSigningConfigured(env) || selfSignedConfigured(env)
+}
+
 /**
  * Sign one chunk of binaries with a single signtool invocation (argv array,
  * never a shell string — the joined list can be long and must not interpolate
@@ -182,14 +192,16 @@ export function azureSigningConfigured(env = process.env) {
  * server, and a timestamp failure would force a full re-sign).
  *
  * @param {string[]} files
- * @param {{ signtool: string, dlib: string, metadataPath: string, exec?: SignExecutor, execOptions?: import('node:child_process').ExecFileOptions }} opts
+ * @param {{ signtool: string, dlib: string | null, metadataPath: string, pfxPath?: string, pfxPassword?: string, exec?: SignExecutor, execOptions?: import('node:child_process').ExecFileOptions }} opts
  */
 export async function signChunk(files, opts) {
+  const credentialArgs = opts.pfxPath && opts.pfxPassword
+    ? ['/f', opts.pfxPath, '/p', opts.pfxPassword]
+    : ['/dlib', opts.dlib, '/dmdf', opts.metadataPath]
   const args = [
     'sign',
     '/fd', 'SHA256',
-    '/dlib', opts.dlib,
-    '/dmdf', opts.metadataPath,
+    ...credentialArgs,
     ...files
   ]
   if (opts.exec) {
@@ -244,16 +256,21 @@ export async function timestampChunk(files, opts) {
  */
 export async function batchSignBinaries(binaries, opts = {}) {
   const env = opts.env ?? process.env
-  if (!azureSigningConfigured(env)) {
+  if (!signingConfigured(env)) {
     return { signed: 0, chunks: 0, skipped: true }
   }
   if (binaries.length === 0) {
     return { signed: 0, chunks: 0, skipped: false }
   }
-  // afterPack runs before the per-file Azure signer downloads its tools.
-  const { signtool, dlib, dotnetRoot } = opts.signtool && opts.dlib
+  const azure = azureSigningConfigured(env)
+  // afterPack runs before the per-file signer downloads its tools. The
+  // self-signed path needs signtool only, not the Azure dlib/.NET runtime.
+  const tools = opts.signtool && (azure ? opts.dlib : env.SELF_SIGNED_PFX_PATH)
     ? opts
-    : await ensureWindowsBundleTools({ signing: true, config: opts.config, resourcesDir: opts.resourcesDir })
+    : await ensureWindowsBundleTools({ signing: azure, config: opts.config, resourcesDir: opts.resourcesDir })
+  const signtool = tools.signtool
+  const dlib = azure ? tools.dlib : env.SELF_SIGNED_PFX_PATH
+  const dotnetRoot = tools.dotnetRoot
   const started = performance.now()
   const cache = opts.cache === undefined ? createPayloadSignCache({
     root: env.ELECTRON_BUILDER_CACHE ? `${env.ELECTRON_BUILDER_CACHE}-payload-signatures` : null,
@@ -268,18 +285,25 @@ export async function batchSignBinaries(binaries, opts = {}) {
   const mkdtemp = opts.mkdtemp ?? fs.mkdtempSync
   const tmpDir = mkdtemp(path.join(env.TEMP || env.TMP || '.', 'batch-sign-'))
   const metadataPath = path.join(tmpDir, 'batch-sign.json')
-  fs.writeFileSync(metadataPath, JSON.stringify({
-    Endpoint: env.AZURE_SIGN_ENDPOINT,
-    CodeSigningAccountName: env.AZURE_SIGN_ACCOUNT,
-    CertificateProfileName: env.AZURE_SIGN_PROFILE
-  }))
+  if (azure) {
+    fs.writeFileSync(metadataPath, JSON.stringify({
+      Endpoint: env.AZURE_SIGN_ENDPOINT,
+      CodeSigningAccountName: env.AZURE_SIGN_ACCOUNT,
+      CertificateProfileName: env.AZURE_SIGN_PROFILE
+    }))
+  }
   const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY
   const batches = chunk(toSign, opts.chunkSize ?? CHUNK_SIZE)
   const execOptions = { stdio: 'inherit', env: signEnv }
   try {
-    // Pass 1: Azure Authenticode sign — concurrent, no timestamp.
+    // Pass 1: Authenticode sign — concurrent, no timestamp.
     await runPool(batches, concurrency, (batch) =>
-      signChunk(batch, { signtool, dlib, metadataPath, exec: opts.exec, execOptions })
+      signChunk(batch, {
+        signtool, dlib, metadataPath,
+        pfxPath: azure ? undefined : env.SELF_SIGNED_PFX_PATH,
+        pfxPassword: azure ? undefined : env.SELF_SIGNED_PFX_PASSWORD,
+        exec: opts.exec, execOptions
+      })
     )
     // Pass 2: RFC3161 timestamp — concurrent, no Azure/dlib, retried.
     await runPool(batches, concurrency, (batch) =>
@@ -311,10 +335,10 @@ export async function batchSignBinaries(binaries, opts = {}) {
  */
 export async function batchSignAppTree(appOutDir, productExePath, opts = {}) {
   const env = opts.env ?? process.env
-  if (!azureSigningConfigured(env)) {
+  if (!signingConfigured(env)) {
     console.warn(
-      '[batch-sign] AZURE_SIGN_* not set — payload binaries will be UNSIGNED ' +
-      '(package block-map still covers them; release lanes must set the signing env)'
+      '[batch-sign] no Azure or self-signed PFX configured — payload binaries will be UNSIGNED ' +
+      '(package block-map still covers them; release lanes must set a signing env)'
     )
     return { signed: 0, chunks: 0, skipped: true }
   }
@@ -416,7 +440,7 @@ async function main() {
     console.error('usage: batch-sign-binaries.mjs <dir>')
     process.exit(2)
   }
-  const result = await batchSignAppTree(root, process.env.HERMES_PRODUCT_EXE || path.join(root, 'Hermes.exe'))
+  const result = await batchSignAppTree(root, process.env.HERMES_PRODUCT_EXE || path.join(root, 'Minerva.exe'))
   if (result.skipped) process.exit(0)
 }
 

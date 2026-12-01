@@ -148,7 +148,7 @@ class Installed:
         return Result(cp, time.monotonic() - t0, edge)
 
     def hermes(self, *args: str, edge: Edge | None, **kw) -> Result:
-        return self.run([self.sb.hermes, *args], edge=edge, **kw)
+        return self.run([self.sb.minerva, *args], edge=edge, **kw)
 
     # -- observation -------------------------------------------------------------
     def state(self) -> dict:
@@ -182,7 +182,7 @@ class Installed:
 
     def version_works(self) -> Result:
         """The next ``hermes`` invocation, offline: the install must still start."""
-        return self.hermes("--version", edge=None, timeout=120)
+        return self.minerva("--version", edge=None, timeout=120)
 
 
 def seed_install(root: Path) -> Installed:
@@ -241,7 +241,7 @@ def canonical(value: object) -> bytes:
 
 def _identity(name: str, token: str) -> dict:
     pascal = f"HermesChannel{token}"
-    return {"token": token, "displayName": f"Minerva {name}", "appId": f"ai.hermes.channel.h{token}",
+    return {"token": token, "displayName": f"Minerva {name}", "appId": f"ai.minerva.channel.h{token}",
             "appNamePascal": pascal, "artifactNamePascal": pascal, "cliName": f"hermes-{name}",
             "windowsExecutableName": pascal, "msixAppIdWithOrg": f"NousResearch.{pascal}"}
 

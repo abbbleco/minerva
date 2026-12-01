@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
-title: "Webhooks"
-description: "Receive events from GitHub, GitLab, and other services to trigger Minerva agent runs"
+title: 'Webhooks'
+description: 'Receive events from GitHub, GitLab, and other services to trigger Minerva agent runs'
 ---
 
 # Webhooks
@@ -46,7 +46,7 @@ Follow the prompts to enable webhooks, set the port, and set a global HMAC secre
 
 ### Via environment variables
 
-Add to `~/.hermes/.env`:
+Add to `~/.minerva/.env`:
 
 ```bash
 WEBHOOK_ENABLED=true
@@ -65,7 +65,7 @@ curl http://localhost:8644/health
 Expected response:
 
 ```json
-{"status": "ok", "platform": "webhook"}
+{ "status": "ok", "platform": "webhook" }
 ```
 
 ---
@@ -76,22 +76,22 @@ Routes define how different webhook sources are handled. Each route is a named e
 
 ### Route properties
 
-| Property | Required | Description |
-|----------|----------|-------------|
-| `events` | No | List of event types to accept (e.g. `["pull_request"]`). If empty, all events are accepted. Event type is read from `X-GitHub-Event`, `X-GitLab-Event`, or `event_type` in the payload. |
-| `secret` | **Yes** | HMAC secret for signature validation. Falls back to the global `secret` if not set on the route. Set to `"INSECURE_NO_AUTH"` for testing only (skips validation). |
-| `profile` | No | Profile authorized to execute this route when `gateway.multiplex_profiles` is enabled. Omit it for a default-profile-only route; set a profile name (for example `coder`) to bind the route and its secret to `/p/coder/webhooks/<route>`. Dynamic subscriptions set it with `minerva webhook subscribe <name> --route-profile coder`. |
-| `prompt` | No | Template string with dot-notation payload access (e.g. `{pull_request.title}`). If omitted, the full JSON payload is dumped into the prompt. Payload fields are untrusted — see [Authenticated does not mean trusted](#authenticated-does-not-mean-trusted). |
-| `filters` | No | Declarative payload filters evaluated after auth/body/event filtering and before agent or direct delivery work. Non-matches return `{"status":"ignored","reason":"filter"}` with HTTP 200. |
-| `script` | No | Filter/transform script under `~/.hermes/scripts/`. The webhook payload is passed as JSON on stdin. JSON object stdout replaces the payload before templating; text stdout is exposed as `script_output`; empty stdout, `[SILENT]`, or a nonzero exit code ignores the webhook. |
-| `skills` | No | List of skill names to load for the agent run. |
-| `toolsets` | No | List of toolset keys (e.g. `["terminal", "file", "web"]`) that **replaces** the platform-level webhook toolset for runs triggered by this route only. Manual config edit only — not settable via `minerva webhook subscribe`, so agent-created subscriptions cannot self-grant elevated tools. Names are validated the same way as `platform_toolsets` entries (unknown or platform-restricted names are dropped). See [Per-route toolsets](#per-route-toolsets). |
-| `deliver` | No | Where to send the response: `github_comment`, `telegram`, `discord`, `slack`, `signal`, `sms`, `whatsapp`, `matrix`, `mattermost`, `homeassistant`, `email`, `dingtalk`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`, or `log` (default). |
-| `deliver_extra` | No | Additional delivery config — keys depend on `deliver` type (e.g. `repo`, `pr_number`, `chat_id`). Values support the same `{dot.notation}` templates as `prompt`. |
-| `deliver_only` | No | If `true`, skip the agent entirely — the rendered `prompt` template becomes the literal message that gets delivered. Zero LLM cost, sub-second delivery. See [Direct Delivery Mode](#direct-delivery-mode) for use cases. Requires `deliver` to be a real target (not `log`). |
-| `cron_job` | No | Fire an existing cron job (by ID or name) on each event instead of starting a fresh webhook agent session. The rendered `prompt` becomes transient per-run context; the job's own prompt, skills, model, and delivery settings apply. Mutually exclusive with `deliver_only`. See [Event-Triggered Cron Jobs](#event-triggered-cron-jobs). |
-| `coalesce` | No | Debounce rapid distinct events on the same logical entity into one agent run. Block with a required `key` (payload field or template identifying the entity, e.g. `pull_request.number`), optional `window_seconds` (quiet window, default 30) and `max_wait_seconds` (dispatch cap, default 300). See [Event Coalescing](#event-coalescing). Mutually exclusive with `deliver_only` and `cron_job`. |
-| `mirror_to_session` | No | Default `false`. When `true`, after a successful delivery to a chat platform the delivered message is also written into that chat's session transcript (as a labelled user turn, the same way continuable cron briefs are), so when you reply in that chat the agent knows what it just sent you. See [Replying to a delivery](#replying-to-a-delivery). |
+| Property            | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `events`            | No       | List of event types to accept (e.g. `["pull_request"]`). If empty, all events are accepted. Event type is read from `X-GitHub-Event`, `X-GitLab-Event`, or `event_type` in the payload.                                                                                                                                                                                                                                                                           |
+| `secret`            | **Yes**  | HMAC secret for signature validation. Falls back to the global `secret` if not set on the route. Set to `"INSECURE_NO_AUTH"` for testing only (skips validation).                                                                                                                                                                                                                                                                                                 |
+| `profile`           | No       | Profile authorized to execute this route when `gateway.multiplex_profiles` is enabled. Omit it for a default-profile-only route; set a profile name (for example `coder`) to bind the route and its secret to `/p/coder/webhooks/<route>`. Dynamic subscriptions set it with `minerva webhook subscribe <name> --route-profile coder`.                                                                                                                            |
+| `prompt`            | No       | Template string with dot-notation payload access (e.g. `{pull_request.title}`). If omitted, the full JSON payload is dumped into the prompt. Payload fields are untrusted — see [Authenticated does not mean trusted](#authenticated-does-not-mean-trusted).                                                                                                                                                                                                      |
+| `filters`           | No       | Declarative payload filters evaluated after auth/body/event filtering and before agent or direct delivery work. Non-matches return `{"status":"ignored","reason":"filter"}` with HTTP 200.                                                                                                                                                                                                                                                                        |
+| `script`            | No       | Filter/transform script under `~/.minerva/scripts/`. The webhook payload is passed as JSON on stdin. JSON object stdout replaces the payload before templating; text stdout is exposed as `script_output`; empty stdout, `[SILENT]`, or a nonzero exit code ignores the webhook.                                                                                                                                                                                   |
+| `skills`            | No       | List of skill names to load for the agent run.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `toolsets`          | No       | List of toolset keys (e.g. `["terminal", "file", "web"]`) that **replaces** the platform-level webhook toolset for runs triggered by this route only. Manual config edit only — not settable via `minerva webhook subscribe`, so agent-created subscriptions cannot self-grant elevated tools. Names are validated the same way as `platform_toolsets` entries (unknown or platform-restricted names are dropped). See [Per-route toolsets](#per-route-toolsets). |
+| `deliver`           | No       | Where to send the response: `github_comment`, `telegram`, `discord`, `slack`, `signal`, `sms`, `whatsapp`, `matrix`, `mattermost`, `homeassistant`, `email`, `dingtalk`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`, or `log` (default).                                                                                                                                                                                                                 |
+| `deliver_extra`     | No       | Additional delivery config — keys depend on `deliver` type (e.g. `repo`, `pr_number`, `chat_id`). Values support the same `{dot.notation}` templates as `prompt`.                                                                                                                                                                                                                                                                                                 |
+| `deliver_only`      | No       | If `true`, skip the agent entirely — the rendered `prompt` template becomes the literal message that gets delivered. Zero LLM cost, sub-second delivery. See [Direct Delivery Mode](#direct-delivery-mode) for use cases. Requires `deliver` to be a real target (not `log`).                                                                                                                                                                                     |
+| `cron_job`          | No       | Fire an existing cron job (by ID or name) on each event instead of starting a fresh webhook agent session. The rendered `prompt` becomes transient per-run context; the job's own prompt, skills, model, and delivery settings apply. Mutually exclusive with `deliver_only`. See [Event-Triggered Cron Jobs](#event-triggered-cron-jobs).                                                                                                                        |
+| `coalesce`          | No       | Debounce rapid distinct events on the same logical entity into one agent run. Block with a required `key` (payload field or template identifying the entity, e.g. `pull_request.number`), optional `window_seconds` (quiet window, default 30) and `max_wait_seconds` (dispatch cap, default 300). See [Event Coalescing](#event-coalescing). Mutually exclusive with `deliver_only` and `cron_job`.                                                              |
+| `mirror_to_session` | No       | Default `false`. When `true`, after a successful delivery to a chat platform the delivered message is also written into that chat's session transcript (as a labelled user turn, the same way continuable cron briefs are), so when you reply in that chat the agent knows what it just sent you. See [Replying to a delivery](#replying-to-a-delivery).                                                                                                          |
 
 ### Full example
 
@@ -101,11 +101,11 @@ platforms:
     enabled: true
     extra:
       port: 8644
-      secret: "global-fallback-secret"
+      secret: 'global-fallback-secret'
       routes:
         github-pr:
-          events: ["pull_request"]
-          secret: "github-webhook-secret"
+          events: ['pull_request']
+          secret: 'github-webhook-secret'
           prompt: |
             Review this pull request:
             Repository: {repository.full_name}
@@ -114,19 +114,19 @@ platforms:
             URL: {pull_request.html_url}
             Diff URL: {pull_request.diff_url}
             Action: {action}
-          skills: ["github-code-review"]
-          deliver: "github_comment"
+          skills: ['github-code-review']
+          deliver: 'github_comment'
           deliver_extra:
-            repo: "{repository.full_name}"
-            pr_number: "{number}"
+            repo: '{repository.full_name}'
+            pr_number: '{number}'
         deploy-notify:
-          events: ["push"]
-          secret: "deploy-secret"
-          prompt: "New push to {repository.full_name} branch {ref}: {head_commit.message}"
+          events: ['push']
+          secret: 'deploy-secret'
+          prompt: 'New push to {repository.full_name} branch {ref}: {head_commit.message}'
           filters:
-            - field: "ref"
-              equals: "refs/heads/main"
-          deliver: "telegram"
+            - field: 'ref'
+              equals: 'refs/heads/main'
+          deliver: 'telegram'
 ```
 
 ### Payload Filters
@@ -139,17 +139,17 @@ platforms:
     extra:
       routes:
         todoist:
-          events: ["item:updated"]
-          secret: "todoist-secret"
+          events: ['item:updated']
+          secret: 'todoist-secret'
           filters:
-            - field: "payload.labels"
-              contains: "hermes"
+            - field: 'payload.labels'
+              contains: 'minerva'
             - any:
-                - field: "payload.priority"
+                - field: 'payload.priority'
                   equals: 4
-                - field: "payload.project_id"
-                  in_file: "~/.hermes/data/todoist/watchlist.json"
-          prompt: "Todoist task changed: {payload.content}"
+                - field: 'payload.project_id'
+                  in_file: '~/.minerva/data/todoist/watchlist.json'
+          prompt: 'Todoist task changed: {payload.content}'
 ```
 
 Supported operators:
@@ -177,17 +177,17 @@ platforms:
     extra:
       routes:
         github-pr:
-          events: ["pull_request"]
-          secret: "github-webhook-secret"
+          events: ['pull_request']
+          secret: 'github-webhook-secret'
           coalesce:
-            key: "{repository.full_name}#{pull_request.number}"
-            window_seconds: 30      # quiet window (default 30)
-            max_wait_seconds: 300   # dispatch cap (default 300)
-          prompt: "Review PR #{pull_request.number}: {pull_request.title}"
-          deliver: "github_comment"
+            key: '{repository.full_name}#{pull_request.number}'
+            window_seconds: 30 # quiet window (default 30)
+            max_wait_seconds: 300 # dispatch cap (default 300)
+          prompt: 'Review PR #{pull_request.number}: {pull_request.title}'
+          deliver: 'github_comment'
           deliver_extra:
-            repo: "{repository.full_name}"
-            pr_number: "{pull_request.number}"
+            repo: '{repository.full_name}'
+            pr_number: '{pull_request.number}'
 ```
 
 How it works:
@@ -203,18 +203,18 @@ How it works:
 
 ### Script Filters and Transforms
 
-Use `script` when declarative filters are not enough. Scripts must live under `~/.hermes/scripts/` for the active profile; relative paths resolve there, and path traversal outside that directory is blocked. `.sh` and `.bash` scripts run with bash, and all other extensions run with the current Python interpreter.
+Use `script` when declarative filters are not enough. Scripts must live under `~/.minerva/scripts/` for the active profile; relative paths resolve there, and path traversal outside that directory is blocked. `.sh` and `.bash` scripts run with bash, and all other extensions run with the current Python interpreter.
 
 The route payload is sent to stdin as JSON:
 
 ```python
-# ~/.hermes/scripts/todoist-hermes-label.py
+# ~/.minerva/scripts/todoist-hermes-label.py
 import json
 import sys
 
 payload = json.load(sys.stdin)
 labels = payload.get("payload", {}).get("labels", [])
-if "hermes" not in labels:
+if "minerva" not in labels:
     print("[SILENT]")
     raise SystemExit(0)
 
@@ -241,7 +241,7 @@ Prompts use dot-notation to access nested fields in the webhook payload:
 You can mix `{__raw__}` with regular template variables:
 
 ```yaml
-prompt: "PR #{pull_request.number} by {pull_request.user.login}: {__raw__}"
+prompt: 'PR #{pull_request.number} by {pull_request.user.login}: {__raw__}'
 ```
 
 If no `prompt` template is configured for a route, the entire payload is dumped as indented JSON (truncated at 4000 characters).
@@ -256,12 +256,12 @@ When delivering webhook responses to Telegram, you can target a specific forum t
 webhooks:
   routes:
     alerts:
-      events: ["alert"]
-      prompt: "Alert: {__raw__}"
-      deliver: "telegram"
+      events: ['alert']
+      prompt: 'Alert: {__raw__}'
+      deliver: 'telegram'
       deliver_extra:
-        chat_id: "-1001234567890"
-        message_thread_id: "42"
+        chat_id: '-1001234567890'
+        message_thread_id: '42'
 ```
 
 If `chat_id` is not provided in `deliver_extra`, the delivery falls back to the home channel configured for the target platform.
@@ -283,7 +283,7 @@ This walkthrough sets up automatic code review on every pull request.
 
 ### 2. Add the route config
 
-Add the `github-pr` route to your `~/.hermes/config.yaml` as shown in the example above.
+Add the `github-pr` route to your `~/.minerva/config.yaml` as shown in the example above.
 
 ### 3. Ensure `gh` CLI is authenticated
 
@@ -320,8 +320,8 @@ platforms:
     extra:
       routes:
         gitlab-mr:
-          events: ["merge_request"]
-          secret: "your-gitlab-secret-token"
+          events: ['merge_request']
+          secret: 'your-gitlab-secret-token'
           prompt: |
             Review this merge request:
             Project: {project.path_with_namespace}
@@ -329,7 +329,7 @@ platforms:
             Author: {object_attributes.last_commit.author.name}
             URL: {object_attributes.url}
             Action: {object_attributes.action}
-          deliver: "log"
+          deliver: 'log'
 ```
 
 ---
@@ -338,25 +338,25 @@ platforms:
 
 The `deliver` field controls where the agent's response goes after processing the webhook event.
 
-| Deliver Type | Description |
-|-------------|-------------|
-| `log` | Logs the response to the gateway log output. This is the default and is useful for testing. |
+| Deliver Type     | Description                                                                                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `log`            | Logs the response to the gateway log output. This is the default and is useful for testing.                                                                                                                     |
 | `github_comment` | Posts the response as a PR/issue comment via the `gh` CLI. Requires `deliver_extra.repo` and `deliver_extra.pr_number`. The `gh` CLI must be installed and authenticated on the gateway host (`gh auth login`). |
-| `telegram` | Routes the response to Telegram. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `discord` | Routes the response to Discord. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `slack` | Routes the response to Slack. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `signal` | Routes the response to Signal. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `sms` | Routes the response to SMS via Twilio. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `whatsapp` | Routes the response to WhatsApp. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `matrix` | Routes the response to Matrix. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `mattermost` | Routes the response to Mattermost. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `homeassistant` | Routes the response to Home Assistant. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `email` | Routes the response to Email. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `dingtalk` | Routes the response to DingTalk. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `feishu` | Routes the response to Feishu/Lark. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `wecom` | Routes the response to WeCom. Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `weixin` | Routes the response to Weixin (WeChat). Uses the home channel, or specify `chat_id` in `deliver_extra`. |
-| `bluebubbles` | Routes the response to BlueBubbles (iMessage). Uses the home channel, or specify `chat_id` in `deliver_extra`. |
+| `telegram`       | Routes the response to Telegram. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                |
+| `discord`        | Routes the response to Discord. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                 |
+| `slack`          | Routes the response to Slack. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                   |
+| `signal`         | Routes the response to Signal. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                  |
+| `sms`            | Routes the response to SMS via Twilio. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                          |
+| `whatsapp`       | Routes the response to WhatsApp. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                |
+| `matrix`         | Routes the response to Matrix. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                  |
+| `mattermost`     | Routes the response to Mattermost. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                              |
+| `homeassistant`  | Routes the response to Home Assistant. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                          |
+| `email`          | Routes the response to Email. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                   |
+| `dingtalk`       | Routes the response to DingTalk. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                |
+| `feishu`         | Routes the response to Feishu/Lark. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                             |
+| `wecom`          | Routes the response to WeCom. Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                                   |
+| `weixin`         | Routes the response to Weixin (WeChat). Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                         |
+| `bluebubbles`    | Routes the response to BlueBubbles (iMessage). Uses the home channel, or specify `chat_id` in `deliver_extra`.                                                                                                  |
 
 For cross-platform delivery, the target platform must also be enabled and connected in the gateway. If no `chat_id` is provided in `deliver_extra`, the response is sent to that platform's configured home channel.
 
@@ -398,15 +398,15 @@ platforms:
     enabled: true
     extra:
       port: 8644
-      secret: "global-secret"
+      secret: 'global-secret'
       routes:
         antenna-matches:
-          secret: "antenna-webhook-secret"
-          deliver: "telegram"
+          secret: 'antenna-webhook-secret'
+          deliver: 'telegram'
           deliver_only: true
-          prompt: "🎉 New match: {match.user_name} matched with you!"
+          prompt: '🎉 New match: {match.user_name} matched with you!'
           deliver_extra:
-            chat_id: "{match.telegram_chat_id}"
+            chat_id: '{match.telegram_chat_id}'
 ```
 
 Your Supabase edge function signs the payload with HMAC-SHA256 and POSTs to `https://your-server:8644/webhooks/antenna-matches`. The webhook adapter validates the signature, renders the template from the payload, delivers to Telegram, and returns `200 OK`.
@@ -424,16 +424,16 @@ hermes webhook subscribe antenna-matches \
 
 ### Response codes
 
-| Status | Meaning |
-|--------|---------|
-| `200 OK` | Delivered successfully. Body: `{"status": "delivered", "route": "...", "target": "...", "delivery_id": "..."}` |
-| `200 OK` (status=duplicate) | Duplicate `X-GitHub-Delivery` ID within the idempotency TTL (1 hour). Not re-delivered. |
-| `401 Unauthorized` | HMAC signature invalid or missing. |
-| `400 Bad Request` | Malformed JSON body. |
-| `404 Not Found` | Unknown route name. |
-| `413 Payload Too Large` | Body exceeded `max_body_bytes`. |
-| `429 Too Many Requests` | Route rate limit exceeded. |
-| `502 Bad Gateway` | Target adapter rejected the message or raised. The error is logged server-side; the response body is a generic `Delivery failed` to avoid leaking adapter internals. |
+| Status                      | Meaning                                                                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `200 OK`                    | Delivered successfully. Body: `{"status": "delivered", "route": "...", "target": "...", "delivery_id": "..."}`                                                       |
+| `200 OK` (status=duplicate) | Duplicate `X-GitHub-Delivery` ID within the idempotency TTL (1 hour). Not re-delivered.                                                                              |
+| `401 Unauthorized`          | HMAC signature invalid or missing.                                                                                                                                   |
+| `400 Bad Request`           | Malformed JSON body.                                                                                                                                                 |
+| `404 Not Found`             | Unknown route name.                                                                                                                                                  |
+| `413 Payload Too Large`     | Body exceeded `max_body_bytes`.                                                                                                                                      |
+| `429 Too Many Requests`     | Route rate limit exceeded.                                                                                                                                           |
+| `502 Bad Gateway`           | Target adapter rejected the message or raised. The error is logged server-side; the response body is a generic `Delivery failed` to avoid leaking adapter internals. |
 
 ### Configuration gotchas
 
@@ -463,9 +463,9 @@ platforms:
     extra:
       routes:
         pr-feedback:
-          events: ["pull_request_review"]
-          secret: "github-webhook-secret"
-          cron_job: "pr-review-sweeper"        # existing job ID or name
+          events: ['pull_request_review']
+          secret: 'github-webhook-secret'
+          cron_job: 'pr-review-sweeper' # existing job ID or name
           prompt: |
             PR #{number} in {repository.full_name} received new review feedback
             from {review.user.login}: {review.body}
@@ -529,7 +529,7 @@ hermes webhook test github-issues --payload '{"issue": {"number": 42, "title": "
 
 ### How dynamic subscriptions work
 
-- Subscriptions are stored in `~/.hermes/webhook_subscriptions.json`
+- Subscriptions are stored in `~/.minerva/webhook_subscriptions.json`
 - The webhook adapter hot-reloads a coherent snapshot of this file on each incoming request (stat-gated (mtime/size/inode), lock-free)
 - Static routes from `config.yaml` always take precedence over dynamic ones with the same name
 - Dynamic subscriptions use the same route format and capabilities as static routes (events, prompt templates, skills, delivery)
@@ -556,13 +556,13 @@ platforms:
     extra:
       routes:
         oom-emergency:
-          secret: "monitor-secret"
-          prompt: "Memory emergency: {detail}. Diagnose with ps/free/py-spy and report."
-          toolsets: ["terminal", "file", "code_execution", "web"]
-          deliver: "telegram"
+          secret: 'monitor-secret'
+          prompt: 'Memory emergency: {detail}. Diagnose with ps/free/py-spy and report.'
+          toolsets: ['terminal', 'file', 'code_execution', 'web']
+          deliver: 'telegram'
 ```
 
-For dynamic subscriptions, add the `toolsets` key by editing `~/.hermes/webhook_subscriptions.json` directly:
+For dynamic subscriptions, add the `toolsets` key by editing `~/.minerva/webhook_subscriptions.json` directly:
 
 ```json
 {
@@ -619,7 +619,7 @@ Each route is rate-limited to **30 requests per minute** by default (fixed-windo
 platforms:
   webhook:
     extra:
-      rate_limit: 60  # requests per minute
+      rate_limit: 60 # requests per minute
 ```
 
 Requests exceeding the limit receive a `429 Too Many Requests` response.
@@ -636,7 +636,7 @@ Payloads exceeding **1 MB** are rejected before the body is read. Configure this
 platforms:
   webhook:
     extra:
-      max_body_bytes: 2097152  # 2 MB
+      max_body_bytes: 2097152 # 2 MB
 ```
 
 ### Authenticated does not mean trusted
@@ -650,7 +650,7 @@ This is the same trust model that applies to everything the agent reads: web pag
 - **Scope the toolset.** Disable `terminal`, `file`, and outbound-action tools on webhook-triggered sessions if the route only needs to read and summarize. Fewer capabilities means a smaller blast radius if a payload field carries injected instructions.
 - **Keep approvals on** for any destructive or outbound operation, so an injected instruction cannot act unattended.
 - **Template narrowly.** Prefer a specific `prompt` with named fields (`{pull_request.title}`) over `{__raw__}` or an empty template that dumps the whole payload, so only the fields you intend reach the prompt.
-:::
+  :::
 
 ---
 
@@ -698,8 +698,8 @@ This is the same trust model that applies to everything the agent reads: web pag
 
 ## Environment Variables {#environment-variables}
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `WEBHOOK_ENABLED` | Enable the webhook platform adapter | `false` |
-| `WEBHOOK_PORT` | HTTP server port for receiving webhooks | `8644` |
-| `WEBHOOK_SECRET` | Global HMAC secret (used as fallback when routes don't specify their own) | _(none)_ |
+| Variable          | Description                                                               | Default  |
+| ----------------- | ------------------------------------------------------------------------- | -------- |
+| `WEBHOOK_ENABLED` | Enable the webhook platform adapter                                       | `false`  |
+| `WEBHOOK_PORT`    | HTTP server port for receiving webhooks                                   | `8644`   |
+| `WEBHOOK_SECRET`  | Global HMAC secret (used as fallback when routes don't specify their own) | _(none)_ |

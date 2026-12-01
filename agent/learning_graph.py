@@ -37,13 +37,13 @@ class SkillNode:
 
 
 def _fm_field(fm: dict[str, Any], key: str) -> Any:
-    """Top-level ``key`` or ``metadata.hermes.<key>``; tolerant of the string-valued
+    """Top-level ``key`` or ``metadata.minerva.<key>``; tolerant of the string-valued
     frontmatter that ``parse_frontmatter``'s malformed-YAML fallback produces."""
     if fm.get(key):
         return fm[key]
     meta = fm.get("metadata")
-    minerva = meta.get("hermes") if isinstance(meta, dict) else None
-    return hermes.get(key) if isinstance (minerva, dict) else None
+    minerva = meta.get("minerva") if isinstance(meta, dict) else None
+    return minerva.get(key) if isinstance(minerva, dict) else None
 
 
 def _related(fm: dict[str, Any]) -> list[str]:

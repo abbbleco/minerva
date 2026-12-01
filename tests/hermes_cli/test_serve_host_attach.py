@@ -27,7 +27,7 @@ def _args(**over):
 def host_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.delenv("HERMES_DESKTOP", raising=False)
-    monkeypatch.setattr("sys.argv", ["hermes", "serve"])
+    monkeypatch.setattr("sys.argv", ["minerva", "serve"])
     return tmp_path
 
 
@@ -151,8 +151,8 @@ def test_unprovable_liveness_still_has_to_answer(host_dir, monkeypatch):
 
 @pytest.mark.parametrize(
     "argv,over",
-    [(["hermes", "serve", "--port", "8899"], {"port": 8899}),
-     (["hermes", "serve", "--host", "0.0.0.0"], {"host": "0.0.0.0"})],
+    [(["minerva", "serve", "--port", "8899"], {"port": 8899}),
+     (["minerva", "serve", "--host", "0.0.0.0"], {"host": "0.0.0.0"})],
     ids=["explicit-port", "explicit-host"],
 )
 def test_an_explicit_endpoint_the_owner_cannot_serve_is_refused(host_dir, owner, monkeypatch,

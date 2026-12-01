@@ -86,7 +86,7 @@ def test_top_level_in_value_not_mistaken_for_subcommand(monkeypatch):
 
     import hermes_cli.main as mod
 
-    monkeypatch.setattr(sys, "argv", ["hermes", "--in", "chat", "--resume", "latest"])
+    monkeypatch.setattr(sys, "argv", ["minerva", "--in", "chat", "--resume", "latest"])
     assert mod._first_positional_argv() is None
 
 

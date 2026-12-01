@@ -53,11 +53,11 @@ Dashboard 终端使用 `pywinpty`/ConPTY，不再是尚未实现的 POSIX-only �
 
 | 安装方式 | 代码 | 命令入口 | 默认数据目录 |
 |---|---|---|---|
-| POSIX 源码脚本 | `~/.hermes/hermes-agent/` | `~/.local/bin/hermes` 包装器 | `~/.hermes/` |
-| Windows 源码脚本 | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
+| POSIX 源码脚本 | `~/.minerva/hermes-agent/` | `~/.local/bin/hermes` 包装器 | `~/.minerva/` |
+| Windows 源码脚本 | `%LOCALAPPDATA%\minerva\hermes-agent\` | `%LOCALAPPDATA%\minerva\bin\` | `%LOCALAPPDATA%\minerva\` |
 | 桌面软件包 | 应用包内部 | 包内启动器；Windows 执行别名 | 平台默认数据目录 |
-| Docker | `/opt/hermes/` | 镜像入口和 `hermes` | 挂载的 `/opt/data/` |
-| Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 符号链接 | `~/.hermes/` |
+| Docker | `/opt/minerva/` | 镜像入口和 `hermes` | 挂载的 `/opt/data/` |
+| Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 符号链接 | `~/.minerva/` |
 
 `HERMES_HOME` 选择数据目录。POSIX 的 `--dir` 单独选择源码目录。
 以 root 身份运行不再自动选择 `/usr/local/lib` 的 FHS 布局。
@@ -137,4 +137,4 @@ Linux 用户服务需要在注销后继续运行时，由管理员为该用户�
 
 ## 安装方式自动检测
 
-Minerva 会自动检测安装方式（git 安装程序、Docker 或 NixOS），`minerva update` 会打印对应路径的更新命令。无需设置任何环境变量——检测基于安装目录结构（`~/.hermes/hermes-agent/` 检出、Docker 镜像标记或 Nix store 路径）。`minerva doctor` 也会在其环境摘要中显示检测到的安装方式。
+Minerva 会自动检测安装方式（git 安装程序、Docker 或 NixOS），`minerva update` 会打印对应路径的更新命令。无需设置任何环境变量——检测基于安装目录结构（`~/.minerva/hermes-agent/` 检出、Docker 镜像标记或 Nix store 路径）。`minerva doctor` 也会在其环境摘要中显示检测到的安装方式。

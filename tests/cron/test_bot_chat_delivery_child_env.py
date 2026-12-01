@@ -30,7 +30,7 @@ LAUNCH_ENV = {
 @pytest.fixture
 def fleet(tmp_path, monkeypatch):
     """A root-profile gateway (``minerva gateway run``) and a second profile to deliver into."""
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     beta = root / "profiles" / "beta"
     beta.mkdir(parents=True)
     (root / ".env").write_text(

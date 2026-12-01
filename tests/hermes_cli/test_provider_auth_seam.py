@@ -72,7 +72,7 @@ def install_provider(tmp_path, monkeypatch):
 
     def _install(name: str = "fake-auth", *, with_handler: bool = True) -> Path:
         """Write (or rewrite) the fixture plugin and re-run discovery."""
-        plugin_dir = tmp_path / "hermes" / "plugins" / "model-providers" / name
+        plugin_dir = tmp_path / "minerva" / "plugins" / "model-providers" / name
         plugin_dir.mkdir(parents=True, exist_ok=True)
         (plugin_dir / "plugin.yaml").write_text(
             f"name: {name}\nkind: model-provider\nversion: 0.0.1\n"
@@ -82,7 +82,7 @@ def install_provider(tmp_path, monkeypatch):
             source = source.replace(", auth_handler=handler", "")
         (plugin_dir / "__init__.py").write_text(source, encoding="utf-8")
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
         monkeypatch.setenv("FAKE_AUTH_LOG", str(tmp_path / "auth-log.jsonl"))
         _rediscover()
         installed.append(name)
@@ -146,7 +146,7 @@ def test_oauth_plugin_owns_every_auth_action(tmp_path, install_provider, capsys,
 
     assert _log(tmp_path) == [expected]
     assert capsys.readouterr().out == ""
-    assert not (tmp_path / "hermes" / "auth.json").exists()
+    assert not (tmp_path / "minerva" / "auth.json").exists()
 
 
 def test_oauth_plugin_without_handler_fails_loud_and_builtins_are_untouched(tmp_path, install_provider):
@@ -162,5 +162,5 @@ def test_oauth_plugin_without_handler_fails_loud_and_builtins_are_untouched(tmp_
 
     auth_command(_parse_auth_args(["add", "openrouter", "--api-key", "sk-or-fixture", "--label", "personal"]))
     assert _log(tmp_path) == []
-    pool = json.loads((tmp_path / "hermes" / "auth.json").read_text(encoding="utf-8"))["credential_pool"]
+    pool = json.loads((tmp_path / "minerva" / "auth.json").read_text(encoding="utf-8"))["credential_pool"]
     assert next(e for e in pool["openrouter"] if e["access_token"] == "sk-or-fixture")["label"] == "personal"

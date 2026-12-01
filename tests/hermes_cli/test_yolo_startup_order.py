@@ -46,7 +46,7 @@ def test_top_level_yolo_flag_sets_env_before_startup(monkeypatch):
     """minerva --yolo must set HERMES_YOLO_MODE before
     _prepare_agent_startup imports tools.approval."""
     result = _run_main_and_capture_yolo_at_startup(
-        monkeypatch, ["hermes", "--yolo"]
+        monkeypatch, ["minerva", "--yolo"]
     )
     assert result == "1", (
         "HERMES_YOLO_MODE was not '1' when _prepare_agent_startup was "

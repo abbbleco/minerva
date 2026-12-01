@@ -38,7 +38,7 @@ def _setup(monkeypatch, tmp_path, active_home: Path, *, default_home: Path | Non
 
     monkeypatch.setattr(profiles_mod, "_get_profiles_root", lambda: tmp_path / "profiles")
     # Default lives at the install root, not under profiles/; absent unless a test passes it,
-    # so no test can reach the real ~/.hermes.
+    # so no test can reach the real ~/.minerva.
     missing = tmp_path / "no-such-default-home"
     monkeypatch.setattr(
         profiles_mod,

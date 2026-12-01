@@ -63,8 +63,8 @@ def static_verdicts(entries: list[Entry], python_version: str) -> tuple[dict[Pat
             continue
         # Mirrors enabled_member_dirs, so the recorded stamp is the one boot expects.
         minerva = requires_hermes_error(declaration.manifest)
-        if hermes:
-            waiting[key] = hermes
+        if minerva:
+            waiting[key] = minerva
             continue
         manifest = manifest_version_error(declaration.manifest, plugin_dir.name)
         reason = (manifest.removeprefix(f"Plugin '{plugin_dir.name}' ") if manifest

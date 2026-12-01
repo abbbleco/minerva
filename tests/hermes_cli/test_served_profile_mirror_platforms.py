@@ -16,7 +16,7 @@ import pytest
 
 @pytest.fixture
 def served_root(tmp_path, monkeypatch):
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     (root / "profiles" / "alpha").mkdir(parents=True)
     (root / "config.yaml").write_text("gateway: {multiplex_profiles: true}\n", encoding="utf-8")
     (root / "gateway.pid").write_text(json.dumps({"pid": os.getpid(), "hermes_home": str(root)}), encoding="utf-8")
@@ -96,13 +96,13 @@ def test_default_profile_keeps_its_flat_adapters_when_rekeyed(served_root):
 
 def test_messaging_card_for_the_default_home_rekeys_by_the_profile_not_the_dirname(tmp_path, monkeypatch):
     """The multiplexer fold keys on the profile NAME; ``_platform_payloads`` used to pass
-    ``own_home.name`` — the directory basename, ``.hermes`` for the shipped default root or any
+    ``own_home.name`` — the directory basename, ``.minerva`` for the shipped default root or any
     custom ``HERMES_HOME`` name, equal to the profile id only for secondaries under
     ``profiles/<name>``. On the default home the fold came back empty and the Channels card read
     "Restart needed" forever while the multiplexer served its flat-keyed adapters (#123088)."""
     import gateway.status as status
     from hermes_cli.web_routers import messaging
-    root = tmp_path / ".hermes"  # the shipped default root's literal name — never equal to "default"
+    root = tmp_path / ".minerva"  # the shipped default root's literal name — never equal to "default"
     root.mkdir()
     (root / "config.yaml").write_text("gateway: {multiplex_profiles: true}\n", encoding="utf-8")
     record = {

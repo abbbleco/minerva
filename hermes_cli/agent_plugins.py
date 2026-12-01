@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from agent.skill_utils import yaml_load
 from hermes_platform.declaration import Declaration, parse_declaration
 
-_HERMES_EXTENSION = "com.nousresearch.hermes"
+_HERMES_EXTENSION = "com.nousresearch.minerva"
 _LIVENESS: Dict[str, dict] = {}
 
 

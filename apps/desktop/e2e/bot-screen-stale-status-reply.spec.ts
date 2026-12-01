@@ -77,7 +77,7 @@ async function seedBot(hermesHome: string, mockUrl: string, name: string): Promi
   }
 }
 
-const PROFILE_KEY = '/e2e/alpha/.hermes'
+const PROFILE_KEY = '/e2e/alpha/.minerva'
 
 function snapshot(running: boolean) {
   return {
@@ -281,7 +281,7 @@ test('pushed display.status / display.lease events keep updating the shipped lis
 
   // An event for another screen (different profile_key) is ignored by every listener.
   await pushEvent(page, 'display.lease', {
-    profile_key: '/e2e/other/.hermes',
+    profile_key: '/e2e/other/.minerva',
     lease: { holder: 'human', viewer_id: null, viewer_hash: 'someone-else', since: 2, epoch: 2, reason: '' }
   })
   await page.waitForTimeout(500)

@@ -4,7 +4,7 @@ Minerva MCP Server — expose messaging conversations as MCP tools (`minerva mcp
 A stdio MCP server letting any MCP client (Claude Code, Cursor, Codex, ...) list
 conversations, read history, send messages, poll live events, and manage approvals.
 Matches OpenClaw's 9-tool channel bridge surface plus the Minerva-specific
-channels_list. Client config: {"mcpServers": {"hermes": {"command": "hermes", "args": ["mcp", "serve"]}}}
+channels_list. Client config: {"mcpServers": {"minerva": {"command": "minerva", "args": ["mcp", "serve"]}}}
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def _hermes_home() -> Path:
         from hermes_constants import get_hermes_home
         return get_hermes_home()
     except ImportError:
-        return Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
+        return Path(os.environ.get("HERMES_HOME", Path.home() / ".minerva"))
 
 
 def _get_sessions_dir() -> Path:
@@ -693,7 +693,7 @@ def create_mcp_server(event_bridge: Optional[EventBridge] = None) -> "MCPServer"
     """Create and return the Minerva MCP server with all tools registered."""
     if not _MCP_SERVER_AVAILABLE:
         raise ImportError(f"MCP server requires the 'mcp' package. Install with: {sys.executable} -m pip install 'mcp'")
-    mcp = MCPServer("hermes", instructions=(
+    mcp = MCPServer("minerva", instructions=(
         "Minerva Agent messaging bridge. Use these tools to interact with "
         "conversations across Telegram, Discord, Slack, WhatsApp, Signal, "
         "Matrix, and other connected platforms."

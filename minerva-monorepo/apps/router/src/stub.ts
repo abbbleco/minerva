@@ -16,7 +16,9 @@ export type StubScenario =
   | 'billing_required'
   | 'upgrade_required'
   | 'credits_exhausted'
+  | 'credits_unavailable'
   | 'quota_exceeded'
+  | 'quota_unavailable'
   | 'unknown_model';
 
 export const STUB_SCENARIOS: readonly StubScenario[] = [
@@ -24,7 +26,9 @@ export const STUB_SCENARIOS: readonly StubScenario[] = [
   'billing_required',
   'upgrade_required',
   'credits_exhausted',
+  'credits_unavailable',
   'quota_exceeded',
+  'quota_unavailable',
   'unknown_model',
 ];
 
@@ -133,8 +137,18 @@ export function stubDenial(scenario: Exclude<StubScenario, 'ok'>): { status: num
       };
     case 'credits_exhausted':
       return { status: 402, body: { error: { code: 'credits_exhausted', message: 'Inference credits exhausted.' } } };
+    case 'credits_unavailable':
+      return {
+        status: 402,
+        body: { error: { code: 'credits_unavailable', message: 'Unable to verify inference credits.' } },
+      };
     case 'quota_exceeded':
       return { status: 402, body: { error: { code: 'quota_exceeded', message: 'Monthly quota reached.' } } };
+    case 'quota_unavailable':
+      return {
+        status: 402,
+        body: { error: { code: 'quota_unavailable', message: 'Unable to verify your spend allowance.' } },
+      };
     case 'unknown_model':
       return { status: 400, body: { error: { code: 'unknown_model', message: 'Model is not in the Minerva catalog.' } } };
   }

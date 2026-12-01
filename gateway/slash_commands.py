@@ -129,7 +129,7 @@ def _spawn_detached_update(hermes_cmd, output_path, exit_code_path) -> None:
     setsid is portable (works where ``systemd-run --user`` lacks a D-Bus session); ``--gateway``
     enables file-based IPC so interactive prompts are forwarded; PYTHONUNBUFFERED lets the gateway
     stream output live.  Windows has no setsid: an inline helper runs the updater as a module under
-    this interpreter (not venv\\Scripts\\hermes.exe — that shim holds its own file open, and the
+    this interpreter (not venv\\Scripts\\minerva.exe — that shim holds its own file open, and the
     update must replace it), redirects both outputs to one file and writes the exit code."""
     import shutil
     import subprocess

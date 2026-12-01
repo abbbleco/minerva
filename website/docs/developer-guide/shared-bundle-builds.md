@@ -237,7 +237,7 @@ admission, generation selection, and transaction state. Both paths use
 |---|---|---|
 | Desktop bundled/Store | Icons, TUI, web, agent, desktop UI | Products: `apps/desktop/build/products/`. Agent: `apps/desktop/build/agent-payload/`. UI: `apps/desktop/dist/`. Packages: `apps/desktop/release/` |
 | Desktop light | Icons and desktop UI | `apps/desktop/dist/` and `apps/desktop/release/`, without an agent payload |
-| Docker | Icons, TUI, web, agent | Agent at `/opt/hermes`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
+| Docker | Icons, TUI, web, agent | Agent at `/opt/minerva`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
 | Nix TUI | TUI | `$out/lib/hermes-tui/{dist/entry.js,package.json}` |
 | Nix web | Web | `$out/index.html` and assets |
 | Nix agent | Agent with TUI/web references | `$out/bin`, `$out/share/hermes-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json` |
@@ -249,8 +249,8 @@ Native payloads contain `hermes-agent`, `tools`, `venv`, `pm-runtime`, `bin`,
 `hermes-agent/hermes_cli/tui_dist/` and `hermes-agent/hermes_cli/web_dist/`.
 The TUI asset directory contains `entry.js` and module-mode package metadata.
 
-Docker keeps its existing TUI product at `/opt/hermes/ui-tui` and web output
-at `/opt/hermes/hermes_cli/web_dist`. The assembler also plants its shared TUI
+Docker keeps its existing TUI product at `/opt/minerva/ui-tui` and web output
+at `/opt/minerva/hermes_cli/web_dist`. The assembler also plants its shared TUI
 asset layout beneath `hermes_cli/tui_dist`. Venv command symlinks preserve the
 paths used by s6 and the privilege-drop shim.
 

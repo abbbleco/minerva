@@ -18,7 +18,7 @@ from hermes_cli.prd_store import PrdStore
 
 
 def _store(tmp_path):
-    return PrdStore(tmp_path / "hermes")
+    return PrdStore(tmp_path / "minerva")
 
 
 def _patch_config(monkeypatch, cfg):
@@ -351,7 +351,7 @@ def test_ingest_processes_text_attachments(tmp_path):
 
 def test_observe_gateway_turn_premium_gated_and_triages(tmp_path, monkeypatch):
     import hermes_cli.nous_billing as billing
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
     monkeypatch.setattr(billing, "get_subscription_state", lambda: {"tier": "test"})
     monkeypatch.setattr(billing, "require_premium_tier", lambda state: "test")
     calls = []
@@ -369,7 +369,7 @@ def test_observe_gateway_turn_premium_gated_and_triages(tmp_path, monkeypatch):
 # ── /prd command ──
 
 def _seed_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
     store = _store(tmp_path)
     _event(store)
     case = prd_triage.triage_conversation(store, "conv-1", judge_fn=_judge(0.95),

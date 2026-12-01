@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def _isolate(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -72,7 +72,7 @@ def _seed_draft(tmp_path):
                                 "requirements": [first], "acceptance_criteria": [first],
                                 "open_questions": []}})
 
-    store = PrdStore(tmp_path / ".hermes")
+    store = PrdStore(tmp_path / ".minerva")
     event, case = prd_pipeline.ingest_intake(store, source="telegram", text="Build export",
                                              judge_fn=_judge_ok, writer_fn=writer)
     assert case["status"] == "drafted"

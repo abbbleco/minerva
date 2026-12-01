@@ -135,7 +135,7 @@ authentication; manage sign-in from the registered connection controls.
        process group, so a hung probe's grandchildren may linger on the remote
        (bash/sh remotes reap them).
      - **Minerva path (optional)** — full path to the `hermes` executable on
-       the remote (for example `/opt/hermes/bin/hermes`). Leave blank to
+       the remote (for example `/opt/minerva/bin/hermes`). Leave blank to
        auto-detect. Set it when the remote's non-interactive shell does not
        have `hermes` on its `PATH` and **Test** reports *"Minerva is not
        installed on the remote host"*; clearing the field restores

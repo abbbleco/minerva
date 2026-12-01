@@ -2,8 +2,8 @@
 
 Field-verified 2026-09-07 on a production host running TWO independent
 Minerva instances: a main gateway (user ``ubuntu``,
-HERMES_HOME=/home/ubuntu/.hermes) and a demo gateway (user ``demo``,
-HERMES_HOME=/home/demo/.hermes).  The demo gateway runs as another user, so
+HERMES_HOME=/home/ubuntu/.minerva) and a demo gateway (user ``demo``,
+HERMES_HOME=/home/demo/.minerva).  The demo gateway runs as another user, so
 its ``/proc/<pid>/fd`` table is unreadable from the main instance and the
 holder scan falls back to ``/proc/<pid>/cmdline`` + ``_looks_like_hermes``.
 The demo process's argv matches the Minerva patterns exactly, so the fallback
@@ -38,24 +38,24 @@ _REAL_READLINK = os.readlink
 
 
 # Representative demo-gateway argv on the two-instance host: every absolute
-# token lives under /home/demo/.hermes, the binary name matches the Minerva
+# token lives under /home/demo/.minerva, the binary name matches the Minerva
 # patterns, and nothing references the main instance's home or state.db.
 DEMO_HOME_ARGV = [
-    "/home/demo/.hermes/hermes-agent/hermes",
+    "/home/demo/.minerva/hermes-agent/hermes",
     "gateway",
     "run",
 ]
 
 # Same, spelled through the venv interpreter + minerva launcher script.
 DEMO_VENV_ARGV = [
-    "/home/demo/.hermes/hermes-agent/venv/bin/python",
-    "/home/demo/.hermes/hermes-agent/hermes_cli/main.py",
+    "/home/demo/.minerva/hermes-agent/venv/bin/python",
+    "/home/demo/.minerva/hermes-agent/hermes_cli/main.py",
     "gateway",
 ]
 
 # A Minerva-shaped argv with no absolute paths: cannot disprove that this
 # process touches our state.db, so it must stay fail-closed.
-AMBIGUOUS_ARGV = ["hermes", "gateway", "run"]
+AMBIGUOUS_ARGV = ["minerva", "gateway", "run"]
 
 
 def _install_fake_proc(monkeypatch, tmp_path, unreadable_pids=(), fd_pids=()):
@@ -112,9 +112,9 @@ class TestUninspectableHolderInstanceScope:
     def test_other_instance_argv_is_not_a_holder_of_our_db(self, tmp_path, monkeypatch):
         """RED: fd dir unreadable + argv proves the process belongs to a
         DIFFERENT Minerva home → not a holder of our state.db."""
-        # A real ``.hermes`` home, as on the field host this test is drawn from: the install
+        # A real ``.minerva`` home, as on the field host this test is drawn from: the install
         # location can only identify a home that is itself part of an install layout.
-        db_path = tmp_path / ".hermes" / "state.db"
+        db_path = tmp_path / ".minerva" / "state.db"
         _install_fake_proc(monkeypatch, tmp_path, unreadable_pids=(222,))
         _install_fake_argv(monkeypatch, {222: DEMO_HOME_ARGV})
 
@@ -128,11 +128,11 @@ class TestUninspectableHolderInstanceScope:
         our_home = str(tmp_path)
 
         for argv in (
-            ["hermes", f"--db={db_path}", "gateway"],
-            ["hermes", "checkpoint", f"{db_path}-wal"],
-            ["hermes", "--home", our_home, "gateway"],
+            ["minerva", f"--db={db_path}", "gateway"],
+            ["minerva", "checkpoint", f"{db_path}-wal"],
+            ["minerva", "--home", our_home, "gateway"],
         ):
-            assert hermes_state_holders._looks_like_hermes(argv) or argv[0] == "hermes"
+            assert hermes_state_holders._looks_like_hermes(argv) or argv[0] == "minerva"
             _install_fake_proc(monkeypatch, tmp_path, unreadable_pids=(222,))
             _install_fake_argv(monkeypatch, {222: argv})
 
@@ -144,11 +144,11 @@ class TestUninspectableHolderInstanceScope:
         """One process per host serves EVERY profile, so argv naming only the install root does
         not prove the process is another instance: it holds ``<root>/profiles/<name>/state.db``
         too. A DIFFERENT install root is still proof."""
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         db_path = root / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
-        multiplexer = ["hermes", "--home", str(root), "gateway", "run"]
-        other_install = ["hermes", "--home", "/home/demo/.hermes", "gateway", "run"]
+        multiplexer = ["minerva", "--home", str(root), "gateway", "run"]
+        other_install = ["minerva", "--home", "/home/demo/.minerva", "gateway", "run"]
 
         _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
         _install_fake_argv(monkeypatch, {222: multiplexer})
@@ -166,10 +166,10 @@ class TestUninspectableHolderInstanceScope:
         state.db, deferring its FTS rebuild and auto-VACUUM for as long as the sibling lived
         (#92401, inside a single install). The process's own ``-p``/``--profile`` selection decides.
         """
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         db_path = root / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
-        shared_binary = str(root / "venv" / "bin" / "hermes")
+        shared_binary = str(root / "venv" / "bin" / "minerva")
 
         for argv, expected in (
             ([shared_binary, "-p", "other", "chat", "-q"], []),
@@ -190,14 +190,14 @@ class TestUninspectableHolderInstanceScope:
         It sits under our install root, so a blanket own-prefix test read the strongest evidence of
         a different scope as proof of ours.
         """
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         db_path = root / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
         other_store = root / "profiles" / "other" / "state.db"
 
         for argv in (
-            ["hermes", f"--db={other_store}", "sessions", "optimize"],
-            [str(root / "venv" / "bin" / "hermes"), "sessions", str(other_store)],
+            ["minerva", f"--db={other_store}", "sessions", "optimize"],
+            [str(root / "venv" / "bin" / "minerva"), "sessions", str(other_store)],
         ):
             _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
             _install_fake_argv(monkeypatch, {222: argv})
@@ -216,16 +216,16 @@ class TestUninspectableHolderInstanceScope:
         work = tmp_path / "work"
         db_path = work / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
-        unrelated_home = work / "demo" / ".hermes"
+        unrelated_home = work / "demo" / ".minerva"
         unrelated_home.mkdir(parents=True)
 
         _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
         _install_fake_argv(
-            monkeypatch, {222: ["hermes", "--hermes-home", str(unrelated_home), "gateway", "run"]})
+            monkeypatch, {222: ["minerva", "--hermes-home", str(unrelated_home), "gateway", "run"]})
         assert hermes_state_holders.foreign_state_db_holders(db_path) == []
 
     def test_custom_home_is_not_dismissed_by_the_install_location(self, tmp_path, monkeypatch):
-        """A store at a custom HERMES_HOME is SERVED BY the binary under ``~/.hermes``.
+        """A store at a custom HERMES_HOME is SERVED BY the binary under ``~/.minerva``.
 
         Dismissing on that argv[0] admitted auto-VACUUM and the FTS rebuild under the live
         multiplexer that holds the store. argv[0] locates the install, never the home.
@@ -235,6 +235,6 @@ class TestUninspectableHolderInstanceScope:
 
         _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
         _install_fake_argv(
-            monkeypatch, {222: ["/home/u/.hermes/venv/bin/hermes", "gateway", "run"]})
+            monkeypatch, {222: ["/home/u/.minerva/venv/bin/hermes", "gateway", "run"]})
         holders = hermes_state_holders.foreign_state_db_holders(db_path)
         assert [pid for pid, _ in holders] == [222]

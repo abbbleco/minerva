@@ -106,8 +106,8 @@ class PtyHermes:
                  extra_config: str = "") -> None:
         self.root = root
         self.home = root / "home"
-        self.hermes_home = self.home / ".hermes"
-        operator = (_operator_home() / ".hermes").resolve()
+        self.hermes_home = self.home / ".minerva"
+        operator = (_operator_home() / ".minerva").resolve()
         assert operator not in (self.hermes_home.resolve(), *self.hermes_home.resolve().parents), (
             f"sandbox {self.hermes_home} sits inside the operator's Minerva home")
         write_hermes_home(self.hermes_home, llm.base_url, extra_config=extra_config)

@@ -185,7 +185,7 @@ const roster: DesktopAgentRoster = {
       connectionKind: 'local',
       connectionLabel: 'This device',
       profile: 'default',
-      handle: 'hermes'
+      handle: 'minerva'
     },
     {
       connectionId: 'local',

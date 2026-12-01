@@ -18,7 +18,7 @@ try {
   renameSync(original, moved)
   relocated = true
   const manifest = JSON.parse(readFileSync(join(moved, 'manifest.json'), 'utf8'))
-  const command = manifest.runtime.commands.hermes
+  const command = manifest.runtime.commands.minerva
   if (!command) throw new Error('manifest has no minerva command')
   const executable = realpathSync(resolve(moved, command))
   const inside = relative(realpathSync(moved), executable)
@@ -27,7 +27,7 @@ try {
   }
   const home = join(scratch, 'home')
   mkdirSync(home)
-  const env = { HOME: home, USERPROFILE: home, HERMES_HOME: join(home, '.hermes'),
+  const env = { HOME: home, USERPROFILE: home, HERMES_HOME: join(home, '.minerva'),
     PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1', HERMES_DISABLE_LAZY_INSTALLS: '1',
     UV_OFFLINE: '1', npm_config_offline: 'true' }
   // Keep OS process necessities only; no checkout, Python, PM, or Node overrides.

@@ -145,8 +145,8 @@ class TestRuntimeFtsRebuild:
                 "ssh",
                 "--cmd=python -m hermes_cli.main gateway",
             ),
-            ("tmux", "new-session", "/opt/hermes-agent/.venv/bin/hermes gateway"),
-            ("python3", "/opt/hermes-agent/tools/check_state.py"),
+            ("tmux", "new-session", "/opt/minerva-agent/.venv/bin/hermes gateway"),
+            ("python3", "/opt/minerva-agent/tools/check_state.py"),
             ("hermes-monitor", "gateway"),
             ("hermesctl", "serve"),
             ("python3", "worker.py", "hermes_cli.main"),
@@ -171,12 +171,12 @@ class TestRuntimeFtsRebuild:
             ("/usr/bin/python3", "-W", "ignore", "-m", "hermes_cli.main"),
             ("/usr/bin/python3", "-Xdev", "-m", "hermes_cli.main"),
             (
-                "/opt/hermes-agent/.venv/bin/python",
-                "/opt/hermes-agent/hermes_cli/main.py",
+                "/opt/minerva-agent/.venv/bin/python",
+                "/opt/minerva-agent/hermes_cli/main.py",
                 "gateway",
             ),
             ("python.exe", "--", "hermes_cli/main.py", "gateway"),
-            ("python3", "/opt/hermes-agent/run_agent.py", "--query", "hello"),
+            ("python3", "/opt/minerva-agent/run_agent.py", "--query", "hello"),
         ),
     )
     def test_uninspectable_hermes_process_remains_a_holder(self, argv):

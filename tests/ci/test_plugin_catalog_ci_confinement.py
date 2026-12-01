@@ -89,7 +89,7 @@ def _gate(tmp_path: Path, origin: Path, entries: list[Path],
           hermes_stub: str = "#!/bin/sh\nexit 0\n") -> subprocess.CompletedProcess:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
-    stub = bin_dir / "hermes"
+    stub = bin_dir / "minerva"
     stub.write_text(hermes_stub, encoding="utf-8")
     stub.chmod(0o755)
     env = {

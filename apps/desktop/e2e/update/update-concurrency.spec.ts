@@ -80,7 +80,7 @@ test('Update now while a terminal update runs is refused, and the panel is truth
       await test.step('a terminal `minerva update` is running', async () => {
         const out = fs.openSync(cliLog, 'w')
 
-        const cli = spawn(facts.hermes, ['update', '--yes'], {
+        const cli = spawn(facts.minerva, ['update', '--yes'], {
           cwd: facts.home,
           env: { ...env, TERM: 'dumb' },
           stdio: ['ignore', out, out]

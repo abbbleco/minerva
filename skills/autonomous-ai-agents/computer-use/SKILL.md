@@ -6,7 +6,7 @@ author: Francesco Bonacci (f-trycua), Minerva Agent
 license: MIT
 platforms: [macos, windows, linux]
 metadata:
-  hermes:
+  minerva:
     tags: [computer-use, desktop, automation, gui, cross-platform]
     category: desktop
     related_skills: []
@@ -336,7 +336,7 @@ cua-driver team ships and maintains for every other agent harness.
 cua-driver skills install
 ```
 
-links the pack into `~/.hermes/skills/cua-driver` (Minerva is a detected
+links the pack into `~/.minerva/skills/cua-driver` (Minerva is a detected
 agent; `cua-driver skills status` shows the link state). You'll then have:
 
 - `SKILL.md` — the cross-platform core (snapshot invariant, no-

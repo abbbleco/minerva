@@ -6,7 +6,7 @@ author: Teknium (teknium1), Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [RSS, Atom, Feeds, Monitoring, Research, Blogs, Releases]
     related_skills: [reddit-reading, competitor-news-monitor, grounded-citations, youtube-content, blogwatcher]
 ---

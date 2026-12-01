@@ -33,7 +33,7 @@ def _pool_only_codex_home(tmp_path, monkeypatch, *, access_tokens: list):
     import hermes_cli.auth as auth
     import hermes_cli.codex_models as codex_models
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     entries = [
         {"id": f"codex-pool-entry-{i}", "label": f"device_code-{i}", "auth_type": "oauth", "source": "device_code",
@@ -136,7 +136,7 @@ def test_read_only_resolver_never_probes_or_mutates_an_exhausted_pool(tmp_path, 
 def _singleton_only_codex_home(tmp_path, monkeypatch, *, tokens: dict, codex_cli_tokens: dict):
     """HERMES_HOME whose Codex credentials are the ``providers.openai-codex`` singleton only, with a
     valid Codex CLI login sitting beside it in ``CODEX_HOME``."""
-    home, codex_home = tmp_path / "hermes", tmp_path / "codex"
+    home, codex_home = tmp_path / "minerva", tmp_path / "codex"
     home.mkdir()
     codex_home.mkdir()
     (home / "auth.json").write_text(json.dumps({

@@ -1,7 +1,7 @@
 ---
-title: "Code Wiki — Generate wiki docs + Mermaid diagrams for any codebase"
-sidebar_label: "Code Wiki"
-description: "Generate wiki docs + Mermaid diagrams for any codebase"
+title: 'Code Wiki — Generate wiki docs + Mermaid diagrams for any codebase'
+sidebar_label: 'Code Wiki'
+description: 'Generate wiki docs + Mermaid diagrams for any codebase'
 ---
 
 {/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
@@ -12,15 +12,15 @@ Generate wiki docs + Mermaid diagrams for any codebase.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `minerva skills install official/software-development/code-wiki` |
-| Path | `optional-skills/software-development/code-wiki` |
-| Version | `0.1.0` |
-| Author | Teknium (teknium1), Minerva Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Documentation`, `Mermaid`, `Architecture`, `Diagrams`, `Wiki`, `Code-Analysis` |
+|                |                                                                                                                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `minerva skills install official/software-development/code-wiki`                                                                                               |
+| Path           | `optional-skills/software-development/code-wiki`                                                                                                                                       |
+| Version        | `0.1.0`                                                                                                                                                                                |
+| Author         | Teknium (teknium1), Minerva Agent                                                                                                                                                      |
+| License        | MIT                                                                                                                                                                                    |
+| Platforms      | linux, macos, windows                                                                                                                                                                  |
+| Tags           | `Documentation`, `Mermaid`, `Architecture`, `Diagrams`, `Wiki`, `Code-Analysis`                                                                                                        |
 | Related skills | [`codebase-inspection`](../../bundled/software-development/software-development-codebase-inspection.md), [`github`](../../bundled/software-development/software-development-github.md) |
 
 ## Reference: full SKILL.md
@@ -43,6 +43,7 @@ This skill produces **reference documentation** (what/how). It does not produce 
 - Need a stable artifact (markdown + Mermaid) that renders on GitHub
 
 Do NOT use this for:
+
 - Single-file or single-function documentation — just answer directly
 - API reference for one specific endpoint — use `read_file` and answer inline
 - Strategic "why does this exist" narrative — different skill, different purpose
@@ -56,24 +57,24 @@ Do NOT use this for:
 
 ## How to Run
 
-Invoke through the `terminal` tool from the target repo's root, then use `read_file` / `search_files` / `write_file` to produce the wiki. Default output location is `~/.hermes/wikis/<repo-name>/`. Only write into the repo (`docs/wiki/`) when the user explicitly requests it.
+Invoke through the `terminal` tool from the target repo's root, then use `read_file` / `search_files` / `write_file` to produce the wiki. Default output location is `~/.minerva/wikis/<repo-name>/`. Only write into the repo (`docs/wiki/`) when the user explicitly requests it.
 
 ## Quick Reference
 
-| Step | Action |
-|---|---|
-| 1 | Resolve target — local cwd, given path, or `git clone --depth 50 <url>` to a temp dir |
-| 2 | Scan structure — `ls`, `find -maxdepth 3`, manifest files, README |
-| 3 | Pick 8–10 modules to document |
-| 4 | Write `README.md` (overview + module map) |
-| 5 | Write `architecture.md` with Mermaid flowchart |
-| 6 | Write per-module docs in `modules/` |
-| 7 | Write `diagrams/class-diagram.md` (Mermaid classDiagram) |
-| 8 | Write `diagrams/sequences.md` (Mermaid sequenceDiagram, 2–4 workflows) |
-| 9 | Write `getting-started.md` |
-| 10 | Write `api.md` if applicable, else skip |
-| 11 | Write `.codewiki-state.json` |
-| 12 | Report paths to user |
+| Step | Action                                                                                |
+| ---- | ------------------------------------------------------------------------------------- |
+| 1    | Resolve target — local cwd, given path, or `git clone --depth 50 <url>` to a temp dir |
+| 2    | Scan structure — `ls`, `find -maxdepth 3`, manifest files, README                     |
+| 3    | Pick 8–10 modules to document                                                         |
+| 4    | Write `README.md` (overview + module map)                                             |
+| 5    | Write `architecture.md` with Mermaid flowchart                                        |
+| 6    | Write per-module docs in `modules/`                                                   |
+| 7    | Write `diagrams/class-diagram.md` (Mermaid classDiagram)                              |
+| 8    | Write `diagrams/sequences.md` (Mermaid sequenceDiagram, 2–4 workflows)                |
+| 9    | Write `getting-started.md`                                                            |
+| 10   | Write `api.md` if applicable, else skip                                               |
+| 11   | Write `.codewiki-state.json`                                                          |
+| 12   | Report paths to user                                                                  |
 
 ## Procedure
 
@@ -100,7 +101,7 @@ REPO_NAME=$(basename "$PWD")
 Then set the output dir:
 
 ```bash
-OUTPUT_DIR="$HOME/.hermes/wikis/$REPO_NAME"
+OUTPUT_DIR="$HOME/.minerva/wikis/$REPO_NAME"
 mkdir -p "$OUTPUT_DIR/modules" "$OUTPUT_DIR/diagrams"
 ```
 
@@ -142,6 +143,7 @@ Cap initial pass at **8–10 modules**. Heuristics by language:
 - Mixed/unfamiliar: top-level directories that contain source code (not config, not tests)
 
 For very large repos, prioritize by:
+
 1. Imported-from count (a module imported by many is core)
 2. LOC (bigger modules usually warrant their own doc)
 3. Mentions in README / top-level docs
@@ -152,7 +154,7 @@ State the module list to the user before generating per-module docs on big repos
 
 `read_file` the actual project README plus the top 2–3 entry-point files. Then `write_file`:
 
-````markdown
+```markdown
 # <Project Name>
 
 <One paragraph: what it is and what it's for. Self-contained — don't assume the
@@ -176,14 +178,14 @@ See [architecture.md](https://github.com/abbbleco/minerva/blob/main/optional-ski
 
 ## Module Map
 
-| Module | Purpose |
-|---|---|
+| Module                                                                                                                         | Purpose            |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
 | [`<module>`](https://github.com/abbbleco/minerva/blob/main/optional-skills/software-development/code-wiki/modules/<module>.md) | <one-line purpose> |
 
 ## Getting Started
 
 See [getting-started.md](https://github.com/abbbleco/minerva/blob/main/optional-skills/software-development/code-wiki/getting-started.md).
-````
+```
 
 For link targets in local mode use relative paths. For cloned repos use `https://github.com/<owner>/<repo>/blob/<sha>/<path>` so links survive future commits.
 
@@ -220,6 +222,7 @@ flowchart TD
 ````
 
 **Mermaid shape semantics:**
+
 - `[]` = component
 - `[()]` = database / storage
 - `{{}}` = external service
@@ -232,7 +235,7 @@ Cap at ~20 nodes per diagram. Split into sub-diagrams if larger.
 
 For each selected module, inspect its layout with `ls`, identify 3–5 most important files (by size, by being named `core.py` / `main.py` / `__init__.py`, by being imported a lot), then `read_file` those files (use `offset` / `limit` to read only what you need; prefer `search_files` for specific symbols).
 
-````markdown
+```markdown
 # Module: `<module>`
 
 <1-2 sentence purpose.>
@@ -263,7 +266,7 @@ signatures, not full implementations.>
 ## Notable Patterns / Gotchas
 
 - <Anything non-obvious>
-````
+```
 
 ### 7. Write `diagrams/class-diagram.md`
 
@@ -355,6 +358,7 @@ Don't invent participants. Every box must correspond to a real component the rea
 ## Common Workflows
 
 ### <Workflow 1>
+
 <commands>
 
 ## Configuration
@@ -396,7 +400,7 @@ EOF
 State exactly what was generated and where:
 
 ```
-Generated wiki at ~/.hermes/wikis/<repo-name>/:
+Generated wiki at ~/.minerva/wikis/<repo-name>/:
   README.md                   project overview, module map
   architecture.md             system architecture + flowchart
   getting-started.md          setup, first run, workflows
@@ -436,7 +440,7 @@ Full incremental-regeneration is a future enhancement — for now, regenerating 
 - **Restating code as prose.** A module doc that says "the `process` function processes things by calling `process_item` on each item" is worse than just linking to the function.
 - **Mermaid > 50 nodes.** They don't render legibly. Split them.
 - **Documenting tests, generated code, or vendored deps as if they were product code.** Skip them.
-- **In-repo output without asking.** Default is `~/.hermes/wikis/`. Only write into the repo when the user explicitly requests it.
+- **In-repo output without asking.** Default is `~/.minerva/wikis/`. Only write into the repo when the user explicitly requests it.
 - **Mermaid special chars need quotes:** `A["Tool / Agent"]` not `A[Tool / Agent]`. `<br>` for line breaks inside a node.
 - **Nested code fences in SKILL.md.** When writing a markdown example that contains a Mermaid block, use 4-backtick outer fences so the 3-backtick inner ` ```mermaid ` doesn't close the outer. (This SKILL.md does it.)
 - **classDiagram generics** render as `~T~` (e.g. `List~Tool~`), not `<T>`.
@@ -447,13 +451,13 @@ Full incremental-regeneration is a future enhancement — for now, regenerating 
 After writing, verify:
 
 1. **Mermaid blocks balance** — opens equal closes per file:
-   ```bash
+   ````bash
    for f in "$OUTPUT_DIR"/diagrams/*.md "$OUTPUT_DIR"/architecture.md; do
      opens=$(grep -c '^```mermaid' "$f")
      total=$(grep -c '^```' "$f")
      echo "$f: $opens mermaid blocks, $total total fences (expect total = opens*2)"
    done
-   ```
+   ````
 2. **All expected files exist** —
    ```bash
    ls "$OUTPUT_DIR"/{README.md,architecture.md,getting-started.md,.codewiki-state.json} \

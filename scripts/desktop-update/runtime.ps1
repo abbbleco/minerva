@@ -7,7 +7,7 @@ function Get-HermesRuntimeCommand {
     # The launcher owns interpreter/ABI and generation selection. Never infer
     # PM's store layout or borrow a different installation's PATH command.
     foreach ($name in @('hermes.exe', 'hermes.cmd')) {
-        $launcher = Join-Path $InstallRoot ".hermes\bin\$name"
+        $launcher = Join-Path $InstallRoot ".minerva\bin\$name"
         if (Test-Path -LiteralPath $launcher -PathType Leaf) {
             $json = & $launcher --print-runtime-command --module $Module
             if ($LASTEXITCODE) { throw "Installation launcher failed (exit $LASTEXITCODE): $launcher" }
@@ -51,5 +51,5 @@ function Get-HermesRuntimeCommand {
             if (Test-Path -LiteralPath $python -PathType Leaf) { return @($python, '-m', $Module) }
         }
     }
-    throw "Installation launcher is missing under $InstallRoot\.hermes\bin. Repair this installation."
+    throw "Installation launcher is missing under $InstallRoot\.minerva\bin. Repair this installation."
 }

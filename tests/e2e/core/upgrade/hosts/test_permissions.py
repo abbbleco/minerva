@@ -71,7 +71,7 @@ def world(tmp_path_factory, provider):
             n = len(provider.main_requests())
             _chmod_code(sb, writable=False)
             try:
-                out["ro_turn"] = sb.run([sb.hermes, "-z", "turn on a read-only install tree"], timeout=900)
+                out["ro_turn"] = sb.run([sb.minerva, "-z", "turn on a read-only install tree"], timeout=900)
                 out["ro_turn_requests"] = len(provider.main_requests()) - n
             finally:
                 _chmod_code(sb, writable=True)

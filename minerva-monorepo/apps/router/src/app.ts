@@ -16,13 +16,14 @@
  *   - stub (`MINERVA_ROUTER_STUB=1`): canned bytes + scriptable 402 matrix. No DB, no upstream.
  *   - live: resolveTenant -> evaluateGates -> upstream -> debitInference.
  *
- * Failure posture (plan §3.4.2 / rev.4 C5), stated once here rather than scattered:
+ * Failure posture (strict enforcement, mandatory for every agency):
  *   - auth failure          -> 401/403. We cannot attribute spend, so we do not serve.
  *   - billing past_due      -> 402 `billing_required`.
  *   - model not on the tier -> 402 `upgrade_required`.
  *   - balance <= 0          -> 402 `credits_exhausted`.
- *   - balance UNREADABLE    -> serve. A false 402 is an outage for every tenant at once.
- *   - metering failure      -> serve. Nightly ledger↔upstream recon catches the drift.
+ *   - balance UNREADABLE    -> 402 `credits_unavailable` (paid models only; free costs $0).
+ *   - allowance UNREADABLE  -> 402 `quota_unavailable`.
+ *   - metering failure      -> serve; the atomic capped debit never records over-cap spend.
  */
 
 import { Hono } from 'hono';
@@ -30,7 +31,7 @@ import { cors } from 'hono/cors';
 import { DEFAULT_FREE_MODEL, FREE_MODELS, modelsForTier, resolveModel, type CatalogEntry } from './catalog.js';
 import { liveFreeWireIds, liveModelsForTier, resolveLiveModel } from './live-models.js';
 import { readMemberQuota } from './member-quota.js';
-import { evaluateGates } from './gates.js';
+import { evaluateGates, type QuotaReading } from './gates.js';
 import { checkVelocity } from './velocity.js';
 import { chatCostUsd, embeddingCostUsd } from './pricing.js';
 import { debitInference, ledgerHealth, readCreditSummary } from './ledger.js';
@@ -38,6 +39,7 @@ import { resolveTenant, type RouterTenant } from './tenant.js';
 import { chatOnce, chatStream, upstreamConfigured, type ChatUsage } from './upstream.js';
 import { embed, embeddingsConfigured } from './embeddings.js';
 import { afterWork } from './after.js';
+import { drainWebhooks, emitSpendEvent } from './webhooks.js';
 import {
   stubChatJson,
   stubChatStream,
@@ -114,6 +116,21 @@ app.get('/health', async (c) => {
     },
     ok ? 200 : 503
   );
+});
+
+/**
+ * Scheduled retry of failed billing webhooks. Fail closed when the secret is not
+ * configured: an unauthenticated public drain would let anyone trigger outbound POSTs.
+ */
+app.post('/v1/internal/webhooks/drain', async (c) => {
+  const secret = process.env.MINERVA_WEBHOOK_DRAIN_SECRET;
+  if (!secret) {
+    return c.json({ error: { code: 'not_configured', message: 'webhook drain is not configured' } }, 503);
+  }
+  if ((c.req.header('x-webhook-secret') ?? '') !== secret) {
+    return c.json({ error: { code: 'unauthorized', message: 'invalid drain secret' } }, 401);
+  }
+  return c.json(await drainWebhooks());
 });
 
 app.get('/v1/models', async (c) => {
@@ -283,30 +300,76 @@ app.post('/v1/chat/completions', async (c) => {
   const tenant = await resolveTenant(c.req.header('authorization'));
   if (!tenant.ok) return c.json({ error: { code: tenant.code, message: tenant.message } }, tenant.status);
 
-  // Per-member allowance (null when the seat has none): enforced through the
-  // existing quota gate, which already denies at used >= limit and stays
-  // skipped otherwise.
-  const memberQuota = await readMemberQuota(tenant.tenant.agencyId, tenant.tenant.memberUserId);
-  const denied = evaluateGates(
-    { ...gateInput(tenant.tenant, entry), quota: memberQuota },
-    FREE_MODELS
-  );
+  // Per-member allowance. STRICT: an unreadable cap or spend total denies the call —
+  // billing enforcement is mandatory for every agency, with no per-agency opt-out.
+  const allowance = await readMemberQuota(tenant.tenant.agencyId, tenant.tenant.memberUserId);
+  if (allowance.state === 'error') {
+    console.error(`member allowance unreadable (agency=${tenant.tenant.agencyId}): ${allowance.reason}`);
+  }
+  const memberQuota =
+    allowance.state === 'ok' ? allowance.quota : allowance.state === 'error' ? null : undefined;
+  const memberCap = allowance.state === 'ok' ? allowance.quota.limit : null;
+  const denied = evaluateGates(gateInput(tenant.tenant, entry, memberQuota), FREE_MODELS);
   if (denied) {
     if (denied.code === 'upgrade_required') {
       // Name the live free set when reachable so the suggestion tracks rotation.
       const liveFree = await liveFreeWireIds();
       if (liveFree) denied.allowedModels = [...liveFree];
     }
-    if (denied.code === 'quota_exceeded' && memberQuota) {
+    if (denied.code === 'quota_exceeded' && allowance.state === 'ok') {
       // Router-level quota is never set (see tenant quota comment), so a
       // quota denial here is always the member's allowance — say so.
       denied.message =
-        `Member spend allowance reached ($${memberQuota.used.toFixed(2)} of ` +
-        `$${memberQuota.limit.toFixed(2)} this month). Ask your agency owner to raise it.`;
+        `Member spend allowance reached ($${allowance.quota.used.toFixed(2)} of ` +
+        `$${allowance.quota.limit.toFixed(2)} this month). Ask your agency owner to raise it.`;
+      afterWork(
+        emitSpendEvent({
+          agencyId: tenant.tenant.agencyId,
+          memberUserId: tenant.tenant.memberUserId,
+          event: 'member.quota.exceeded',
+          used: allowance.quota.used,
+          limit: allowance.quota.limit,
+        }),
+        'quota exceeded webhook',
+      );
+    }
+    if (denied.code === 'quota_unavailable') {
+      denied.message =
+        'Unable to verify your spend allowance right now. Ask your agency owner to check ' +
+        'the agency billing state, then retry.';
+      afterWork(
+        emitSpendEvent({
+          agencyId: tenant.tenant.agencyId,
+          memberUserId: tenant.tenant.memberUserId,
+          event: 'member.cap.unavailable',
+          used: 0,
+          limit: 0,
+          reason: allowance.state === 'error' ? allowance.reason : 'allowance unreadable',
+        }),
+        'quota unavailable webhook',
+      );
     }
     return c.json(
       { error: { code: denied.code, message: denied.message, allowed_models: denied.allowedModels } },
       denied.status
+    );
+  }
+
+  // One warning per member per month (emitSpendEvent dedupes) at 80% of the cap.
+  if (
+    allowance.state === 'ok' &&
+    allowance.quota.limit > 0 &&
+    allowance.quota.used >= allowance.quota.limit * 0.8
+  ) {
+    afterWork(
+      emitSpendEvent({
+        agencyId: tenant.tenant.agencyId,
+        memberUserId: tenant.tenant.memberUserId,
+        event: 'member.quota.warning',
+        used: allowance.quota.used,
+        limit: allowance.quota.limit,
+      }),
+      'quota warning webhook',
     );
   }
 
@@ -347,6 +410,8 @@ app.post('/v1/chat/completions', async (c) => {
         promptTokens: usage.promptTokens,
         completionTokens: usage.completionTokens,
         requestId,
+        // Atomic backstop for concurrent calls that all passed the pre-call gate.
+        memberCapUsd: memberCap,
       }),
       'chat debit'
     );
@@ -395,13 +460,23 @@ app.post('/v1/chat/completions', async (c) => {
   });
 });
 
-/** Build the gate input from a resolved tenant. `model` is null for embeddings. */
-function gateInput(tenant: RouterTenant, model: CatalogEntry | null) {
+/**
+ * Build the gate input from a resolved tenant. `model` is null for embeddings.
+ *
+ * `quota` is `undefined` (not applicable) by default: this router has no agency-level
+ * quota metric, and embeddings do not carry a member allowance. Chat passes the
+ * member allowance explicitly; `null` there means the read failed and denies.
+ */
+function gateInput(
+  tenant: RouterTenant,
+  model: CatalogEntry | null,
+  quota: QuotaReading | null | undefined = undefined,
+) {
   return {
     billingState: tenant.billingState,
     plan: tenant.plan,
     balanceUsd: tenant.balanceUsd,
-    quota: tenant.quota,
+    quota,
     model,
   };
 }

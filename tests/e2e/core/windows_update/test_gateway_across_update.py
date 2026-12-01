@@ -1,7 +1,7 @@
 """A running gateway across ``minerva update`` on native Windows.
 
 Failure class: gateway hand-off. A user (or the Desktop / login item) hosts
-``minerva gateway run`` through the published ``hermes.exe``; ``minerva update`` must stop
+``minerva gateway run`` through the published ``minerva.exe``; ``minerva update`` must stop
 it, update the checkout, relaunch it on the new commit, and leave it where every later
 command can find it: ``minerva gateway status``, ``minerva gateway stop`` and the next
 ``minerva update``'s own pause step.
@@ -65,16 +65,16 @@ def journey(tmp_path_factory):
                 with machine.gateway_phase():
                     j.step("spawn", machine.spawn_gateway)
                     before = j.step("state_before", machine.wait_gateway_running)
-                    j.step("status_before", lambda: machine.hermes("gateway", "status", label="status-before"))
+                    j.step("status_before", lambda: machine.minerva("gateway", "status", label="status-before"))
                     machine.advance()
                     j.step("update", machine.update)
                     old_pid = int(before.get("pid") or 0) if isinstance(before, dict) else None
                     j.step("state_after", lambda: machine.wait_gateway_running(not_pid=old_pid))
-                    j.step("status_after", lambda: machine.hermes("gateway", "status", label="status-after"))
+                    j.step("status_after", lambda: machine.minerva("gateway", "status", label="status-after"))
                     j.step("pidfile_after", lambda: (machine.hermes_home / "gateway.pid").exists())
                     j.step("update_again", lambda: machine.update(label="update-again"))
                     last = j.step("state_before_stop", machine.gateway_state)
-                    j.step("stop", lambda: machine.hermes("gateway", "stop", label="stop"))
+                    j.step("stop", lambda: machine.minerva("gateway", "stop", label="stop"))
                     last_pid = int(last.get("pid") or 0) if isinstance(last, dict) else 0
                     j.step("stopped", lambda: _exits(last_pid, 90))
                     machine.kill_owned()  # nothing of this machine outlives its gateway phase

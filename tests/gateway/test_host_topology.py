@@ -13,7 +13,7 @@ import pytest
 def host_gateway(tmp_path, monkeypatch):
     from gateway import host_rendezvous as hr
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     (root / "profiles" / "coder").mkdir(parents=True)
     locks = tmp_path / "locks"
     locks.mkdir()

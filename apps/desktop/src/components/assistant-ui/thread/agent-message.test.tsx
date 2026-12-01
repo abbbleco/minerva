@@ -28,8 +28,8 @@ describe('agent message detection', () => {
     // (#103731) — still an agent notice, and the avatar resolves by profile handle.
     const m = AGENT_MESSAGE_RE.exec('Message from 🤖 minerva (@hermes@Cloud-1): status?')
 
-    expect(m?.[1]?.trim()).toBe('hermes')
-    expect(m?.[2]).toBe('hermes')
+    expect(m?.[1]?.trim()).toBe('minerva')
+    expect(m?.[2]).toBe('minerva')
     expect(m?.[4]).toBe('status?')
   })
 

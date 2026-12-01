@@ -25,6 +25,7 @@ import { HashRouter } from 'react-router'
 import App from './app'
 import { RootErrorBoundary } from './components/error-boundary'
 import { HapticsProvider } from './components/haptics-provider'
+import { MinervaAccountGate } from './components/minerva-account-gate'
 import { RootTooltipProvider } from './components/ui/tooltip'
 import { ProfileI18nProvider as I18nProvider } from './i18n/profile-provider'
 import { installClipboardShim } from './lib/clipboard'
@@ -109,7 +110,11 @@ if (winParam === 'overlay') {
                     both freeze for seconds despite the main thread being free.
                     Disabling transitions makes navigate() commit at default priority. */}
                   <HashRouter useTransitions={false}>
-                    <App />
+                    {/* Every launch, first one included, verifies a live Minerva
+                        account before any app surface mounts. No cached pass. */}
+                    <MinervaAccountGate>
+                      <App />
+                    </MinervaAccountGate>
                   </HashRouter>
                 </RootTooltipProvider>
               </HapticsProvider>

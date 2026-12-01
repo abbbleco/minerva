@@ -35,7 +35,7 @@ LOKAJ_KEY = "lokaj-key-1234567890abcdef"
 @pytest.fixture()
 def hermes_root(tmp_path, monkeypatch):
     """Two real profile homes: default (owner) and 'lokaj' (secondary)."""
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     lokaj = root / "profiles" / "lokaj"
     lokaj.mkdir(parents=True)
     (root / "config.yaml").write_text(

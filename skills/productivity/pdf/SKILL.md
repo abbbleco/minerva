@@ -6,7 +6,7 @@ author: ABBBLE CO
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [pdf, documents, forms, ocr, text-extraction, reportlab, pypdf, pdfplumber, pymupdf, marker]
     category: productivity
     related_skills: [docx, xlsx, powerpoint]

@@ -6,9 +6,11 @@
  * 1. **Never break an inference call.** Metering is best-effort: if the ledger write fails we
  *    log and serve the response anyway (plan §3.4.2). The nightly `ledger Σ vs upstream invoice`
  *    reconciliation (±1%) is what catches drift — not a 500 in the customer's path.
- * 2. **Exactly one debit per logical request.** The `agency_credits_apply` RPC (migration 031)
- *    holds the idempotency guarantee via a partial unique index on `(agency_id, request_id)`.
- *    A retried request — or an SSE stream billed twice — returns `duplicate: true`, not an error.
+ * 2. **Exactly one debit per logical request, never over cap.** `agency_credits_apply_capped`
+ *    (migration 046) holds the idempotency guarantee via the `(agency_id, request_id)` unique
+ *    index and enforces the member allowance under the agency row lock. A retried request — or
+ *    an SSE stream billed twice — returns `duplicate: true`; a concurrent debit that would cross
+ *    the cap returns `cap_exceeded: true` with no ledger row written.
  */
 
 import { createServerClient } from "@minerva/database";
@@ -24,11 +26,13 @@ export interface DebitInput {
   completionTokens: number;
   /** `hash(session_id, turn_index, model)` — the idempotency key. */
   requestId?: string;
+  /** Monthly allowance enforced atomically at debit time (null = agency pool). */
+  memberCapUsd?: number | null;
 }
 
 export type DebitResult =
   | { ok: true; balanceAfter: number; duplicate: boolean }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; capExceeded?: boolean };
 
 /**
  * Debit inference cost. Never throws.
@@ -43,7 +47,7 @@ export async function debitInference(input: DebitInput): Promise<DebitResult> {
 
   try {
     const client = createServerClient();
-    const { data, error } = await client.rpc("agency_credits_apply", {
+    const { data, error } = await client.rpc("agency_credits_apply_capped", {
       p_agency_id: input.agencyId,
       // Negative: a debit.
       p_amount: -input.costUsd,
@@ -55,6 +59,7 @@ export async function debitInference(input: DebitInput): Promise<DebitResult> {
       },
       p_request_id: input.requestId ?? null,
       p_user_id: input.userId ?? null,
+      p_member_cap: input.memberCapUsd ?? null,
     });
 
     if (error) {
@@ -63,8 +68,17 @@ export async function debitInference(input: DebitInput): Promise<DebitResult> {
     }
 
     const row = (Array.isArray(data) ? data[0] : data) as
-      | { balance_after: number | string; duplicate: boolean }
+      | { balance_after: number | string; duplicate: boolean; cap_exceeded: boolean }
       | null;
+
+    // The pre-call gate and the atomic debit disagree only under a concurrent burst.
+    // The ledger wins: no over-cap row is ever written. Flag it for reconciliation.
+    if (Boolean(row?.cap_exceeded)) {
+      console.error(
+        `ledger debit refused: member cap reached (agency=${input.agencyId}, user=${input.userId ?? 'pool'})`,
+      );
+      return { ok: false, reason: "member_cap_exceeded", capExceeded: true };
+    }
 
     return {
       ok: true,

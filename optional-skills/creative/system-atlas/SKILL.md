@@ -6,7 +6,7 @@ author: Harshyt Goel (adapted by ABBBLE CO)
 license: MIT
 platforms: [linux, macos]
 metadata:
-  hermes:
+  minerva:
     tags: [architecture, diagrams, isometric, documentation]
     category: creative
     related_skills: [architecture-diagram, excalidraw]

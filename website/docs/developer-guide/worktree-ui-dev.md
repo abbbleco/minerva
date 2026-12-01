@@ -92,7 +92,7 @@ hgui() (
   export HERMES_DESKTOP_CDP_PORT="$cdp_port"
   export HERMES_DESKTOP_USER_DATA_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/hermes-hgui/slot-$slot"
   # A userData override would otherwise also relocate the agent's home.
-  export HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+  export HERMES_HOME="${HERMES_HOME:-$HOME/.minerva}"
   export XCURSOR_SIZE=24
 
   # Mirror the dev scripts, replacing their fixed ports. No repo edits needed.

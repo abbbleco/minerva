@@ -39,7 +39,7 @@ class TestGetSubprocessHome:
         """Host installs should not hide real ~/.ssh, ~/.gitconfig, ~/.azure, etc."""
         self._host_mode(monkeypatch)
         real_home = tmp_path / "real-home"
-        hermes_home = real_home / ".hermes" / "profiles" / "coder"
+        hermes_home = real_home / ".minerva" / "profiles" / "coder"
         profile_home = hermes_home / "home"
         profile_home.mkdir(parents=True)
         monkeypatch.setenv("HOME", str(real_home))
@@ -51,7 +51,7 @@ class TestGetSubprocessHome:
         """A systemd system unit with no HOME at all should still get real HOME repaired."""
         self._host_mode(monkeypatch)
         real_home = tmp_path / "real-home"
-        hermes_home = real_home / ".hermes" / "profiles" / "coder"
+        hermes_home = real_home / ".minerva" / "profiles" / "coder"
         profile_home = hermes_home / "home"
         profile_home.mkdir(parents=True)
         monkeypatch.delenv("HOME", raising=False)
@@ -72,13 +72,13 @@ class TestGetSubprocessHome:
         real_home.mkdir()
         monkeypatch.delenv("HOME", raising=False)
         monkeypatch.setenv("HERMES_REAL_HOME", str(real_home))
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".minerva"))
         from tools.environments.local import build_subprocess_env
         assert build_subprocess_env()["HOME"] == str(real_home)
 
     def test_container_auto_uses_profile_home_when_home_dir_exists(self, tmp_path, monkeypatch):
         self._container_mode(monkeypatch)
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         profile_home = hermes_home / "home"
         profile_home.mkdir(parents=True)
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -88,7 +88,7 @@ class TestGetSubprocessHome:
     def test_returns_profile_specific_path(self, tmp_path, monkeypatch):
         """Explicit profile mode keeps the old per-profile HOME behavior."""
         self._host_mode(monkeypatch)
-        profile_dir = tmp_path / ".hermes" / "profiles" / "coder"
+        profile_dir = tmp_path / ".minerva" / "profiles" / "coder"
         profile_dir.mkdir(parents=True)
         profile_home = profile_dir / "home"
         profile_home.mkdir()
@@ -99,7 +99,7 @@ class TestGetSubprocessHome:
 
     def test_real_mode_repairs_parent_home_already_pointing_at_profile(self, tmp_path, monkeypatch):
         self._host_mode(monkeypatch)
-        profile_dir = tmp_path / ".hermes" / "profiles" / "coder"
+        profile_dir = tmp_path / ".minerva" / "profiles" / "coder"
         profile_home = profile_dir / "home"
         profile_home.mkdir(parents=True)
         real_home = tmp_path / "real-home"
@@ -117,7 +117,7 @@ class TestGetSubprocessHome:
 
     def test_two_profiles_get_different_homes(self, tmp_path, monkeypatch):
         self._container_mode(monkeypatch)
-        base = tmp_path / ".hermes" / "profiles"
+        base = tmp_path / ".minerva" / "profiles"
         for name in ("alpha", "beta"):
             p = base / name
             p.mkdir(parents=True)
@@ -147,7 +147,7 @@ class TestMakeRunEnvHomeInjection:
     """Verify _make_run_env() applies the subprocess HOME policy."""
 
     def test_host_auto_preserves_real_home_when_profile_home_exists(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "home").mkdir()
         real_home = tmp_path / "real-home"
@@ -164,7 +164,7 @@ class TestMakeRunEnvHomeInjection:
         assert result["HERMES_REAL_HOME"] == str(real_home)
 
     def test_profile_mode_injects_profile_home_when_profile_home_exists(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "home").mkdir()
         real_home = tmp_path / "real-home"
@@ -182,7 +182,7 @@ class TestMakeRunEnvHomeInjection:
         assert result["HERMES_REAL_HOME"] == str(real_home)
 
     def test_no_injection_when_home_dir_missing(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         # No home/ subdirectory
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -214,7 +214,7 @@ class TestSanitizeSubprocessEnvHomeInjection:
     """Verify _sanitize_subprocess_env() applies the subprocess HOME policy."""
 
     def test_host_auto_preserves_real_home_when_profile_home_exists(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "home").mkdir()
         real_home = tmp_path / "real-home"
@@ -230,7 +230,7 @@ class TestSanitizeSubprocessEnvHomeInjection:
         assert result["HERMES_REAL_HOME"] == str(real_home)
 
     def test_profile_mode_injects_profile_home_when_profile_home_exists(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "home").mkdir()
         real_home = tmp_path / "real-home"
@@ -247,7 +247,7 @@ class TestSanitizeSubprocessEnvHomeInjection:
         assert result["HERMES_REAL_HOME"] == str(real_home)
 
     def test_no_injection_when_home_dir_missing(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -269,7 +269,7 @@ class TestProfileBootstrap:
 
     def test_create_profile_bootstraps_home_dir(self, tmp_path, monkeypatch):
         """create_profile() should create home/ inside the profile dir."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         monkeypatch.setenv("HERMES_HOME", str(home))

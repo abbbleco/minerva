@@ -3,7 +3,7 @@
 Regression coverage: the validator used to accept a script path that pointed
 at a file that doesn't exist, only failing later at every cron fire with a
 generic "Script not found" error from cron/scheduler_script.py. It also
-hardcoded "~/.hermes/scripts/" in its messages even though resolution goes
+hardcoded "~/.minerva/scripts/" in its messages even though resolution goes
 through get_hermes_home(), which is per-profile.
 """
 
@@ -25,7 +25,7 @@ class TestValidateCronScriptPath:
 
     def test_missing_file_error_names_the_resolved_scripts_dir(self):
         # The resolved dir must appear literally so the message stays correct
-        # under profiles, where get_hermes_home() is not the global ~/.hermes.
+        # under profiles, where get_hermes_home() is not the global ~/.minerva.
         scripts_dir = get_hermes_home() / "scripts"
         error = _validate_cron_script_path("missing.py")
         assert str(scripts_dir) in error

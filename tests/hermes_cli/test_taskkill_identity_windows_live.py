@@ -116,9 +116,9 @@ class TestPidIsHermesLive:
         proc = _spawn_sleeper()
         try:
             # sys.executable in CI lives under a uv/hostedtoolcache path with
-            # no 'hermes' token; if the checkout path itself contains one this
+            # no 'minerva' token; if the checkout path itself contains one this
             # assertion is environment-dependent, so guard for it.
-            if "hermes" in sys.executable.lower():
+            if "minerva" in sys.executable.lower():
                 pytest.skip("interpreter path names hermes; probe would match")
             assert pid_is_hermes(proc.pid) is False
         finally:

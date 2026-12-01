@@ -27,7 +27,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     root = Path(tempfile.mkdtemp(prefix="linux-launcher-", dir=args.output))
     env = {"PATH": "/usr/bin:/bin", "HOME": str(root / "home"),
-           "HERMES_HOME": str(root / "home/.hermes"),
+           "HERMES_HOME": str(root / "home/.minerva"),
            "XDG_DATA_HOME": str(root / "xdg"), "LANG": "C.UTF-8",
            "HERMES_NONINTERACTIVE": "1"}
     Path(env["HERMES_HOME"]).mkdir(parents=True)
@@ -42,7 +42,7 @@ def main():
     install = (
         "import sys,json; from pathlib import Path; "
         "from hermes_cli.linux_desktop_entry import install_desktop_entry; "
-        f"sys.argv[0]={str(repo / 'hermes')!r}; "
+        f"sys.argv[0]={str(repo / 'minerva')!r}; "
         f"p=install_desktop_entry(Path({str(repo)!r})); "
         "print(json.dumps({'path':str(p),'text':p.read_text(),'python':sys.executable}))"
     )

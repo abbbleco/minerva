@@ -16,7 +16,7 @@ def home(tmp_path, monkeypatch):
     class DurableRunStore:
         durable = True
 
-    path = tmp_path / ".hermes"
+    path = tmp_path / ".minerva"
     path.mkdir()
     (path / "profiles" / "ops").mkdir(parents=True)
     (path / "profiles" / "ops" / "config.yaml").write_text("{}\n")  # identity marker: local roster
@@ -50,7 +50,7 @@ def _create_room():
                     {
                         "member_id": "default",
                         "profile": "default",
-                        "handle": "hermes",
+                        "handle": "minerva",
                     },
                     {"member_id": "ops", "profile": "ops", "handle": "ops"},
                 ],
@@ -458,7 +458,7 @@ def test_groups_list_returns_bounded_pages(home):
                     {
                         "member_id": "default",
                         "profile": "default",
-                        "handle": "hermes",
+                        "handle": "minerva",
                     },
                     {"member_id": "ops", "profile": "ops", "handle": "ops"},
                 ],
@@ -620,7 +620,7 @@ def test_send_does_not_trust_client_supplied_actor_identity(home):
 
 def test_create_ignores_client_supplied_authority_identity(home):
     members = [
-        {"member_id": "default", "profile": "default", "handle": "hermes"},
+        {"member_id": "default", "profile": "default", "handle": "minerva"},
         {"member_id": "ops", "profile": "ops", "handle": "ops"},
     ]
     created = _result(
@@ -650,7 +650,7 @@ def test_legacy_room_adoption_emits_one_lineage_receipt(home):
     from gateway.hosted_rooms import create_room, default_db_path
 
     members = [
-        {"member_id": "default", "profile": "default", "handle": "hermes"},
+        {"member_id": "default", "profile": "default", "handle": "minerva"},
         {"member_id": "ops", "profile": "ops", "handle": "ops"},
     ]
     create_room(
@@ -841,7 +841,7 @@ def test_pruned_room_send_and_log_report_expired_history(home, monkeypatch):
     from gateway import hosted_rooms
 
     members = [
-        {"member_id": "default", "profile": "default", "handle": "hermes"},
+        {"member_id": "default", "profile": "default", "handle": "minerva"},
         {"member_id": "ops", "profile": "ops", "handle": "ops"},
     ]
     _create_room()

@@ -66,11 +66,11 @@ EXTENSION_INSTALL_METRIC = "hermes.extension.install.count"
 MEMORY_OP_MARK = "hermes.memory.op"
 CURATOR_RUN_MARK = "hermes.curator.run"
 DELEGATION_RUN_MARK = "hermes.delegation.run"
-EXECUTION_BACKEND_MARK = "hermes.execution_backend"
+EXECUTION_BACKEND_MARK = "minerva.execution_backend"
 MEMORY_OP_METRIC = "hermes.memory.op.count"
 CURATOR_RUN_METRIC = "hermes.curator.run.count"
 DELEGATION_RUN_METRIC = "hermes.delegation.run.count"
-EXECUTION_BACKEND_METRIC = "hermes.execution_backend.count"
+EXECUTION_BACKEND_METRIC = "minerva.execution_backend.count"
 # ---- end v4 loop ----
 # ---- v4 model ----
 MODEL_TOOL_QUALITY_MARK = "hermes.model_tool_quality"

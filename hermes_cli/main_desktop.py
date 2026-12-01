@@ -167,13 +167,13 @@ def _desktop_packaged_executable_in(release_dir: Path) -> Optional[Path]:
         candidates = [
             release_dir / d / n
             for d in ("win-unpacked", "win-ia32-unpacked", "win-arm64-unpacked")
-            for n in ("Minerva.exe", "Hermes.exe")
+            for n in ("Minerva.exe", "Minerva.exe")
         ]
     else:
         candidates = [
             release_dir / d / n
             for d in ("linux-unpacked", "linux-arm64-unpacked")
-            for n in ("minerva", "hermes", "Hermes")
+            for n in ("minerva", "minerva", "Hermes")
         ]
 
     existing = [p for p in candidates if p.exists()]
@@ -1027,7 +1027,7 @@ def _desktop_macos_setup_tcc_identity(identity: str = "Minerva Local Signing") -
     print(
         "\n  Note: macOS will re-prompt for permissions ONE final time (the identity "
         "changed). Grant them and they persist from then on. If a permission gets "
-        "stuck, reset it with:  tccutil reset All com.nousresearch.hermes"
+        "stuck, reset it with:  tccutil reset All com.nousresearch.minerva"
     )
     return True
 

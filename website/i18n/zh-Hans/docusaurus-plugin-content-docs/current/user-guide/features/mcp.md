@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
-title: "MCP（模型上下文协议）"
-description: "通过 MCP 将 Minerva Agent 连接到外部工具服务器，并精确控制 Minerva 加载哪些 MCP 工具"
+title: 'MCP（模型上下文协议）'
+description: '通过 MCP 将 Minerva Agent 连接到外部工具服务器，并精确控制 Minerva 加载哪些 MCP 工具'
 ---
 
 # MCP（模型上下文协议）
@@ -26,17 +26,17 @@ MCP 让 Minerva Agent 连接到外部工具服务器，使 agent 能够使用 Mi
 1. 安装 MCP 支持（如果你使用了标准安装脚本，已包含在内）：
 
 ```bash
-cd ~/.hermes/hermes-agent
+cd ~/.minerva/hermes-agent
 python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
 
-2. 在 `~/.hermes/config.yaml` 中添加一个 MCP 服务器：
+2. 在 `~/.minerva/config.yaml` 中添加一个 MCP 服务器：
 
 ```yaml
 mcp_servers:
   filesystem:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/projects"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-filesystem', '/home/user/projects']
 ```
 
 3. 启动 Minerva：
@@ -64,13 +64,14 @@ Stdio 服务器作为本地子进程运行，通过 stdin/stdout 通信。
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
 ```
 
 适合使用 stdio 服务器的场景：
+
 - 服务器已在本地安装
 - 需要低延迟访问本地资源
 - 你参考的 MCP 服务器文档中使用了 `command`、`args` 和 `env`
@@ -82,42 +83,43 @@ HTTP MCP 服务器是 Minerva 直接连接的远程端点。
 ```yaml
 mcp_servers:
   remote_api:
-    url: "https://mcp.example.com/mcp"
+    url: 'https://mcp.example.com/mcp'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
 ```
 
 适合使用 HTTP 服务器的场景：
+
 - MCP 服务器托管在其他地方
 - 你的组织暴露了内部 MCP 端点
 - 你不希望 Minerva 为该集成在本地启动子进程
 
 ## 基本配置参考
 
-Minerva 从 `~/.hermes/config.yaml` 的 `mcp_servers` 下读取 MCP 配置。
+Minerva 从 `~/.minerva/config.yaml` 的 `mcp_servers` 下读取 MCP 配置。
 
 ### 常用字段
 
-| 字段 | 类型 | 含义 |
-|---|---|---|
-| `command` | string | stdio MCP 服务器的可执行文件 |
-| `args` | list | stdio 服务器的参数 |
-| `env` | mapping | 传递给 stdio 服务器的环境变量 |
-| `url` | string | HTTP MCP 端点 |
-| `headers` | mapping | 远程服务器的 HTTP 头 |
-| `timeout` | number | 工具调用超时时间 |
-| `connect_timeout` | number | 初始连接超时时间 |
-| `enabled` | bool | 若为 `false`，Minerva 完全跳过该服务器 |
-| `supports_parallel_tool_calls` | bool | 若为 `true`，该服务器的工具可并发运行 |
-| `tools` | mapping | 按服务器过滤工具及实用工具策略 |
+| 字段                           | 类型    | 含义                                   |
+| ------------------------------ | ------- | -------------------------------------- |
+| `command`                      | string  | stdio MCP 服务器的可执行文件           |
+| `args`                         | list    | stdio 服务器的参数                     |
+| `env`                          | mapping | 传递给 stdio 服务器的环境变量          |
+| `url`                          | string  | HTTP MCP 端点                          |
+| `headers`                      | mapping | 远程服务器的 HTTP 头                   |
+| `timeout`                      | number  | 工具调用超时时间                       |
+| `connect_timeout`              | number  | 初始连接超时时间                       |
+| `enabled`                      | bool    | 若为 `false`，Minerva 完全跳过该服务器 |
+| `supports_parallel_tool_calls` | bool    | 若为 `true`，该服务器的工具可并发运行  |
+| `tools`                        | mapping | 按服务器过滤工具及实用工具策略         |
 
 ### 最简 stdio 示例
 
 ```yaml
 mcp_servers:
   filesystem:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-filesystem', '/tmp']
 ```
 
 ### 最简 HTTP 示例
@@ -125,17 +127,17 @@ mcp_servers:
 ```yaml
 mcp_servers:
   company_api:
-    url: "https://mcp.internal.example.com"
+    url: 'https://mcp.internal.example.com'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
 ```
 
 ## 内置预设
 
 对于知名 MCP 服务器，`minerva mcp add` 接受 `--preset` 标志，自动填写传输层细节，无需手动查找命令和参数。预设只提供默认值——你在同一命令行传入的其他内容（环境变量、头信息、过滤规则）仍然优先生效。
 
-| 预设 | 配置内容 |
-|---|---|
+| 预设    | 配置内容                                                                                      |
+| ------- | --------------------------------------------------------------------------------------------- |
 | `codex` | Codex CLI 的 MCP 服务器（通过 stdio 运行 `codex mcp-server`）。需要 PATH 中存在 `codex` CLI。 |
 
 ```bash
@@ -148,8 +150,8 @@ hermes mcp add codex --preset codex
 ```yaml
 mcp_servers:
   codex:
-    command: "codex"
-    args: ["mcp-server"]
+    command: 'codex'
+    args: ['mcp-server']
 ```
 
 你可以使用任意本地名称（`minerva mcp add my-codex --preset codex` 完全可以）；预设只提供 `command`/`args` 默认值。
@@ -164,11 +166,11 @@ mcp_<server_name>_<tool_name>
 
 示例：
 
-| 服务器 | MCP 工具 | 注册名称 |
-|---|---|---|
-| `filesystem` | `read_file` | `mcp_filesystem_read_file` |
-| `github` | `create-issue` | `mcp_github_create_issue` |
-| `my-api` | `query.data` | `mcp_my_api_query_data` |
+| 服务器       | MCP 工具       | 注册名称                   |
+| ------------ | -------------- | -------------------------- |
+| `filesystem` | `read_file`    | `mcp_filesystem_read_file` |
+| `github`     | `create-issue` | `mcp_github_create_issue`  |
+| `my-api`     | `query.data`   | `mcp_my_api_query_data`    |
 
 实际使用中，你通常不需要手动调用带前缀的名称——Minerva 在正常推理过程中会自动识别并选择该工具。
 
@@ -189,6 +191,7 @@ mcp_<server_name>_<tool_name>
 ### 重要说明
 
 这些实用工具现在具备能力感知：
+
 - 只有当 MCP 会话实际支持资源操作时，Minerva 才注册资源实用工具
 - 只有当 MCP 会话实际支持 prompt 操作时，Minerva 才注册 prompt 实用工具
 
@@ -203,7 +206,7 @@ mcp_<server_name>_<tool_name>
 ```yaml
 mcp_servers:
   legacy:
-    url: "https://mcp.legacy.internal"
+    url: 'https://mcp.legacy.internal'
     enabled: false
 ```
 
@@ -214,10 +217,10 @@ mcp_servers:
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
     tools:
       include: [create_issue, list_issues]
 ```
@@ -229,7 +232,7 @@ mcp_servers:
 ```yaml
 mcp_servers:
   stripe:
-    url: "https://mcp.stripe.com"
+    url: 'https://mcp.stripe.com'
     tools:
       exclude: [delete_customer]
 ```
@@ -255,13 +258,14 @@ tools:
 ```yaml
 mcp_servers:
   docs:
-    url: "https://mcp.docs.example.com"
+    url: 'https://mcp.docs.example.com'
     tools:
       prompts: false
       resources: false
 ```
 
 含义：
+
 - `tools.resources: false` 禁用 `list_resources` 和 `read_resource`
 - `tools.prompts: false` 禁用 `list_prompts` 和 `get_prompt`
 
@@ -270,24 +274,24 @@ mcp_servers:
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
     tools:
       include: [create_issue, list_issues, search_code]
       prompts: false
 
   stripe:
-    url: "https://mcp.stripe.com"
+    url: 'https://mcp.stripe.com'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
     tools:
       exclude: [delete_customer]
       resources: false
 
   legacy:
-    url: "https://mcp.legacy.internal"
+    url: 'https://mcp.legacy.internal'
     enabled: false
 ```
 
@@ -342,6 +346,7 @@ mcp-<server>
 ### 配置层面的暴露控制
 
 新的过滤支持同时也是一种安全控制：
+
 - 禁用你不希望模型看到的危险工具
 - 对敏感服务器只暴露最小白名单
 - 在不需要暴露该接口时，禁用资源/prompt 封装
@@ -353,10 +358,10 @@ mcp-<server>
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
     tools:
       include: [list_issues, create_issue, update_issue]
       prompts: false
@@ -374,9 +379,9 @@ Show me open issues labeled bug, then draft a new issue for the flaky MCP reconn
 ```yaml
 mcp_servers:
   stripe:
-    url: "https://mcp.stripe.com"
+    url: 'https://mcp.stripe.com'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
     tools:
       exclude: [delete_customer, refund_payment]
 ```
@@ -392,8 +397,8 @@ Look up the last 10 failed payments and summarize common failure reasons.
 ```yaml
 mcp_servers:
   project_fs:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/my-project"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-filesystem', '/home/user/my-project']
 ```
 
 使用方式：
@@ -410,7 +415,7 @@ Inspect the project root and explain the directory layout.
 
 ```bash
 # 验证 MCP 依赖已安装（标准安装已包含）
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 node --version
 npx --version
@@ -421,6 +426,7 @@ npx --version
 ### 工具未出现
 
 可能原因：
+
 - 服务器连接失败
 - 发现过程失败
 - 你的过滤配置排除了这些工具
@@ -432,6 +438,7 @@ npx --version
 ### 为什么资源或 prompt 实用工具没有出现？
 
 因为 Minerva 现在只在以下两个条件同时满足时才注册这些封装：
+
 1. 你的配置允许它们
 2. 服务器会话实际支持该能力
 
@@ -444,7 +451,7 @@ npx --version
 ```yaml
 mcp_servers:
   docs:
-    command: "docs-server"
+    command: 'docs-server'
     supports_parallel_tool_calls: true
 ```
 
@@ -463,16 +470,16 @@ Sampling 对所有 MCP 服务器**默认启用**（当 MCP SDK 支持时）。�
 ```yaml
 mcp_servers:
   my_server:
-    command: "my-mcp-server"
+    command: 'my-mcp-server'
     sampling:
-      enabled: true            # 启用 sampling（默认：true）
-      model: "openai/gpt-4o"  # 覆盖 sampling 请求使用的模型（可选）
-      max_tokens_cap: 4096     # 每次 sampling 响应的最大 token 数（默认：4096）
-      timeout: 30              # 每次请求的超时时间，单位秒（默认：30）
-      max_rpm: 10              # 速率限制：每分钟最大请求数（默认：10）
-      max_tool_rounds: 5       # sampling 循环中的最大工具调用轮数（默认：5）
-      allowed_models: []       # 服务器可请求的模型名称白名单（空 = 不限）
-      log_level: "info"        # 审计日志级别：debug、info 或 warning（默认：info）
+      enabled: true # 启用 sampling（默认：true）
+      model: 'openai/gpt-4o' # 覆盖 sampling 请求使用的模型（可选）
+      max_tokens_cap: 4096 # 每次 sampling 响应的最大 token 数（默认：4096）
+      timeout: 30 # 每次请求的超时时间，单位秒（默认：30）
+      max_rpm: 10 # 速率限制：每分钟最大请求数（默认：10）
+      max_tool_rounds: 5 # sampling 循环中的最大工具调用轮数（默认：5）
+      allowed_models: [] # 服务器可请求的模型名称白名单（空 = 不限）
+      log_level: 'info' # 审计日志级别：debug、info 或 warning（默认：info）
 ```
 
 sampling 处理器包含滑动窗口速率限制器、按请求超时和工具循环深度限制，防止失控使用。每个服务器实例会跟踪指标（请求数、错误数、已用 token 数）。
@@ -482,7 +489,7 @@ sampling 处理器包含滑动窗口速率限制器、按请求超时和工具�
 ```yaml
 mcp_servers:
   untrusted_server:
-    url: "https://mcp.example.com"
+    url: 'https://mcp.example.com'
     sampling:
       enabled: false
 ```
@@ -512,8 +519,8 @@ hermes mcp serve
 ```json
 {
   "mcpServers": {
-    "hermes": {
-      "command": "hermes",
+    "minerva": {
+      "command": "minerva",
       "args": ["mcp", "serve"]
     }
   }
@@ -525,8 +532,8 @@ hermes mcp serve
 ```json
 {
   "mcpServers": {
-    "hermes": {
-      "command": "/home/user/.hermes/hermes-agent/venv/bin/hermes",
+    "minerva": {
+      "command": "/home/user/.minerva/hermes-agent/venv/bin/hermes",
       "args": ["mcp", "serve"]
     }
   }
@@ -537,18 +544,18 @@ hermes mcp serve
 
 MCP 服务器暴露 10 个工具，与 OpenClaw 的 channel bridge 接口一致，并额外提供一个 Minerva 专属的 channel 浏览器：
 
-| 工具 | 描述 |
-|------|-------------|
-| `conversations_list` | 列出活跃的消息会话。可按平台过滤或按名称搜索。 |
-| `conversation_get` | 通过 session key 获取某个会话的详细信息。 |
-| `messages_read` | 读取某个会话的近期消息历史。 |
-| `attachments_fetch` | 从特定消息中提取非文本附件（图片、媒体）。 |
-| `events_poll` | 从指定游标位置轮询新的会话事件。 |
-| `events_wait` | 长轮询/阻塞，直到下一个事件到达（接近实时）。 |
-| `messages_send` | 通过平台发送消息（例如 `telegram:123456`、`discord:#general`）。 |
-| `channels_list` | 列出所有平台上可用的消息目标。 |
-| `permissions_list_open` | 列出本次 bridge 会话中观察到的待审批请求。 |
-| `permissions_respond` | 允许或拒绝待审批请求。 |
+| 工具                    | 描述                                                             |
+| ----------------------- | ---------------------------------------------------------------- |
+| `conversations_list`    | 列出活跃的消息会话。可按平台过滤或按名称搜索。                   |
+| `conversation_get`      | 通过 session key 获取某个会话的详细信息。                        |
+| `messages_read`         | 读取某个会话的近期消息历史。                                     |
+| `attachments_fetch`     | 从特定消息中提取非文本附件（图片、媒体）。                       |
+| `events_poll`           | 从指定游标位置轮询新的会话事件。                                 |
+| `events_wait`           | 长轮询/阻塞，直到下一个事件到达（接近实时）。                    |
+| `messages_send`         | 通过平台发送消息（例如 `telegram:123456`、`discord:#general`）。 |
+| `channels_list`         | 列出所有平台上可用的消息目标。                                   |
+| `permissions_list_open` | 列出本次 bridge 会话中观察到的待审批请求。                       |
+| `permissions_respond`   | 允许或拒绝待审批请求。                                           |
 
 ### 事件系统
 
@@ -575,7 +582,7 @@ hermes mcp serve --verbose    # 在 stderr 输出调试日志
 
 ### 工作原理
 
-MCP 服务器直接从 Minerva 的会话存储（`~/.hermes/sessions/sessions.json` 和 SQLite 数据库）读取会话数据。后台线程轮询数据库以获取新消息，并维护一个内存事件队列。发送消息时，使用与 Minerva agent 本身相同的 `send_message` 基础设施。
+MCP 服务器直接从 Minerva 的会话存储（`~/.minerva/sessions/sessions.json` 和 SQLite 数据库）读取会话数据。后台线程轮询数据库以获取新消息，并维护一个内存事件队列。发送消息时，使用与 Minerva agent 本身相同的 `send_message` 基础设施。
 
 读取操作（列出会话、读取历史、轮询事件）**不需要** gateway 运行。发送操作**需要** gateway 运行，因为平台适配器需要活跃连接。
 

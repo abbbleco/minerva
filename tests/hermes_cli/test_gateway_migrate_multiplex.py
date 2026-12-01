@@ -25,7 +25,7 @@ _REAL_SERVICE_OP = gm._service_op
 @pytest.fixture
 def fleet(tmp_path, monkeypatch):
     """default + coder + ops; both secondaries run a 'live' standalone gateway with a systemd unit."""
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     for sub in ("profiles/coder", "profiles/ops"):
         (root / sub).mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: x\n", encoding="utf-8")

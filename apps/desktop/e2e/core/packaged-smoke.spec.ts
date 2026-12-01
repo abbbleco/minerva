@@ -77,8 +77,15 @@ const builderRequire = createRequire(path.join(DESKTOP_ROOT, 'package.json'))
 // Playwright's TS loader intercepts CJS require() of the config's ESM hooks.
 // Load it in plain Node, exactly as electron-builder does.
 const BUILD = JSON.parse(
-  execFileSync(process.execPath, ['-e', 'process.stdout.write(JSON.stringify(require(process.argv[1])))',
-    path.join(DESKTOP_ROOT, 'electron-builder.config.cjs')], { encoding: 'utf8' })
+  execFileSync(
+    process.execPath,
+    [
+      '-e',
+      'process.stdout.write(JSON.stringify(require(process.argv[1])))',
+      path.join(DESKTOP_ROOT, 'electron-builder.config.cjs')
+    ],
+    { encoding: 'utf8' }
+  )
 ) as BuildConfig
 
 /** electron-builder's Linux `--dir` output: `linux-unpacked` for x64, `linux-<arch>-unpacked` otherwise. */
@@ -95,7 +102,7 @@ function unpackedDir(): string {
 
 /** electron-builder's Linux executable name: linux.executableName > executableName > lowercased package name. */
 function executableName(): string {
-  return BUILD.linux?.executableName ?? BUILD.executableName ?? 'hermes'
+  return BUILD.linux?.executableName ?? BUILD.executableName ?? 'minerva'
 }
 
 function asArray(value: string | string[] | undefined): string[] {

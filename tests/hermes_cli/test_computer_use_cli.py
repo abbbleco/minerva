@@ -14,7 +14,7 @@ from tools.computer_use import cua_backend_driver
 
 def _invoke(monkeypatch, *args: str) -> int:
     cli_main = import_module("hermes_cli.main")
-    monkeypatch.setattr(sys, "argv", ["hermes", "computer-use", *args])
+    monkeypatch.setattr(sys, "argv", ["minerva", "computer-use", *args])
     monkeypatch.setattr(cli_main, "_prepare_agent_startup", lambda _args: None)
     try:
         cli_main.main()

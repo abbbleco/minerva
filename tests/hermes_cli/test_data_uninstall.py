@@ -18,7 +18,7 @@ def layout(tmp_path, monkeypatch):
     store = home / "machine" / "tool-store"
     userdata = user / "desktop-data"
     witnesses = [source / "hermes_cli" / "__init__.py", store / "python" / "python.exe",
-                 home / "installs" / "other-install" / "facts.json", home / "bin" / "hermes.cmd",
+                 home / "installs" / "other-install" / "facts.json", home / "bin" / "minerva.cmd",
                  home / "profiles" / "sibling" / "config.yaml",
                  home / "cache" / "partials" / ".locks" / "other-profile-transfer"]
     for path in witnesses:
@@ -127,7 +127,7 @@ def test_data_only_preserves_the_containing_bundled_application(layout, monkeypa
     project = payload / "repo"
     project.mkdir(parents=True)
     (project / "install-stamp.json").write_text(json.dumps({"payload": "bundled"}), encoding="utf-8")
-    shell = app / "Hermes.exe"
+    shell = app / "Minerva.exe"
     shell.write_bytes(b"retained app bytes")
     (payload / "venv").mkdir()
     manifest = payload / "manifest.json"

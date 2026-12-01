@@ -15,8 +15,8 @@ def test_test_dependencies_are_group_only_in_manifest_and_lock():
     assert manifest["tool"]["uv"]["default-groups"] == []
     assert "dev" in manifest["dependency-groups"]
     assert "dev" not in manifest["project"]["optional-dependencies"]
-    assert "dev" in hermes["dev-dependencies"]
-    assert "dev" not in hermes.get("optional-dependencies", {})
+    assert "dev" in minerva["dev-dependencies"]
+    assert "dev" not in minerva.get("optional-dependencies", {})
 
 
 def test_core_and_optional_speech_dependencies():

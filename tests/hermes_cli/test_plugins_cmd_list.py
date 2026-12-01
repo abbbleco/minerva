@@ -69,7 +69,7 @@ def test_discover_all_plugins_includes_entrypoint_plugins(monkeypatch, tmp_path)
     )
     entry_point = SimpleNamespace(
         name="wiki",
-        value="adapters.hermes.cli_plugin",
+        value="adapters.minerva.cli_plugin",
         group="hermes_agent.plugins",
         dist=dist,
     )
@@ -93,7 +93,7 @@ def test_discover_all_plugins_includes_entrypoint_plugins(monkeypatch, tmp_path)
             "0.1.0",
             "Karpathy-style LLM Wikis for Minerva",
             "entrypoint",
-            "adapters.hermes.cli_plugin",
+            "adapters.minerva.cli_plugin",
             "wiki",
         )
     ]

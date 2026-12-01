@@ -15,9 +15,9 @@ export const PROFILE_SCORE_MIN_SIZE_BYTES = 1024
 
 export interface MigrationDeps {
   legacyActivePath: string
-  /** Default profile home (`~/.hermes`). Default's state.db and gateway.pid live here. */
+  /** Default profile home (`~/.minerva`). Default's state.db and gateway.pid live here. */
   hermesHome: string
-  /** Named-profile root (`~/.hermes/profiles`). Does not contain `default`. */
+  /** Named-profile root (`~/.minerva/profiles`). Does not contain `default`. */
   profilesRoot: string
   existsSync: (path: string) => boolean
   readFileSync: (path: string, encoding: 'utf8') => string

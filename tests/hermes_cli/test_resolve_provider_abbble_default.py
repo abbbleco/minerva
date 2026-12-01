@@ -17,7 +17,7 @@ from hermes_cli import auth as auth_mod
 @pytest.fixture(autouse=True)
 def _isolated_home(tmp_path, monkeypatch):
     """No real config, no ambient credentials: every rung below is seeded."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
     for key in (
@@ -53,7 +53,7 @@ def test_openrouter_unchanged_without_abbbe_credential(monkeypatch):
 def test_explicit_config_still_wins_over_abbbe_login(tmp_path, monkeypatch):
     """An explicit `model.provider` pin beats the ABBBLE rung (rung 2 > new rung)."""
     monkeypatch.setenv("MINERVA_ROUTER_KEY", "qkt_sec_testkey1234567890abcdef")
-    (tmp_path / "hermes" / "config.yaml").write_text(
+    (tmp_path / "minerva" / "config.yaml").write_text(
         "model:\n  provider: openrouter\n", encoding="utf-8"
     )
     from hermes_cli import config as _cfg

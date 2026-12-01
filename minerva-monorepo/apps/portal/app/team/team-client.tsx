@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { formatTokens, rankBySpend, shareOfTotal, type SpendRow } from "@/app/lib/spend-view";
+
 interface Member {
   id: string;
   email: string | null;
@@ -12,6 +14,9 @@ interface Member {
   createdAt: string | null;
   monthlySpendCapUsd: number | null;
   monthSpendUsd: number | null;
+  requests: number | null;
+  promptTokens: number | null;
+  completionTokens: number | null;
 }
 
 function money(value: number): string {
@@ -30,6 +35,11 @@ interface Roster {
   agency: { id: string; slug: string | null; name: string };
   role: string;
   members: Member[];
+  usage: {
+    readable: boolean;
+    total: { spendUsd: number; requests: number; promptTokens: number; completionTokens: number };
+    unattributed: { spendUsd: number; requests: number; promptTokens: number; completionTokens: number };
+  };
 }
 
 type LoadState =
@@ -186,10 +196,76 @@ export default function TeamClient() {
   const { roster } = state;
   const canManage = MANAGE_ROLES.includes(roster.role);
 
+  const spendRows: SpendRow[] = roster.members
+    .filter((m) => (m.monthSpendUsd ?? 0) > 0)
+    .map((m) => ({
+      id: m.id,
+      label: label(m),
+      role: m.role,
+      spendUsd: m.monthSpendUsd ?? 0,
+      requests: m.requests ?? 0,
+      promptTokens: m.promptTokens ?? 0,
+      completionTokens: m.completionTokens ?? 0,
+      capUsd: m.monthlySpendCapUsd,
+    }));
+  const ranked = rankBySpend(spendRows);
+  const totalSpend = roster.usage.total.spendUsd;
+  const pool = roster.usage.unattributed;
+
   return (
     <div>
       {notice && <p className="mb-4 text-[13px] text-emerald-300">{notice}</p>}
       {error && <p className="mb-4 text-[13px] text-rose-300">{error}</p>}
+
+      <section className="nous-card-flat mb-8 max-w-[820px] space-y-3 p-5">
+        <h2 className="text-[14px] font-semibold text-white">Spend this month</h2>
+        {!roster.usage.readable ? (
+          <p className="text-[13px] text-yellow-200">Usage is temporarily unavailable — try again shortly.</p>
+        ) : ranked.length === 0 ? (
+          <p className="text-[13px] text-white/60">No inference spend yet this month.</p>
+        ) : (
+          <>
+            <p className="text-[12px] text-white/60">
+              Agency total {money(totalSpend)} · {roster.usage.total.requests} requests ·{" "}
+              {formatTokens(roster.usage.total.promptTokens + roster.usage.total.completionTokens)} tokens
+            </p>
+            <ol className="divide-y divide-white/10">
+              {ranked.map((row, index) => (
+                <li key={row.id} className="py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px]">
+                    <span className="text-white">
+                      <span className="mr-2 font-mono text-white/40">#{index + 1}</span>
+                      {row.label} <span className="text-white/40">· {row.role}</span>
+                    </span>
+                    <span className="font-mono text-white/70">
+                      {money(row.spendUsd)} · {shareOfTotal(row.spendUsd, totalSpend).toFixed(0)}% ·{" "}
+                      {row.requests} requests ·{" "}
+                      {formatTokens(row.promptTokens + row.completionTokens)} tokens
+                      {row.capUsd !== null && ` · cap ${money(row.capUsd)}`}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1 w-full rounded bg-white/10">
+                    <div
+                      className="h-1 rounded bg-emerald-400/70"
+                      style={{ width: `${shareOfTotal(row.spendUsd, totalSpend)}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+        {roster.usage.readable && pool.spendUsd > 0 && (
+          <p className="text-[12px] text-white/50">
+            Unattributed (guest keys, pool keys, pre-attribution spend): {money(pool.spendUsd)} ·{" "}
+            {pool.requests} requests
+          </p>
+        )}
+        <p className="text-[11px] text-white/40">
+          Usage is attributed to the member who minted the key on each machine. Spend recorded before
+          per-member attribution was introduced stays unattributed and is never guessed.
+        </p>
+      </section>
 
       <ul className="divide-y divide-white/10 rounded-[3px] border border-white/10">
         {roster.members.map((m) => {
@@ -371,6 +447,8 @@ export default function TeamClient() {
             {ROLE_BLURB[role] ?? ""} They sign up with that email and land in {roster.agency.name}.
             {roster.role !== "owner" && " Only owners can invite owners — ask one to add a co-owner."}{" "}
             A cap sets the seat&apos;s monthly spend allowance against the agency balance; empty means pool only.
+            Caps are strict: a seat is blocked when its cap is reached or cannot be verified.
+            Spend recorded before per-member attribution was introduced is not counted toward a cap.
           </p>
         </form>
       ) : (

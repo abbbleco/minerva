@@ -29,11 +29,11 @@ def _processes_under(home: Path) -> list[int]:
 desktop, expected = sys.argv[1:]
 with tempfile.TemporaryDirectory(prefix="hermes-desktop-backend-") as temporary:
     home = Path(temporary)
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".minerva"
     legacy = hermes_home / "hermes-agent"
     (legacy / "hermes_cli").mkdir(parents=True)
     (legacy / "hermes_cli" / "main.py").touch()
-    launcher = legacy / "venv" / "bin" / "hermes"
+    launcher = legacy / "venv" / "bin" / "minerva"
     launcher.parent.mkdir(parents=True)
     # The old runtime passes discovery but cannot initialize a session. It
     # must not win merely because it was installed before the Nix desktop.

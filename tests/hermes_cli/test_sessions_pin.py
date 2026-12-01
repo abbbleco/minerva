@@ -42,7 +42,7 @@ def _run(monkeypatch, capsys, argv_tail, db):
     import hermes_state
 
     monkeypatch.setattr(hermes_state, "SessionDB", lambda *args, **kwargs: db)
-    monkeypatch.setattr(sys, "argv", ["hermes", "sessions", *argv_tail])
+    monkeypatch.setattr(sys, "argv", ["minerva", "sessions", *argv_tail])
     try:
         main_mod.main()
         code = 0

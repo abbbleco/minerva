@@ -108,7 +108,7 @@ def test_repeated_updates_collect_superseded_generations(home, provider):
 def test_repeated_repairs_collect_superseded_generations(home, provider):
     sb = home["sb"]
     results = [_rebuild_collects(sb, provider, f"`minerva pm repair` #{n}",
-                                 lambda: P.run_env(sb, [sb.hermes, "pm", "repair"], P.lazy_env(sb),
+                                 lambda: P.run_env(sb, [sb.minerva, "pm", "repair"], P.lazy_env(sb),
                                                    timeout=P.UPDATE_TIMEOUT))
                for n in (1, 2)]
     for n, result in enumerate(results, 1):

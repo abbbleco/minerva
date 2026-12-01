@@ -102,20 +102,20 @@ class Install:
     @property
     def hermes(self) -> str:
         """The command on the user's PATH (``~/.local/bin/hermes``)."""
-        return str(self.home / ".local" / "bin" / "hermes")
+        return str(self.home / ".local" / "bin" / "minerva")
 
     def sha(self) -> str:
         return I.git("rev-parse", "HEAD", cwd=self.checkout)
 
     def cli(self, *args: str, timeout: float = 600, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
         assert self.host is not None
-        return self.host.run([self.hermes, *args], timeout=timeout, env=env)
+        return self.host.run([self.minerva, *args], timeout=timeout, env=env)
 
     def spawn(self, name: str, *args: str, env: dict[str, str] | None = None) -> int:
         assert self.host is not None
         log = self.root / f"{name}.log"
         self.logs.append(log)
-        return self.host.spawn([self.hermes, *args], log=log, env=env)
+        return self.host.spawn([self.minerva, *args], log=log, env=env)
 
     def update(self, *extra: str, timeout: float = UPDATE_TIMEOUT) -> subprocess.CompletedProcess:
         return self.cli("update", "--yes", "--branch", "main", *extra, timeout=timeout)
@@ -187,7 +187,7 @@ def stage_n1(root: Path) -> Install:
     assert cp.returncode == 0, f"N-1 venv install from its uv.lock failed:\n{cp.stderr[-4000:]}"
     local_bin = sb.home / ".local" / "bin"
     local_bin.mkdir(parents=True, exist_ok=True)
-    (local_bin / "hermes").symlink_to(checkout / "venv" / "bin" / "hermes")
+    (local_bin / "minerva").symlink_to(checkout / "venv" / "bin" / "minerva")
     _user_uv(env, hermes_home)
     env["PATH"] = os.pathsep.join([str(local_bin), env["PATH"]])
     return Install("n1", root, origin, env)
@@ -304,7 +304,7 @@ def gateway_pids(inst: Install) -> list[dict]:
         if p["state"] in ("Z", "X") or not argv:
             continue
         joined = " ".join(argv)
-        if "gateway" in argv and ("run" in argv or "start" in argv) and "hermes" in joined and "update" not in argv:
+        if "gateway" in argv and ("run" in argv or "start" in argv) and "minerva" in joined and "update" not in argv:
             out.append(p)
     pids = {p["pid"] for p in out}
     return [p for p in out if p["ppid"] not in pids]

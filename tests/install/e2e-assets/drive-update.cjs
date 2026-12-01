@@ -4,7 +4,7 @@
 //
 // Run the current CI checkout's entrypoint with its locked driver deps:
 //
-//   node <this file> <path-to-Hermes.exe> <proof-dir> <old-sha> [--native-handoff]
+//   node <this file> <path-to-Minerva.exe> <proof-dir> <old-sha> [--native-handoff]
 // --native-handoff leaves the native UIA caller in charge of clicking Update.
 //
 // Exit codes: 0 = update hand-off started and the app quit (the detached
@@ -29,7 +29,7 @@ const oldSha = process.argv[4]
 const nativeHandoff = process.argv[5] === '--native-handoff'
 
 if (!exePath || !proofDir || !oldSha || !process.env.HERMES_E2E_MOCK_URL) {
-  console.error('usage: node drive-update.cjs <Hermes.exe> <proof-dir> <old-sha> [--native-handoff]; HERMES_E2E_MOCK_URL required')
+  console.error('usage: node drive-update.cjs <Minerva.exe> <proof-dir> <old-sha> [--native-handoff]; HERMES_E2E_MOCK_URL required')
   process.exit(1)
 }
 

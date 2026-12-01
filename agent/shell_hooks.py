@@ -286,7 +286,7 @@ _POPEN_ERRORS = ((FileNotFoundError, "command not found"), (PermissionError, "co
 
 # A hook configured as a bare script path runs on POSIX because the kernel reads its shebang.
 # CreateProcess has no such mechanism and answers WinError 193 ("%1 is not a valid Win32
-# application") for a text file, so every ``command: "~/.hermes/agent-hooks/x.sh"`` example in
+# application") for a text file, so every ``command: "~/.minerva/agent-hooks/x.sh"`` example in
 # the hooks docs — the canonical shape — fails on Windows while the same config works everywhere
 # else. Map the suffixes that shape uses to their interpreter; unmapped suffixes keep the OS
 # failure so a typo still reads as "command not found" rather than a mystery interpreter error.

@@ -21,7 +21,7 @@ import pytest
 
 @pytest.fixture
 def served_root(tmp_path, monkeypatch):
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     for name in ("coder", "other"):
         (root / "profiles" / name).mkdir(parents=True)
         (root / "profiles" / name / "config.yaml").write_text("{}\n")  # identity marker
@@ -291,7 +291,7 @@ def test_the_multiplexer_restart_names_the_root_even_under_a_sticky_active_profi
     for var in ("HERMES_SUPERVISED_CHILD", "HERMES_S6_SUPERVISED_CHILD", "INVOCATION_ID",
                 "HERMES_GATEWAY_EXTERNAL_SUPERVISOR"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr("sys.argv", ["hermes", *restart])
+    monkeypatch.setattr("sys.argv", ["minerva", *restart])
     _apply_profile_override()  # what the spawned child does first
     assert os.environ["HERMES_HOME"] == str(served_root)
 

@@ -337,7 +337,7 @@ def test_s6_log_run_never_invokes_chown_with_symlinked_log_dir(tmp_path) -> None
     if os.name == "nt":
         pytest.skip("POSIX symlink + /bin/sh required")
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     gateways = hermes_home / "logs" / "gateways"
     gateways.mkdir(parents=True)
     leaf = gateways / "coder"

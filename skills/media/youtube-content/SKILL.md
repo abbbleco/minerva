@@ -6,7 +6,7 @@ author: Teknium (teknium1), Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [YouTube, Video, Transcripts, Media]
     related_skills: []
 ---

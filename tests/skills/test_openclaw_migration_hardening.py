@@ -62,7 +62,7 @@ def test_redact_is_recursive():
 
 def test_redact_preserves_non_secret_keys_and_values():
     mod = _load()
-    input_data = {"name": "hermes", "count": 42, "tags": ["a", "b"]}
+    input_data = {"name": "minerva", "count": 42, "tags": ["a", "b"]}
     out = mod.redact_migration_value(input_data)
     assert out == input_data
 
@@ -116,7 +116,7 @@ def _make_minimal_migrator(mod, tmp_path, **overrides):
     source.mkdir()
     # Minimal valid OpenClaw layout so the Migrator constructor doesn't choke.
     (source / "openclaw.json").write_text("{}", encoding="utf-8")
-    target = tmp_path / "hermes"
+    target = tmp_path / "minerva"
     target.mkdir()
     defaults = dict(
         source_root=source,
@@ -202,7 +202,7 @@ def test_json_mode_emits_structured_report(tmp_path):
         json.dumps({"agents": {"defaults": {"model": "openrouter/anthropic/claude-sonnet-4"}}}),
         encoding="utf-8",
     )
-    target = tmp_path / "hermes"
+    target = tmp_path / "minerva"
     target.mkdir()
 
     result = subprocess.run(
@@ -234,7 +234,7 @@ def test_json_mode_redacts_secrets_in_output(tmp_path):
     (source / ".env").write_text(
         "OPENROUTER_API_KEY=sk-or-v1-abcdef1234567890abcdef\n", encoding="utf-8"
     )
-    target = tmp_path / "hermes"
+    target = tmp_path / "minerva"
     target.mkdir()
 
     result = subprocess.run(

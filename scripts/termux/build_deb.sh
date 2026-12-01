@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fat .deb assembly for the Termux hermes-agent bundle (Task 4 of
-# .hermes/plans/2026-08-31_termux-deb.md). Runs AFTER termux_build.sh
+# .minerva/plans/2026-08-31_termux-deb.md). Runs AFTER termux_build.sh
 # (wheelhouse) and build_cpython.sh / build_node.sh have populated the
 # payload dir. No opt-out flags: a skipped step is a different artifact.
 #

@@ -1,8 +1,8 @@
 ---
 sidebar_position: 11
-sidebar_label: "Plugins"
-title: "Plugins"
-description: "Extend Minerva with custom tools, hooks, and integrations via the plugin system"
+sidebar_label: 'Plugins'
+title: 'Plugins'
+description: 'Extend Minerva with custom tools, hooks, and integrations via the plugin system'
 ---
 
 # Plugins
@@ -18,10 +18,10 @@ core tools that live in `tools/` and `toolsets.py`.
 
 ## Quick overview
 
-Drop a directory into `~/.hermes/plugins/` with a `plugin.yaml` and Python code:
+Drop a directory into `~/.minerva/plugins/` with a `plugin.yaml` and Python code:
 
 ```
-~/.hermes/plugins/my-plugin/
+~/.minerva/plugins/my-plugin/
 ├── plugin.yaml      # manifest
 ├── __init__.py      # register() — wires schemas to handlers
 ├── schemas.py       # tool schemas (what the LLM sees)
@@ -34,15 +34,15 @@ Start Minerva — your tools appear alongside built-in tools. The model can call
 
 Here is a complete plugin that adds a `hello_world` tool and logs every tool call via a hook.
 
-**`~/.hermes/plugins/hello-world/plugin.yaml`**
+**`~/.minerva/plugins/hello-world/plugin.yaml`**
 
 ```yaml
 name: hello-world
-version: "1.0"
+version: '1.0'
 description: A minimal example plugin
 ```
 
-**`~/.hermes/plugins/hello-world/__init__.py`**
+**`~/.minerva/plugins/hello-world/__init__.py`**
 
 ```python
 """Minimal Minerva plugin — registers a tool and a hook."""
@@ -86,48 +86,48 @@ def register(ctx):
     ctx.register_hook("post_tool_call", on_tool_call)
 ```
 
-Drop both files into `~/.hermes/plugins/hello-world/`, restart Minerva, and the model can immediately call `hello_world`. The hook prints a log line after every tool invocation.
+Drop both files into `~/.minerva/plugins/hello-world/`, restart Minerva, and the model can immediately call `hello_world`. The hook prints a log line after every tool invocation.
 
 The model-facing tool description belongs in `schema["description"]`. The optional `ctx.register_tool(description=...)` value is separate `ToolEntry` registry metadata: when omitted, it defaults to the schema description, but Minerva does not copy it back into a schema that lacks `description`. Prefer defining the text once in the schema. If you provide both values, keep them synchronized; the model sees the schema value.
 
-Project-local plugins under `./.hermes/plugins/` are disabled by default. Enable them only for trusted repositories by setting `HERMES_ENABLE_PROJECT_PLUGINS=true` before starting Minerva.
+Project-local plugins under `./.minerva/plugins/` are disabled by default. Enable them only for trusted repositories by setting `HERMES_ENABLE_PROJECT_PLUGINS=true` before starting Minerva.
 
 ## What plugins can do
 
 Every `ctx.*` API below is available inside a plugin's `register(ctx)` function.
 
-| Capability | How |
-|-----------|-----|
-| Add tools | `ctx.register_tool(name=..., toolset=..., schema=..., handler=...)` |
-| Add hooks | `ctx.register_hook("post_tool_call", callback)` |
-| Add slash commands | `ctx.register_command(name, handler, description)` — adds `/name` in CLI and gateway sessions |
-| Dispatch tools from commands | `ctx.dispatch_tool(name, args)` — invokes a registered tool with parent-agent context auto-wired |
-| Add CLI commands | `ctx.register_cli_command(name, help, setup_fn, handler_fn)` — adds `minerva <plugin> <subcommand>` |
-| Inject messages | `ctx.inject_message(content, role="user", session_key=...)` - see [Injecting Messages](#injecting-messages) |
-| Ship data files | `Path(__file__).parent / "data" / "file.yaml"` |
-| Bundle skills | `ctx.register_skill(name, path)` — namespaced as `plugin:skill`, loaded via `skill_view("plugin:skill")` |
-| Gate on env vars | `requires_env: [API_KEY]` in plugin.yaml — prompted during `minerva plugins install` |
-| Distribute via pip | `[project.entry-points."hermes_agent.plugins"]` |
-| Register a gateway platform (Discord, Telegram, IRC, …) | `ctx.register_platform(name, label, adapter_factory, check_fn, ...)` — see [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md) |
-| Register an image-generation backend | `ctx.register_image_gen_provider(provider)` — see [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md) |
-| Register a video-generation backend | `ctx.register_video_gen_provider(provider)` — see [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md) |
-| Register a context-compression engine | `ctx.register_context_engine(engine)` — see [Context Engine Plugins](../../developer-guide/context-engine-plugin.md) |
-| Register a terminal execution backend (cloud sandbox) | `ctx.register_terminal_environment_provider(provider)` — see [Terminal Environment Plugins](../../developer-guide/terminal-environment-plugin.md) |
-| Route human approval prompts | `ctx.register_approval_transport(name, present_fn)` — see [Approval transports](#approval-transports) |
-| Register a memory backend | Subclass `MemoryProvider` in `plugins/memory/<name>/__init__.py` — see [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md) (uses a separate discovery system) |
-| Run a host-owned LLM call | `ctx.llm.complete(...)` / `ctx.llm.complete_structured(...)` — borrow the user's active model + auth for a one-shot completion with optional JSON schema validation. See [Plugin LLM Access](../../developer-guide/plugin-llm-access.md) |
-| Call an MCP tool (capability-gated) | `ctx.call_mcp(server, tool, arguments, timeout=30)` — see [Calling MCP servers from plugins](#calling-mcp-servers-from-plugins) |
-| Register an inference backend (LLM provider) | `register_provider(ProviderProfile(...))` in `plugins/model-providers/<name>/__init__.py` — see [Model Provider Plugins](../../developer-guide/model-provider-plugin.md) (uses a separate discovery system) |
+| Capability                                              | How                                                                                                                                                                                                                                      |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add tools                                               | `ctx.register_tool(name=..., toolset=..., schema=..., handler=...)`                                                                                                                                                                      |
+| Add hooks                                               | `ctx.register_hook("post_tool_call", callback)`                                                                                                                                                                                          |
+| Add slash commands                                      | `ctx.register_command(name, handler, description)` — adds `/name` in CLI and gateway sessions                                                                                                                                            |
+| Dispatch tools from commands                            | `ctx.dispatch_tool(name, args)` — invokes a registered tool with parent-agent context auto-wired                                                                                                                                         |
+| Add CLI commands                                        | `ctx.register_cli_command(name, help, setup_fn, handler_fn)` — adds `minerva <plugin> <subcommand>`                                                                                                                                      |
+| Inject messages                                         | `ctx.inject_message(content, role="user", session_key=...)` - see [Injecting Messages](#injecting-messages)                                                                                                                              |
+| Ship data files                                         | `Path(__file__).parent / "data" / "file.yaml"`                                                                                                                                                                                           |
+| Bundle skills                                           | `ctx.register_skill(name, path)` — namespaced as `plugin:skill`, loaded via `skill_view("plugin:skill")`                                                                                                                                 |
+| Gate on env vars                                        | `requires_env: [API_KEY]` in plugin.yaml — prompted during `minerva plugins install`                                                                                                                                                     |
+| Distribute via pip                                      | `[project.entry-points."hermes_agent.plugins"]`                                                                                                                                                                                          |
+| Register a gateway platform (Discord, Telegram, IRC, …) | `ctx.register_platform(name, label, adapter_factory, check_fn, ...)` — see [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md)                                                                                 |
+| Register an image-generation backend                    | `ctx.register_image_gen_provider(provider)` — see [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md)                                                                                                |
+| Register a video-generation backend                     | `ctx.register_video_gen_provider(provider)` — see [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md)                                                                                                |
+| Register a context-compression engine                   | `ctx.register_context_engine(engine)` — see [Context Engine Plugins](../../developer-guide/context-engine-plugin.md)                                                                                                                     |
+| Register a terminal execution backend (cloud sandbox)   | `ctx.register_terminal_environment_provider(provider)` — see [Terminal Environment Plugins](../../developer-guide/terminal-environment-plugin.md)                                                                                        |
+| Route human approval prompts                            | `ctx.register_approval_transport(name, present_fn)` — see [Approval transports](#approval-transports)                                                                                                                                    |
+| Register a memory backend                               | Subclass `MemoryProvider` in `plugins/memory/<name>/__init__.py` — see [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md) (uses a separate discovery system)                                                     |
+| Run a host-owned LLM call                               | `ctx.llm.complete(...)` / `ctx.llm.complete_structured(...)` — borrow the user's active model + auth for a one-shot completion with optional JSON schema validation. See [Plugin LLM Access](../../developer-guide/plugin-llm-access.md) |
+| Call an MCP tool (capability-gated)                     | `ctx.call_mcp(server, tool, arguments, timeout=30)` — see [Calling MCP servers from plugins](#calling-mcp-servers-from-plugins)                                                                                                          |
+| Register an inference backend (LLM provider)            | `register_provider(ProviderProfile(...))` in `plugins/model-providers/<name>/__init__.py` — see [Model Provider Plugins](../../developer-guide/model-provider-plugin.md) (uses a separate discovery system)                              |
 
 ## Plugin discovery
 
-| Source | Path | Use case |
-|--------|------|----------|
-| Bundled | `<repo>/plugins/` | Ships with Minerva — see [Built-in Plugins](./built-in-plugins.md) |
-| User | `~/.hermes/plugins/` | Personal plugins |
-| Project | `.hermes/plugins/` | Project-specific plugins (requires `HERMES_ENABLE_PROJECT_PLUGINS=true`) |
-| pip | `hermes_agent.plugins` entry_points | Distributed packages |
-| Nix | `services.hermes-agent.extraPlugins` / `extraPythonPackages` | NixOS declarative installs — see [Nix Setup](../../getting-started/nix-setup.md#plugins) |
+| Source  | Path                                                         | Use case                                                                                 |
+| ------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Bundled | `<repo>/plugins/`                                            | Ships with Minerva — see [Built-in Plugins](./built-in-plugins.md)                       |
+| User    | `~/.minerva/plugins/`                                         | Personal plugins                                                                         |
+| Project | `.minerva/plugins/`                                           | Project-specific plugins (requires `HERMES_ENABLE_PROJECT_PLUGINS=true`)                 |
+| pip     | `hermes_agent.plugins` entry_points                          | Distributed packages                                                                     |
+| Nix     | `services.hermes-agent.extraPlugins` / `extraPythonPackages` | NixOS declarative installs — see [Nix Setup](../../getting-started/nix-setup.md#plugins) |
 
 Later sources override earlier ones on name collision, so a user plugin with the same name as a bundled plugin replaces it.
 
@@ -135,23 +135,23 @@ Later sources override earlier ones on name collision, so a user plugin with the
 
 Within each source, Minerva also recognizes sub-category directories that route plugins to specialized discovery systems:
 
-| Sub-directory | What it holds | Discovery system |
-|---|---|---|
-| `plugins/` (root) | General plugins — tools, hooks, slash commands, CLI commands, bundled skills | `PluginManager` (kind: `standalone` or `backend`) |
-| `plugins/platforms/<name>/` | Gateway channel adapters (`ctx.register_platform()`) | `PluginManager` (kind: `platform`, one level deeper) |
-| `plugins/image_gen/<name>/` | Image-generation backends (`ctx.register_image_gen_provider()`) | `PluginManager` (kind: `backend`, one level deeper) |
-| `plugins/memory/<name>/` | Memory providers (subclass `MemoryProvider`) | **Own loader** in `plugins/memory/__init__.py` (kind: `exclusive` — one active at a time) |
-| `plugins/context_engine/<name>/` | Context-compression engines (`ctx.register_context_engine()`) | **Own loader** in `plugins/context_engine/__init__.py` (one active at a time) |
-| `plugins/model-providers/<name>/` | LLM provider profiles (`register_provider(ProviderProfile(...))`) | **Own loader** in `providers/__init__.py` (lazily scanned on first `get_provider_profile()` call) |
+| Sub-directory                     | What it holds                                                                | Discovery system                                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `plugins/` (root)                 | General plugins — tools, hooks, slash commands, CLI commands, bundled skills | `PluginManager` (kind: `standalone` or `backend`)                                                 |
+| `plugins/platforms/<name>/`       | Gateway channel adapters (`ctx.register_platform()`)                         | `PluginManager` (kind: `platform`, one level deeper)                                              |
+| `plugins/image_gen/<name>/`       | Image-generation backends (`ctx.register_image_gen_provider()`)              | `PluginManager` (kind: `backend`, one level deeper)                                               |
+| `plugins/memory/<name>/`          | Memory providers (subclass `MemoryProvider`)                                 | **Own loader** in `plugins/memory/__init__.py` (kind: `exclusive` — one active at a time)         |
+| `plugins/context_engine/<name>/`  | Context-compression engines (`ctx.register_context_engine()`)                | **Own loader** in `plugins/context_engine/__init__.py` (one active at a time)                     |
+| `plugins/model-providers/<name>/` | LLM provider profiles (`register_provider(ProviderProfile(...))`)            | **Own loader** in `providers/__init__.py` (lazily scanned on first `get_provider_profile()` call) |
 
-User plugins at `~/.hermes/plugins/model-providers/<name>/` override bundled model providers of the same name (last-writer-wins in `register_provider()`), so you can replace a built-in provider profile without any repo edits. Memory providers resolve the other way round: for `~/.hermes/plugins/memory/<name>/` the **bundled** provider wins on a name collision (bundled, then user, then project, then entry points; first seen wins), so a user memory provider needs its own unique name.
+User plugins at `~/.minerva/plugins/model-providers/<name>/` override bundled model providers of the same name (last-writer-wins in `register_provider()`), so you can replace a built-in provider profile without any repo edits. Memory providers resolve the other way round: for `~/.minerva/plugins/memory/<name>/` the **bundled** provider wins on a name collision (bundled, then user, then project, then entry points; first seen wins), so a user memory provider needs its own unique name.
 
 ## Plugins are opt-in (with a few exceptions)
 
-**General plugins and user-installed backends are disabled by default** — discovery finds them (so they show up in `minerva plugins` and `/plugins`), but nothing with hooks or tools loads until you add the plugin's name to `plugins.enabled` in `~/.hermes/config.yaml`. This stops third-party code from running without your explicit consent.
+**General plugins and user-installed backends are disabled by default** — discovery finds them (so they show up in `minerva plugins` and `/plugins`), but nothing with hooks or tools loads until you add the plugin's name to `plugins.enabled` in `~/.minerva/config.yaml`. This stops third-party code from running without your explicit consent.
 
 :::note `plugins.enabled` governs plugins only
-[Gateway event hooks](./hooks.md#gateway-event-hooks) under `~/.hermes/hooks/<name>/` are not plugins and are **not** gated by `plugins.enabled` or `plugins.disabled`. That directory is trusted by placement: any subdirectory holding a valid `HOOK.yaml` + `handler.py` is imported by the gateway at startup, and placing the files there is the opt-in. See the [gateway hook trust model](./hooks.md#gateway-hook-trust).
+[Gateway event hooks](./hooks.md#gateway-event-hooks) under `~/.minerva/hooks/<name>/` are not plugins and are **not** gated by `plugins.enabled` or `plugins.disabled`. That directory is trusted by placement: any subdirectory holding a valid `HOOK.yaml` + `handler.py` is imported by the gateway at startup, and placing the files there is the opt-in. See the [gateway hook trust model](./hooks.md#gateway-hook-trust).
 :::
 
 ```yaml
@@ -159,7 +159,7 @@ plugins:
   enabled:
     - my-tool-plugin
     - disk-cleanup
-  disabled:       # optional deny-list — always wins if a name appears in both
+  disabled: # optional deny-list — always wins if a name appears in both
     - noisy-plugin
   # Optional: deadline (seconds) for each Git clone, fetch or checkout
   # during plugin installation, including automatic memory-provider migration.
@@ -208,7 +208,7 @@ profile-local install metadata contains no config values, environment values,
 secrets, or capability grants.
 
 The same pin is available in Minerva Desktop: **Skills → Plugins → Install from
-Git** has a *Pin to commit* field that takes the full 40-character SHA, and the
+Git** has a _Pin to commit_ field that takes the full 40-character SHA, and the
 plugins list shows a `pinned @ <sha8>` badge on every pinned install so a team
 can confirm everyone is running the same commit. `minerva plugins list` prints
 the pin in its Source column (`git pinned@<sha8>`). Pins work for private
@@ -243,17 +243,17 @@ installs from git, and profile distributions fetched from a git URL.
 
 Several categories of plugin bypass `plugins.enabled` — they're part of Minerva' built-in surface and would break basic functionality if gated off by default:
 
-| Plugin kind | How it's activated instead |
-|---|---|
-| **Bundled platform plugins** (IRC, Teams, etc. under `plugins/platforms/`) | Auto-loaded so every shipped gateway channel is available. The actual channel turns on via `gateway.platforms.<name>.enabled` in `config.yaml`. |
-| **Bundled backends** (image-gen providers under `plugins/image_gen/`, etc.) | Auto-loaded so the default backend "just works". Selection happens via `<category>.provider` in `config.yaml` (e.g. `image_gen.provider: openai`). |
-| **Memory providers** (`plugins/memory/`) | All discovered; exactly one is active, chosen by `memory.provider` in `config.yaml`. |
-| **Context engines** (`plugins/context_engine/`) | All discovered; one is active, chosen by `context.engine` in `config.yaml`. |
-| **Model providers** (`plugins/model-providers/`) | All bundled providers under `plugins/model-providers/` discover and register at the first `get_provider_profile()` call. The user picks one at a time via `--provider` or `config.yaml`. |
-| **Pip-installed `backend` plugins** | Opt-in via `plugins.enabled` (same as general plugins). |
-| **User-installed platforms** (under `~/.hermes/plugins/platforms/`) | Opt-in via `plugins.enabled` — third-party gateway adapters need explicit consent. |
+| Plugin kind                                                                 | How it's activated instead                                                                                                                                                               |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bundled platform plugins** (IRC, Teams, etc. under `plugins/platforms/`)  | Auto-loaded so every shipped gateway channel is available. The actual channel turns on via `gateway.platforms.<name>.enabled` in `config.yaml`.                                          |
+| **Bundled backends** (image-gen providers under `plugins/image_gen/`, etc.) | Auto-loaded so the default backend "just works". Selection happens via `<category>.provider` in `config.yaml` (e.g. `image_gen.provider: openai`).                                       |
+| **Memory providers** (`plugins/memory/`)                                    | All discovered; exactly one is active, chosen by `memory.provider` in `config.yaml`.                                                                                                     |
+| **Context engines** (`plugins/context_engine/`)                             | All discovered; one is active, chosen by `context.engine` in `config.yaml`.                                                                                                              |
+| **Model providers** (`plugins/model-providers/`)                            | All bundled providers under `plugins/model-providers/` discover and register at the first `get_provider_profile()` call. The user picks one at a time via `--provider` or `config.yaml`. |
+| **Pip-installed `backend` plugins**                                         | Opt-in via `plugins.enabled` (same as general plugins).                                                                                                                                  |
+| **User-installed platforms** (under `~/.minerva/plugins/platforms/`)         | Opt-in via `plugins.enabled` — third-party gateway adapters need explicit consent.                                                                                                       |
 
-In short: **bundled "always-works" infrastructure loads automatically; third-party general plugins are opt-in.** The `plugins.enabled` allow-list is the gate specifically for arbitrary code a user drops into `~/.hermes/plugins/`.
+In short: **bundled "always-works" infrastructure loads automatically; third-party general plugins are opt-in.** The `plugins.enabled` allow-list is the gate specifically for arbitrary code a user drops into `~/.minerva/plugins/`.
 
 ### Approval transports
 
@@ -293,7 +293,7 @@ plugins:
 security:
   approval:
     transport: my-ui
-    transport_fallback: deny     # default
+    transport_fallback: deny # default
 ```
 
 Transport exceptions, timeouts, unavailable registrations, invalid choices,
@@ -312,29 +312,30 @@ grant it.
 
 ### Migration for existing users
 
-When you upgrade to a version of Minerva that has opt-in plugins (config schema v21+), any user plugins already installed under `~/.hermes/plugins/` that weren't already in `plugins.disabled` are **automatically grandfathered** into `plugins.enabled`. Your existing setup keeps working. Bundled standalone plugins are NOT grandfathered — even existing users have to opt in explicitly. (Bundled platform/backend plugins never needed grandfathering because they were never gated.)
+When you upgrade to a version of Minerva that has opt-in plugins (config schema v21+), any user plugins already installed under `~/.minerva/plugins/` that weren't already in `plugins.disabled` are **automatically grandfathered** into `plugins.enabled`. Your existing setup keeps working. Bundled standalone plugins are NOT grandfathered — even existing users have to opt in explicitly. (Bundled platform/backend plugins never needed grandfathering because they were never gated.)
 
 ## Available hooks
 
 Plugins can register the 27 lifecycle events currently accepted by `hermes_cli.plugins.VALID_HOOKS`. The **[Event Hooks catalog](./hooks.md#shipped-plugin-hook-catalog)** is canonical for exact timing, return handling, payload fields, and privacy notes.
 
-| Descriptive category | Shipped hooks |
-|---|---|
-| **Directive/control** | `pre_tool_call`, `pre_llm_call`, `pre_verify`, `pre_gateway_dispatch` |
-| **Transform** | `transform_tool_result`, `transform_terminal_output`, `transform_llm_output`, `pre_transcription` |
-| **Observer** | `post_tool_call`, `post_llm_call`, `pre_api_request`, `post_api_request`, `api_request_error`, `pre_auxiliary_call`, `post_auxiliary_call`, `on_stream_start`, `on_stream_delta`, `on_stream_end`, `on_interim_message`, `on_session_start`, `on_session_end`, `on_session_finalize`, `on_session_reset`, `agent_loop_stopped`, `on_skill_lifecycle`, `subagent_start`, `subagent_stop`, `pre_approval_request`, `post_approval_response`, `pre_command`, `kanban_task_claimed`, `kanban_task_completed`, `kanban_task_blocked` |
+| Descriptive category  | Shipped hooks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Directive/control** | `pre_tool_call`, `pre_llm_call`, `pre_verify`, `pre_gateway_dispatch`                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Transform**         | `transform_tool_result`, `transform_terminal_output`, `transform_llm_output`, `pre_transcription`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Observer**          | `post_tool_call`, `post_llm_call`, `pre_api_request`, `post_api_request`, `api_request_error`, `pre_auxiliary_call`, `post_auxiliary_call`, `on_stream_start`, `on_stream_delta`, `on_stream_end`, `on_interim_message`, `on_session_start`, `on_session_end`, `on_session_finalize`, `on_session_reset`, `agent_loop_stopped`, `on_skill_lifecycle`, `subagent_start`, `subagent_stop`, `pre_approval_request`, `post_approval_response`, `pre_command`, `kanban_task_claimed`, `kanban_task_completed`, `kanban_task_blocked` |
 
 These categories describe current behavior rather than defining future naming rules. Plugin middleware remains a separate registry/surface.
+
 ## Plugin types
 
 Minerva has four kinds of plugins:
 
-| Type | What it does | Selection | Location |
-|------|-------------|-----------|----------|
-| **General plugins** | Add tools, hooks, slash commands, CLI commands | Multi-select (enable/disable) | `~/.hermes/plugins/` |
-| **Memory providers** | Replace or augment built-in memory | Single-select (one active) | `plugins/memory/` |
-| **Context engines** | Replace the built-in context compressor | Single-select (one active) | `plugins/context_engine/` |
-| **Model providers** | Declare an inference backend (OpenRouter, Anthropic, …) | Multi-register, picked by `--provider` / `config.yaml` | `plugins/model-providers/` |
+| Type                 | What it does                                            | Selection                                              | Location                   |
+| -------------------- | ------------------------------------------------------- | ------------------------------------------------------ | -------------------------- |
+| **General plugins**  | Add tools, hooks, slash commands, CLI commands          | Multi-select (enable/disable)                          | `~/.minerva/plugins/`       |
+| **Memory providers** | Replace or augment built-in memory                      | Single-select (one active)                             | `plugins/memory/`          |
+| **Context engines**  | Replace the built-in context compressor                 | Single-select (one active)                             | `plugins/context_engine/`  |
+| **Model providers**  | Declare an inference backend (OpenRouter, Anthropic, …) | Multi-register, picked by `--provider` / `config.yaml` | `plugins/model-providers/` |
 
 Memory providers and context engines are **provider plugins** — only one of each type can be active at a time. Model providers are also plugins, but many load simultaneously; the user picks one at a time via `--provider` or `config.yaml`. General plugins can be enabled in any combination.
 
@@ -342,25 +343,25 @@ Memory providers and context engines are **provider plugins** — only one of ea
 
 The table above shows the four plugin categories, but within "General plugins" the `PluginContext` exposes several distinct extension points — and Minerva also accepts extensions outside the Python plugin system (config-driven backends, shell-hooked commands, external servers, etc.). Use this table to find the right doc for what you want to build:
 
-| Want to add… | How | Authoring guide |
-|---|---|---|
-| A **tool** the LLM can call | Python plugin — `ctx.register_tool()` | [Build a Minerva Plugin](../../developer-guide/plugins/index.md) · [Adding Tools](../../developer-guide/adding-tools.md) |
-| A **lifecycle hook** (pre/post LLM, session start/end, tool filter) | Python plugin — `ctx.register_hook()` | [Hooks reference](./hooks.md) · [Build a Minerva Plugin](../../developer-guide/plugins/index.md) |
-| A **slash command** for the CLI / gateway | Python plugin — `ctx.register_command()` | [Build a Minerva Plugin](../../developer-guide/plugins/index.md) · [Extending the CLI](../../developer-guide/extending-the-cli.md) |
-| A **subcommand** for `minerva <thing>` | Python plugin — `ctx.register_cli_command()` | [Extending the CLI](../../developer-guide/extending-the-cli.md) |
-| A bundled **skill** that your plugin ships | Python plugin — `ctx.register_skill()` | [Creating Skills](../../developer-guide/creating-skills.md) |
-| An **inference backend** (LLM provider: OpenAI-compat, Codex, Anthropic-Messages, Bedrock) | Provider plugin — `register_provider(ProviderProfile(...))` in `plugins/model-providers/<name>/` | **[Model Provider Plugins](../../developer-guide/model-provider-plugin.md)** · [Adding Providers](../../developer-guide/adding-providers.md) |
-| A **gateway channel** (Discord / Telegram / IRC / Teams / etc.) | Platform plugin — `ctx.register_platform()` in `plugins/platforms/<name>/` | [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md) |
-| A **memory backend** (Honcho, Mem0, Supermemory, …) | Memory plugin — subclass `MemoryProvider` in `plugins/memory/<name>/` | [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md) |
-| A **context-compression strategy** | Context-engine plugin — `ctx.register_context_engine()` | [Context Engine Plugins](../../developer-guide/context-engine-plugin.md) |
-| An **image-generation backend** (DALL·E, SDXL, …) | Backend plugin — `ctx.register_image_gen_provider()` | [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md) |
-| A **video-generation backend** (Veo, Kling, Pixverse, Grok-Imagine, Runway, …) | Backend plugin — `ctx.register_video_gen_provider()` | [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md) |
-| A **TTS backend** (any CLI — Piper, VoxCPM, Kokoro, xtts, voice-cloning scripts, …) | Config-driven (recommended) — declare under `tts.providers.<name>` with `type: command` in `config.yaml`. OR Python backend plugin — `ctx.register_tts_provider()` for Python-SDK / streaming engines that need more than a shell template. | [TTS Setup](./tts.md#custom-command-providers) · [Python plugin guide](./tts.md#python-plugin-providers) |
-| An **STT backend** (any CLI — whisper.cpp, custom whisper binary, local ASR CLI) | Config-driven (recommended) — declare under `stt.providers.<name>` with `type: command` in `config.yaml`, or set `HERMES_LOCAL_STT_COMMAND` for the legacy single-command escape hatch. OR Python backend plugin — `ctx.register_transcription_provider()` for Python-SDK engines (OpenRouter, SenseAudio, Gemini-STT, etc.). | [STT Setup](./tts.md#stt-custom-command-providers) · [Python plugin guide](./tts.md#python-plugin-providers-stt) |
-| **External tools via MCP** (filesystem, GitHub, Linear, Notion, any MCP server) | Config-driven — declare `mcp_servers.<name>` with `command:` / `url:` in `config.yaml`. Minerva auto-discovers the server's tools and registers them alongside built-ins. | [MCP](./mcp.md) |
-| **Additional skill sources** (custom GitHub repos, private skill indexes) | CLI — `minerva skills tap add <repo>` | [Skills Hub](./skills.md#skills-hub) · [Publishing a custom tap](./skills.md#publishing-a-custom-skill-tap) |
-| **Gateway event hooks** (fire on `gateway:startup`, `session:start`, `agent:end`, `command:*`) | Drop `HOOK.yaml` + `handler.py` into `~/.hermes/hooks/<name>/` | [Event Hooks](./hooks.md#gateway-event-hooks) |
-| **Shell hooks** (run a shell command on events — notifications, audit logs, desktop alerts) | Config-driven — declare under `hooks:` in `config.yaml` | [Shell Hooks](./hooks.md#shell-hooks) |
+| Want to add…                                                                                   | How                                                                                                                                                                                                                                                                                                                           | Authoring guide                                                                                                                              |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| A **tool** the LLM can call                                                                    | Python plugin — `ctx.register_tool()`                                                                                                                                                                                                                                                                                         | [Build a Minerva Plugin](../../developer-guide/plugins/index.md) · [Adding Tools](../../developer-guide/adding-tools.md)                     |
+| A **lifecycle hook** (pre/post LLM, session start/end, tool filter)                            | Python plugin — `ctx.register_hook()`                                                                                                                                                                                                                                                                                         | [Hooks reference](./hooks.md) · [Build a Minerva Plugin](../../developer-guide/plugins/index.md)                                             |
+| A **slash command** for the CLI / gateway                                                      | Python plugin — `ctx.register_command()`                                                                                                                                                                                                                                                                                      | [Build a Minerva Plugin](../../developer-guide/plugins/index.md) · [Extending the CLI](../../developer-guide/extending-the-cli.md)           |
+| A **subcommand** for `minerva <thing>`                                                         | Python plugin — `ctx.register_cli_command()`                                                                                                                                                                                                                                                                                  | [Extending the CLI](../../developer-guide/extending-the-cli.md)                                                                              |
+| A bundled **skill** that your plugin ships                                                     | Python plugin — `ctx.register_skill()`                                                                                                                                                                                                                                                                                        | [Creating Skills](../../developer-guide/creating-skills.md)                                                                                  |
+| An **inference backend** (LLM provider: OpenAI-compat, Codex, Anthropic-Messages, Bedrock)     | Provider plugin — `register_provider(ProviderProfile(...))` in `plugins/model-providers/<name>/`                                                                                                                                                                                                                              | **[Model Provider Plugins](../../developer-guide/model-provider-plugin.md)** · [Adding Providers](../../developer-guide/adding-providers.md) |
+| A **gateway channel** (Discord / Telegram / IRC / Teams / etc.)                                | Platform plugin — `ctx.register_platform()` in `plugins/platforms/<name>/`                                                                                                                                                                                                                                                    | [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md)                                                                |
+| A **memory backend** (Honcho, Mem0, Supermemory, …)                                            | Memory plugin — subclass `MemoryProvider` in `plugins/memory/<name>/`                                                                                                                                                                                                                                                         | [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md)                                                                   |
+| A **context-compression strategy**                                                             | Context-engine plugin — `ctx.register_context_engine()`                                                                                                                                                                                                                                                                       | [Context Engine Plugins](../../developer-guide/context-engine-plugin.md)                                                                     |
+| An **image-generation backend** (DALL·E, SDXL, …)                                              | Backend plugin — `ctx.register_image_gen_provider()`                                                                                                                                                                                                                                                                          | [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md)                                                      |
+| A **video-generation backend** (Veo, Kling, Pixverse, Grok-Imagine, Runway, …)                 | Backend plugin — `ctx.register_video_gen_provider()`                                                                                                                                                                                                                                                                          | [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md)                                                      |
+| A **TTS backend** (any CLI — Piper, VoxCPM, Kokoro, xtts, voice-cloning scripts, …)            | Config-driven (recommended) — declare under `tts.providers.<name>` with `type: command` in `config.yaml`. OR Python backend plugin — `ctx.register_tts_provider()` for Python-SDK / streaming engines that need more than a shell template.                                                                                   | [TTS Setup](./tts.md#custom-command-providers) · [Python plugin guide](./tts.md#python-plugin-providers)                                     |
+| An **STT backend** (any CLI — whisper.cpp, custom whisper binary, local ASR CLI)               | Config-driven (recommended) — declare under `stt.providers.<name>` with `type: command` in `config.yaml`, or set `HERMES_LOCAL_STT_COMMAND` for the legacy single-command escape hatch. OR Python backend plugin — `ctx.register_transcription_provider()` for Python-SDK engines (OpenRouter, SenseAudio, Gemini-STT, etc.). | [STT Setup](./tts.md#stt-custom-command-providers) · [Python plugin guide](./tts.md#python-plugin-providers-stt)                             |
+| **External tools via MCP** (filesystem, GitHub, Linear, Notion, any MCP server)                | Config-driven — declare `mcp_servers.<name>` with `command:` / `url:` in `config.yaml`. Minerva auto-discovers the server's tools and registers them alongside built-ins.                                                                                                                                                     | [MCP](./mcp.md)                                                                                                                              |
+| **Additional skill sources** (custom GitHub repos, private skill indexes)                      | CLI — `minerva skills tap add <repo>`                                                                                                                                                                                                                                                                                         | [Skills Hub](./skills.md#skills-hub) · [Publishing a custom tap](./skills.md#publishing-a-custom-skill-tap)                                  |
+| **Gateway event hooks** (fire on `gateway:startup`, `session:start`, `agent:end`, `command:*`) | Drop `HOOK.yaml` + `handler.py` into `~/.minerva/hooks/<name>/`                                                                                                                                                                                                                                                                | [Event Hooks](./hooks.md#gateway-event-hooks)                                                                                                |
+| **Shell hooks** (run a shell command on events — notifications, audit logs, desktop alerts)    | Config-driven — declare under `hooks:` in `config.yaml`                                                                                                                                                                                                                                                                       | [Shell Hooks](./hooks.md#shell-hooks)                                                                                                        |
 
 :::note
 Not everything is a Python plugin. Some extension surfaces intentionally use **config-driven shell commands** (TTS, STT, shell hooks) so any CLI you already have becomes a plugin without writing Python. Others are **external servers** (MCP) the agent connects to and auto-registers tools from. And some are **drop-in directories** (gateway hooks) with their own manifest format. Pick the right surface for the integration style that fits your use case; the authoring guides in the table above each cover placeholders, discovery, and examples.
@@ -456,6 +457,7 @@ Ordinary Minerva application updates preserve user plugin directories, including
 wrapper files and external sidecar links. Explicit plugin updates or removals
 can change those files. See [Package management](../../reference/package-management.md)
 and the [plugin authoring guide](../../developer-guide/plugins/index.md#lazy-install-optional-python-dependencies).
+
 ### One-click install links (Desktop)
 
 Minerva Desktop registers the `hermes://` URL scheme, so a website, README, or
@@ -511,8 +513,8 @@ Plugins can declare the privileged host surfaces they want in their
 ```yaml
 name: my-plugin
 capabilities:
-  - tools.override        # replace built-in tools
-  - llm.model_override    # pick the model for host-owned LLM calls
+  - tools.override # replace built-in tools
+  - llm.model_override # pick the model for host-owned LLM calls
 ```
 
 When a plugin declares capabilities, `minerva plugins install` (and
@@ -534,7 +536,7 @@ confirmation. Declining (or a non-interactive session) leaves the plugin at
 the old pin.
 
 **Non-interactive sessions fail closed:** installing or updating without a
-TTY completes the install, but declared capabilities are *not* granted. Run
+TTY completes the install, but declared capabilities are _not_ granted. Run
 `minerva plugins enable <id>` interactively to grant them later.
 
 Inspect the state at any time:
@@ -547,17 +549,17 @@ hermes plugins capabilities my-plugin   # one plugin, declared vs granted
 Capability ids map 1:1 to the older per-feature config gates, which keep
 working but are **deprecated** in favor of the consent flow:
 
-| Capability | Legacy key (`plugins.entries.<id>.…`) |
-|---|---|
-| `tools.override` | `allow_tool_override` |
-| `llm.provider_override` | `llm.allow_provider_override` |
-| `llm.model_override` | `llm.allow_model_override` |
-| `llm.agent_id_override` | `llm.allow_agent_id_override` |
-| `llm.profile_override` | `llm.allow_profile_override` |
-| `llm.task_override` | `llm.allow_task_override` |
-| `gateway.platform_actions` | `allow_platform_actions` |
+| Capability                 | Legacy key (`plugins.entries.<id>.…`) |
+| -------------------------- | ------------------------------------- |
+| `tools.override`           | `allow_tool_override`                 |
+| `llm.provider_override`    | `llm.allow_provider_override`         |
+| `llm.model_override`       | `llm.allow_model_override`            |
+| `llm.agent_id_override`    | `llm.allow_agent_id_override`         |
+| `llm.profile_override`     | `llm.allow_profile_override`          |
+| `llm.task_override`        | `llm.allow_task_override`             |
+| `gateway.platform_actions` | `allow_platform_actions`              |
 
-A gate is open when *either* the capability is granted *or* the legacy key is
+A gate is open when _either_ the capability is granted _or_ the legacy key is
 set — existing configs keep working unchanged.
 
 :::warning Not a sandbox
@@ -600,7 +602,7 @@ target adapter exists and is connected before acting; a disconnected or
 missing adapter degrades to a structured error, never an exception.
 
 Platforms supported in v1: Telegram and Discord. Telegram's `add_reaction`
-*sets* the bot's reaction (the Bot API replaces a previous bot reaction rather
+_sets_ the bot's reaction (the Bot API replaces a previous bot reaction rather
 than stacking). Every action — allowed or denied — is written to the log with
 the plugin id, verb, platform, and outcome.
 
@@ -663,15 +665,15 @@ description: STT + streaming TTS + approval relay
 author: hyper
 version: 1.0.0
 plugins:
-  - name: hermes-telegram-business       # bare plugin-catalog name…
+  - name: hermes-telegram-business # bare plugin-catalog name…
     ref: e905f3bc5eeaa5a9dab9bc5155601b3ebec75757
-  - repo: owner/approval-relay           # …or explicit owner/repo (or git URL)
+  - repo: owner/approval-relay # …or explicit owner/repo (or git URL)
     ref: 8f3c2d1a9b4e5f6071829304a5b6c7d8e9f00112
-    subdir: plugins/relay                # optional monorepo path
-config:                                  # optional, non-secret seeds only
+    subdir: plugins/relay # optional monorepo path
+config: # optional, non-secret seeds only
   hermes-media-studio:
     default_model: flux-3
-skills: []                               # declared list only (not auto-installed yet)
+skills: [] # declared list only (not auto-installed yet)
 ```
 
 ```bash
@@ -732,11 +734,11 @@ reading its **own** API key from the environment (the documented
 
 Three verdicts, matching Cowork's pass/warn/fail:
 
-| Verdict | Behavior |
-|---|---|
-| **safe** | Installs normally, no extra output |
-| **caution** | Findings are shown; you confirm `Install anyway? [y/N]` (or pass `--force`) |
-| **dangerous** | Blocked. `--force` does **not** override |
+| Verdict       | Behavior                                                                    |
+| ------------- | --------------------------------------------------------------------------- |
+| **safe**      | Installs normally, no extra output                                          |
+| **caution**   | Findings are shown; you confirm `Install anyway? [y/N]` (or pass `--force`) |
+| **dangerous** | Blocked. `--force` does **not** override                                    |
 
 On `minerva plugins update`, a dangerous verdict on the updated tree
 disables the plugin until you review the findings and re-enable it. A
@@ -752,7 +754,7 @@ every finding stays in the report with file and line:
   `.rst`, `.html`) can never on its own produce **dangerous**: a command or
   credential path quoted there (an uninstall step, a refusal list naming
   `~/.ssh`) steps down one severity, and a README removing the plugin's
-  **own** install directory (`rm -rf "$HOME/.hermes/plugins/<name>"`) is a
+  **own** install directory (`rm -rf "$HOME/.minerva/plugins/<name>"`) is a
   note. Agent-facing shapes keep full severity — prompt injection, Markdown
   exfil, agent-config edits, `curl … | sh` one-liners, an `authorized_keys`
   append, a leaked provider key — and so does anything under a bundled
@@ -814,21 +816,21 @@ Provider plugin selections are saved to `config.yaml`:
 
 ```yaml
 memory:
-  provider: "honcho"      # empty string = built-in only
+  provider: 'honcho' # empty string = built-in only
 
 context:
-  engine: "compressor"    # default built-in compressor
+  engine: 'compressor' # default built-in compressor
 ```
 
 ### Enabled vs. disabled vs. neither
 
 Plugins occupy one of three states:
 
-| State | Meaning | In `plugins.enabled`? | In `plugins.disabled`? |
-|---|---|---|---|
-| `enabled` | Loaded on next session | Yes | No |
-| `disabled` | Explicitly off — won't load even if also in `enabled` | (irrelevant) | Yes |
-| `not enabled` | Discovered but never opted in | No | No |
+| State         | Meaning                                               | In `plugins.enabled`? | In `plugins.disabled`? |
+| ------------- | ----------------------------------------------------- | --------------------- | ---------------------- |
+| `enabled`     | Loaded on next session                                | Yes                   | No                     |
+| `disabled`    | Explicitly off — won't load even if also in `enabled` | (irrelevant)          | Yes                    |
+| `not enabled` | Discovered but never opted in                         | No                    | No                     |
 
 The default for a newly-installed or bundled plugin is `not enabled`. `minerva plugins list` shows all three distinct states so you can tell what's been explicitly turned off vs. what's just waiting to be enabled.
 
@@ -921,7 +923,7 @@ A plugin has **no MCP access by default**. The operator must grant each server e
 plugins:
   entries:
     my-plugin:
-      mcp_allowlist: ["knowledge_rag", "github"]
+      mcp_allowlist: ['knowledge_rag', 'github']
 ```
 
 - Calling a server not in the list raises `PermissionError` naming the exact config key to set.

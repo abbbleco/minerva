@@ -256,7 +256,7 @@ def _live_system_guard(request, monkeypatch):
                 # plain "python" -f which would catch the live gateway
                 # whose cmdline contains "python -m hermes_cli.main".
                 if (
-                    "hermes" in low
+                    "minerva" in low
                     or "gateway" in low
                     or ("python" in low and "-f" in tokens)
                 ):
@@ -304,7 +304,7 @@ def _live_system_guard(request, monkeypatch):
         low = cmd_str.lower()
         if "update" in low and (
             # minerva update / minerva update --gateway / setsid bash -c ... minerva update
-            ("hermes" in low and "update" in low.split())
+            ("minerva" in low and "update" in low.split())
             or
             # python -m hermes_cli.main update --gateway
             ("hermes_cli" in low and "update" in low.split())

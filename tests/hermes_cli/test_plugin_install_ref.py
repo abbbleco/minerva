@@ -213,7 +213,7 @@ def test_subdir_install_downloads_only_that_subdirectory(monkeypatch, tmp_path, 
     from hermes_cli.plugins_cmd import _install_plugin_core
 
     repo = tmp_path / "monorepo"
-    plugin = repo / "integrations" / "hermes"
+    plugin = repo / "integrations" / "minerva"
     plugin.mkdir(parents=True)
     _git(repo, "init", "-q")
     _git(repo, "config", "user.email", "fixture@example.com")

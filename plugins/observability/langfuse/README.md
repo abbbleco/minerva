@@ -17,7 +17,7 @@ For manual source-checkout setup, see the
 
 ## Required credentials
 
-Set these in `~/.hermes/.env` (or via `minerva tools`):
+Set these in `~/.minerva/.env` (or via `minerva tools`):
 
 ```bash
 HERMES_LANGFUSE_PUBLIC_KEY=pk-lf-...

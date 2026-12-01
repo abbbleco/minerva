@@ -20,7 +20,7 @@ The fix adds:
 
 
 def test_gateway_corruption_banner_backups_dir_follows_hermes_home(monkeypatch, tmp_path):
-    """The gateway broadcast's step 3 must name the live backups dir, not ~/.hermes (#104250).
+    """The gateway broadcast's step 3 must name the live backups dir, not ~/.minerva (#104250).
 
     Pre-update backups live at ``<hermes_root>/backups`` (``hermes_cli/backup.py``); a
     custom-HERMES_HOME gateway must not be told to restore from a directory that never
@@ -48,7 +48,7 @@ def test_gateway_corruption_banner_backups_dir_follows_hermes_home(monkeypatch, 
 
     assert sent, "warning must be broadcast to home channels"
     assert f"{custom_home / 'backups'}" in sent[0]
-    assert "~/.hermes/backups" not in sent[0]
+    assert "~/.minerva/backups" not in sent[0]
 
 
 def test_format_turn_completion_corrupt_names_the_sessions_own_store(monkeypatch, tmp_path):
@@ -87,7 +87,7 @@ def test_format_turn_completion_corrupt_never_names_the_live_db():
         "session_persistence_failed", "corrupt"
     )
     assert "sessions recover" in explanation
-    assert 'sqlite3 ~/.hermes/state.db ".recover"' not in explanation
+    assert 'sqlite3 ~/.minerva/state.db ".recover"' not in explanation
     # The replacement guidance names the safe command.
     assert "minerva sessions recover --source" in explanation
 
@@ -108,7 +108,7 @@ def test_corrupt_guidance_pins_the_failing_profile(tmp_path, monkeypatch):
     from hermes_state_repair import _persistent_repair_exhausted_error
     from run_agent import AIAgent
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     home = root / "profiles" / "research"
     home.mkdir(parents=True)
     (root / "config.yaml").write_text("")

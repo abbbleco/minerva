@@ -42,7 +42,7 @@ def test_nested_group_typo_names_the_group_and_suggests():
 def test_invalid_profile_flag_value_explains_rule_and_exits(monkeypatch):
     from hermes_cli import main as _main
 
-    monkeypatch.setattr(sys, "argv", ["hermes", "-p", "Work Bot", "status"])
+    monkeypatch.setattr(sys, "argv", ["minerva", "-p", "Work Bot", "status"])
     err = io.StringIO()
     with redirect_stderr(err), pytest.raises(SystemExit) as exc:
         _main._apply_profile_override()
@@ -58,9 +58,9 @@ def test_option_looking_dash_p_value_is_a_silent_skip_even_under_hermes(monkeypa
     from hermes_cli import main as _main
 
     # `-p no:xdist` reaching us through a differently named runner (tox, nox, python -m) must not exit.
-    monkeypatch.setattr(sys, "argv", ["hermes", "-p", "no:xdist", "tests/"])
+    monkeypatch.setattr(sys, "argv", ["minerva", "-p", "no:xdist", "tests/"])
     assert _main._scan_profile_flag(sys.argv[1:]) == (None, 0, None)
-    monkeypatch.setattr(sys, "argv", ["hermes", "-p", "--flag"])
+    monkeypatch.setattr(sys, "argv", ["minerva", "-p", "--flag"])
     assert _main._scan_profile_flag(sys.argv[1:]) == (None, 0, None)
 
 def test_title_cased_profile_label_is_normalised_not_rejected(monkeypatch):
@@ -73,5 +73,5 @@ def test_invalid_dash_p_after_a_subcommand_is_left_to_that_subcommand(monkeypatc
     from hermes_cli import main as _main
 
     # A plugin/subcommand flag such as `minerva kanban serve -p "Work Bot"` is not our profile selector.
-    monkeypatch.setattr(sys, "argv", ["hermes", "kanban", "serve", "-p", "Work Bot"])
+    monkeypatch.setattr(sys, "argv", ["minerva", "kanban", "serve", "-p", "Work Bot"])
     assert _main._scan_profile_flag(sys.argv[1:]) == (None, 0, None)

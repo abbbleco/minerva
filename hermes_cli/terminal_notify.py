@@ -61,7 +61,7 @@ def warp_osc777(event: str, detail: str, session_id: str = "") -> str:
     except ValueError:
         advertised = 1
     cwd = os.getcwd()
-    payload = {"v": min(advertised, _WARP_PROTOCOL_VERSION), "agent": "hermes", "event": event,
+    payload = {"v": min(advertised, _WARP_PROTOCOL_VERSION), "agent": "minerva", "event": event,
                "session_id": session_id, "cwd": cwd, "project": os.path.basename(cwd)}
     payload["summary" if event == "permission_request" else "response"] = detail[:200]
     return f"\x1b]777;notify;warp://cli-agent;{json.dumps(payload, separators=(',', ':'))}\x07"

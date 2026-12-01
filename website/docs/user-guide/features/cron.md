@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
-title: "Scheduled Tasks (Cron)"
-description: "Schedule automated tasks with natural language, manage them with one cron tool, and attach one or more skills"
+title: 'Scheduled Tasks (Cron)'
+description: 'Schedule automated tasks with natural language, manage them with one cron tool, and attach one or more skills'
 ---
 
 # Scheduled Tasks (Cron)
@@ -25,7 +25,7 @@ All of this is available to Minerva itself through the `cronjob_manage` tool, so
 :::tip
 **Which model does a cron job run on?** Resolution at fire time is: per-job pin → `cron.model` in `config.yaml` → the main agent model from `minerva model`.
 
-- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `minerva cron create/edit --model … --provider …`, or by editing `~/.hermes/cron/jobs.json`; or **lock in the current main model** with `minerva cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a *different* model — inference pins are user-owned.
+- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `minerva cron create/edit --model … --provider …`, or by editing `~/.minerva/cron/jobs.json`; or **lock in the current main model** with `minerva cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a _different_ model — inference pins are user-owned.
 - **`cron.model` / `cron.model_provider`** — a cron-fleet default: every unpinned job runs on this model, independent of your chat model. Set it once (`minerva config set cron.model <name>`) and switching your chat model with `minerva model` or `/model` never touches your cron fleet.
 - **Main agent model** — when neither of the above is set, a job runs on whatever `minerva model` / `/model` is set to **at the moment it fires**. Change your main model and every unpinned job follows on its next run.
 
@@ -122,7 +122,7 @@ Or: `minerva config set cron.preflight false`
 ## Moving unpinned jobs to a new global default
 
 An unpinned job follows the main agent model, so `minerva model` moves your cron fleet with it.
-When you want a job to *stay* on a model:
+When you want a job to _stay_ on a model:
 
 ```bash
 hermes cron edit <job_id> --pin                                   # lock the current main model onto one job
@@ -135,7 +135,7 @@ hermes config set cron.model <model>                              # every unpinn
 
 ## Skill-backed cron jobs
 
-A cron job can load one or more skills before it runs the prompt. Each skill loads exactly as it does from `/skill-name` in a chat session, including the `[Skill config ...]` block with its resolved `metadata.hermes.config` values from `config.yaml`.
+A cron job can load one or more skills before it runs the prompt. Each skill loads exactly as it does from `/skill-name` in a chat session, including the `[Skill config ...]` block with its resolved `metadata.minerva.config` values from `config.yaml`.
 
 ### Single skill
 
@@ -298,13 +298,13 @@ the job. It is not a security boundary against an operator who can run jobs.
 
 ## Agent-managed scheduling (cron jobs that manage cron jobs)
 
-By default, agents launched *by* the scheduler cannot use the `cronjob_manage` tool —
+By default, agents launched _by_ the scheduler cannot use the `cronjob_manage` tool —
 a scheduled job cannot create, edit, or remove other jobs. Opt in via
 `config.yaml`:
 
 ```yaml
 cron:
-  allow_agent_scheduling: true   # default: false
+  allow_agent_scheduling: true # default: false
 ```
 
 When enabled, a scheduled agent can manage the cron table like any chat
@@ -326,7 +326,7 @@ cadence, or run a "cron librarian" job that reconciles the whole table
   `cronjob(action="remove", job_id=<its own id>)` and then answers — delivers
   that final response and records the run as `completed`; the job record and
   its `cron/output/<job_id>/` directory are gone afterwards and the final run
-  is not written there. Deleting the record from *outside* the run (another
+  is not written there. Deleting the record from _outside_ the run (another
   process, or a replacement job reusing the id) still discards the stale
   run's output, as before.
 
@@ -354,7 +354,7 @@ For a named profile served by the default-profile multiplexer, `minerva cron sta
 
 On each tick Minerva:
 
-1. loads jobs from `~/.hermes/cron/jobs.json`
+1. loads jobs from `~/.minerva/cron/jobs.json`
 2. checks `next_run_at` against the current time
 3. starts a fresh `AIAgent` session for each due job
 4. optionally injects one or more attached skills into that fresh session
@@ -362,7 +362,7 @@ On each tick Minerva:
 6. delivers the final response
 7. updates run metadata and the next scheduled time
 
-A file lock at `~/.hermes/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
+A file lock at `~/.minerva/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
 
 ### Restart-safe workers under systemd
 
@@ -382,7 +382,7 @@ The worker is the gateway's own interpreter running `python -m cron.scheduler`, 
 ### Execution history
 
 Minerva records each claimed cron attempt in the profile-local
-`~/.hermes/cron/executions.db` before executor or provider dispatch. Attempts
+`~/.minerva/cron/executions.db` before executor or provider dispatch. Attempts
 move through `claimed`, `running`, and one immutable terminal state:
 `completed`, `failed`, or `unknown`. After restart — and before every manual
 `minerva cron run` / `/cron run`, so a one-shot invocation with no scheduler
@@ -413,7 +413,7 @@ Each job tracks a `failure_streak` — consecutive failed runs (delivery
 failures don't count). A run that fails before the agent is reached at all —
 a bad import after a half-applied update, a provider client that cannot be
 constructed — counts and alerts the same as one the agent itself failed. When
-a *recurring* job's streak reaches the threshold, the failure message
+a _recurring_ job's streak reaches the threshold, the failure message
 delivered to chat gains a review nudge telling you the job has failed N runs
 in a row and suggesting you fix, pause (`minerva cron pause <job>`), or remove
 it. Any successful run resets the streak, and `minerva cron list` shows the
@@ -421,7 +421,7 @@ streak alongside a failing job's last run. One-shot jobs never nudge.
 
 ```yaml
 cron:
-  failure_nudge_threshold: 3   # default; 0 disables the nudge
+  failure_nudge_threshold: 3 # default; 0 disables the nudge
 ```
 
 ### Automatic re-runs when the model was unreachable
@@ -443,7 +443,7 @@ fire past the schedule's own next occurrence when that comes sooner.
 
 ```yaml
 cron:
-  retry_unreachable: false   # default true; disables the automatic re-runs
+  retry_unreachable: false # default true; disables the automatic re-runs
 ```
 
 ### Holding a job through a closed provider usage window
@@ -469,7 +469,7 @@ it. Any run that reaches the model clears the hold. One-shot jobs are not held.
 
 ### Failure incidents: alert once, remind on a cooldown, acknowledge
 
-A recurring job that keeps failing with the *same* error alerts you **once**,
+A recurring job that keeps failing with the _same_ error alerts you **once**,
 not on every run. Each failure is recorded as a durable **incident**, keyed by
 the job plus a normalized signature of the error text (case, whitespace and
 measured durations such as `idle for 603s` are ignored), in the same per-profile
@@ -480,11 +480,12 @@ only the ping is held back).
 
 ```yaml
 cron:
-  failure_repeat_alert_hours: 6   # still broken after this long → one reminder ping,
-                                  # then silent again; 0 = alert on every failing run
+  failure_repeat_alert_hours:
+    6 # still broken after this long → one reminder ping,
+    # then silent again; 0 = alert on every failing run
 ```
 
-Anything that changes the picture alerts immediately: a *different* error mints
+Anything that changes the picture alerts immediately: a _different_ error mints
 its own incident and pings at once, and a successful run re-arms the signature
 so the same error after a green run alerts again. If the incident ledger cannot
 be read, the ping is delivered rather than swallowed.
@@ -498,12 +499,12 @@ hermes cron incidents ack <id>        # acknowledge — silence this signature f
 Acknowledging an incident silences the failure ping for that exact signature
 only, reminders included. Nothing else changes: the run history still records
 every failure, the failure streak keeps counting, and the moment the job starts
-failing with a *different* error a new incident is minted and alerts fire
+failing with a _different_ error a new incident is minted and alerts fire
 again.
 
 A successful run marks every open incident for that job `resolved`, so the
 list reflects current health rather than every failure the job ever had. If
-the job later fails with the *same* error, the resolved incident re-opens as
+the job later fails with the _same_ error, the resolved incident re-opens as
 `detected` and you are alerted again. Acknowledged (`closed`) incidents are
 the exception: a success leaves them alone, and a repeat stays silent.
 
@@ -544,34 +545,34 @@ Doctor never mutates jobs or state — it only reports. Pair it with
 
 When scheduling jobs, you specify where the output goes:
 
-| Option | Description | Example |
-|--------|-------------|---------|
-| `"origin"` | Back to where the job was created | Default on messaging platforms |
-| `"local"` | Save to local files only (`~/.hermes/cron/output/`) | Default on CLI |
-| `"telegram"` | Telegram home channel | Uses `TELEGRAM_HOME_CHANNEL` |
-| `"telegram:123456"` | Specific Telegram chat by ID | Direct delivery |
-| `"telegram:-100123:17585"` | Specific Telegram topic | `chat_id:thread_id` format |
-| `"discord"` | Discord home channel | Uses `DISCORD_HOME_CHANNEL` |
-| `"discord:#engineering"` | Specific Discord channel | By channel name |
-| `"slack"` | Slack home channel | |
-| `"whatsapp"` | WhatsApp home | |
-| `"signal"` | Signal | |
-| `"matrix"` | Matrix home room | |
-| `"mattermost"` | Mattermost home channel | |
-| `"email"` | Email | |
-| `"sms"` | SMS via Twilio | |
-| `"homeassistant"` | Home Assistant | |
-| `"dingtalk"` | DingTalk | |
-| `"feishu"` | Feishu/Lark | |
-| `"wecom"` | WeCom | |
-| `"weixin"` | Weixin (WeChat) | |
-| `"bluebubbles"` | BlueBubbles (iMessage) | |
-| `"qqbot"` | QQ Bot (Tencent QQ) | |
-| `"bot-chat"` | This profile's canonical Bot Chat — the bot reads the output and responds | Machine-local |
-| `"bot-chat:research"` | Another local profile's Bot Chat | Validated at create time |
-| `"all"` | Fan out to every connected home channel | Resolved at fire time |
-| `"telegram,discord"` | Fan out to a specific set of channels | Comma-separated list |
-| `"origin,all"` | Deliver to the origin **plus** every other connected channel | Combine any tokens |
+| Option                     | Description                                                               | Example                        |
+| -------------------------- | ------------------------------------------------------------------------- | ------------------------------ |
+| `"origin"`                 | Back to where the job was created                                         | Default on messaging platforms |
+| `"local"`                  | Save to local files only (`~/.minerva/cron/output/`)                       | Default on CLI                 |
+| `"telegram"`               | Telegram home channel                                                     | Uses `TELEGRAM_HOME_CHANNEL`   |
+| `"telegram:123456"`        | Specific Telegram chat by ID                                              | Direct delivery                |
+| `"telegram:-100123:17585"` | Specific Telegram topic                                                   | `chat_id:thread_id` format     |
+| `"discord"`                | Discord home channel                                                      | Uses `DISCORD_HOME_CHANNEL`    |
+| `"discord:#engineering"`   | Specific Discord channel                                                  | By channel name                |
+| `"slack"`                  | Slack home channel                                                        |                                |
+| `"whatsapp"`               | WhatsApp home                                                             |                                |
+| `"signal"`                 | Signal                                                                    |                                |
+| `"matrix"`                 | Matrix home room                                                          |                                |
+| `"mattermost"`             | Mattermost home channel                                                   |                                |
+| `"email"`                  | Email                                                                     |                                |
+| `"sms"`                    | SMS via Twilio                                                            |                                |
+| `"homeassistant"`          | Home Assistant                                                            |                                |
+| `"dingtalk"`               | DingTalk                                                                  |                                |
+| `"feishu"`                 | Feishu/Lark                                                               |                                |
+| `"wecom"`                  | WeCom                                                                     |                                |
+| `"weixin"`                 | Weixin (WeChat)                                                           |                                |
+| `"bluebubbles"`            | BlueBubbles (iMessage)                                                    |                                |
+| `"qqbot"`                  | QQ Bot (Tencent QQ)                                                       |                                |
+| `"bot-chat"`               | This profile's canonical Bot Chat — the bot reads the output and responds | Machine-local                  |
+| `"bot-chat:research"`      | Another local profile's Bot Chat                                          | Validated at create time       |
+| `"all"`                    | Fan out to every connected home channel                                   | Resolved at fire time          |
+| `"telegram,discord"`       | Fan out to a specific set of channels                                     | Comma-separated list           |
+| `"origin,all"`             | Deliver to the origin **plus** every other connected channel              | Combine any tokens             |
 
 The agent's final response is automatically delivered to the configured `deliver:` target — the agent does not send messages itself, so there is nothing to call in the cron prompt.
 
@@ -599,7 +600,7 @@ error. A delivery failure does not count toward the job's `failure_streak`
 
 ### Bot Chat delivery (`bot-chat`)
 
-`bot-chat` delivers the output **into a profile's canonical "Bot Chat" session as a real message**. Unlike every other target — where the recipient is a human reading a channel — the recipient here is the bot itself: it receives the output as an incoming message, acts on anything that needs action, and responds in its chat. Use it when scheduled output should be *processed*, not just posted.
+`bot-chat` delivers the output **into a profile's canonical "Bot Chat" session as a real message**. Unlike every other target — where the recipient is a human reading a channel — the recipient here is the bot itself: it receives the output as an incoming message, acts on anything that needs action, and responds in its chat. Use it when scheduled output should be _processed_, not just posted.
 
 - `bot-chat` (bare) targets the job's own profile.
 - `bot-chat:<profile>` targets another profile **on the same machine**. Names are validated against `minerva profile list` when the job is created; profiles on other gateways or machines can never be targeted, so same-named profiles across machines are unambiguous.
@@ -616,7 +617,7 @@ error. A delivery failure does not count toward the job's `failure_streak`
 
 Semantics: `all` expands to every platform with a configured home channel. Zero is fine; the job simply produces no delivery targets and is recorded as a delivery failure upstream.
 
-`all` composes with explicit targets. `origin,all` delivers to the origin chat *plus* every other connected home channel, de-duplicating by `(platform, chat_id, thread_id)`.
+`all` composes with explicit targets. `origin,all` delivers to the origin chat _plus_ every other connected home channel, de-duplicating by `(platform, chat_id, thread_id)`.
 
 ### Telegram cron topic (`TELEGRAM_CRON_THREAD_ID`)
 
@@ -645,24 +646,24 @@ Note: The agent cannot see this message, and therefore cannot respond to it.
 To deliver the raw agent output without the wrapper, set `cron.wrap_response` to `false`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
   wrap_response: false
 ```
 
 ### Push notifications (`cron.delivery.notify`)
 
-Cron output is a *final* delivery, not a progress message, so by default it is
+Cron output is a _final_ delivery, not a progress message, so by default it is
 sent with the platform's notification flag set — on Telegram this means the
 brief triggers a push even when the adapter's notification mode is `important`
 (which otherwise sends with `disable_notification=true`, and users report the
 silent brief as "never delivered"). To restore silent deliveries:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
   delivery:
-    notify: false   # default: true
+    notify: false # default: true
 ```
 
 The flag rides both the text send and any media attachments, so a run never
@@ -699,9 +700,9 @@ Opt-in, **default off**. Enable globally in config, or per-job via the `cronjob`
 tool's `attach_to_session` (which overrides the global setting for that one job):
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
-  mirror_delivery: false   # set true to make cron deliveries continuable
+  mirror_delivery: false # set true to make cron deliveries continuable
 ```
 
 Behaviour is **thread-preferred**, scoped to the job's own conversation:
@@ -744,11 +745,11 @@ delivery. If you'd rather have a continuable job land **flat in the channel
 timeline** — no thread — set the Slack **continuable surface** to `in_channel`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 slack:
-  cron_continuable_surface: in_channel   # default: thread
-  reply_in_thread: false                 # required pairing (see below)
-  require_mention: false                 # so a plain reply continues the job
+  cron_continuable_surface: in_channel # default: thread
+  reply_in_thread: false # required pairing (see below)
+  require_mention: false # so a plain reply continues the job
 ```
 
 In `in_channel` mode the brief is delivered as an ordinary top-level channel
@@ -757,7 +758,7 @@ channel's shared session. Three settings work together:
 
 - **`cron_continuable_surface: in_channel`** — skips thread creation on delivery.
 - **`reply_in_thread: false`** (required) — makes the bot answer your reply
-  *flat* in the channel and key it to the same whole-channel session the brief
+  _flat_ in the channel and key it to the same whole-channel session the brief
   was seeded into. Without it the continuation still works but arrives in a
   thread (it falls back safely to thread-style continuation, never a dropped
   reply — the gateway logs a warning at startup so you can spot the mismatch).
@@ -786,7 +787,7 @@ the separate, pre-existing knob **`slack.dm_top_level_threads_as_sessions`**:
   cron brief and your reply land in the **same** session and the job continues in
   context. This is what you want for continuable cron in a DM.
 - **`true`** (default) — each top-level DM message is its own session, so a reply
-  to a delivered brief starts a *fresh* session that has no record of the brief.
+  to a delivered brief starts a _fresh_ session that has no record of the brief.
   Continuation does not work in this mode (for cron or any other flat delivery).
 
 So for a continuable cron job delivered to a 1:1 DM, set
@@ -796,7 +797,7 @@ not required (and is ignored) for DMs.
 
 ### Silent suppression
 
-If the agent's final response contains `[SILENT]`, delivery is suppressed entirely. The output is still saved locally for audit (in `~/.hermes/cron/output/`), but no message is sent to the delivery target.
+If the agent's final response contains `[SILENT]`, delivery is suppressed entirely. The output is still saved locally for audit (in `~/.minerva/cron/output/`), but no message is sent to the delivery target.
 
 This is useful for monitoring jobs that should only report when something is wrong:
 
@@ -821,7 +822,7 @@ The nightly export subagent exited with "disk full"; no report was produced.
 
 The run is then recorded as failed (`last_status`, failure streak, `minerva cron runs` and `minerva cron incidents`
 all reflect it) and the failure notice is delivered like any other failed run. The full response is still saved
-under `~/.hermes/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
+under `~/.minerva/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
 else in a report leaves the run successful. Script-only (`no_agent`) jobs ignore it — a script signals failure
 with a non-zero exit code.
 
@@ -830,9 +831,9 @@ with a non-zero exit code.
 Pre-run scripts (attached via the `script` parameter) have a default timeout of 3600 seconds (1 hour). This bounds the **script only** — skill-based / LLM-driven jobs run on a separate inactivity budget and are not capped by this value. If your scripts need a different limit, you can change it:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
-  script_timeout_seconds: 1800   # 30 minutes
+  script_timeout_seconds: 1800 # 30 minutes
 ```
 
 Or set the `HERMES_CRON_SCRIPT_TIMEOUT` environment variable. The resolution order is: env var → config.yaml → 3600s default.
@@ -840,7 +841,7 @@ Or set the `HERMES_CRON_SCRIPT_TIMEOUT` environment variable. The resolution ord
 Cron also bounds post-run session and agent-resource cleanup. This happens after the LLM turn returns, so it is separate from the inactivity timeout. The default is 10 seconds per cleanup operation. If a storage or client finalizer stops returning, the scheduler logs an error, releases the job's in-flight guard, and allows later runs to dispatch instead of skipping that job forever.
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
   cleanup_timeout_seconds: 10
 ```
@@ -852,9 +853,9 @@ Set `cleanup_timeout_seconds: 0` only to restore the legacy unbounded cleanup be
 When a cron delivery includes media attachments (a generated PDF, TTS audio, an exported report) sent through a live gateway adapter, each attachment upload is bounded by a timeout — 300 seconds by default. Large files on slow uplinks can need more:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
-  media_send_timeout_seconds: 600   # 10 minutes per attachment
+  media_send_timeout_seconds: 600 # 10 minutes per attachment
 ```
 
 Or set the `HERMES_CRON_MEDIA_SEND_TIMEOUT` environment variable. The resolution order is: env var → config.yaml → 300s default. A timed-out attachment is recorded in the job's run status as a partial delivery failure (the text still delivers).
@@ -864,7 +865,7 @@ Or set the `HERMES_CRON_MEDIA_SEND_TIMEOUT` environment variable. The resolution
 A `bot-chat` delivery runs a full agent turn in the target bot's chat, so its bound is minutes, not seconds — 600s by default:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
   bot_chat_delivery_timeout_seconds: 900
 ```
@@ -878,7 +879,7 @@ The cap bounds the bot's **turn** only. When that turn messages a teammate (`mes
 When the live gateway adapter cannot deliver (or no gateway is running), a target is sent through the platform's standalone sender. That send is bounded by a wall-clock timeout — 60 seconds by default — so a transport that is mid-reconnect cannot pin the job run (and a pending restart drain behind it) indefinitely:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
   standalone_send_timeout_seconds: 120
 ```
@@ -927,7 +928,7 @@ The `cronjob_manage` tool's schema exposes `no_agent` to Minerva directly, so yo
 Ping me on Telegram if RAM is over 85%, every 5 minutes.
 ```
 
-Minerva will write the check script to `~/.hermes/scripts/` via `write_file`, then call:
+Minerva will write the check script to `~/.minerva/scripts/` via `write_file`, then call:
 
 ```python
 cronjob(action="create", schedule="every 5m",
@@ -947,7 +948,7 @@ Cron jobs run in isolated sessions with no memory of previous runs. But sometime
 # Job 1: Collect raw data
 cronjob(
     action="create",
-    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.hermes/data/briefs/raw.md in markdown format with title, URL, and score.",
+    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.minerva/data/briefs/raw.md in markdown format with title, URL, and score.",
     schedule="0 7 * * *",
     name="AI News Collector",
 )
@@ -956,7 +957,7 @@ cronjob(
 # Get Job 1's ID from: cronjob(action="list")
 cronjob(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.hermes/data/briefs/ranked.md.",
+    prompt="Read ~/.minerva/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.minerva/data/briefs/ranked.md.",
     schedule="30 7 * * *",
     context_from="<job1_id>",
     name="AI News Triage",
@@ -965,7 +966,7 @@ cronjob(
 # Job 3: Ship — receives Job 2's output as context
 cronjob(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
+    prompt="Read ~/.minerva/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
     schedule="0 8 * * *",
     context_from="<job2_id>",
     name="AI News Brief",
@@ -974,23 +975,23 @@ cronjob(
 
 **How it works:**
 
-- When Job 2 fires, Minerva reads Job 1's most recent output from `~/.hermes/cron/output/{job1_id}/*.md`
+- When Job 2 fires, Minerva reads Job 1's most recent output from `~/.minerva/cron/output/{job1_id}/*.md`
 - That output is prepended to Job 2's prompt automatically
 - Job 2 doesn't need to hardcode "read this file" — it receives the content as context
 - The chain can be any length: Job 1 → Job 2 → Job 3 → ...
 
 **What `context_from` accepts:**
 
-| Format | Example |
-|--------|---------|
-| Single job ID (string) | `context_from="a1b2c3d4"` |
+| Format                  | Example                           |
+| ----------------------- | --------------------------------- |
+| Single job ID (string)  | `context_from="a1b2c3d4"`         |
 | Multiple job IDs (list) | `context_from=["job_a", "job_b"]` |
 
 Outputs are concatenated in the order listed.
 
 **Continuity: carry the previous run's output**
 
-Set `continuity=true` and the job injects its *own* most recent output into each run. Recurring jobs normally start every run with amnesia — a news scout re-reports the same stories, a monitor re-alerts on the same condition. With continuity on, the job wakes up seeing what it reported last time and can dedupe and continue where it left off:
+Set `continuity=true` and the job injects its _own_ most recent output into each run. Recurring jobs normally start every run with amnesia — a news scout re-reports the same stories, a monitor re-alerts on the same condition. With continuity on, the job wakes up seeing what it reported last time and can dedupe and continue where it left off:
 
 ```python
 cronjob(
@@ -1066,7 +1067,7 @@ To avoid that catch-up load after a planned gateway stop, set:
 
 ```yaml
 cron:
-  catch_up_missed: false   # default: true
+  catch_up_missed: false # default: true
 ```
 
 Or run `minerva config set cron.catch_up_missed false`. With this opt-out, a recurring
@@ -1083,8 +1084,9 @@ When an external scheduler provider is active (managed cron on hosted deployment
 
 ```yaml
 cron:
-  misfire_grace_minutes: 10   # wait this long for the scheduler's own retries
-                              # before catching up locally; 0 disables catch-up
+  misfire_grace_minutes:
+    10 # wait this long for the scheduler's own retries
+    # before catching up locally; 0 disables catch-up
 ```
 
 Local (built-in ticker) deployments don't need this — the ticker already picks up past-due jobs on its next tick.
@@ -1143,11 +1145,11 @@ Times accept `9am`, `9:30pm`, `14:00`, bare 24-hour hours (`at 7`), `noon`, and 
 
 ## Repeat behavior
 
-| Schedule type | Default repeat | Behavior |
-|--------------|----------------|----------|
-| One-shot (`in 30m`, timestamp) | 1 | Runs once |
-| Interval (`every 2h`) | forever | Runs until removed |
-| Cron expression | forever | Runs until removed |
+| Schedule type                  | Default repeat | Behavior           |
+| ------------------------------ | -------------- | ------------------ |
+| One-shot (`in 30m`, timestamp) | 1              | Runs once          |
+| Interval (`every 2h`)          | forever        | Runs until removed |
+| Cron expression                | forever        | Runs until removed |
 
 You can override it:
 
@@ -1255,9 +1257,9 @@ The `wakeAgent` gate gives you a $0 way to decide whether a scheduled job should
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/feed-changed.sh
+# ~/.minerva/scripts/feed-changed.sh
 FEED="$HOME/data/feed.json"
-STATE="$HOME/.hermes/scripts/.feed-changed.last"
+STATE="$HOME/.minerva/scripts/.feed-changed.last"
 test -f "$FEED" || { echo '{"wakeAgent": false}'; exit 0; }
 mtime=$(stat -c %Y "$FEED")
 last=$(cat "$STATE" 2>/dev/null || echo 0)
@@ -1280,9 +1282,9 @@ cronjob(action="create", name="process-feed",
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/flag-ready.sh
-if test -f ~/.hermes/cache/scratch/new-data-ready; then
-  rm -f ~/.hermes/cache/scratch/new-data-ready
+# ~/.minerva/scripts/flag-ready.sh
+if test -f ~/.minerva/cache/scratch/new-data-ready; then
+  rm -f ~/.minerva/cache/scratch/new-data-ready
   echo '{"wakeAgent": true}'
 else
   echo '{"wakeAgent": false}'
@@ -1300,7 +1302,7 @@ cronjob(action="create", name="nightly-analysis",
 
 ```python
 #!/usr/bin/env python
-# ~/.hermes/scripts/new-rows.py
+# ~/.minerva/scripts/new-rows.py
 import json, sqlite3
 conn = sqlite3.connect("/home/me/data/app.db")
 n = conn.execute(
@@ -1322,7 +1324,7 @@ cronjob(action="create", name="summarize-new-msgs",
 The same pattern works for any data source you can query from a script — Postgres, an HTTP API, your own state store — without baking a SQL evaluator into the cron subsystem.
 
 :::tip
-Hermes's own `~/.hermes/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
+Hermes's own `~/.minerva/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
 :::
 
 Credit: this recipe set was prompted by @iankar8's exploration in [#2654](https://github.com/abbbleco/minerva/pull/2654), which proposed adding sql/file/command triggers as a parallel mechanism. The `script` + `wakeAgent` gate already covers all three cases at $0, so the work landed as documentation instead.
@@ -1338,11 +1340,11 @@ cronjob(action="create", name="daily-digest",
         prompt="Write the daily digest using the outputs above.")
 ```
 
-The referenced jobs' most recent completed outputs are injected above the prompt as context for this run. Each upstream entry must be a valid job ID or name (see `cronjob action="list"`). Note: chaining reads the *most recent completed* output — it does not wait for upstream jobs that are running in the same tick.
+The referenced jobs' most recent completed outputs are injected above the prompt as context for this run. Each upstream entry must be a valid job ID or name (see `cronjob action="list"`). Note: chaining reads the _most recent completed_ output — it does not wait for upstream jobs that are running in the same tick.
 
 ## Job storage
 
-Jobs are stored in `~/.hermes/cron/jobs.json`. Output from job runs is saved to `~/.hermes/cron/output/{job_id}/{timestamp}.md`.
+Jobs are stored in `~/.minerva/cron/jobs.json`. Output from job runs is saved to `~/.minerva/cron/output/{job_id}/{timestamp}.md`.
 
 Job definitions are plain JSON on disk: they survive `minerva update`, gateway restarts, and machine reboots. A job that was mid-run during a restart is marked `unknown` in the execution ledger — it is not automatically retried, but the job's next scheduled tick fires normally. See [Execution history](#execution-history) for details.
 

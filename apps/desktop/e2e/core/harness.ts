@@ -35,7 +35,7 @@ export interface CoreSandbox {
 
 /**
  * HOME is faked too, not just HERMES_HOME: profile roots are anchored to
- * `Path.home()/.hermes`, so a sandbox HERMES_HOME under the real ~/.hermes
+ * `Path.home()/.minerva`, so a sandbox HERMES_HOME under the real ~/.minerva
  * would read and write the real install's profiles/.
  */
 export function createCoreSandbox(label: string): CoreSandbox {
@@ -43,7 +43,7 @@ export function createCoreSandbox(label: string): CoreSandbox {
   fs.mkdirSync(parent, { recursive: true })
   const root = fs.mkdtempSync(path.join(parent, `core-${label}-`))
   const home = path.join(root, 'home')
-  const hermesHome = path.join(home, '.hermes')
+  const hermesHome = path.join(home, '.minerva')
   const userDataDir = path.join(root, 'user-data')
   fs.mkdirSync(hermesHome, { recursive: true })
   fs.mkdirSync(userDataDir, { recursive: true })
@@ -420,7 +420,7 @@ export async function routePrimaryWebSocket(app: ElectronApplication, backendPor
         return value
       }
 
-      for (const channel of ['hermes:connection', 'hermes:gateway:ws-url']) {
+      for (const channel of ['minerva:connection', 'minerva:gateway:ws-url']) {
         const original = handlers.get(channel)
 
         if (!original) {
@@ -449,14 +449,14 @@ export async function routePrimaryWebSocket(app: ElectronApplication, backendPor
 export async function splitProfileRoute(app: ElectronApplication, profile: string): Promise<void> {
   await app.evaluate(({ ipcMain }, profile) => {
     const handlers = (ipcMain as any)._invokeHandlers as Map<string, (...args: any[]) => Promise<any>>
-    const original = handlers.get('hermes:connection:for')
+    const original = handlers.get('minerva:connection:for')
 
     if (!original) {
       throw new Error('no ipc handler hermes:connection:for')
     }
 
-    ipcMain.removeHandler('hermes:connection:for')
-    ipcMain.handle('hermes:connection:for', async (event: unknown, payload: any) => {
+    ipcMain.removeHandler('minerva:connection:for')
+    ipcMain.handle('minerva:connection:for', async (event: unknown, payload: any) => {
       const result = await original(event, payload)
 
       if (payload?.profile === profile && result && typeof result === 'object') {

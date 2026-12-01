@@ -27,7 +27,7 @@ from datetime import datetime, timedelta
 
 
 def hermes_available() -> bool:
-    return shutil.which("hermes") is not None
+    return shutil.which("minerva") is not None
 
 
 def kanban_list(tenant: str) -> list[dict]:
@@ -35,7 +35,7 @@ def kanban_list(tenant: str) -> list[dict]:
     output isn't supported by the installed minerva CLI."""
     try:
         out = subprocess.run(
-            ["hermes", "kanban", "list", "--tenant", tenant, "--json"],
+            ["minerva", "kanban", "list", "--tenant", tenant, "--json"],
             capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
         )
         if out.returncode == 0 and out.stdout.strip().startswith("["):
@@ -44,7 +44,7 @@ def kanban_list(tenant: str) -> list[dict]:
         pass
     # Fallback: textual parse of `minerva kanban list`
     out = subprocess.run(
-        ["hermes", "kanban", "list", "--tenant", tenant],
+        ["minerva", "kanban", "list", "--tenant", tenant],
         capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
     )
     rows = []
@@ -68,7 +68,7 @@ def kanban_list(tenant: str) -> list[dict]:
 
 def kanban_show(task_id: str) -> dict | None:
     out = subprocess.run(
-        ["hermes", "kanban", "show", task_id, "--json"],
+        ["minerva", "kanban", "show", task_id, "--json"],
         capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
     )
     if out.returncode != 0:
@@ -172,7 +172,7 @@ def main():
     args = ap.parse_args()
 
     if not hermes_available():
-        print("ERROR: 'hermes' CLI not found in PATH", file=sys.stderr)
+        print("ERROR: 'minerva' CLI not found in PATH", file=sys.stderr)
         sys.exit(1)
 
     if args.once:

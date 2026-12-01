@@ -38,7 +38,7 @@ export function isHermesOwnedVenvDaemon(
 /**
  * True when a process is an external Minerva process holding this install's venv
  * (#62311): its exe lives under `<venv>\Scripts\` AND it is unambiguously a
- * Minerva program — the `hermes.exe` shim, `python -m hermes_cli...`, or
+ * Minerva program — the `minerva.exe` shim, `python -m hermes_cli...`, or
  * `python -m minerva ...`. These are the autostart holders (the gateway Startup
  * item, the dashboard Scheduled Task) that neither the desktop's backend
  * teardown nor the hindsight-daemon sweep reach, and that keep the venv shim
@@ -65,7 +65,7 @@ export function isExternalVenvHolder(
 
   const exeName = exePath.slice(exePath.lastIndexOf('\\') + 1).toLowerCase()
 
-  if (exeName === 'hermes.exe' || exeName === 'minerva.exe') {
+  if (exeName === 'minerva.exe') {
     return true
   }
 

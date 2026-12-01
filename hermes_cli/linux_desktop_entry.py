@@ -27,7 +27,7 @@ from typing import Callable, Mapping, Optional
 # verbatim (Wayland app_id, CHROME_DESKTOP). GNOME links a window to a launcher by StartupWMClass
 # or by a `<app_id>.desktop` file name, so the entry has to carry the same id — under the old
 # "hermes.desktop" name a packaged launch matches neither rung and lands on the placeholder icon.
-APP_ID = "com.nousresearch.hermes"
+APP_ID = "com.nousresearch.minerva"
 DESKTOP_ENTRY_NAME = f"{APP_ID}.desktop"
 
 # Entry name written before the app-id rename; a successful install converts it into a hidden
@@ -160,7 +160,7 @@ def _desktop_argv_tail(project_root: Optional[Path]) -> list[str]:
     packaged = any(
         (release / dist / name).exists()
         for dist in ("linux-unpacked", "linux-arm64-unpacked")
-        for name in ("hermes", "Hermes")
+        for name in ("minerva", "Hermes")
     )
     return ["desktop", "--skip-build"] if packaged else ["desktop"]
 
@@ -510,10 +510,10 @@ def _known_wrapper_candidates():
     candidates = []
     prefix = os.environ.get("PREFIX")
     if prefix:
-        candidates.append(Path(prefix) / "bin" / "hermes")
+        candidates.append(Path(prefix) / "bin" / "minerva")
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         candidates.append(Path("/usr/local/bin/hermes"))
-    candidates.append(Path.home() / ".local" / "bin" / "hermes")
+    candidates.append(Path.home() / ".local" / "bin" / "minerva")
     return candidates
 
 
@@ -827,9 +827,9 @@ def install_desktop_entry(project_root: Path) -> Optional[Path]:
     # Prefer the themed name: the icon is COPIED into the hicolor tree, so the entry outlives the
     # checkout (an absolute Icon= path breaks when the checkout moves). Absolute path only when
     # the copy is impossible (read-only tree); themed name when the checkout has no icon at all.
-    icon_value = str(icon) if icon.is_file() else "hermes"
+    icon_value = str(icon) if icon.is_file() else "minerva"
     if icon.is_file() and _install_icon_to_hicolor(icon):
-        icon_value = "hermes"
+        icon_value = "minerva"
     contents = render_desktop_entry(exec_command, icon_value)
 
     try:

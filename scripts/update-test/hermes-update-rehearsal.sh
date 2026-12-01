@@ -107,13 +107,13 @@ resolve_paths() {
   if [ -n "${HERMES_HOME:-}" ]; then
     HERMES_HOME="$(cd "$HERMES_HOME" 2>/dev/null && pwd || printf '%s' "$HERMES_HOME")"
   else
-    HERMES_HOME="$HOME/.hermes${suffix}"
+    HERMES_HOME="$HOME/.minerva${suffix}"
   fi
   INSTALL_DIR="$HERMES_HOME/hermes-agent"
   if [ -n "${HERMES_DESKTOP_USER_DATA_DIR:-}" ]; then
     USERDATA_DIR="$HERMES_DESKTOP_USER_DATA_DIR"; USERDATA_SOURCE="env"
   else
-    USERDATA_DIR="$HOME/Library/Application Support/Hermes${suffix}"; USERDATA_SOURCE="default"
+    USERDATA_DIR="$HOME/Library/Application Support/Minerva${suffix}"; USERDATA_SOURCE="default"
   fi
   BACKUP_ROOT="$(native_path "$BACKUP_ROOT")"
   HERMES_HOME="$(native_path "$HERMES_HOME")"
@@ -225,8 +225,8 @@ swap_tree() {
 # The install's own hermes: pre-branch installs keep it in the venv.
 resolve_hermes_exe() {
   local c
-  for c in "$INSTALL_DIR/venv/bin/hermes" "$INSTALL_DIR/.hermes/bin/hermes" \
-           "$INSTALL_DIR/venv/Scripts/hermes.exe" "$HERMES_HOME/bin/hermes"; do
+  for c in "$INSTALL_DIR/venv/bin/hermes" "$INSTALL_DIR/.minerva/bin/hermes" \
+           "$INSTALL_DIR/venv/Scripts/minerva.exe" "$HERMES_HOME/bin/hermes"; do
     [ -x "$c" ] && { printf '%s' "$c"; return 0; }
   done
   return 1
@@ -246,7 +246,7 @@ cmd_pre() {
   [ -d "$HERMES_HOME" ] || die "no HERMES_HOME at $HERMES_HOME"
   [ -d "$INSTALL_DIR/.git" ] || die "no git checkout at $INSTALL_DIR — this tool covers source installs"
   local hermes_exe
-  hermes_exe="$(resolve_hermes_exe)" || die "no minerva executable found in $INSTALL_DIR (venv/bin, .hermes/bin) or $HERMES_HOME/bin"
+  hermes_exe="$(resolve_hermes_exe)" || die "no minerva executable found in $INSTALL_DIR (venv/bin, .minerva/bin) or $HERMES_HOME/bin"
 
   step "before we start (nothing here is a pass/fail, just read it)"
   if command -v pgrep >/dev/null 2>&1; then

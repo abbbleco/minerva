@@ -78,7 +78,7 @@ def _linux_bundle(tmp_path: Path) -> Path:
 def _windows_bundle(tmp_path: Path) -> Path:
     app = tmp_path / "Hermes"
     repo = _payload(app)
-    _exe(app / "Hermes.exe")
+    _exe(app / "Minerva.exe")
     _exe(app / "Uninstall Minerva.exe")
     return repo
 
@@ -99,7 +99,7 @@ def _host_bundle(tmp_path: Path) -> tuple[Path, Path]:
     """
     if sys.platform == "win32":
         repo = _windows_bundle(tmp_path)
-        return repo, tmp_path / "Hermes" / "Hermes.exe"
+        return repo, tmp_path / "Hermes" / "Minerva.exe"
     if sys.platform == "darwin":
         return _macos_bundle(tmp_path), tmp_path / "Minerva.app/Contents/MacOS/Hermes"
     repo = _linux_bundle(tmp_path)
@@ -118,7 +118,7 @@ class TestResolveBundleLayout:
     def test_windows_launcher_is_never_the_uninstaller(self, tmp_path):
         repo = _windows_bundle(tmp_path)
         layout = resolve_bundle_layout(repo, platform="win32")
-        assert layout.launcher == tmp_path / "Hermes" / "Hermes.exe"
+        assert layout.launcher == tmp_path / "Hermes" / "Minerva.exe"
 
     def test_macos_app_root_climbs_out_of_contents_resources(self, tmp_path):
         repo = _macos_bundle(tmp_path)
@@ -140,7 +140,7 @@ class TestResolveBundleLayout:
 
     def test_a_sealed_tree_with_no_app_is_not_a_bundle(self, tmp_path):
         # docker/nix shape: sealed repo, no agent-payload parent.
-        repo = tmp_path / "opt" / "hermes" / "repo"
+        repo = tmp_path / "opt" / "minerva" / "repo"
         repo.mkdir(parents=True)
         with pytest.raises(NotBundledApp):
             resolve_bundle_layout(repo)
@@ -278,7 +278,7 @@ class TestCmdGuiOnABundle:
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("{}\n", encoding="utf-8")
         monkeypatch.setenv("HERMES_HOME", str(root))
-        monkeypatch.setattr(sys, "argv", ["hermes", "-p", "work", "desktop"])
+        monkeypatch.setattr(sys, "argv", ["minerva", "-p", "work", "desktop"])
         monkeypatch.setattr(cli_main, "_explicit_cli_profile", None)
         cli_main._apply_profile_override()
 

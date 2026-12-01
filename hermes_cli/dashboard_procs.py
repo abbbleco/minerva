@@ -191,9 +191,9 @@ def _hermes_home_for_pid(pid: int) -> str | None:
     if sys.platform == "win32":
         local_appdata = env.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else Path(env.get("USERPROFILE") or Path.home()) / "AppData" / "Local"
-        default_home = base / "hermes"
+        default_home = base / "minerva"
     else:
-        default_home = Path(env.get("HOME") or _pid_passwd_home(pid) or Path.home()) / ".hermes"
+        default_home = Path(env.get("HOME") or _pid_passwd_home(pid) or Path.home()) / ".minerva"
     root = profile_root_for_env_home(env_home, default_home)
     fixed_identity = any(env.get(k) for k in ("HERMES_SUPERVISED_CHILD", "HERMES_S6_SUPERVISED_CHILD",
                                                "HERMES_GATEWAY_EXTERNAL_SUPERVISOR")) or is_desktop_ssh_backend_argv(argv)
@@ -763,7 +763,7 @@ def _detect_concurrent_hermes_instances(
     scripts_dir: Path, *, exclude_pid: int | None = None) -> list[tuple[int, str]]:
     """Historical main export: stop old updaters without scanning live shims.
 
-    PM stages a fresh generation instead of replacing a mapped hermes.exe.
+    PM stages a fresh generation instead of replacing a mapped minerva.exe.
     Returning an empty list would let old callers continue into that mutation.
     """
     from hermes_cli._old_updater import stop_for_relaunch
@@ -868,7 +868,7 @@ def _valid_lockfile_payload(parsed: object, ownership_id: str) -> bool:
 def _remote_lock_roots(base_dir: Path | None) -> list[Path]:
     """Every dir the Desktop may have written ``desktop-ssh/<ownershipId>/backend.lock.json`` under.
 
-    The Desktop writes SSH locks beneath the ROOT home (``~/.hermes/desktop-ssh``), but a profile
+    The Desktop writes SSH locks beneath the ROOT home (``~/.minerva/desktop-ssh``), but a profile
     backend (``minerva --profile X serve``) runs with ``HERMES_HOME=<root>/profiles/X`` — scanning only
     the process home found no lock there and its reaper killed the sibling profile's live SSH
     backend on every profile switch (#89811)."""

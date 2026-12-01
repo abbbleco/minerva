@@ -822,7 +822,7 @@ class DockerEnvironment(BaseEnvironment):
     def _mount_args(self, volumes, host_cwd, auto_mount_cwd, task_id) -> tuple[list[str], list[str]]:
         """``(volume_args, writable_args)`` for user volumes, host cwd and /workspace,/root.
 
-        Persistent mode bind-mounts from TERMINAL_SANDBOX_DIR (default ~/.hermes/sandboxes/).
+        Persistent mode bind-mounts from TERMINAL_SANDBOX_DIR (default ~/.minerva/sandboxes/).
         A configured host working directory is bound even when another volume already
         claims ``/workspace``: at ``/workspace`` when that path is free, otherwise at
         a second mount. ``host_cwd`` / ``host_cwd_mount`` tell tools which container

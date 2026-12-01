@@ -6,7 +6,7 @@ version: 1.0.0
 author: Minerva Agent + ABBBLE CO
 license: MIT
 metadata:
-  hermes:
+  minerva:
     tags: [BCI, neurofeedback, health, focus, EEG, cognitive-state, biometrics, neuroskill]
     category: health
     related_skills: []

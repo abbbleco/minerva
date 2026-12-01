@@ -11,7 +11,7 @@ export type TranscriptChangedPayload = {
   messageCount?: number
 }
 
-const CHANNEL = 'hermes:transcript'
+const CHANNEL = 'minerva:transcript'
 
 const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(CHANNEL)
 

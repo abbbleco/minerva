@@ -134,13 +134,13 @@ class TestHandleUpdateCommand:
         (fake_root / "gateway").mkdir()
         (fake_root / "gateway" / "run.py").touch()
         fake_file = str(fake_root / "gateway" / "run.py")
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         with patch("gateway.run._hermes_home", hermes_home), \
              patch("gateway.run.__file__", fake_file), \
              patch("hermes_cli.config.detect_install_method", return_value="git"), \
-             patch("shutil.which", side_effect=lambda x: "/usr/bin/hermes" if x == "hermes" else "/usr/bin/setsid"), \
+             patch("shutil.which", side_effect=lambda x: "/usr/bin/hermes" if x == "minerva" else "/usr/bin/setsid"), \
              patch("subprocess.Popen"):
             result = await runner._handle_update_command(event)
 
@@ -168,13 +168,13 @@ class TestHandleUpdateCommand:
         (fake_root / "gateway").mkdir()
         (fake_root / "gateway" / "run.py").touch()
         fake_file = str(fake_root / "gateway" / "run.py")
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         mock_popen = MagicMock()
 
         def which_no_setsid(x):
-            if x == "hermes":
+            if x == "minerva":
                 return "/usr/bin/hermes"
             if x == "setsid":
                 return None
@@ -260,7 +260,7 @@ class TestSendUpdateNotification:
     async def test_defers_notification_while_update_still_running(self, tmp_path):
         """Returns False and keeps marker files when the update has not exited yet."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         pending_path = hermes_home / ".update_pending.json"
@@ -283,7 +283,7 @@ class TestSendUpdateNotification:
     async def test_recovers_from_claimed_pending_file(self, tmp_path):
         """A claimed pending file from a crashed notifier is still deliverable."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         claimed_path = hermes_home / ".update_pending.claimed.json"
@@ -307,7 +307,7 @@ class TestSendUpdateNotification:
     async def test_sends_notification_with_output(self, tmp_path):
         """Sends update output to the correct platform and chat."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         # Write pending marker
@@ -348,7 +348,7 @@ class TestSendUpdateNotification:
         notice outlived every restart, in every process.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         pending_path = hermes_home / ".update_pending.json"
@@ -380,7 +380,7 @@ class TestSendUpdateNotification:
         while, which is the case the defer path exists to cover.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         pending_path = hermes_home / ".update_pending.json"
@@ -403,7 +403,7 @@ class TestSendUpdateNotification:
     async def test_cleans_up_on_error(self, tmp_path):
         """Files are cleaned up even if notification fails."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         pending_path = hermes_home / ".update_pending.json"
@@ -439,7 +439,7 @@ class TestSendUpdateNotification:
         retry can deliver once the platform is back.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         pending = {"platform": "discord", "chat_id": "111", "user_id": "222"}
@@ -477,7 +477,7 @@ class TestSendUpdateNotification:
         cleans up — exactly once.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         pending = {"platform": "discord", "chat_id": "111", "user_id": "222"}
@@ -516,7 +516,7 @@ class TestSendUpdateNotification:
     async def test_completion_notification_tolerates_invalid_utf8_output(self, tmp_path):
         """Completion-only update notifications must not crash on bad bytes."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         pending = {"platform": "discord", "chat_id": "111", "user_id": "222"}
@@ -550,7 +550,7 @@ class TestSendUpdateNotification:
         """A failed update must tell the chat the old version still runs and where to see the
         full error; the raw log is quoted only as a short tail, never the whole 3500-char dump."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / ".update_pending.json").write_text(
             json.dumps({"platform": "discord", "chat_id": "111", "user_id": "222"}))
@@ -577,7 +577,7 @@ class TestWatchUpdateProgress:
     @pytest.mark.asyncio
     async def test_invalid_utf8_update_output_does_not_crash_watcher(self, tmp_path):
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
 
         (hermes_home / ".update_pending.json").write_text(json.dumps({
@@ -615,7 +615,7 @@ class TestUpdateCommandInstallMethodRefusal:
     async def test_refuses_non_git_install(self, tmp_path, method):
         runner = _make_runner()
         event = _make_event()
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         mock_popen = MagicMock()
 

@@ -244,12 +244,12 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
                 lib.mapAttrs (_: agent: {
                   argv = agent.config.ProgramArguments;
                   env = agent.config.EnvironmentVariables;
-                }) (lib.filterAttrs (n: _: lib.hasPrefix "hermes" n) cfg.launchd.agents)
+                }) (lib.filterAttrs (n: _: lib.hasPrefix "minerva" n) cfg.launchd.agents)
               else
                 lib.mapAttrs (_: unit: {
                   argv = [ unit.Service.ExecStart ];
                   env = unit.Service.Environment;
-                }) (lib.filterAttrs (n: _: lib.hasPrefix "hermes" n) cfg.systemd.user.services);
+                }) (lib.filterAttrs (n: _: lib.hasPrefix "minerva" n) cfg.systemd.user.services);
 
             names = lib.attrNames processes;
             argvOf = name: lib.concatStringsSep " " (lib.flatten (processes.${name}.argv));
@@ -282,16 +282,16 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
                 !lib.hasInfix "--no-open" (argvOf "hermes-backend")
               ) "backend must pass --no-open so a service never opens a browser"
               ++ lib.optional (
-                lib.any (n: !lib.hasInfix "/home/hermes-check/.hermes" (envOf n)) names
+                lib.any (n: !lib.hasInfix "/home/hermes-check/.minerva" (envOf n)) names
               ) "gateway and backend must share one HERMES_HOME"
               ++ lib.optional (
-                cfg.home.sessionVariables.HERMES_HOME or null != "/home/hermes-check/.hermes"
+                cfg.home.sessionVariables.HERMES_HOME or null != "/home/hermes-check/.minerva"
               ) "programs.hermes-agent.enable must export HERMES_HOME for interactive shells"
               ++ lib.optional (
                 !lib.hasInfix "hermes-config-merge" activation
               ) "activation must deep-merge config.yaml, not overwrite it"
               ++ lib.optional (
-                !lib.hasInfix "/home/hermes-check/.hermes/SOUL.md" activation
+                !lib.hasInfix "/home/hermes-check/.minerva/SOUL.md" activation
               ) "hermesHomeFiles must install into HERMES_HOME"
               ++ lib.optional (
                 !lib.hasInfix "/home/test-user/workspace/AGENTS.md" activation
@@ -398,7 +398,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
         # `programs.enable` exports HERMES_HOME with home.sessionVariables,
         # which reaches an interactive shell only. Home Manager writes that
         # file to etc/profile.d, and a launcher from the desktop menu reads
-        # no shell profile. Thus the desktop application would open ~/.hermes
+        # no shell profile. Thus the desktop application would open ~/.minerva
         # while the services use the HERMES_HOME of the module, and the user
         # would see an empty application with no sessions and no keys.
         #
@@ -699,7 +699,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
               hermesHomeFiles."SOUL.md" = "test soul";
             }).config;
 
-            units = lib.filterAttrs (n: _: lib.hasPrefix "hermes" n) cfg.systemd.services;
+            units = lib.filterAttrs (n: _: lib.hasPrefix "minerva" n) cfg.systemd.services;
             names = lib.attrNames units;
             execOf = name: units.${name}.serviceConfig.ExecStart;
             activation = cfg.system.activationScripts."hermes-agent-setup".text;
@@ -719,7 +719,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
                 units.hermes-agent.environment.HERMES_HOME != units.hermes-backend.environment.HERMES_HOME
               ) "gateway and backend must share one HERMES_HOME"
               ++ lib.optional (
-                !lib.hasInfix "/var/lib/hermes/.hermes/SOUL.md" activation
+                !lib.hasInfix "/var/lib/minerva/.minerva/SOUL.md" activation
               ) "hermesHomeFiles must install into HERMES_HOME";
 
             # You cannot use container mode and the backend together. The
@@ -1037,7 +1037,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           echo "PASS: All binaries present"
 
           echo "=== Checking version ==="
-          ${hermes-agent}/bin/hermes --version 2>&1 | grep -qi "hermes" || (echo "FAIL: version check"; exit 1)
+          ${hermes-agent}/bin/hermes --version 2>&1 | grep -qi "minerva" || (echo "FAIL: version check"; exit 1)
           echo "PASS: Version check"
 
           echo "=== All checks passed ==="
@@ -1377,7 +1377,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
                 configFile = null;
                 settings.model.default = "test/nix-model";
               };
-              workingDirectory = "/var/lib/hermes/workspace";
+              workingDirectory = "/var/lib/minerva/workspace";
             };
           in
           pkgs.runCommand "hermes-generated-config-version" { } ''

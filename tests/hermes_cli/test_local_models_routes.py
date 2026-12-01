@@ -23,7 +23,7 @@ from tests.pm._range_server import dl_server, url as _srv_url  # noqa: F401
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".minerva"))
     from hermes_cli import web_server
 
     test_client = TestClient(web_server.app)
@@ -33,7 +33,7 @@ def client(tmp_path, monkeypatch):
 
 
 def test_local_models_routes_require_auth(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".minerva"))
     from hermes_cli import web_server
 
     unauth = TestClient(web_server.app)

@@ -186,10 +186,10 @@ def _parse_frontmatter(content: str) -> dict:
 
 
 def _hermes_tags(fm: dict) -> Any:
-    """``metadata.hermes.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
+    """``metadata.minerva.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
     metadata = fm.get("metadata", {})
-    hermes_meta = metadata.get("hermes", {}) if isinstance(metadata, dict) else None
-    return hermes_meta.get("tags", []) if isinstance(hermes_meta, dict) else []
+    minerva_meta = metadata.get("minerva", {}) if isinstance(metadata, dict) else None
+    return minerva_meta.get("tags", []) if isinstance(minerva_meta, dict) else []
 
 
 def source_url_for_bundle(bundle: SkillBundle) -> str:

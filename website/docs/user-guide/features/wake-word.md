@@ -1,6 +1,6 @@
 ---
 sidebar_position: 11
-title: "Wake Word"
+title: 'Wake Word'
 description: "Hands-free 'Hey Minerva' wake word — start a voice session by speaking, the 'Hey Siri' way"
 ---
 
@@ -35,8 +35,6 @@ spoken command ends the conversation instead of being sent to the agent. Only a
 whole-utterance stop command matches, so a real request like "stop the docker
 container" still goes through normally.
 
-
-
 ## Remote desktop (client capture)
 
 When the desktop app connects to a **remote** Minerva backend (for example a
@@ -57,7 +55,7 @@ Minerva supports **client capture** for that case:
 ```yaml
 wake_word:
   enabled: true
-  capture: auto    # auto | local | client
+  capture: auto # auto | local | client
   # auto   — local PortAudio unless the desktop arms with client_capture
   # local  — always open the backend mic (CLI/TUI default)
   # client — always expect wake.feed PCM from the desktop (remote-friendly)
@@ -74,11 +72,11 @@ backend process.
 
 ## Engines
 
-| Engine | Cost | API key | Notes |
-|--------|------|---------|-------|
-| **openWakeWord** | Free | None | TFLite through `pyopen-wakeword`. Includes the **"hey hermes"** model. Custom models require a `.tflite` file. Not available on Intel macOS or native Windows ARM64. |
-| **sherpa** | Free | None | Open-vocabulary detection for typed phrases. Downloads an English model on first use. Supports native Windows ARM64. |
-| **Porcupine** | Free tier / paid | `PORCUPINE_ACCESS_KEY` | Picovoice engine; built-in keywords + custom `.ppn` files |
+| Engine           | Cost             | API key                | Notes                                                                                                                                                                |
+| ---------------- | ---------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **openWakeWord** | Free             | None                   | TFLite through `pyopen-wakeword`. Includes the **"hey hermes"** model. Custom models require a `.tflite` file. Not available on Intel macOS or native Windows ARM64. |
+| **sherpa**       | Free             | None                   | Open-vocabulary detection for typed phrases. Downloads an English model on first use. Supports native Windows ARM64.                                                 |
+| **Porcupine**    | Free tier / paid | `PORCUPINE_ACCESS_KEY` | Picovoice engine; built-in keywords + custom `.ppn` files                                                                                                            |
 
 The default provider is **`auto`**. It selects the first platform-supported
 engine in this order: **openWakeWord → sherpa → Porcupine**. The platform is
@@ -133,7 +131,7 @@ In the desktop app, hover the microphone in the composer and click the ear
 that fans out of it. The ear is solid when the wake word is listening.
 
 The toggle IS the setting: turning the wake word on or off — via `/wake` or the
-desktop ear button — also writes `wake_word.enabled` to `~/.hermes/config.yaml`,
+desktop ear button — also writes `wake_word.enabled` to `~/.minerva/config.yaml`,
 so your choice persists across sessions. You can also flip it by hand:
 
 ```yaml
@@ -146,18 +144,18 @@ wake_word:
 ```yaml
 wake_word:
   enabled: false
-  surface: auto               # eligible surface: "auto" | "cli" | "tui" | "gui"
-  input_device: null           # PortAudio input index or device-name substring; null = process default
-  capture: auto               # auto | local | client — where PCM is captured (see Remote desktop)
-  provider: auto              # auto | openwakeword | sherpa | porcupine (requires an access key)
-  phrase: "hey hermes"        # cosmetic label only — detection is keyed by the model/keyword below
-  sensitivity: 0.6            # 0.0-1.0 — higher = stricter (fewer false triggers), consistent across all engines
-  confirmation_frames: 3      # openWakeWord only — consecutive over-threshold frames required to fire
-  start_new_session: true     # start a fresh session on wake vs. continue the current one
+  surface: auto # eligible surface: "auto" | "cli" | "tui" | "gui"
+  input_device: null # PortAudio input index or device-name substring; null = process default
+  capture: auto # auto | local | client — where PCM is captured (see Remote desktop)
+  provider: auto # auto | openwakeword | sherpa | porcupine (requires an access key)
+  phrase: 'hey hermes' # cosmetic label only — detection is keyed by the model/keyword below
+  sensitivity: 0.6 # 0.0-1.0 — higher = stricter (fewer false triggers), consistent across all engines
+  confirmation_frames: 3 # openWakeWord only — consecutive over-threshold frames required to fire
+  start_new_session: true # start a fresh session on wake vs. continue the current one
   openwakeword:
-    model: hey_hermes         # bundled default, or an absolute path to a custom .tflite
+    model: hey_hermes # bundled default, or an absolute path to a custom .tflite
   porcupine:
-    keyword: jarvis           # built-in keyword OR path to a custom .ppn
+    keyword: jarvis # built-in keyword OR path to a custom .ppn
 ```
 
 `sensitivity` and `start_new_session` apply to all three engines. For sherpa,
@@ -176,7 +174,7 @@ in background conversation can occasionally spike a single frame over the
 threshold and fire the wake word unintentionally. Two knobs control this:
 
 - **`confirmation_frames`** (default `3`, openWakeWord only) — how many
-  *consecutive* over-threshold frames are required before the wake fires. A real
+  _consecutive_ over-threshold frames are required before the wake fires. A real
   "hey hermes" holds a high score across several frames; an ambient blip spikes
   just one. Raise it (e.g. `4`–`5`) if you still get false triggers in a noisy
   room; the cost is a few tens of milliseconds of extra latency. `1` restores
@@ -205,12 +203,12 @@ the TFLite library and shared feature models. Minerva uses the bundled
 The wake word works in all three Minerva surfaces, and `surface` picks which one
 owns the listener and opens the new session when it fires:
 
-| `surface` | Behavior |
-|-----------|----------|
+| `surface`        | Behavior                                                                 |
+| ---------------- | ------------------------------------------------------------------------ |
 | `auto` (default) | All local surfaces are eligible; the first one to arm owns the listener. |
-| `cli` | Only the classic `hermes` CLI. |
-| `tui` | Only `minerva --tui`. |
-| `gui` | Only the desktop app. |
+| `cli`            | Only the classic `hermes` CLI.                                           |
+| `tui`            | Only `minerva --tui`.                                                    |
+| `gui`            | Only the desktop app.                                                    |
 
 The detector is on-device and single-mic, so only one surface listens at a time,
 including when Minerva surfaces run in separate processes. Ownership is sticky:
@@ -237,7 +235,7 @@ Type the phrase you want; it's tokenized at runtime — "hey coder",
 wake_word:
   enabled: true
   provider: sherpa
-  phrase: "hey coder"        # detection key — just type your phrase
+  phrase: 'hey coder' # detection key — just type your phrase
 ```
 
 The small English KWS model (~13 MB) downloads once on first use. Each
@@ -275,7 +273,7 @@ names such as `hey_jarvis` or download their models for you.
 wake_word:
   enabled: true
   provider: openwakeword
-  phrase: "computer"
+  phrase: 'computer'
   openwakeword:
     model: /absolute/path/to/computer.tflite
 ```
@@ -287,7 +285,7 @@ Training references:
 
 :::tip Pick a distinctive phrase
 Wake phrases that don't collide with everyday speech generalize best. Two
-syllables with an uncommon word ("hermes" qualifies) beat common words like
+syllables with an uncommon word ("minerva" qualifies) beat common words like
 "hello" or "stop".
 :::
 
@@ -300,12 +298,12 @@ download the `.ppn`, and:
 wake_word:
   enabled: true
   provider: porcupine
-  phrase: "hey hermes"
+  phrase: 'hey hermes'
   porcupine:
-    keyword: ~/.hermes/wakewords/hey_hermes.ppn
+    keyword: ~/.minerva/wakewords/hey_hermes.ppn
 ```
 
-Set your access key in `~/.hermes/.env`:
+Set your access key in `~/.minerva/.env`:
 
 ```bash
 PORCUPINE_ACCESS_KEY=your-key-here
@@ -328,8 +326,8 @@ PORCUPINE_ACCESS_KEY=your-key-here
 ### "Listening" but never wakes (macOS)
 
 macOS grants microphone access per **process**. STT working in the desktop app
-proves the *renderer* has mic access — the wake listener runs in the Python
-*backend*, which needs its own grant. Without it, CoreAudio hands the backend a
+proves the _renderer_ has mic access — the wake listener runs in the Python
+_backend_, which needs its own grant. Without it, CoreAudio hands the backend a
 "working" stream that only ever delivers silence, so the ear shows listening
 but the phrase never fires. Minerva detects this (`/wake status` shows
 "mic delivers only silence"; the desktop's folded voice menu carries the same

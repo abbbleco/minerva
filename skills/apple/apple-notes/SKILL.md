@@ -6,7 +6,7 @@ author: Minerva Agent
 license: MIT
 platforms: [macos]
 metadata:
-  hermes:
+  minerva:
     tags: [Notes, Apple, macOS, note-taking]
     related_skills: [obsidian]
 prerequisites:

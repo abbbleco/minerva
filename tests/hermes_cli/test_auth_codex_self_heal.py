@@ -65,7 +65,7 @@ def test_self_heals_on_stale_refresh_token(monkeypatch):
 
 def test_self_heals_missing_singleton_access_token_from_codex_cli(tmp_path, monkeypatch):
     """Exact cron failure path: Minerva auth has refresh_token but missing access_token."""
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     codex_home = tmp_path / "codex"
     hermes_home.mkdir()
     codex_home.mkdir()
@@ -104,7 +104,7 @@ def test_opt_out_never_adopts_codex_cli_login(tmp_path, monkeypatch):
     """``auth.adopt_external_logins: false`` (#113023): the Codex CLI pair is a single-use refresh-token
     family the user did not hand to Minerva. Both automatic recovery paths must leave it (and Minerva' own
     auth.json) untouched and surface the real error instead."""
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     codex_home = tmp_path / "codex"
     hermes_home.mkdir()
     codex_home.mkdir()
@@ -140,7 +140,7 @@ def _codex_jwt(account_id: str, sub: str = "user-1") -> str:
 
 
 def _seed_homes(tmp_path, monkeypatch, hermes_tokens, cli_tokens):
-    hermes_home, codex_home = tmp_path / "hermes", tmp_path / "codex"
+    hermes_home, codex_home = tmp_path / "minerva", tmp_path / "codex"
     hermes_home.mkdir()
     codex_home.mkdir()
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {"openai-codex": {

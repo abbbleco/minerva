@@ -30,7 +30,7 @@ $RealUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 
 function Find-RealPython {
   $cands = @(
-    (Join-Path $env:USERPROFILE '.hermes\hermes-agent\venv\Scripts\python.exe')
+    (Join-Path $env:USERPROFILE '.minerva\hermes-agent\venv\Scripts\python.exe')
   )
   if ($Checkout) {
     $cands += (Join-Path $Checkout '.venv\Scripts\python.exe')
@@ -99,7 +99,7 @@ $env:USERPROFILE = Join-Path $Root 'home'
 New-Item -ItemType Directory -Force -Path $env:USERPROFILE | Out-Null
 $env:GIT_CONFIG_GLOBAL = Join-Path $Root 'gitconfig-test'
 Set-Content -LiteralPath $env:GIT_CONFIG_GLOBAL -Value @()
-$env:HERMES_HOME = Join-Path $env:USERPROFILE '.hermes'
+$env:HERMES_HOME = Join-Path $env:USERPROFILE '.minerva'
 $env:HERMES_DESKTOP_USER_DATA_DIR = Join-Path $Root 'electron-user-data'
 Remove-Item Env:\HERMES_DATA_DIR_SUFFIX -ErrorAction SilentlyContinue
 
@@ -195,8 +195,8 @@ con.close()
   & git -C $Install add -A | Out-Null
   & git -C $Install -c commit.gpgsign=false commit -qm initial | Out-Null
   & git -C $Install remote add origin https://github.com/abbbleco/minerva.git
-  New-Item -ItemType Directory -Force -Path (Join-Path $Install '.hermes\bin'), (Join-Path $Install '.hermes-runtime\python') | Out-Null
-  Set-Content -LiteralPath (Join-Path $Install '.hermes\bin\hermes.cmd') -Value "@echo off`r`necho minerva 0.0.0"
+  New-Item -ItemType Directory -Force -Path (Join-Path $Install '.minerva\bin'), (Join-Path $Install '.hermes-runtime\python') | Out-Null
+  Set-Content -LiteralPath (Join-Path $Install '.minerva\bin\minerva.cmd') -Value "@echo off`r`necho minerva 0.0.0"
   Set-Content -LiteralPath (Join-Path $Install '.hermes-runtime\python\interpreter.bin') -Value 'big'
   New-Item -ItemType Directory -Force -Path (Join-Path $H 'bin') | Out-Null
   # A fake launcher that understands `backup -o <zip>`: pre calls it for the data backup.
@@ -207,7 +207,7 @@ if /i "%~1"=="backup" if /i "%~2"=="-o" (
   exit /b 0
 )
 echo hermes
-'@ | Set-Content -LiteralPath (Join-Path $H 'bin\hermes.cmd') -Encoding ASCII
+'@ | Set-Content -LiteralPath (Join-Path $H 'bin\minerva.cmd') -Encoding ASCII
 
   New-Item -ItemType Directory -Force -Path (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'Local Storage\leveldb'), (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'Cache') | Out-Null
   Set-Content -LiteralPath (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'Preferences') -Value '{"window":{}}'
@@ -292,7 +292,7 @@ try {
   Check 'no stale insteadOf left in the checkout' ((([regex]::Matches($cfg2, 'insteadOf', 'IgnoreCase')).Count) -eq 0)
   Check 'upstream-prompt marker removed' (-not (Test-Path -LiteralPath (Join-Path $H '.skip_upstream_prompt')))
   Check 'origin resolves officially again' (((& git -C $Install remote get-url origin | Out-String).Trim()) -match 'NousResearch')
-  Check 'bin shim restored' (Test-Path -LiteralPath (Join-Path $H 'bin\hermes.cmd'))
+  Check 'bin shim restored' (Test-Path -LiteralPath (Join-Path $H 'bin\minerva.cmd'))
   Check 'post deleted the snapshot' (-not (Get-CimInstance Win32_ShadowCopy | Where-Object { $ShadowIds -contains $_.ID }))
   Check 'post removed its mount link' (-not (Test-Path -LiteralPath (Join-Path $Snap 'vss-C')))
   Check 'post put the shadow storage cap back exactly' ((Get-ShadowCapC) -eq $CapBefore)

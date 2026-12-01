@@ -15,7 +15,7 @@ IRC is plain text: there is no voice, image, file, thread, reaction, typing, or 
 
 ## Configure Minerva
 
-You can configure IRC two ways — environment variables (for a quick env-only setup) or the `gateway` block in `~/.hermes/config.yaml`.
+You can configure IRC two ways — environment variables (for a quick env-only setup) or the `gateway` block in `~/.minerva/config.yaml`.
 
 ### Option A — config.yaml
 

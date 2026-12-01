@@ -354,7 +354,7 @@ def test_inheriting_child_gets_provider_keys_but_never_adapter_secrets(child_env
 def test_runtime_adapter_secret_follows_the_bound_profiles_registry(child_env, monkeypatch):
     from gateway.platform_registry import PlatformEntry, platform_registry
     from tools.env_passthrough import is_env_passthrough, register_env_passthrough
-    home_a, home_b = child_env / "hermes", child_env / "profile-b"
+    home_a, home_b = child_env / "minerva", child_env / "profile-b"
     home_a.mkdir(exist_ok=True)
     home_b.mkdir()
     name = "ACME_CHAT_SIGNING_SECRET"  # declared by a user adapter; no OPTIONAL_ENV_VARS entry
@@ -394,7 +394,7 @@ def test_passthrough_accepted_before_an_adapter_owns_the_name_stops_forwarding_i
     if declared_by == "skill":
         register_env_passthrough(names)
     else:
-        home = child_env / "hermes"
+        home = child_env / "minerva"
         home.mkdir(exist_ok=True)
         (home / "config.yaml").write_text("terminal:\n  env_passthrough: [%s]\n" % ", ".join(names), encoding="utf-8")
     builders = [lambda: local._make_run_env({}), lambda: local._sanitize_subprocess_env(dict(os.environ)),
@@ -657,11 +657,11 @@ def test_runtime_provenance_is_independent_of_aliases_and_virtual_env(child_env,
 
 
 @pytest.mark.parametrize("existing,expected", [
-    (["/usr/bin", "/bin"], ["/opt/hermes/bin", "/usr/bin", "/bin"]),
-    (["/usr/bin", "/opt/hermes/bin"], ["/usr/bin", "/opt/hermes/bin"]),
+    (["/usr/bin", "/bin"], ["/opt/minerva/bin", "/usr/bin", "/bin"]),
+    (["/usr/bin", "/opt/minerva/bin"], ["/usr/bin", "/opt/minerva/bin"]),
 ])
 def test_background_hermes_path_repair_is_idempotent(child_env, monkeypatch, existing, expected):
-    monkeypatch.setattr(local, "_HERMES_BIN_DIR", "/opt/hermes/bin")
+    monkeypatch.setattr(local, "_HERMES_BIN_DIR", "/opt/minerva/bin")
     result = local._sanitize_subprocess_env({"PATH": os.pathsep.join(existing)})
     assert result["PATH"].split(os.pathsep) == expected
     assert local._sanitize_subprocess_env(result)["PATH"] == result["PATH"]
@@ -671,7 +671,7 @@ def test_hermes_bin_resolution_and_unresolved_noop(child_env, monkeypatch):
     bin_dir = child_env / "bin"
     bin_dir.mkdir()
     monkeypatch.setattr(local, "_HERMES_BIN_DIR", local._SENTINEL)
-    monkeypatch.setattr(local.shutil, "which", lambda name: str(bin_dir / "hermes") if name == "hermes" else None)
+    monkeypatch.setattr(local.shutil, "which", lambda name: str(bin_dir / "minerva") if name == "minerva" else None)
     assert local._resolve_hermes_bin_dir() == str(bin_dir)
     monkeypatch.setattr(local, "_HERMES_BIN_DIR", None)
     assert local._prepend_hermes_bin_dir("/usr/bin") == "/usr/bin"
@@ -679,10 +679,10 @@ def test_hermes_bin_resolution_and_unresolved_noop(child_env, monkeypatch):
 
 @pytest.mark.platforms("posix")
 def test_foreground_minimal_path_preserves_operator_precedence(child_env, monkeypatch):
-    monkeypatch.setattr(local, "_HERMES_BIN_DIR", "/opt/hermes/bin")
+    monkeypatch.setattr(local, "_HERMES_BIN_DIR", "/opt/minerva/bin")
     monkeypatch.setenv("PATH", "/custom/bin:/custom/bin::/usr/bin")
     result = local._make_run_env({})["PATH"].split(":")
-    assert result[:3] == ["/opt/hermes/bin", "/custom/bin", "/usr/bin"]
+    assert result[:3] == ["/opt/minerva/bin", "/custom/bin", "/usr/bin"]
     assert "/opt/homebrew/bin" in result and "/opt/homebrew/sbin" in result
     assert "" not in result
     assert result.count("/custom/bin") == 1
@@ -1285,7 +1285,7 @@ class TestPythonhomeSanitized:
         seed = {
             "PATH": "/usr/bin:/bin",
             "HOME": "/home/user",
-            "PYTHONHOME": "/opt/hermes-venv",
+            "PYTHONHOME": "/opt/minerva-venv",
         }
         with patch.dict(os.environ, seed, clear=True):
             if builder == "_make_run_env":
@@ -1312,13 +1312,13 @@ class TestPythonhomeSanitized:
         base = {
             "PATH": "/usr/bin:/bin",
             "HOME": "/home/user",
-            "PYTHONHOME": "/opt/hermes-venv",
-            "VIRTUAL_ENV": "/opt/hermes-venv",
+            "PYTHONHOME": "/opt/minerva-venv",
+            "VIRTUAL_ENV": "/opt/minerva-venv",
             "SERVICE_TOKEN": "s3cr3t",
         }
         result = build_subprocess_env(base, scrub_secrets=False)
-        assert result.get("PYTHONHOME") == "/opt/hermes-venv"
-        assert result.get("VIRTUAL_ENV") == "/opt/hermes-venv"
+        assert result.get("PYTHONHOME") == "/opt/minerva-venv"
+        assert result.get("VIRTUAL_ENV") == "/opt/minerva-venv"
         assert result.get("SERVICE_TOKEN") == "s3cr3t"
 
 

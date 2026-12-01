@@ -56,9 +56,9 @@ describe('media protocol helpers', () => {
   })
 
   it('preserves a configured gateway path prefix', () => {
-    const endpoint = new URL(remoteMediaEndpoint('https://gateway.test/hermes/', '/tmp/a b.mp4'))
+    const endpoint = new URL(remoteMediaEndpoint('https://gateway.test/minerva/', '/tmp/a b.mp4'))
 
-    expect(endpoint.pathname).toBe('/hermes/api/files/stream')
+    expect(endpoint.pathname).toBe('/minerva/api/files/stream')
     expect(endpoint.searchParams.get('path')).toBe('/tmp/a b.mp4')
   })
 })
@@ -157,7 +157,7 @@ describe('createMediaProtocolHandler', () => {
     expect(deps.fetchRemote).toHaveBeenCalledOnce()
     const [rawUrl, headers] = vi.mocked(deps.fetchRemote).mock.calls[0]
     const url = new URL(rawUrl)
-    expect(url.pathname).toBe('/hermes/api/files/stream')
+    expect(url.pathname).toBe('/minerva/api/files/stream')
     expect(url.searchParams.get('path')).toBe('/root/outputs/render.mp4')
     expect(url.searchParams.has('token')).toBe(false)
     expect(headers.get('x-hermes-session-token')).toBe('s e/cret')

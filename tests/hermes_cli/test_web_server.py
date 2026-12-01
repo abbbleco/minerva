@@ -842,7 +842,7 @@ class FlatProvMemoryProvider(MemoryProvider):
             {"key": "mode", "label": "Mode", "choices": ["cloud", "local_external"], "default": "cloud"},
             {"key": "api_url", "label": "API URL", "default": ""},
             {"key": "api_key", "label": "API key", "secret": True, "env_var": "FLATPROV_API_KEY"},
-            {"key": "bank_id", "label": "Bank", "default": "hermes"},
+            {"key": "bank_id", "label": "Bank", "default": "minerva"},
             {"key": "recall_budget", "label": "Budget", "choices": ["low", "mid", "high"], "default": "mid"},
         ]
 
@@ -984,7 +984,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
                     "mode": "cloud",
                     "api_url": "https://api.example.invalid",
                     "api_key": "secret-value",
-                    "bank_id": "hermes",
+                    "bank_id": "minerva",
                     "recall_budget": "mid",
                 }
             },
@@ -1029,7 +1029,7 @@ from hermes_constants import get_hermes_home
 
 
 def resolve_active_host():
-    return "hermes"
+    return "minerva"
 
 
 def resolve_config_path():
@@ -1104,7 +1104,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
                     "environment": "local",
                     "workspace": "myws",
                     "peerName": "eri",
-                    "aiPeer": "hermes",
+                    "aiPeer": "minerva",
                     "sessionStrategy": "per-repo",
                 }
             },
@@ -1118,12 +1118,12 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         cfg = json.loads(config_path.read_text(encoding="utf-8"))
         # baseUrl is root-scoped; the rest live in the active host block.
         assert cfg["baseUrl"] == "https://honcho.example.dev"
-        assert cfg["hosts"]["hermes"]["workspace"] == "myws"
-        assert cfg["hosts"]["hermes"]["peerName"] == "eri"
-        assert cfg["hosts"]["hermes"]["environment"] == "local"
-        assert cfg["hosts"]["hermes"]["sessionStrategy"] == "per-repo"
+        assert cfg["hosts"]["minerva"]["workspace"] == "myws"
+        assert cfg["hosts"]["minerva"]["peerName"] == "eri"
+        assert cfg["hosts"]["minerva"]["environment"] == "local"
+        assert cfg["hosts"]["minerva"]["sessionStrategy"] == "per-repo"
         # The key lands where the client reads first; GET keeps it write-only.
-        assert cfg["hosts"]["hermes"]["apiKey"] == "hch-test-key"
+        assert cfg["hosts"]["minerva"]["apiKey"] == "hch-test-key"
 
 
     def test_get_host_block_config_does_not_return_secret(self):
@@ -1164,7 +1164,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         assert resp.status_code == 200
         cfg = json.loads(config_path.read_text(encoding="utf-8"))
         assert cfg["hosts"]["other"]["apiKey"] == "keep-me"
-        assert cfg["hosts"]["hermes"]["workspace"] == "myws"
+        assert cfg["hosts"]["minerva"]["workspace"] == "myws"
 
 
     # ── GET /api/media (remote image display) ───────────────────────────
@@ -1397,7 +1397,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         _web_server_gateway._ACTION_PROCS.pop("hermes-update", None)
         _web_server_gateway._ACTION_RESULTS.pop("hermes-update", None)
 
-        resp = self.client.post("/api/hermes/update")
+        resp = self.client.post("/api/minerva/update")
 
         assert resp.status_code == 200
         data = resp.json()
@@ -1435,7 +1435,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         _web_server_gateway._ACTION_PROCS.pop("hermes-update", None)
         _web_server_gateway._ACTION_RESULTS.pop("hermes-update", None)
 
-        resp = self.client.post("/api/hermes/update")
+        resp = self.client.post("/api/minerva/update")
 
         assert resp.status_code == 200
         data = resp.json()
@@ -1445,7 +1445,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         assert data["update_command"]
         assert spawned is False
 
-        check = self.client.get("/api/hermes/update/check")
+        check = self.client.get("/api/minerva/update/check")
         assert check.status_code == 200
         check_data = check.json()
         assert check_data["install_method"] == "apt"
@@ -1500,7 +1500,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         _web_server_gateway._ACTION_PROCS.pop("hermes-update", None)
         _web_server_gateway._ACTION_RESULTS.pop("hermes-update", None)
 
-        resp = self.client.post("/api/hermes/update")
+        resp = self.client.post("/api/minerva/update")
 
         assert resp.status_code == 200
         assert resp.json() == {
@@ -1532,7 +1532,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         _web_server_gateway._ACTION_IDS["hermes-update"] = "b" * 32
 
         try:
-            resp = self.client.post("/api/hermes/update")
+            resp = self.client.post("/api/minerva/update")
         finally:
             _web_server_gateway._ACTION_PROCS.pop("hermes-update", None)
             _web_server_gateway._ACTION_IDS.pop("hermes-update", None)
@@ -3316,7 +3316,7 @@ class TestNewEndpoints:
         config = load_config()
         config.setdefault("terminal", {})
         config["terminal"]["ssh_host"] = "devbox.example.com"
-        config["terminal"]["ssh_user"] = "hermes"
+        config["terminal"]["ssh_user"] = "minerva"
         save_config(config)
 
         body = self.client.get("/api/tools/terminal/backends").json()
@@ -4197,7 +4197,7 @@ class TestNormaliseThemeDefinition:
 
 
 class TestDiscoverUserThemes:
-    """Tests for _discover_user_themes() — scans ~/.hermes/dashboard-themes/."""
+    """Tests for _discover_user_themes() — scans ~/.minerva/dashboard-themes/."""
 
     def test_returns_empty_when_dir_missing(self, tmp_path, monkeypatch):
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -5611,8 +5611,8 @@ class TestHashedAssetCacheHeaders:
         )
         assert prefixed.status_code == 200
         assert prefixed.headers["cache-control"] == self._IMMUTABLE
-        assert "url(/hermes/ds-assets/bg.png)" in prefixed.text
-        assert "url(/hermes/fonts-terminal/x.woff2)" in prefixed.text
+        assert "url(/minerva/ds-assets/bg.png)" in prefixed.text
+        assert "url(/minerva/fonts-terminal/x.woff2)" in prefixed.text
 
     def test_index_html_stays_no_store(self, tmp_path, monkeypatch):
         client = self._client(tmp_path, monkeypatch)

@@ -857,7 +857,7 @@ export default {
 
             // message_agent only resolves canonical identities: the relay
             // matches a roster row's handle/profile (± @connection-id), the
-            // local path a bare profile name or 'hermes'. botHandle() prefers
+            // local path a bare profile name or 'minerva'. botHandle() prefers
             // the row's source-qualified UI alias ('default-vera'), which
             // neither resolver accepts — annotate the canonical form instead.
             const target =

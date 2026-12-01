@@ -971,7 +971,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
             detail: updateVersionLabel,
             icon: Download,
             id: 'cc-update-hermes',
-            keywords: ['update', 'upgrade', 'hermes', 'version', 'system', 'restart'],
+            keywords: ['update', 'upgrade', 'minerva', 'version', 'system', 'restart'],
             label: cc.updateHermes,
             run: () => requestActiveUpdate()
           },

@@ -1,7 +1,7 @@
 ---
-sidebar_label: "Desktop Plugin SDK"
-title: "Desktop Plugin SDK (@hermes/plugin-sdk)"
-description: "Extend the native Minerva Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step."
+sidebar_label: 'Desktop Plugin SDK'
+title: 'Desktop Plugin SDK (@hermes/plugin-sdk)'
+description: 'Extend the native Minerva Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step.'
 ---
 
 # Desktop Plugin SDK
@@ -63,11 +63,11 @@ plugin, and fail to resolve in a disk plugin). Capability comes in tiers:
 
 ## Two delivery modes
 
-| Mode | Where | Who | Build step |
-|------|-------|-----|------------|
-| **Disk** (recommended) | `$HERMES_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
-| **Unified package** | `$HERMES_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
-| **Bundled** | `apps/desktop/src/plugins/<id>/plugin.tsx` | in-tree, shipped with the app | the app's own Vite build |
+| Mode                   | Where                                         | Who                                    | Build step                          |
+| ---------------------- | --------------------------------------------- | -------------------------------------- | ----------------------------------- |
+| **Disk** (recommended) | `$HERMES_HOME/desktop-plugins/<id>/plugin.js` | users, agents                          | none — plain ESM, loaded uncompiled |
+| **Unified package**    | `$HERMES_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline           |
+| **Bundled**            | `apps/desktop/src/plugins/<id>/plugin.tsx`    | in-tree, shipped with the app          | the app's own Vite build            |
 
 All three take the same `HermesPlugin` contract, appear in **Capabilities → Plugins**,
 and enable/disable live. A unified package is just the disk door scanning inside
@@ -84,12 +84,12 @@ repo.
 
 ## Quick start — your first plugin
 
-Create `$HERMES_HOME/desktop-plugins/hello/plugin.js` (that's `~/.hermes/...`
+Create `$HERMES_HOME/desktop-plugins/hello/plugin.js` (that's `~/.minerva/...`
 by default). Desktop plugins are app-level — one root for every profile, gateway,
 or remote machine the window connects to. The folder name must equal the plugin `id`.
 
 ```javascript
-// ~/.hermes/desktop-plugins/hello/plugin.js
+// ~/.minerva/desktop-plugins/hello/plugin.js
 import { host, haptic, useValue } from '@hermes/plugin-sdk'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
@@ -193,7 +193,12 @@ interface PluginContext {
   /** Scoped timers and DOM listeners — cleared with the plugin. Each returns a disposer. */
   setTimeout: (fn: () => void, ms: number) => () => void
   setInterval: (fn: () => void, ms: number) => () => void
-  addEventListener: (target: EventTarget, type: string, listener: EventListener, options?: AddEventListenerOptions | boolean) => () => void
+  addEventListener: (
+    target: EventTarget,
+    type: string,
+    listener: EventListener,
+    options?: AddEventListenerOptions | boolean
+  ) => () => void
   /** The curated OS door: native notification, open-external, reveal-in-file-manager, clipboard. */
   os: PluginOs
   /** Plugin-scoped JSON persistence (keys live under `hermes.plugin.<id>.`). */
@@ -205,14 +210,14 @@ A **contribution** is the one primitive every surface shares:
 
 ```ts
 interface Contribution {
-  id: string          // you write the local id; the host namespaces it
-  area: string        // WHERE it goes (a contribution-area constant)
+  id: string // you write the local id; the host namespaces it
+  area: string // WHERE it goes (a contribution-area constant)
   title?: string
-  order?: number      // sort within the area (lower = earlier)
+  order?: number // sort within the area (lower = earlier)
   when?: () => boolean // dynamic visibility; re-evaluated by the area
   enabled?: boolean
-  render?: () => ReactNode  // the component to mount
-  data?: unknown      // area-specific payload (see the cookbook)
+  render?: () => ReactNode // the component to mount
+  data?: unknown // area-specific payload (see the cookbook)
 }
 ```
 
@@ -222,20 +227,20 @@ You provide `render`, `data`, or both, depending on the area.
 
 Import the area constants from the SDK; each area has its own `data` payload.
 
-| Surface | `area` | You provide |
-|---------|--------|-------------|
-| Layout pane | `PANES_AREA` (`'panes'`) | `title` + `render` + `data: { placement, dock?, width?, height? }` |
-| Full page | `ROUTES_AREA` | `data: { path }` + `render` |
-| Sidebar nav | `SIDEBAR_NAV_AREA` | `data: { path, label, codicon }` |
-| Status bar | `STATUSBAR_AREAS.left` / `.right` | `render` (or `data` as `StatusbarItem`) |
-| Title bar | `TITLEBAR_AREAS.left` / `.center` / `.right` | `data` as `TitlebarTool`, or a mount-scoped `<Contribute>` |
-| Page header | `WORKSPACE_PAGE_HEADER_AREA` | `<WorkspacePageHeaderControl>` inside your page (inline in a split tile) |
-| ⌘K palette | `PALETTE_AREA` | `data: PaletteContribution` |
-| Keybind | `KEYBINDS_AREA` | `data: KeybindContribution` |
-| Theme | `THEMES_AREA` | `data` as a `DesktopTheme` |
-| Composer | `COMPOSER_AREAS.*` | render slots, or middleware / attachment providers |
-| Model menu rows | `MODEL_MENU_ROW_AREA` | `data: ModelMenuRowContribution` — a leading icon / trailing badge per model |
-| Appearance settings | `APPEARANCE_AREAS.extra` | `render` — controls appended to Settings → Appearance |
+| Surface             | `area`                                       | You provide                                                                  |
+| ------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| Layout pane         | `PANES_AREA` (`'panes'`)                     | `title` + `render` + `data: { placement, dock?, width?, height? }`           |
+| Full page           | `ROUTES_AREA`                                | `data: { path }` + `render`                                                  |
+| Sidebar nav         | `SIDEBAR_NAV_AREA`                           | `data: { path, label, codicon }`                                             |
+| Status bar          | `STATUSBAR_AREAS.left` / `.right`            | `render` (or `data` as `StatusbarItem`)                                      |
+| Title bar           | `TITLEBAR_AREAS.left` / `.center` / `.right` | `data` as `TitlebarTool`, or a mount-scoped `<Contribute>`                   |
+| Page header         | `WORKSPACE_PAGE_HEADER_AREA`                 | `<WorkspacePageHeaderControl>` inside your page (inline in a split tile)     |
+| ⌘K palette          | `PALETTE_AREA`                               | `data: PaletteContribution`                                                  |
+| Keybind             | `KEYBINDS_AREA`                              | `data: KeybindContribution`                                                  |
+| Theme               | `THEMES_AREA`                                | `data` as a `DesktopTheme`                                                   |
+| Composer            | `COMPOSER_AREAS.*`                           | render slots, or middleware / attachment providers                           |
+| Model menu rows     | `MODEL_MENU_ROW_AREA`                        | `data: ModelMenuRowContribution` — a leading icon / trailing badge per model |
+| Appearance settings | `APPEARANCE_AREAS.extra`                     | `render` — controls appended to Settings → Appearance                        |
 
 ### Panes
 
@@ -417,7 +422,7 @@ host.onEvent('gateway.ready', () => {
 ```
 
 Both doors persist per profile, so a plugin-driven switch sticks exactly like a
-manual pick. To tint the *active* theme rather than replace it, use
+manual pick. To tint the _active_ theme rather than replace it, use
 `setAccentOverride(hex)` and clear it in `ctx.onDispose` — the standalone
 [Accent Picker](https://github.com/NousResearch/hermes-desktop-accent-picker)
 plugin is the worked example (it is also a complete, installable disk plugin).
@@ -434,10 +439,10 @@ then removes it.
 
 ```css
 /* Hide the transcript while it is being placed, fade it in when it lands. */
-:root[data-hermes-theme="noir"] [data-chat-surface] [data-slot="aui_thread-viewport"] {
+:root[data-hermes-theme='noir'] [data-chat-surface] [data-slot='aui_thread-viewport'] {
   transition: opacity 0.12s ease-out;
 }
-:root[data-hermes-theme="noir"] [data-chat-surface][data-session-switching] [data-slot="aui_thread-viewport"] {
+:root[data-hermes-theme='noir'] [data-chat-surface][data-session-switching] [data-slot='aui_thread-viewport'] {
   opacity: 0;
   transition: none;
 }
@@ -542,13 +547,13 @@ plugin write can never land in another session's composer.
 
 **Migrating off DOM reach-in** (the held catalog plugins that motivated this API):
 
-| Plugin | Was | Now |
-|---|---|---|
-| next-prompt (#120660) | `window.dispatchEvent(new CustomEvent('hermes:composer-insert', …))` + a `setTimeout` `hermes:composer-focus`; `[data-composer-target]`/`[data-pane-hidden]` scan for the visible target | `await host.composer.insertText(null, suggestion.text, { mode: 'block' })`, then `host.composer.focus(null)` if the pill lost the caret |
-| prompt-snippets (#116030) | same `hermes:composer-insert` event; `[data-slot="composer-input"]`/ProseMirror `textContent` + synthetic `InputEvent` fallback; `surfaceEditorEl().focus()` | `host.composer.insertText(sid, text, { mode: 'block' })`; `setDraft(sid, (await getDraft(sid) ?? '') + '\n' + text)` replaces the fallback; `host.composer.focus(sid)` — `sid = host.state.focusedSessionId.get()` |
-| prompt-enhancer (#116031) | walks the editor's child nodes to serialize, rebuilds chip DOM, `replaceChildren` + synthetic `InputEvent` | `const draft = await host.composer.getDraft(sid)` → transform → `await host.composer.setDraft(sid, enhanced)` (chips hydrate app-side); revert is another `setDraft` |
-| memory-review (#115966) | `host.request('slash.exec', { session_id, command })` for `/memory …` — already SDK-only | optional: `host.composer.insertText(sid, '/memory pending', { mode: 'prefix' })` to seat the command for the user instead of executing it |
-| intelligent-tool-break (#115964) | "Message" button only toasts "type /break" (no composer write) | `host.composer.setDraft(host.state.focusedSessionId.get(), '/break ')` then `host.composer.focus(null)` restores the intended behaviour |
+| Plugin                           | Was                                                                                                                                                                                       | Now                                                                                                                                                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| next-prompt (#120660)            | `window.dispatchEvent(new CustomEvent('minerva:composer-insert', …))` + a `setTimeout` `hermes:composer-focus`; `[data-composer-target]`/`[data-pane-hidden]` scan for the visible target | `await host.composer.insertText(null, suggestion.text, { mode: 'block' })`, then `host.composer.focus(null)` if the pill lost the caret                                                                            |
+| prompt-snippets (#116030)        | same `hermes:composer-insert` event; `[data-slot="composer-input"]`/ProseMirror `textContent` + synthetic `InputEvent` fallback; `surfaceEditorEl().focus()`                              | `host.composer.insertText(sid, text, { mode: 'block' })`; `setDraft(sid, (await getDraft(sid) ?? '') + '\n' + text)` replaces the fallback; `host.composer.focus(sid)` — `sid = host.state.focusedSessionId.get()` |
+| prompt-enhancer (#116031)        | walks the editor's child nodes to serialize, rebuilds chip DOM, `replaceChildren` + synthetic `InputEvent`                                                                                | `const draft = await host.composer.getDraft(sid)` → transform → `await host.composer.setDraft(sid, enhanced)` (chips hydrate app-side); revert is another `setDraft`                                               |
+| memory-review (#115966)          | `host.request('slash.exec', { session_id, command })` for `/memory …` — already SDK-only                                                                                                  | optional: `host.composer.insertText(sid, '/memory pending', { mode: 'prefix' })` to seat the command for the user instead of executing it                                                                          |
+| intelligent-tool-break (#115964) | "Message" button only toasts "type /break" (no composer write)                                                                                                                            | `host.composer.setDraft(host.state.focusedSessionId.get(), '/break ')` then `host.composer.focus(null)` restores the intended behaviour                                                                            |
 
 `sessionId` in the table is the id the plugin's UI is bound to; for a composer
 slot render it is `host.state.focusedSessionId.get()`.
@@ -636,9 +641,9 @@ MutationObserver text-rewriting plugins do today.
 import { COMPOSER_AREAS, type ComposerModelPillContext, type ComposerModelPillProvider } from '@hermes/plugin-sdk'
 
 interface ComposerModelPillContext {
-  model: string            // the model slug the pill would show
-  reasoningEffort: string  // the session's live effort level, '' when the model has none
-  compact: boolean         // floating-composer mode: chevron only, providers are NOT consulted
+  model: string // the model slug the pill would show
+  reasoningEffort: string // the session's live effort level, '' when the model has none
+  compact: boolean // floating-composer mode: chevron only, providers are NOT consulted
 }
 interface ComposerModelPillProvider {
   label: (ctx: ComposerModelPillContext) => string | null
@@ -647,12 +652,14 @@ interface ComposerModelPillProvider {
 ctx.register({
   area: COMPOSER_AREAS.modelPill,
   id: 'my-label',
-  data: { label: ({ model, reasoningEffort }) => reasoningEffort ? `${model} · ${reasoningEffort}` : null } satisfies ComposerModelPillProvider
+  data: {
+    label: ({ model, reasoningEffort }) => (reasoningEffort ? `${model} · ${reasoningEffort}` : null)
+  } satisfies ComposerModelPillProvider
 })
 ```
 
-**Arbitration.** Providers are consulted in registry order and the *first
-non-empty string wins*; later providers are not called. Anything else declines
+**Arbitration.** Providers are consulted in registry order and the _first
+non-empty string wins_; later providers are not called. Anything else declines
 and the next provider is asked: `null`, `''`, a whitespace-only string, and any
 non-string value (an object, array or number is never rendered — the label is
 placed straight into JSX). A provider that **throws** also declines — the error
@@ -763,14 +770,14 @@ ctx.register({
 })
 ```
 
-*Arbitration:* every registration mounts, in registry order, each inside its
+_Arbitration:_ every registration mounts, in registry order, each inside its
 own error boundary — a contribution that throws collapses to an inline error
 card naming its `id` (with Retry) and the rest of the page (and other plugins'
 cards) keep rendering. The slot mounts on the top-level Appearance page only,
 not on deep-link subpages (`settings/appearance/<section>`), and there is no
 "first wins" — plugins cannot suppress each other here.
 
-*Teardown:* the registration is owned by the plugin loader; disabling or
+_Teardown:_ the registration is owned by the plugin loader; disabling or
 reloading the plugin disposes it and the card disappears on the next render.
 Nothing persists app-side, so there is nothing to clean up in `ctx.onDispose`.
 
@@ -781,16 +788,16 @@ with your own `onChange`; feed it `PROFILE_SWATCHES` and pair it with
 
 Migrations for the plugins that motivated this slot:
 
-* **better-session-appearance** — replace the fiber walk that harvests the
+- **better-session-appearance** — replace the fiber walk that harvests the
   Appearance submenu's `{ onChange, swatches }` and the `clearBtn.after(...)` /
   `host.appendChild(panel)` injection into the app dropdown with one
   `ctx.register({ area: APPEARANCE_AREAS.extra, id: 'rules', render })` whose
   card renders `<ColorSwatches swatches={PROFILE_SWATCHES} value onChange />`
   plus its bold/glyph/auto-rule controls; drop the `data-better-session-appearance`
   attribute writes and the dropdown `max-height` overrides.
-* **hermes-appearance-hub** — mount its paper-texture / font / intro-copy
+- **hermes-appearance-hub** — mount its paper-texture / font / intro-copy
   controls as an `APPEARANCE_AREAS.extra` card instead of a status-bar menu
-  that reaches into Settings; the settings *values* still go through
+  that reaches into Settings; the settings _values_ still go through
   `host.settings` (allowlisted keys) and `THEMES_AREA`.
 
 ### Embedding external content
@@ -803,11 +810,13 @@ lazy loading. Never mount a raw Electron `<webview>`: it lands on the app's
 
 ```ts
 interface SandboxedFrameProps {
-  src: string      // absolute http(s): or data: URL; any other scheme renders nothing (console.warn)
-  title: string    // required — an untitled frame is unlabelled in the a11y tree
+  src: string // absolute http(s): or data: URL; any other scheme renders nothing (console.warn)
+  title: string // required — an untitled frame is unlabelled in the a11y tree
   sandbox?: string // extra tokens; filtered through the allowlist below
-  className?: string; style?: CSSProperties
-  onLoad?, onError?: ReactEventHandler<HTMLIFrameElement>
+  className?: string
+  style?: CSSProperties
+  onLoad?
+  onError?: ReactEventHandler<HTMLIFrameElement>
   ref?: Ref<HTMLIFrameElement>
 }
 ```
@@ -818,7 +827,7 @@ grant the app holds), `srcdoc`, `name`, `allowFullScreen`, `csp`,
 `credentialless` and every other iframe attribute are not props and nothing is
 spread onto the element, so they cannot reach the DOM even through a cast.
 
-*Arbitration (allowlist, not blocklist):* the only tokens a caller may add are
+_Arbitration (allowlist, not blocklist):_ the only tokens a caller may add are
 `allow-scripts`, `allow-forms`, `allow-downloads`, `allow-pointer-lock`,
 `allow-orientation-lock`, `allow-presentation`. Everything else —
 `allow-same-origin`, `allow-top-navigation*`, `allow-popups*`, `allow-modals`,
@@ -830,7 +839,7 @@ attribute is fully privileged. `loading="lazy"` and
 containment: guest content cannot reach the app, its storage, or the preload
 bridge.
 
-*Teardown:* it is a plain React element — unmounting your pane/page removes the
+_Teardown:_ it is a plain React element — unmounting your pane/page removes the
 frame and its realm; nothing is registered app-side.
 
 Migration for **rss-reader** (#115972): replace the stubbed `/preview` → 501 →
@@ -884,13 +893,13 @@ classic preview card. Tell the agent about your directive in a skill (that's
 how it learns to emit it).
 
 Previewed widgets can also **talk back**. Inside the frame,
-`window.hermes.send('get-price eth')` (or a declarative
+`window.minerva.send('get-price eth')` (or a declarative
 `<button data-hermes-send="get-price eth">` — no script needed) hands that
 prompt to the agent as a user turn, off-screen: no bubble takes up the
 transcript, the widget updating is the visible response. The turn is still
 real — it wakes the agent, rides the composer's steer/queue rules, and
 persists (typed `hidden`) so resume and the session DB keep the full record.
-Prompts are trimmed, capped at 500 chars (`window.hermes.maxLength`), and
+Prompts are trimmed, capped at 500 chars (`window.minerva.maxLength`), and
 throttled to one per second per frame. Nothing is truncated or dropped
 silently: `send()` returns a Promise that resolves `{ ok: true }` once the
 prompt reaches the chat's composer, or `{ ok: false, error }` where `error` is
@@ -949,8 +958,8 @@ import { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from '@herme
 
 // Payload (`data`) of a sidebarNav.prefs contribution
 interface SidebarNavPrefsContribution {
-  hide?: string[]   // rows to drop
-  order?: string[]  // rows to place first, in this order
+  hide?: string[] // rows to drop
+  order?: string[] // rows to place first, in this order
 }
 
 ctx.register({
@@ -996,7 +1005,8 @@ const apply = (prefs: SidebarNavPrefsContribution) => {
 }
 apply(ctx.storage.get('navPrefs', {}))
 // in the editor's onChange:
-ctx.storage.set('navPrefs', next); apply(next)
+ctx.storage.set('navPrefs', next)
+apply(next)
 ```
 
 Session sections (Pinned, Recents, Cron jobs) are not covered — nav rows only.
@@ -1008,19 +1018,19 @@ readonly — read with `.get()` in handlers, subscribe with `useValue(atom)` in
 components.
 
 ```ts
-host.state.activeSessionId  // ReadableAtom<string | null>
+host.state.activeSessionId // ReadableAtom<string | null>
 host.state.awaitingResponse // ReadableAtom<boolean>  true until the first assistant payload
-host.state.busy             // ReadableAtom<boolean>  focused chat is working after a send
-host.state.busyBySession    // ReadableAtom<Record<string, boolean>>  runtime id → mid-turn
+host.state.busy // ReadableAtom<boolean>  focused chat is working after a send
+host.state.busyBySession // ReadableAtom<Record<string, boolean>>  runtime id → mid-turn
 host.state.focusedSessionId // ReadableAtom<string | null>  (runtime id of the FOCUSED session — tile-aware; prefer for session.* RPC)
 host.state.focusedSessionProfile // ReadableAtom<string>  (owner profile of the focused chat — prefer over `profile` for per-bot/profile readouts)
 host.state.focusedStoredSessionId // ReadableAtom<string | null>  (durable id — navigation / session-list matching)
-host.state.focusedUsage     // ReadableAtom<UsageStats | null>  (live streamed usage of the focused session, no RPC needed)
-host.state.cwd              // ReadableAtom<string>
-host.state.gateway          // ReadableAtom<string>  socket state ('idle' | 'connecting' | 'open' | …)
-host.state.model            // ReadableAtom<string>
-host.state.profile          // ReadableAtom<string>
-host.state.viewport         // ReadableAtom<{ width, height, narrow }>
+host.state.focusedUsage // ReadableAtom<UsageStats | null>  (live streamed usage of the focused session, no RPC needed)
+host.state.cwd // ReadableAtom<string>
+host.state.gateway // ReadableAtom<string>  socket state ('idle' | 'connecting' | 'open' | …)
+host.state.model // ReadableAtom<string>
+host.state.profile // ReadableAtom<string>
+host.state.viewport // ReadableAtom<{ width, height, narrow }>
 ```
 
 `host.state.gateway` is the WebSocket connection, not whether a chat turn is
@@ -1170,14 +1180,14 @@ ctx.os.notify({
   body: 'Someone matched your signal',
   icon: '/abs/path/to/icon.png', // Electron Notification icon
   // Body click → focus Minerva + navigate. Same vocabulary as OS deep links:
-  activate: 'hermes://index-network/intent/1',
+  activate: 'minerva://index-network/intent/1',
   // or: activate: '/index-network/intent/1'
   // or: activate: { path: '/index-network/intent/1' }
   onActivate: () => focusLocalState('1'), // optional renderer callback
   actions: [
-    { id: 'open', label: 'Open', activate: 'hermes://index-network/intent/1' },
-    { id: 'dismiss', label: 'Dismiss', onAction: () => dismiss('1') },
-  ],
+    { id: 'open', label: 'Open', activate: 'minerva://index-network/intent/1' },
+    { id: 'dismiss', label: 'Dismiss', onAction: () => dismiss('1') }
+  ]
 })
 ```
 
@@ -1234,12 +1244,12 @@ migration. Feature-detect `host.settings` when supporting older Desktop builds.
 
 Deliberately **not** keys, and why:
 
-| Wanted | Use instead | Why not a raw key |
-|--------|-------------|-------------------|
-| keybind map (`hermes.desktop.keybinds`) | `KEYBINDS_AREA` contribution | a raw map write rebinds every other plugin's shortcuts; the area merges per plugin and is torn down with it |
-| active theme / mode record | `THEMES_AREA` (register a theme; the user selects it) | theme selection is per window/profile and arbitrated by the app, not a flat preference |
-| `pluginDecisions` (desktop plugin on/off) | the app's Plugins tab (a read-only view is a separate SDK hook) | a plugin toggling another plugin's enable state is plugins interfering with each other |
-| `toolView.technical`, `embed-mode`, `titlebarAppActions`, `translucency.v2`, `user-bubble-transparency.v1`, `hermesDesktop.zoom.*` | follow-up keys after each store is audited | some drive the main process or window chrome; each needs its own guard and ownership review before it becomes plugin-writable |
+| Wanted                                                                                                                             | Use instead                                                     | Why not a raw key                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| keybind map (`hermes.desktop.keybinds`)                                                                                            | `KEYBINDS_AREA` contribution                                    | a raw map write rebinds every other plugin's shortcuts; the area merges per plugin and is torn down with it                   |
+| active theme / mode record                                                                                                         | `THEMES_AREA` (register a theme; the user selects it)           | theme selection is per window/profile and arbitrated by the app, not a flat preference                                        |
+| `pluginDecisions` (desktop plugin on/off)                                                                                          | the app's Plugins tab (a read-only view is a separate SDK hook) | a plugin toggling another plugin's enable state is plugins interfering with each other                                        |
+| `toolView.technical`, `embed-mode`, `titlebarAppActions`, `translucency.v2`, `user-bubble-transparency.v1`, `hermesDesktop.zoom.*` | follow-up keys after each store is audited                      | some drive the main process or window chrome; each needs its own guard and ownership review before it becomes plugin-writable |
 
 Migration — `hermes-appearance-hub`, which today does
 `localStorage.setItem('hermes.desktop.sessionListDensity', id)` followed by
@@ -1252,8 +1262,8 @@ localStorage.setItem('hermes.desktop.backdrop.v1', String(on))
 window.dispatchEvent(new StorageEvent('storage', { key: 'hermes.desktop.backdrop.v1', newValue: String(on) }))
 // after — the store notifies its own subscribers; no synthetic StorageEvent
 host.settings.set('backdrop.v1', on)
-host.settings.set('sessionListDensity', id)          // was hermes.desktop.sessionListDensity
-host.settings.set('tabStripDefault', id)             // was hermes.desktop.tabStripDefault
+host.settings.set('sessionListDensity', id) // was hermes.desktop.sessionListDensity
+host.settings.set('tabStripDefault', id) // was hermes.desktop.tabStripDefault
 host.settings.set('reasoning.collapsedByDefault', on) // was hermes.desktop.reasoning.collapsedByDefault
 host.settings.set('composerPopout.gesturesEnabled', on)
 host.settings.set('intro-splash.v1', mode !== 'off') // replaces clicking #setting-field-appearance.intro-splash
@@ -1341,7 +1351,7 @@ export default {
     // Attributed to this plugin and dropped on unload/disable.
     ctx.i18n.registerAppLocale('pl', {
       endonym: 'Polski',
-      englishName: 'Polish',        // search-only
+      englishName: 'Polish', // search-only
       rtl: false,
       translations: {
         // Nested like en.ts…
@@ -1450,7 +1460,7 @@ copies that half into `$HERMES_HOME/desktop-plugins/<id>/` beside a
 pipeline as the standalone disk door (hot reload included):
 
 ```
-~/.hermes/plugins/<id>/           # ONE installable folder
+~/.minerva/plugins/<id>/           # ONE installable folder
 ├── plugin.yaml                   # the agent half: tools, hooks, commands
 ├── skills/…
 ├── dashboard/
@@ -1475,20 +1485,20 @@ target and renamed into place, so an interrupted copy (a transient file lock, a
 crash mid-copy) never leaves a half-written folder behind; a leftover
 `desktop-plugins/<id>/` that has no marker and no `plugin.js` is treated as
 such damage and replaced on the next **Rescan**, while a marker-less folder
-that *does* hold a `plugin.js` is a standalone plugin you installed by hand and
+that _does_ hold a `plugin.js` is a standalone plugin you installed by hand and
 is never overwritten.
 
 Two enable switches still apply, on purpose, and both default to **off**: the
 desktop half ships opt-in — it inventories in **Capabilities → Plugins** but stays
 disabled until the user toggles it — matching the Python half's
 `plugins.enabled` gate in `config.yaml` (the security boundary below). Dropping
-a package into `~/.hermes/plugins` is inert on every surface until the user
+a package into `~/.minerva/plugins` is inert on every surface until the user
 says otherwise. The desktop half degrades gracefully when the backend half is
 off — `ctx.rest` returns errors, not crashes.
 
 :::note
 The copy is local to the machine the desktop app runs on. Against a remote
-backend, the remote box's `~/.hermes/plugins` is not reachable as a filesystem —
+backend, the remote box's `~/.minerva/plugins` is not reachable as a filesystem —
 only locally installed packages contribute a desktop half this way. For a
 remote backend the install dialog clones the desktop half separately into
 `desktop-plugins/`, the same as a desktop-only repo. A package whose agent half
@@ -1519,7 +1529,7 @@ Desktop plugins reuse the dashboard plugin backend mount. Put the backend in a
 `manifest.json`:
 
 ```
-~/.hermes/plugins/<id>/
+~/.minerva/plugins/<id>/
 └── dashboard/
     ├── manifest.json      # { "name": "<id>", "api": "plugin_api.py" }
     └── plugin_api.py      # exports `router = APIRouter()`
@@ -1550,7 +1560,7 @@ for the full backend reference — the mount is identical.
 Enabling a plugin in the desktop **Capabilities → Plugins** panel is a renderer-side
 choice; it does **not** import Python. A user plugin's `plugin_api.py` is
 imported only when the plugin is in the `plugins.enabled` allow-list in
-`config.yaml` (and not in `plugins.disabled`). Project plugins (`./.hermes/`)
+`config.yaml` (and not in `plugins.disabled`). Project plugins (`./.minerva/`)
 never auto-import Python. This is a security boundary, not an oversight
 (GHSA-mcfc-hp25-cjv7).
 :::
@@ -1584,18 +1594,18 @@ as the event's `payload`; the frame carries `session_id: ""` like every global
 event. Delivery is fire-and-forget (a wedged client is skipped, never stalling
 your handler). Where it lands depends on the process the call runs in:
 
-| Caller runs in | Reaches |
-|---|---|
-| `minerva serve` (the Desktop backend): `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every connected Desktop window |
-| the `dashboard.turn_isolation` compute-host child (tools/hooks of an isolated turn) | relayed over the host pipe to `minerva serve`, then every window |
-| the stdio TUI (`hermes` in a terminal) | that terminal's client |
-| `minerva gateway run` (messaging platforms), `minerva chat`, cron, `minerva plugins validate` | nobody — no Desktop client is attached to that process; the call is a logged no-op |
+| Caller runs in                                                                                                           | Reaches                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `minerva serve` (the Desktop backend): `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every connected Desktop window                                                     |
+| the `dashboard.turn_isolation` compute-host child (tools/hooks of an isolated turn)                                      | relayed over the host pipe to `minerva serve`, then every window                   |
+| the stdio TUI (`hermes` in a terminal)                                                                                   | that terminal's client                                                             |
+| `minerva gateway run` (messaging platforms), `minerva chat`, cron, `minerva plugins validate`                            | nobody — no Desktop client is attached to that process; the call is a logged no-op |
 
 Use this instead of importing `tui_gateway.server` internals; for plugin-scoped frames
 with a payload tailored per connection, `ctx.socket('/events')` remains the
 richer door.
 
-Migration (rss-reader): drop the `~/.hermes/rss-reader/commands.jsonl` queue,
+Migration (rss-reader): drop the `~/.minerva/rss-reader/commands.jsonl` queue,
 `GET /commands` and the 3 s `ctx.rest('/commands')` poll — the Python side
 calls `broadcast_plugin_event('rss-reader', 'feed.updated', payload)` where it
 used to enqueue, and the desktop side replaces the timer with
@@ -1714,7 +1724,7 @@ pipeline as a trust boundary.
   wire anything else to `ctx.onDispose`. Module-scope state is yours to reset.
 - **Module evaluation has a 10 s deadline.** A top-level `await` that never
   settles (waiting for a gateway that isn't up) fails the load as `import timed
-  out` instead of stalling the plugin scan; do the waiting inside `register()`.
+out` instead of stalling the plugin scan; do the waiting inside `register()`.
 - **One id, one file.** Two folders exporting the same `id` (a standalone install
   beside a unified-package copy) load first-wins in folder-name order; the later
   one shows `duplicate id` on its own row in Capabilities ▸ Plugins.
@@ -1724,16 +1734,16 @@ pipeline as a trust boundary.
 
 ### SDK exports at a glance
 
-| Category | Exports |
-|----------|---------|
-| Host | `host` (`.state.*`, `.settings`, `.notify`, `.notifyError`, `.navigate`, `.onEvent`, `.logs`, `.status`, `.restartGateway`, `.request`, `.composer`, `.sessions`, `.skills`, `.toolsets`, `.profiles`, `.pluginDecisions`) |
-| Plugin contract | `HermesPlugin`, `PluginContext`, `PluginContribution`, `PluginStorage`, `PluginOs`, `PluginRestOptions`, `PluginNativeNotificationInput`, `PluginNotificationAction`, `HermesOpenTarget`, `Contribution` |
-| Area constants | `PANES_AREA`, `ROUTES_AREA`, `SIDEBAR_NAV_AREA`, `STATUSBAR_AREAS`, `TITLEBAR_AREAS`, `WORKSPACE_PAGE_HEADER_AREA`, `PALETTE_AREA`, `KEYBINDS_AREA`, `THEMES_AREA`, `COMPOSER_AREAS`, `MODEL_MENU_ROW_AREA`, `SESSION_ROW_AREAS`, `SIDEBAR_NAV_PREFS_AREA`, `APPEARANCE_AREAS` |
-| Area payloads | `RouteContribution`, `SidebarNavContribution`, `StatusbarItem`, `TitlebarTool`, `PaletteContribution`, `KeybindContribution`, `ComposerMiddleware`, `ComposerAttachmentProvider`, `SessionRowSlotContribution`, `SidebarNavPrefsContribution` |
-| React / state | `useValue`, `atom`, `computed`, `useQuery`, `useMutation`, `useQueryClient`, `queryClient`, `Contribute`, `WorkspacePageHeaderControl` |
-| Theming | `useTheme`, `requestTheme`, `setAccentOverride`, `$accentOverride`, `retintTheme`, `themeHue`, `DesktopTheme`, `DesktopThemeColors`, plus OKLCH math (`hexToOklch`, `oklchToHex`, `oklchToSrgb255`, `mixOklab`, `maxChroma`, `hueDelta`, `normalizeHex`) and sRGB measures (`contrastRatio` — `number | null`, null for unparseable input — `readableOn`) |
-| UI kit | `Button`, `Input`, `Textarea`, `Select*`, `Switch`, `Checkbox`, `SegmentedControl`, `Tabs*`, `Dialog*`, `ConfirmDialog`, `DropdownMenu*`, `ContextMenu*`, `Popover*`, `Tip`/`Tooltip*`, `Badge`, `Kbd`/`KbdGroup`, `SearchField`, `ScrollArea`, `Separator`, `Skeleton`, `GlyphSpinner`, `Loader`, `EmptyState`, `ErrorState`, `CopyButton`, `StatusDot`, `LogView`, `Codicon`, `DecodeText`, `SandboxedFrame` |
-| Helpers | `cn`, `icons`, `haptic`, `useI18n`, `profileColor`, `profileColorSoft`, `relativeTime`, `fmtDateTime`, `fmtDayTime`, `coarseElapsed`, `evaluateRuntimeReadiness`, `catalogProviderMatches` |
+| Category        | Exports                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host            | `host` (`.state.*`, `.settings`, `.notify`, `.notifyError`, `.navigate`, `.onEvent`, `.logs`, `.status`, `.restartGateway`, `.request`, `.composer`, `.sessions`, `.skills`, `.toolsets`, `.profiles`, `.pluginDecisions`)                                                                                                                                                                                     |
+| Plugin contract | `HermesPlugin`, `PluginContext`, `PluginContribution`, `PluginStorage`, `PluginOs`, `PluginRestOptions`, `PluginNativeNotificationInput`, `PluginNotificationAction`, `HermesOpenTarget`, `Contribution`                                                                                                                                                                                                       |
+| Area constants  | `PANES_AREA`, `ROUTES_AREA`, `SIDEBAR_NAV_AREA`, `STATUSBAR_AREAS`, `TITLEBAR_AREAS`, `WORKSPACE_PAGE_HEADER_AREA`, `PALETTE_AREA`, `KEYBINDS_AREA`, `THEMES_AREA`, `COMPOSER_AREAS`, `MODEL_MENU_ROW_AREA`, `SESSION_ROW_AREAS`, `SIDEBAR_NAV_PREFS_AREA`, `APPEARANCE_AREAS`                                                                                                                                 |
+| Area payloads   | `RouteContribution`, `SidebarNavContribution`, `StatusbarItem`, `TitlebarTool`, `PaletteContribution`, `KeybindContribution`, `ComposerMiddleware`, `ComposerAttachmentProvider`, `SessionRowSlotContribution`, `SidebarNavPrefsContribution`                                                                                                                                                                  |
+| React / state   | `useValue`, `atom`, `computed`, `useQuery`, `useMutation`, `useQueryClient`, `queryClient`, `Contribute`, `WorkspacePageHeaderControl`                                                                                                                                                                                                                                                                         |
+| Theming         | `useTheme`, `requestTheme`, `setAccentOverride`, `$accentOverride`, `retintTheme`, `themeHue`, `DesktopTheme`, `DesktopThemeColors`, plus OKLCH math (`hexToOklch`, `oklchToHex`, `oklchToSrgb255`, `mixOklab`, `maxChroma`, `hueDelta`, `normalizeHex`) and sRGB measures (`contrastRatio` — `number                                                                                                          | null`, null for unparseable input — `readableOn`) |
+| UI kit          | `Button`, `Input`, `Textarea`, `Select*`, `Switch`, `Checkbox`, `SegmentedControl`, `Tabs*`, `Dialog*`, `ConfirmDialog`, `DropdownMenu*`, `ContextMenu*`, `Popover*`, `Tip`/`Tooltip*`, `Badge`, `Kbd`/`KbdGroup`, `SearchField`, `ScrollArea`, `Separator`, `Skeleton`, `GlyphSpinner`, `Loader`, `EmptyState`, `ErrorState`, `CopyButton`, `StatusDot`, `LogView`, `Codicon`, `DecodeText`, `SandboxedFrame` |
+| Helpers         | `cn`, `icons`, `haptic`, `useI18n`, `profileColor`, `profileColorSoft`, `relativeTime`, `fmtDateTime`, `fmtDayTime`, `coarseElapsed`, `evaluateRuntimeReadiness`, `catalogProviderMatches`                                                                                                                                                                                                                     |
 
 The canonical, always-current export list is `apps/desktop/src/sdk/index.ts`.
 
@@ -1758,9 +1768,9 @@ toast naming the failure, and tail `minerva logs gui -f`.
 in a `jsx()` call isn't imported. Add it to the import line.
 
 **`ctx.rest` returns 404.** The backend isn't mounted: confirm
-`~/.hermes/plugins/<id>/dashboard/manifest.json` has `"api": "plugin_api.py"`,
+`~/.minerva/plugins/<id>/dashboard/manifest.json` has `"api": "plugin_api.py"`,
 that the plugin is in `plugins.enabled` in `config.yaml`, and restart the gateway
-(backend routes mount at startup). Tail `~/.hermes/logs/errors.log` for
+(backend routes mount at startup). Tail `~/.minerva/logs/errors.log` for
 `Failed to load plugin <id> API routes`.
 
 **`ctx.socket` never fires.** On an OAuth remote it's a no-op by design — use your

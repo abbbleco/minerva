@@ -32,11 +32,11 @@ export function resolveInstallationLauncher(
   // Rebrand: prefer the `minerva` launchers; `hermes` stays as fallback for
   // installs predating the alias.
   const names: string[] = isWindows
-    ? ['minerva.exe', 'minerva.cmd', 'hermes.exe', 'hermes.cmd']
-    : ['minerva', 'hermes']
+    ? ['minerva.exe', 'minerva.cmd']
+    : ['minerva']
 
   for (const name of names) {
-    const candidate: string = path.join(updateRoot, '.hermes', 'bin', name)
+    const candidate: string = path.join(updateRoot, '.minerva', 'bin', name)
 
     if (stagedFileExists(candidate)) {
       return candidate
@@ -74,8 +74,8 @@ const CMD_UNSAFE_PATH: RegExp = /["%&|<>^\r\n]/
 /** Published user-bin launchers, at fixed locations: a GUI launch's PATH may omit them. */
 function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: string[] = []): string[] {
   const names: string[] = isWindows
-    ? ['minerva.exe', 'minerva.cmd', 'hermes.exe', 'hermes.cmd']
-    : ['minerva', 'hermes']
+    ? ['minerva.exe', 'minerva.cmd']
+    : ['minerva']
   const defaultHome: string = platformDefaultHermesHome(os.homedir(), process.env, isWindows ? 'win32' : 'linux')
 
   const dirs: string[] = isWindows

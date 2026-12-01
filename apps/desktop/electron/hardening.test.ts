@@ -1001,14 +1001,14 @@ test('resolveDirectoryForIpc accepts directory symlinks or junctions', async () 
 
 test('homeRelativeAttachmentCandidates tries the home dir and the HERMES_HOME attachments dir', () => {
   const candidates = homeRelativeAttachmentCandidates(
-    'AppData/Local/hermes/attachments/foo.xlsx',
+    'AppData/Local/minerva/attachments/foo.xlsx',
     '/Users/alice',
-    '/Users/alice/AppData/Local/hermes'
+    '/Users/alice/AppData/Local/minerva'
   )
 
   assert.deepEqual(candidates, [
-    path.join('/Users/alice', 'AppData/Local/hermes/attachments/foo.xlsx'),
-    path.join('/Users/alice/AppData/Local/hermes', 'attachments', 'foo.xlsx')
+    path.join('/Users/alice', 'AppData/Local/minerva/attachments/foo.xlsx'),
+    path.join('/Users/alice/AppData/Local/minerva', 'attachments', 'foo.xlsx')
   ])
 })
 
@@ -1016,39 +1016,39 @@ test('homeRelativeAttachmentCandidates normalizes Windows backslashes before joi
   const candidates = homeRelativeAttachmentCandidates(
     'AppData\\Local\\hermes\\attachments\\foo.xlsx',
     '/Users/alice',
-    '/Users/alice/.hermes'
+    '/Users/alice/.minerva'
   )
 
-  assert.equal(candidates[0], path.join('/Users/alice', 'AppData/Local/hermes/attachments/foo.xlsx'))
+  assert.equal(candidates[0], path.join('/Users/alice', 'AppData/Local/minerva/attachments/foo.xlsx'))
 })
 
 test('homeRelativeAttachmentCandidates returns nothing for an absolute path', () => {
   assert.deepEqual(
-    homeRelativeAttachmentCandidates('/already/absolute/foo.xlsx', '/Users/alice', '/Users/alice/.hermes'),
+    homeRelativeAttachmentCandidates('/already/absolute/foo.xlsx', '/Users/alice', '/Users/alice/.minerva'),
     []
   )
 })
 
 test('homeRelativeAttachmentCandidates returns nothing for a file: URL', () => {
   assert.deepEqual(
-    homeRelativeAttachmentCandidates('file:///already/resolved/foo.xlsx', '/Users/alice', '/Users/alice/.hermes'),
+    homeRelativeAttachmentCandidates('file:///already/resolved/foo.xlsx', '/Users/alice', '/Users/alice/.minerva'),
     []
   )
 })
 
 test('homeRelativeAttachmentCandidates returns nothing for empty input', () => {
-  assert.deepEqual(homeRelativeAttachmentCandidates('', '/Users/alice', '/Users/alice/.hermes'), [])
-  assert.deepEqual(homeRelativeAttachmentCandidates('   ', '/Users/alice', '/Users/alice/.hermes'), [])
+  assert.deepEqual(homeRelativeAttachmentCandidates('', '/Users/alice', '/Users/alice/.minerva'), [])
+  assert.deepEqual(homeRelativeAttachmentCandidates('   ', '/Users/alice', '/Users/alice/.minerva'), [])
 })
 
 test('homeRelativeAttachmentCandidates second candidate falls back to basename only', () => {
   // A ref that lost its directory prefix entirely still has a shot via the
   // well-known attachments dir + basename, matching the reported repro shape.
-  const candidates = homeRelativeAttachmentCandidates('foo.xlsx', '/Users/alice', '/Users/alice/.hermes')
+  const candidates = homeRelativeAttachmentCandidates('foo.xlsx', '/Users/alice', '/Users/alice/.minerva')
 
   assert.deepEqual(candidates, [
     path.join('/Users/alice', 'foo.xlsx'),
-    path.join('/Users/alice/.hermes', 'attachments', 'foo.xlsx')
+    path.join('/Users/alice/.minerva', 'attachments', 'foo.xlsx')
   ])
 })
 

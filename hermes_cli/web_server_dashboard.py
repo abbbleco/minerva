@@ -13,12 +13,23 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from hermes_cli.config import cfg_get, get_process_hermes_home
 from utils import env_var_enabled
 
 # Same logger the code used before extraction (record parity).
 _log = logging.getLogger("hermes_cli.web_server")
+
+# Startup/shutdown callables exposed by mounted plugin API modules (e.g. a background
+# worker). Populated at mount time, executed by ``web_server._lifespan`` so the worker
+# binds to the serving loop rather than import time.
+_PLUGIN_STARTUP_HOOKS: List[Tuple[str, Any]] = []
+_PLUGIN_SHUTDOWN_HOOKS: List[Tuple[str, Any]] = []
+
+
+def plugin_lifecycle_hooks() -> Tuple[List[Tuple[str, Any]], List[Tuple[str, Any]]]:
+    """Return ``(startups, shutdowns)`` for every mounted plugin that declares them."""
+    return list(_PLUGIN_STARTUP_HOOKS), list(_PLUGIN_SHUTDOWN_HOOKS)
 
 
 def _normalise_prefix(raw: Optional[str]) -> str:
@@ -319,7 +330,7 @@ def _normalise_theme_definition(data: Dict[str, Any]) -> Optional[Dict[str, Any]
     unusable. Accepts the full schema and a loose form (top-level ``colors``, bare hex).
 
     customCSS is clipped but intentionally NOT sanitised — themes are user-authored YAML in
-    ~/.hermes/, the same trust level as config.yaml. Empty asset values are dropped so a
+    ~/.minerva/, the same trust level as config.yaml. Empty asset values are dropped so a
     theme can explicitly clear a slot.
     """
     if not isinstance(data, dict):
@@ -481,7 +492,7 @@ def _dashboard_plugin_search_dirs() -> List[tuple]:
     # context-local HERMES_HOME override (e.g. embedded /chat under --open-profile). #87197: when the
     # process itself is profile-scoped (``--profile <name>`` sets ``HERMES_HOME=<root>/profiles/<name>``),
     # the launch home is the profile directory, which has no ``plugins/`` — user plugins are installed in
-    # the minerva root (``~/.hermes/plugins``). Scan the default root as well (``get_default_hermes_root()``
+    # the minerva root (``~/.minerva/plugins``). Scan the default root as well (``get_default_hermes_root()``
     # unwraps ``<root>/profiles/<name>`` → ``<root>`` and returns a custom ``HERMES_HOME`` unchanged when it
     # *is* the root), mirroring how ``hermes_cli.plugins`` resolves plugin install locations. The
     # ``seen_names`` dedupe below keeps profile-local plugins (if any) authoritative over same-named root
@@ -500,7 +511,7 @@ def _dashboard_plugin_search_dirs() -> List[tuple]:
     # ``true`` / ``yes`` / ``on``) so the gate matches ``hermes_cli/plugins.py`` and the documented user
     # contract.
     if env_var_enabled("HERMES_ENABLE_PROJECT_PLUGINS"):
-        search_dirs.append((Path.cwd() / ".hermes" / "plugins", "project"))
+        search_dirs.append((Path.cwd() / ".minerva" / "plugins", "project"))
     return search_dirs
 
 
@@ -777,7 +788,7 @@ def _plugin_api_mount_skip_reason(plugin: Dict[str, Any], enabled_set: set, disa
 
     User plugins must be in ``plugins.enabled`` and not ``plugins.disabled`` before their
     Python runs (GHSA-mcfc-hp25-cjv7); bundled plugins are trusted but respect an explicit
-    disable; project plugins (``./.hermes/plugins/``) ship with the CWD and are
+    disable; project plugins (``./.minerva/plugins/``) ship with the CWD and are
     attacker-controlled when opening a malicious repo — never auto-imported (GHSA-5qr3-c538-wm9j).
     """
     source, plugin_name = plugin.get("source"), plugin.get("name", "")
@@ -809,7 +820,7 @@ def _mount_plugin_api_routes():
     ``/api/plugins/<name>/``. See ``_plugin_api_mount_skip_reason`` for the trust gates.
 
     Backend import is restricted to ``bundled`` and ``user`` sources. Project plugins
-    (``./.hermes/plugins/``) ship with the CWD and are therefore attacker-controlled in any threat model
+    (``./.minerva/plugins/``) ship with the CWD and are therefore attacker-controlled in any threat model
     where the user opens a malicious repo; they can extend the dashboard UI via static JS/CSS but their
     Python ``api`` file is never auto-imported by the web server. See GHSA-5qr3-c538-wm9j (#29156).
     Additionally, user plugins must be explicitly enabled via the ``plugins.enabled`` allow-list in
@@ -838,7 +849,7 @@ def _mount_plugin_api_routes():
             _log.warning(
                 "Plugin %s: ignoring backend api=%s (project plugins may "
                 "not auto-import Python code; move the plugin to "
-                "~/.hermes/plugins/ if you trust it)",
+                "~/.minerva/plugins/ if you trust it)",
                 plugin["name"], api_file_name,
             )
             continue
@@ -871,6 +882,18 @@ def _mount_plugin_api_routes():
             except Exception:
                 sys.modules.pop(module_name, None)
                 raise
+            # Optional lifecycle hooks for background workers. Collected here because
+            # this is the only place a plugin module is imported; run by _lifespan.
+            for _hook_name, _registry in (
+                ("startup", _PLUGIN_STARTUP_HOOKS),
+                ("shutdown", _PLUGIN_SHUTDOWN_HOOKS),
+            ):
+                _hook = getattr(mod, _hook_name, None)
+                if callable(_hook) and all(
+                    _registered != plugin["name"] for _registered, _ in _registry
+                ):
+                    _registry.append((plugin["name"], _hook))
+
             router = getattr(mod, "router", None)
             if router is None:
                 _log.warning("Plugin %s api file has no 'router' attribute", plugin["name"])

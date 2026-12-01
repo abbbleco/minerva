@@ -91,9 +91,9 @@ def _history_summary_meta(message: dict[str, Any], text: str) -> dict[str, Any] 
         # Flagged but unclassified (prefix drift): the flag only marks summaries -> standalone.
         kind = "standalone"
     if kind == "standalone":
-        return {"hermes": {"compactionSummary": True}}
+        return {"minerva": {"compactionSummary": True}}
     if kind == "merged":
-        return {"hermes": {"containsCompactionSummary": True}}
+        return {"minerva": {"containsCompactionSummary": True}}
     return None
 
 
@@ -385,7 +385,7 @@ class HermesACPAgent(SlashCommandsMixin, acp.Agent):
     def _provenance_meta(
         self, acp_session_id: str, current_hermes_session_id: str, previous_hermes_session_id: Optional[str] = None
     ) -> Optional[dict]:
-        """Best-effort ``_meta.hermes.sessionProvenance`` for an ACP session."""
+        """Best-effort ``_meta.minerva.sessionProvenance`` for an ACP session."""
         try:
             return session_provenance_meta(
                 self.session_manager._get_db(), acp_session_id, current_hermes_session_id,

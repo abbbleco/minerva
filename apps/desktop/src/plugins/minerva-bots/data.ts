@@ -333,7 +333,11 @@ interface ServerBotMeta {
 /** How many times a save re-reads the server after losing a CAS race. */
 const BOT_META_CAS_ATTEMPTS = 3
 
-async function readServerBotMeta(bot: RosterRow, name: string, route: null | ProfileRoute): Promise<null | ServerBotMeta> {
+async function readServerBotMeta(
+  bot: RosterRow,
+  name: string,
+  route: null | ProfileRoute
+): Promise<null | ServerBotMeta> {
   const params = { include_sessions: false }
 
   // The read is the first half of a user's save: it dials foreground like the write.
@@ -1137,14 +1141,14 @@ export function mergeMultiSourceRoster(
 /** The @handle users tag a bot with. Multi-source rosters precompute the
  *  handle (bare name, or name-device when the profile exists on several
  *  registered sources) — prefer it when present. The primary profile's
- *  callable alias is 'hermes' — the mention middleware resolves it back to
+ *  callable alias is 'minerva' — the mention middleware resolves it back to
  *  'default' — so the word 'default' never surfaces in the UI. */
 export function botHandle(name: string, bot?: Partial<RosterRow> | null): string {
   if (bot?.handle && bot.handle !== name) {
     return bot.handle
   }
 
-  return (name || '').trim().toLowerCase() === 'default' ? 'hermes' : name
+  return (name || '').trim().toLowerCase() === 'default' ? 'minerva' : name
 }
 
 /** Taggable @-forms derived from a bot's friendly names — the core profile
@@ -1166,7 +1170,7 @@ export function mentionNameForms(value: null | string | undefined): string[] {
   const collapsed = name.replace(/[^a-z0-9_-]+/g, '')
 
   return [...new Set([slug, collapsed])].filter(
-    form => /^[a-z0-9][a-z0-9_-]*$/.test(form) && !['all', 'everyone', 'user', 'default', 'hermes'].includes(form)
+    form => /^[a-z0-9][a-z0-9_-]*$/.test(form) && !['all', 'everyone', 'user', 'default', 'minerva'].includes(form)
   )
 }
 
@@ -1386,8 +1390,8 @@ export function resolveRosterMentions(
     let token = match[2].toLowerCase()
     const connection = (match[3] || '').toLowerCase()
 
-    if (token === 'hermes') {
-      token = byForm.has('hermes') ? 'hermes' : token
+    if (token === 'minerva') {
+      token = byForm.has('minerva') ? 'minerva' : token
     }
 
     const bot = connection

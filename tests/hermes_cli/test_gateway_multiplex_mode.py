@@ -25,7 +25,7 @@ from hermes_cli import gateway_multiplex_mode as mode
 @pytest.fixture
 def fleet(tmp_path, monkeypatch):
     """default + coder + ops with distinct bot tokens; nothing runs a gateway unless a test says so."""
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     for sub in ("profiles/coder", "profiles/ops"):
         (root / sub).mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: x\n", encoding="utf-8")

@@ -1,13 +1,31 @@
 ---
 name: hermes-agent
-description: "Use, configure, theme, extend, and orchestrate Minerva Agent."
+description: 'Use, configure, theme, extend, and orchestrate Minerva Agent.'
 version: 3.2.0
 author: Minerva Agent + Teknium
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
-    tags: [hermes, setup, configuration, multi-agent, spawning, cli, gateway, bots, bot-mode, features, themes, skins, desktop-plugins, tui-widgets, petdex, development]
+  minerva:
+    tags:
+      [
+        hermes,
+        setup,
+        configuration,
+        multi-agent,
+        spawning,
+        cli,
+        gateway,
+        bots,
+        bot-mode,
+        features,
+        themes,
+        skins,
+        desktop-plugins,
+        tui-widgets,
+        petdex,
+        development
+      ]
     homepage: https://github.com/abbbleco/minerva
     related_skills: [claude-code, codex, opencode]
 ---
@@ -68,47 +86,47 @@ hermes proxy                   # OpenAI-compatible local proxy backed by your OA
 ## Key Paths
 
 ```
-~/.hermes/config.yaml       Main configuration (settings — never secrets)
-~/.hermes/.env              API keys and secrets ONLY (under $HERMES_HOME if set)
+~/.minerva/config.yaml       Main configuration (settings — never secrets)
+~/.minerva/.env              API keys and secrets ONLY (under $HERMES_HOME if set)
 $HERMES_HOME/skills/        Installed skills
-~/.hermes/skins/            Custom themes (see references/themes.md)
-~/.hermes/desktop-plugins/  Desktop app UI plugins (see references/desktop-plugins.md)
-~/.hermes/tui-widgets/      TUI widget apps (see references/tui-widgets.md)
-~/.hermes/pets/             Installed pet mascots (see references/petdex.md)
-~/.hermes/state.db          Canonical session store (SQLite + FTS5)
-~/.hermes/sessions/         Gateway routing index, request dumps, *.jsonl transcripts
-~/.hermes/logs/             Gateway and error logs
-~/.hermes/auth.json         OAuth tokens and credential pools
-~/.hermes/hermes-agent/     Source code (if git-installed)
+~/.minerva/skins/            Custom themes (see references/themes.md)
+~/.minerva/desktop-plugins/  Desktop app UI plugins (see references/desktop-plugins.md)
+~/.minerva/tui-widgets/      TUI widget apps (see references/tui-widgets.md)
+~/.minerva/pets/             Installed pet mascots (see references/petdex.md)
+~/.minerva/state.db          Canonical session store (SQLite + FTS5)
+~/.minerva/sessions/         Gateway routing index, request dumps, *.jsonl transcripts
+~/.minerva/logs/             Gateway and error logs
+~/.minerva/auth.json         OAuth tokens and credential pools
+~/.minerva/hermes-agent/     Source code (if git-installed)
 ```
 
-Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$HERMES_HOME` — never hardcode `~/.hermes`.
+Profiles use `~/.minerva/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$HERMES_HOME` — never hardcode `~/.minerva`.
 
 ## Routing Table — load the reference for the task
 
-| User wants... | Load |
-|---|---|
+| User wants...                                                             | Load                                                    |
+| ------------------------------------------------------------------------- | ------------------------------------------------------- |
 | **Anything not listed below — "can Minerva do X?", "how do I set up X?"** | **https://hermes-agent.nousresearch.com/docs/llms.txt** |
-| Bots that chat, run routines, or message each other; the Bots tab | docs: `/user-guide/bot-mode` |
-| CLI commands, subcommands, flags, "how do I run X" | `references/cli-reference.md` |
-| In-session slash commands | `references/slash-commands.md` |
-| Provider setup, API keys, OAuth | `references/providers-and-models.md` |
-| config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |
-| AGENTS.md / .hermes.md / CLAUDE.md project rules | `references/project-context-files.md` |
-| Secret redaction, PII, approval modes, "reset permissions" | `references/security-privacy.md` |
-| Delegation, cron, curator, kanban | `references/background-systems.md` |
-| MCP servers (add, catalog, `minerva mcp`) | `references/native-mcp.md` |
-| Webhook routes and event-driven runs | `references/webhooks.md` |
-| A custom theme/skin ("synthwave theme", "change the gold ●") | `references/themes.md` + `templates/skin.yaml` |
-| A desktop app UI element (pane, widget, ⌘K command, page) | `references/desktop-plugins.md` + `templates/plugin.js` |
-| A live TUI panel or modal widget (ticker, clock, dashboard) | `references/tui-widgets.md` + `templates/clock.mjs` |
-| Pet mascots — install, select, scale, diagnose | `references/petdex.md` |
-| Windows-specific issues (keybinds, WinError 10106, BOM) | `references/windows-quirks.md` |
-| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |
-| Contributing code: adding tools, slash commands, tests | `references/contributor-guide.md` |
-| delegate_task "capped at N" reports | `references/delegate-task-concurrency-diagnosis.md` |
-| "Can app X use my ABBBLE Portal subscription/OAuth?" | `references/portal-auth-for-third-party-apps.md` |
-| Connecting a messaging platform (Telegram, Discord, Slack, WhatsApp, …) | docs: `/user-guide/messaging` |
+| Bots that chat, run routines, or message each other; the Bots tab         | docs: `/user-guide/bot-mode`                            |
+| CLI commands, subcommands, flags, "how do I run X"                        | `references/cli-reference.md`                           |
+| In-session slash commands                                                 | `references/slash-commands.md`                          |
+| Provider setup, API keys, OAuth                                           | `references/providers-and-models.md`                    |
+| config.yaml sections, toolsets, voice/STT/TTS                             | `references/configuration.md`                           |
+| AGENTS.md / .minerva.md / CLAUDE.md project rules                          | `references/project-context-files.md`                   |
+| Secret redaction, PII, approval modes, "reset permissions"                | `references/security-privacy.md`                        |
+| Delegation, cron, curator, kanban                                         | `references/background-systems.md`                      |
+| MCP servers (add, catalog, `minerva mcp`)                                 | `references/native-mcp.md`                              |
+| Webhook routes and event-driven runs                                      | `references/webhooks.md`                                |
+| A custom theme/skin ("synthwave theme", "change the gold ●")              | `references/themes.md` + `templates/skin.yaml`          |
+| A desktop app UI element (pane, widget, ⌘K command, page)                 | `references/desktop-plugins.md` + `templates/plugin.js` |
+| A live TUI panel or modal widget (ticker, clock, dashboard)               | `references/tui-widgets.md` + `templates/clock.mjs`     |
+| Pet mascots — install, select, scale, diagnose                            | `references/petdex.md`                                  |
+| Windows-specific issues (keybinds, WinError 10106, BOM)                   | `references/windows-quirks.md`                          |
+| Debugging: voice, tools missing, gateway, aux models                      | `references/troubleshooting.md`                         |
+| Contributing code: adding tools, slash commands, tests                    | `references/contributor-guide.md`                       |
+| delegate_task "capped at N" reports                                       | `references/delegate-task-concurrency-diagnosis.md`     |
+| "Can app X use my ABBBLE Portal subscription/OAuth?"                      | `references/portal-auth-for-third-party-apps.md`        |
+| Connecting a messaging platform (Telegram, Discord, Slack, WhatsApp, …)   | docs: `/user-guide/messaging`                           |
 
 The reference list above is not the feature list — it is the set of topics that
 need more than their docs page. For everything else Minerva ships, fetch
@@ -122,13 +140,13 @@ Run additional Minerva processes as fully independent subprocesses — separate 
 
 ### When to Use This vs delegate_task
 
-| | `delegate_task` | Spawning `hermes` process |
-|-|-----------------|--------------------------|
-| Isolation | Separate conversation, shared process | Fully independent process |
-| Duration | Minutes (bounded by parent loop) | Hours/days |
-| Tool access | Subset of parent's tools | Full tool access |
-| Interactive | No | Yes (PTY mode) |
-| Use case | Quick parallel subtasks | Long autonomous missions |
+|             | `delegate_task`                       | Spawning `hermes` process |
+| ----------- | ------------------------------------- | ------------------------- |
+| Isolation   | Separate conversation, shared process | Fully independent process |
+| Duration    | Minutes (bounded by parent loop)      | Hours/days                |
+| Tool access | Subset of parent's tools              | Full tool access          |
+| Interactive | No                                    | Yes (PTY mode)            |
+| Use case    | Quick parallel subtasks               | Long autonomous missions  |
 
 ### One-Shot Mode
 
@@ -145,7 +163,7 @@ Minerva uses prompt_toolkit, which requires a real terminal. Use tmux for intera
 
 ```
 # Start
-terminal(command="tmux new-session -d -s agent1 -x 120 -y 40 'hermes'", timeout=10)
+terminal(command="tmux new-session -d -s agent1 -x 120 -y 40 'minerva'", timeout=10)
 
 # Wait for startup, then send a message
 terminal(command="sleep 8 && tmux send-keys -t agent1 'Build a FastAPI auth service' Enter", timeout=15)

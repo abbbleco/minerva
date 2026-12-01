@@ -12,7 +12,7 @@ import pytest
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
     """Set up an isolated HERMES_HOME with minimal logs."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
 
@@ -192,7 +192,7 @@ class TestCaptureLogSnapshotRedaction:
     @pytest.fixture
     def hermes_home_with_secret(self, tmp_path, monkeypatch):
         """Isolated HERMES_HOME whose agent.log contains a vendor-prefixed token."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(home))
         # Baseline fixture: no explicit env-var opinion. With the post-#17691
@@ -369,7 +369,7 @@ class TestRunDebugShareRedaction:
     @pytest.fixture
     def hermes_home_with_secret(self, tmp_path, monkeypatch):
         """Isolated HERMES_HOME whose agent.log contains a vendor-prefixed token."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(home))
         monkeypatch.delenv("HERMES_REDACT_SECRETS", raising=False)
@@ -661,7 +661,7 @@ class TestScheduleAutoDelete:
     were observed in production.
 
     The new implementation is stateless: it records pending deletions to
-    ``~/.hermes/pastes/pending.json`` and lets ``_sweep_expired_pastes``
+    ``~/.minerva/pastes/pending.json`` and lets ``_sweep_expired_pastes``
     handle the DELETE requests synchronously on the next ``minerva debug``
     invocation.
     """

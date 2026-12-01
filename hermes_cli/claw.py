@@ -356,7 +356,7 @@ def _preview_migration(run_migrator: Callable[[bool], dict], opts: SimpleNamespa
     if conflicts > 0 and not opts.overwrite:
         _error_block(
             f"Plan has {conflicts} conflict(s). Refusing to apply.",
-            "Each conflict is an item whose target already exists in ~/.hermes/. "
+            "Each conflict is an item whose target already exists in ~/.minerva/. "
             "Re-run with --overwrite to replace conflicting targets (item-level "
             "backups are written to the migration report directory).",
             "Or re-run with --dry-run to review the full plan.")

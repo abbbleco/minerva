@@ -25,7 +25,7 @@ def hermes_home(tmp_path, monkeypatch):
     operator's real config.  Also blanks any provider env vars so we
     don't accidentally read a real key."""
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     for key in list(os.environ):

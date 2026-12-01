@@ -31,7 +31,7 @@ def test_cli_keeps_discovered_home_when_launch_selection_changes(tmp_path, monke
 
     def run(argv, env, report_path, timeout):
         # Exercise the actual startup resolver with the production child env/flags.
-        code = ('import json,sys; sys.argv=["hermes"]+json.loads(sys.argv[1]); '
+        code = ('import json,sys; sys.argv=["minerva"]+json.loads(sys.argv[1]); '
                 'import hermes_cli.main; from hermes_constants import get_hermes_home; '
                 'print(json.dumps(str(get_hermes_home())))')
         # Everything after the launcher (binary or ``python -m hermes_cli.main``) is the CLI argv.
@@ -47,7 +47,7 @@ def test_cli_keeps_discovered_home_when_launch_selection_changes(tmp_path, monke
     try:
         assert delivery._deliver_to_bot_chat({"id": "job"}, "output", profile) is None
         assert seen == [home]
-        assert not (tmp_path / ".hermes").exists()
+        assert not (tmp_path / ".minerva").exists()
     finally:
         reset_hermes_home_override(token)
 

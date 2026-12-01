@@ -884,7 +884,7 @@ def _deliver_to_bot_chat(job: dict, content: str, profile: str, *, deferred: Opt
     if found:
         argv = [sys.executable, "-m", "hermes_cli.main"]
     else:
-        hermes_bin = shutil.which("hermes")
+        hermes_bin = shutil.which("minerva")
         if not hermes_bin:
             return ("Minerva could not deliver this result to Bot Chat: the `hermes` command was not found. "
                     "The result is saved; run `minerva cron runs` to see it, or `minerva doctor` if this keeps happening")

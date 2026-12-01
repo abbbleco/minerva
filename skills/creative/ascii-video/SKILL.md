@@ -6,7 +6,7 @@ author: SHL0MS, Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [ASCII, Video, FFmpeg, Terminal-Art]
     related_skills: []
 ---

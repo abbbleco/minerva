@@ -2,13 +2,18 @@
  * Pre-call gates. Pure: no I/O, no clock, no randomness — so the 402 matrix is unit-testable
  * and the stub router can script every branch without a database.
  *
- * FAIL-OPEN CONTRACT (plan §3.4.2, rev.4 C5)
- * ------------------------------------------
- * The router sits on the hot path of every inference call and exhaustion is a hard stop, so a
- * *false* 402 is worse than a *missed debit*: it is a simultaneous outage for every tenant,
- * while a missed debit is a finance ticket. Therefore a gate only denies when it positively
- * determines a violation. A `null` balance or quota means "the read failed" -> that gate is
- * skipped, and the request is served.
+ * STRICT CONTRACT (owner decision 2026-12-01)
+ * -------------------------------------------
+ * Billing enforcement is mandatory for every agency. A failed *read* of a balance or a
+ * spend allowance is NOT a reason to serve the request: an unmetered inference call is a
+ * real cost to the platform, and "the read failed" is not consent to spend. Gates deny
+ * with a dedicated `*_unavailable` code when the state cannot be verified.
+ *
+ * The one exception is a genuinely free model: it costs $0, so an unverifiable or empty
+ * balance is irrelevant. This is a cost fact, not a fail-open policy.
+ *
+ * `quota === undefined` means "this gate does not apply to this endpoint" (embeddings);
+ * `quota === null` means "the read failed". Callers MUST distinguish the two.
  */
 
 import type { CatalogEntry } from './catalog.js';
@@ -24,10 +29,10 @@ export type QuotaReading = { used: number; limit: number };
 export type GateInput = {
   billingState: BillingState;
   plan: Plan;
-  /** USD. `null` = the balance read failed -> credits gate is skipped. */
+  /** USD. `null` = the read failed -> paid models are denied. */
   balanceUsd: number | null;
-  /** `null` = the quota read failed -> quota gate is skipped. */
-  quota: QuotaReading | null;
+  /** `undefined` = gate not applicable; `null` = the read failed -> denied. */
+  quota: QuotaReading | null | undefined;
   /** Resolved catalog entry, or `null` when the model is unknown. */
   model: CatalogEntry | null;
 };
@@ -36,7 +41,9 @@ export type DenialCode =
   | 'billing_required'
   | 'upgrade_required'
   | 'credits_exhausted'
+  | 'credits_unavailable'
   | 'quota_exceeded'
+  | 'quota_unavailable'
   | 'unknown_model';
 
 export type Denial = {
@@ -78,24 +85,36 @@ export function evaluateGates(input: GateInput, freeModels: readonly string[]): 
     };
   }
 
-  // Fail-open: only a successful read of a non-positive balance denies.
-  //
-  // `!input.model.free` is load-bearing, not an optimisation. A free model costs $0, so an empty
-  // balance cannot be "exhausted" by it. Without this guard the free tier is unusable at zero
-  // balance — the exact opposite of its purpose — and every free-tier account that has not yet
-  // been granted credits is locked out of models that would cost nothing.
-  // Caught by the first real e2e run: /v1/chat/completions on a free model returned
-  // `credits_exhausted` against a balance of 0.
-  if (!input.model.free && input.balanceUsd !== null && input.balanceUsd <= 0) {
-    return {
-      status: 402,
-      code: 'credits_exhausted',
-      message: 'Inference credits exhausted. Top up or wait for the monthly grant.',
-    };
+  // A free model costs $0: an empty OR unverifiable balance cannot exhaust it. Without the
+  // `!model.free` guard the free tier is unusable at zero balance. Found by the first live
+  // e2e run (free chat returned credits_exhausted), not by review.
+  if (!input.model.free) {
+    if (input.balanceUsd === null) {
+      return {
+        status: 402,
+        code: 'credits_unavailable',
+        message: 'Unable to verify inference credits. Retry shortly or contact support.',
+      };
+    }
+    if (input.balanceUsd <= 0) {
+      return {
+        status: 402,
+        code: 'credits_exhausted',
+        message: 'Inference credits exhausted. Top up or wait for the monthly grant.',
+      };
+    }
   }
 
-  // Fail-open: only a successful read of an exceeded quota denies.
-  if (input.quota !== null && input.quota.used >= input.quota.limit) {
+  // The member allowance applies to every call, including free models. An unreadable
+  // allowance is denied: mandatory strict enforcement for all agencies.
+  if (input.quota === null) {
+    return {
+      status: 402,
+      code: 'quota_unavailable',
+      message: 'Unable to verify your spend allowance. Retry shortly or contact your agency owner.',
+    };
+  }
+  if (input.quota !== undefined && input.quota.used >= input.quota.limit) {
     return {
       status: 402,
       code: 'quota_exceeded',

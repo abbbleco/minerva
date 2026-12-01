@@ -32,7 +32,7 @@ FAKE_KEY = "sk-fake-e2e-install-update"
 
 
 def real_uv() -> str | None:
-    cand = shutil.which("uv") or str(H.REAL_HOME / ".hermes" / "bin" / "uv")
+    cand = shutil.which("uv") or str(H.REAL_HOME / ".minerva" / "bin" / "uv")
     return cand if cand and Path(cand).exists() else None
 
 
@@ -106,7 +106,7 @@ class Sandbox:
     @property
     def hermes(self) -> str:
         """The command the installer put on PATH, as a user's shell resolves it."""
-        return str(self.home / ".local" / "bin" / "hermes")
+        return str(self.home / ".local" / "bin" / "minerva")
 
     @property
     def python(self) -> str:
@@ -125,16 +125,16 @@ class Sandbox:
         return H.run(argv, env=self.env, cwd=cwd or self.root, writable=[self.root], timeout=timeout, input=input)
 
     def cli(self, *args: str, timeout: float = 600) -> subprocess.CompletedProcess:
-        return self.run([self.hermes, *args], timeout=timeout)
+        return self.run([self.minerva, *args], timeout=timeout)
 
 
 def new_sandbox(root: Path, origin: Path | None = None, *, pythonpath: Path | None = None) -> Sandbox:
-    """Empty fake HOME: no ``~/.hermes`` at all, only what a fresh machine with uv/git/node has."""
+    """Empty fake HOME: no ``~/.minerva`` at all, only what a fresh machine with uv/git/node has."""
     root.mkdir(parents=True, exist_ok=True)
     wrap = root / "wrap"
     env = H.isolated_env(root, extra_path=[wrap], pythonpath=pythonpath)
     home = Path(env["HOME"])
-    shutil.rmtree(home / ".hermes")
+    shutil.rmtree(home / ".minerva")
     (root / "tmp").mkdir(exist_ok=True)
     env["TMPDIR"] = str(root / "tmp")
     env["SHELL"] = "/bin/bash"

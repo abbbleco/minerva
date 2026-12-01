@@ -46,7 +46,7 @@ def fake_install(tmp_path, monkeypatch):
     root = tmp_path / "checkout"
     (root / "venv" / "bin").mkdir(parents=True)
     (root / "venv" / "bin" / "python").write_text("#!fake\n", encoding="utf-8")
-    (root / "hermes").write_text("# entrypoint\n", encoding="utf-8")
+    (root / "minerva").write_text("# entrypoint\n", encoding="utf-8")
     (root / "run_agent.py").write_text("# agent\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(root))
     store = tmp_path / "tools"
@@ -78,7 +78,7 @@ def test_registered_as_a_home_step():
 
 class TestExposeCli:
     @posix_only
-    @pytest.mark.parametrize("hermes", ["missing", "foreign"])
+    @pytest.mark.parametrize("minerva", ["missing", "foreign"])
     def test_repair_only_preserves_missing_and_foreign_commands(self, fake_install, monkeypatch, minerva):
         home, root = fake_install
         monkeypatch.setattr("hermes_cli.config.load_config", lambda: pytest.fail("repair read config"))
@@ -87,7 +87,7 @@ class TestExposeCli:
         assert _launchers.expose_cli(create=False) == {"ok": True, "written": []}
         assert not wrapper_dir.exists()
         assert not extra.exists()
-        assert {p.name for p in (root / ".hermes/bin").iterdir()} == set(_launchers.ENTRY_POINTS)
+        assert {p.name for p in (root / ".minerva/bin").iterdir()} == set(_launchers.ENTRY_POINTS)
 
         # An owned ACP entry must be repaired even without an owned hermes
         # sibling admitting this directory. Its old target is already gone.
@@ -98,13 +98,13 @@ class TestExposeCli:
         assert not acp.exists() and acp.is_symlink()
         foreign = b"#!/bin/sh\n# user-owned caf\xc3\xa9 command\nexit 19\n"
         if minerva == "foreign":
-            (extra / "hermes").write_bytes(foreign)
+            (extra / "minerva").write_bytes(foreign)
         wrapper_dir.mkdir(parents=True)
-        (wrapper_dir / "hermes").write_bytes(foreign)
+        (wrapper_dir / "minerva").write_bytes(foreign)
         foreign_link = wrapper_dir / "hermes-acp"
         foreign_target = home / "other-install/hermes-acp"
         foreign_link.symlink_to(foreign_target)
-        before = {path: path.lstat().st_mtime_ns for path in (wrapper_dir, wrapper_dir / "hermes", foreign_link)}
+        before = {path: path.lstat().st_mtime_ns for path in (wrapper_dir, wrapper_dir / "minerva", foreign_link)}
 
         assert _launchers.expose_cli(create=False) == {"ok": True, "written": ["hermes-acp"]}
         assert acp.is_file() and not acp.is_symlink() and os.access(acp, os.X_OK)
@@ -112,10 +112,10 @@ class TestExposeCli:
         assert not (extra / "hermes-agent").exists()
         assert not (wrapper_dir / "hermes-agent").exists()
         if minerva == "foreign":
-            assert (extra / "hermes").read_bytes() == foreign
+            assert (extra / "minerva").read_bytes() == foreign
         else:
-            assert not (extra / "hermes").exists()
-        assert (wrapper_dir / "hermes").read_bytes() == foreign
+            assert not (extra / "minerva").exists()
+        assert (wrapper_dir / "minerva").read_bytes() == foreign
         assert foreign_link.is_symlink() and foreign_link.readlink() == foreign_target
         assert before == {path: path.lstat().st_mtime_ns for path in before}
         assert _launchers.expose_cli(create=False) == {"ok": True, "written": []}
@@ -125,12 +125,12 @@ class TestExposeCli:
         home, root = fake_install
         result = _launchers.expose_cli()
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent"]
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        assert sorted(result["written"]) == ["minerva", "hermes-acp", "hermes-agent"]
+        for name in ("minerva", "hermes-agent", "hermes-acp"):
             wrapper = home / ".local" / "bin" / name
             body = wrapper.read_text(encoding="utf-8-sig")
             assert str(root) in body
-            assert str(root / ".hermes" / "bin") in body
+            assert str(root / ".minerva" / "bin") in body
             assert os.access(wrapper, os.X_OK)
 
 
@@ -142,10 +142,10 @@ class TestExposeCli:
         wrapper_dir = home / ".local" / "bin"
         wrapper_dir.mkdir(parents=True)
         foreign = f'#!/bin/sh\nexec "{other}/venv/bin/python" "{other}/hermes" "$@"\n'
-        (wrapper_dir / "hermes").write_text(foreign, encoding="utf-8")
+        (wrapper_dir / "minerva").write_text(foreign, encoding="utf-8")
         result = _launchers.expose_cli()
-        assert (wrapper_dir / "hermes").read_text(encoding="utf-8-sig") == foreign
-        assert "hermes" not in result["written"]
+        assert (wrapper_dir / "minerva").read_text(encoding="utf-8-sig") == foreign
+        assert "minerva" not in result["written"]
         # The other two had no file at all — those ARE written.
         assert sorted(result["written"]) == ["hermes-acp", "hermes-agent"]
 
@@ -180,7 +180,7 @@ class TestExposeCli:
         (payload / "bin").mkdir(parents=True)
         (payload / "repo").mkdir()
         _write_bundled_stamp(payload / "repo")
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        for name in ("minerva", "hermes-agent", "hermes-acp"):
             (payload / "bin" / name).write_text("\x7fELF fake shim\n", encoding="utf-8")
         monkeypatch.setenv("HERMES_INSTALL_ROOT", str(payload / "repo"))
         if not create:
@@ -195,12 +195,12 @@ class TestExposeCli:
     ):
         """The stamp is the shape authority. A venv-less checkout whose
         PARENT happens to carry a bin/hermes (the installers' launcher
-        dir shares ~/.hermes with the checkout) must skip, not enter the
+        dir shares ~/.minerva with the checkout) must skip, not enter the
         sealed branch — on every platform."""
         (tmp_path / "tools" / "facts.json").unlink()
         parent = tmp_path / "hermes-home"
         (parent / "bin").mkdir(parents=True)
-        (parent / "bin" / "hermes").write_text("#!/bin/sh\n# installer launcher\n", encoding="utf-8")
+        (parent / "bin" / "minerva").write_text("#!/bin/sh\n# installer launcher\n", encoding="utf-8")
         checkout = parent / "hermes-agent"
         checkout.mkdir()
         monkeypatch.setenv("HERMES_INSTALL_ROOT", str(checkout))
@@ -215,15 +215,15 @@ class TestExposeCli:
         home, root = fake_install
         wrapper_dir = home / ".local" / "bin"
         wrapper_dir.mkdir(parents=True)
-        console_script = root / "venv" / "bin" / "hermes"
+        console_script = root / "venv" / "bin" / "minerva"
         console_script.write_text("# real console script\n", encoding="utf-8")
-        (wrapper_dir / "hermes").symlink_to(console_script)
+        (wrapper_dir / "minerva").symlink_to(console_script)
         result = _launchers.expose_cli()
-        assert "hermes" in result["written"]
+        assert "minerva" in result["written"]
         # The venv console script survives untouched…
         assert console_script.read_text(encoding="utf-8-sig") == "# real console script\n"
         # …and the link-dir entry is now a real file, not a symlink.
-        assert not (wrapper_dir / "hermes").is_symlink()
+        assert not (wrapper_dir / "minerva").is_symlink()
 
 
 @pytest.mark.platforms("macos")
@@ -242,19 +242,19 @@ def test_direct_packaged_cli_exposes_shims_before_electron(tmp_path):
     bin_dir = payload / "bin"
     bin_dir.mkdir()
     code = f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parents[2])!r}); from hermes_cli.main import main; main()"
-    for name in ("hermes", "hermes-agent", "hermes-acp"):
+    for name in ("minerva", "hermes-agent", "hermes-acp"):
         shim = bin_dir / name
         shim.write_text(f'#!/bin/sh\nexec {shlex.join([sys.executable, "-I", "-c", code])} "$@"\n', encoding="utf-8")
         shim.chmod(0o755)
-    env = dict(os.environ, HOME=str(home), HERMES_HOME=str(home / ".hermes"),
+    env = dict(os.environ, HOME=str(home), HERMES_HOME=str(home / ".minerva"),
                HERMES_INSTALL_ROOT=str(repo), HERMES_RUNTIME_DIR=str(tmp_path / "tools"))
     # Execute the package CLI directly. No Electron process or linking helper runs.
     # `--help` reaches main()'s boot bootstrap (which owns expose_cli) before argparse
     # exits; `--version` is answered on the pre-import fast path and never gets there.
-    result = subprocess.run([str(bin_dir / "hermes"), "--help"], env=env,
+    result = subprocess.run([str(bin_dir / "minerva"), "--help"], env=env,
                             capture_output=True, text=True, timeout=30, encoding="utf-8")
     assert result.returncode == 0, result.stderr
-    for name in ("hermes", "hermes-agent", "hermes-acp"):
+    for name in ("minerva", "hermes-agent", "hermes-acp"):
         assert (home / ".local/bin" / name).is_symlink()
         assert (home / ".local/bin" / name).resolve() == bin_dir / name
 
@@ -272,7 +272,7 @@ class TestSymlinkSealedLaunchers:
         monkeypatch.setattr(Path, "home", staticmethod(lambda: home))
         payload_bin = tmp_path / "Minerva.app" / "Contents" / "Resources" / "agent-payload" / "bin"
         payload_bin.mkdir(parents=True)
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        for name in ("minerva", "hermes-agent", "hermes-acp"):
             (payload_bin / name).write_text("fake mach-o shim\n", encoding="utf-8")
         return home, payload_bin
 
@@ -280,8 +280,8 @@ class TestSymlinkSealedLaunchers:
         home, payload_bin = payload
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent"]
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        assert sorted(result["written"]) == ["minerva", "hermes-acp", "hermes-agent"]
+        for name in ("minerva", "hermes-agent", "hermes-acp"):
             link = home / ".local" / "bin" / name
             assert link.is_symlink()
             assert os.readlink(link) == str(payload_bin / name)
@@ -299,22 +299,22 @@ class TestSymlinkSealedLaunchers:
         old = payload_bin.parent / "bin-old"
         link_dir = home / ".local" / "bin"
         link_dir.mkdir(parents=True)
-        (link_dir / "hermes").symlink_to(old / "hermes")  # dangling, old payload path
+        (link_dir / "minerva").symlink_to(old / "minerva")  # dangling, old payload path
         result = _launchers._symlink_sealed_launchers(payload_bin)
-        assert "hermes" in result["written"]
-        assert os.readlink(link_dir / "hermes") == str(payload_bin / "hermes")
+        assert "minerva" in result["written"]
+        assert os.readlink(link_dir / "minerva") == str(payload_bin / "minerva")
 
     def test_never_touches_a_live_foreign_entry(self, payload, tmp_path):
         home, payload_bin = payload
         link_dir = home / ".local" / "bin"
         link_dir.mkdir(parents=True)
         # A real file (pipx-style launcher)…
-        (link_dir / "hermes").write_text("#!/bin/sh\n# pipx launcher\n", encoding="utf-8")
+        (link_dir / "minerva").write_text("#!/bin/sh\n# pipx launcher\n", encoding="utf-8")
         # …and a live symlink to a different tool.
         other = tmp_path / "other-tool"
         other.write_text("other\n", encoding="utf-8")
         (link_dir / "hermes-agent").symlink_to(other)
         result = _launchers._symlink_sealed_launchers(payload_bin)
-        assert (link_dir / "hermes").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
+        assert (link_dir / "minerva").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
         assert os.readlink(link_dir / "hermes-agent") == str(other)
         assert sorted(result["written"]) == ["hermes-acp"]

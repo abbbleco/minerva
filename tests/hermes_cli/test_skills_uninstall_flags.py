@@ -29,7 +29,7 @@ def test_cli_skills_uninstall_yes_sets_skip_confirm(monkeypatch):
     """`--yes` should propagate to do_uninstall(skip_confirm=True)."""
     captured = _run_uninstall_cli(
         monkeypatch,
-        ["hermes", "skills", "uninstall", "test-skill", "--yes"],
+        ["minerva", "skills", "uninstall", "test-skill", "--yes"],
     )
 
     assert captured["name"] == "test-skill"
@@ -42,7 +42,7 @@ def test_cli_skills_uninstall_no_flags_keeps_prompt(monkeypatch):
     """Without --yes, skip_confirm must be False (prompt preserved)."""
     captured = _run_uninstall_cli(
         monkeypatch,
-        ["hermes", "skills", "uninstall", "test-skill"],
+        ["minerva", "skills", "uninstall", "test-skill"],
     )
 
     assert captured["name"] == "test-skill"

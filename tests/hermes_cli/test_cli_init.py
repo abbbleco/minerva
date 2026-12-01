@@ -537,7 +537,7 @@ class TestRootLevelProviderOverride:
         """model.provider takes priority — root-level provider is only a fallback."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -560,7 +560,7 @@ class TestRootLevelProviderOverride:
         """Legacy root-level provider still populates model.provider in the CLI loader."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -583,7 +583,7 @@ class TestRootLevelProviderOverride:
         """Legacy root-level base_url still populates model.base_url in the CLI loader."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -605,7 +605,7 @@ class TestRootLevelProviderOverride:
         """Classic CLI must expose terminal.vercel_runtime to terminal_tool.py."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.delenv("TERMINAL_VERCEL_RUNTIME", raising=False)

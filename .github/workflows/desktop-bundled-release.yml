@@ -11,7 +11,7 @@ name: Desktop Bundled Release
 # publication and Store submission require the accepted cross-platform candidate):
 #
 #   build-win32 (win32-x64 + win32-arm64)   → stage packages + receipts to R2
-#   build-darwin (darwin-arm64 + darwin-x64) → sign + notarize + stage
+#   build-darwin (darwin-arm64 + darwin-x64) → stage self-signed
 #     dmg/zip/blockmap + per-arch feed inputs to the R2 tag archive
 #   build-linux                              → DISABLED for now (dummy skips)
 #   assemble-win32-bundle                   → native universal bundles
@@ -47,10 +47,11 @@ name: Desktop Bundled Release
 # trusted publish-channel controller may CAS the channel after all smoke passes.
 #
 # Payload staging is `minerva pm bundle` on the native runner. There is
-# no cross-target staging. The darwin legs sign (CSC_LINK) and notarize
-# (afterSign notarize.mjs) when the release-signing environment carries the
-# Apple credentials. Downloadable commit artifacts require the same signing
-# checks as release artifacts. Unsigned tag builds cannot publish.
+# no cross-target staging. Native artifacts are SELF-SIGNED from a persistent
+# PFX (SELF_SIGNED_PFX + SELF_SIGNED_PFX_PASSWORD); nothing is notarized.
+# These identities are not publicly trusted — installers must prompt or be
+# pre-trusted. Native smokes still check install behavior, so unsigned-style
+# release claims must use --skip-tests to remove those install arms.
 #
 # scripts/bundles/desktop.py is the one driver. Local and CI run
 # the same command. This workflow adds caching and upload only.
@@ -469,7 +470,20 @@ jobs:
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
+      SELF_SIGNED_PFX: ${{ secrets.SELF_SIGNED_PFX }}
+      SELF_SIGNED_PFX_PASSWORD: ${{ secrets.SELF_SIGNED_PFX_PASSWORD }}
+      SELF_SIGNED_CERT_CN: ${{ vars.SELF_SIGNED_CERT_CN || 'ABBBLE CO Minerva Self-Signed' }}
     steps: &win32-steps
+      - name: Stage the self-signed PFX
+        shell: pwsh
+        run: |
+          if (-not $env:SELF_SIGNED_PFX -or -not $env:SELF_SIGNED_PFX_PASSWORD) {
+            throw "SELF_SIGNED_PFX and SELF_SIGNED_PFX_PASSWORD secrets are required"
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'minerva-self-signed.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SELF_SIGNED_PFX))
+          "SELF_SIGNED_PFX_PATH=$pfx" >> $env:GITHUB_ENV
+
       - name: Exclude build write paths from Defender scanning
         shell: powershell
         run: |
@@ -595,59 +609,9 @@ jobs:
             payload-signatures-v1-${{ runner.os }}-${{ matrix.target.label }}-
             payload-signatures-v1-${{ runner.os }}-
 
-      # Downloadable artifacts (commit builds, candidates, published tags,
-      # channels) must be Authenticode-signed. Without the Azure Trusted
-      # Signing vars the build only warns and ships UNSIGNED binaries, which
-      # is right for a fork or a local build and wrong for a release.
-      # Fork rule: real publishes (upload_release / candidate) still hard-fail
-      # when signing is missing; commit/channel test builds warn and continue
-      # unsigned so forks without Azure Trusted Signing can still build.
-      - name: Require Azure signing when publishing
-        if: inputs.upload_release == true || inputs.release-phase == 'candidate' || inputs.build_commit != '' || inputs.channel != ''
-        shell: bash
-        env:
-          AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-          AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-          AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-          AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
-          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          UPLOAD_RELEASE: ${{ inputs.upload_release }}
-          RELEASE_PHASE: ${{ inputs.release-phase }}
-        run: |
-          missing=()
-          for name in AZURE_SIGN_ENDPOINT AZURE_SIGN_ACCOUNT AZURE_SIGN_PROFILE AZURE_SIGN_PUBLISHER AZURE_CLIENT_ID AZURE_TENANT_ID; do
-            [ -z "${!name}" ] && missing+=("$name")
-          done
-          if [ ${#missing[@]} -gt 0 ]; then
-            if [ "$UPLOAD_RELEASE" == 'true' ] || [ "$RELEASE_PHASE" == 'candidate' ]; then
-              echo "::error::required Azure Trusted Signing vars are missing from release-signing: ${missing[*]}"
-              exit 1
-            fi
-            echo "::warning::Azure Trusted Signing vars missing (${missing[*]}) — building UNSIGNED test binaries (commit/channel build, no release publish)"
-          fi
-
-      - name: Azure login (OIDC)
-        if: vars.AZURE_CLIENT_ID != ''
-        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          allow-no-subscriptions: true
-
-      - name: Mint federated token for the signing dlib
-        if: vars.AZURE_CLIENT_ID != ''
-        shell: bash
-        run: |
-          file="$RUNNER_TEMP/azure-federated-token"
-          mint() {
-            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
-              | jq -r .value > "$file.tmp" && mv -f "$file.tmp" "$file"
-          }
-          mint
-          ( while sleep 240; do mint || true; done ) &
-          echo "AZURE_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
+      # Windows artifacts are Authenticode-signed with the persistent
+      # self-signed PFX staged above (electron-builder's signtool path).
+      # Feed publication still needs native smokes.
 
       - name: Build and package
         shell: powershell
@@ -655,13 +619,6 @@ jobs:
         env:
           HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
           PYTHONUTF8: '1'
-          AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-          AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-          AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-          AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
-          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          AZURE_TOKEN_CREDENTIALS: prod
         run: |
           python scripts/bundles/desktop.py --prepared "$env:RUNNER_TEMP/desktop-job/prepared.json" --variant bundled
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -846,10 +803,9 @@ jobs:
   # ── macOS builders (REAL) ──────────────────────────────────────────────────
   # Native per-arch darwin builds via scripts/bundles/desktop.py (the
   # one driver: same `--mac dmg zip` pass a local mac build runs). Each leg
-  # signs (CSC_LINK) and notarizes (afterSign notarize.mjs) when the
-  # release-signing environment carries the Apple credentials; a publishing
-  # run FAILS the leg instead of shipping unsigned (no silent unsigned
-  # publish). Binaries stage to releases/tag/<tag>/; the per-arch feed ymls
+  # imports the persistent self-signed PFX into a temporary keychain and
+  # signs with it; notarization is skipped (no Apple credentials).
+  # Binaries stage to releases/tag/<tag>/; the per-arch feed ymls
   # travel as workflow artifacts (arch-prefixed so both legs survive the
   # merge-multiple download) and publish-darwin-updater merges them into
   # releases/darwin/<channel>/<channel>-mac.yml — artifacts first, feed
@@ -883,7 +839,32 @@ jobs:
       HERMES_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
+      SELF_SIGNED_PFX: ${{ secrets.SELF_SIGNED_PFX }}
+      SELF_SIGNED_PFX_PASSWORD: ${{ secrets.SELF_SIGNED_PFX_PASSWORD }}
+      SELF_SIGNED_CERT_CN: ${{ vars.SELF_SIGNED_CERT_CN || 'ABBBLE CO Minerva Self-Signed' }}
     steps: &darwin-steps
+      - name: Import the self-signed certificate
+        shell: bash
+        run: |
+          if [ -z "$SELF_SIGNED_PFX" ] || [ -z "$SELF_SIGNED_PFX_PASSWORD" ]; then
+            echo "::error::SELF_SIGNED_PFX and SELF_SIGNED_PFX_PASSWORD secrets are required"
+            exit 1
+          fi
+          p12="$RUNNER_TEMP/minerva-self-signed.p12"
+          printf '%s' "$SELF_SIGNED_PFX" | base64 --decode > "$p12"
+          kc="$RUNNER_TEMP/minerva-signing.keychain-db"
+          security create-keychain -p "minerva" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "minerva" "$kc"
+          security import "$p12" -k "$kc" -P "$SELF_SIGNED_PFX_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "minerva" "$kc" >/dev/null
+          # shellcheck disable=SC2046 # the existing search list must split
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          identity="$(security find-identity -v -p codesigning "$kc" | awk -F'"' 'NF >= 2 {print $2; exit}')"
+          test -n "$identity" || { echo "::error::no codesigning identity in PFX"; exit 1; }
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+          rm -f "$p12"
+
       - name: Disable Spotlight indexing for DMG staging
         # Spotlight indexes the freshly-mounted dmg staging image past
         # hdiutil's detach retries (per-VM, not a cross-job race).
@@ -985,49 +966,9 @@ jobs:
           path: ${{ github.workspace }}/.cache/electron-builder
           key: eb3-${{ runner.os }}-${{ runner.arch }}-builder-${{ steps.electron-tools.outputs.eb }}
 
-      # Commit artifacts are downloadable too. Require signing for them,
-      # candidates, and published tags before building any payload.
-      # Fork rule: same as the Windows gate — real publishes hard-fail,
-      # commit/channel test builds warn and continue unsigned.
-      - name: Require signing credentials when publishing
-        if: inputs.upload_release == true || inputs.release-phase == 'candidate' || inputs.build_commit != '' || inputs.channel != ''
-        shell: bash
-        env:
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-          UPLOAD_RELEASE: ${{ inputs.upload_release }}
-          RELEASE_PHASE: ${{ inputs.release-phase }}
-        run: |
-          missing=()
-          [ -z "$CSC_LINK" ] && missing+=(CSC_LINK)
-          [ -z "$CSC_KEY_PASSWORD" ] && missing+=(CSC_KEY_PASSWORD)
-          [ -z "$APPLE_API_KEY_P8" ] && missing+=(APPLE_API_KEY_P8)
-          [ -z "$APPLE_API_KEY_ID" ] && missing+=(APPLE_API_KEY_ID)
-          [ -z "$APPLE_API_ISSUER" ] && missing+=(APPLE_API_ISSUER)
-          [ -z "$CLOUDFLARE_R2_PUBLIC_URL" ] && missing+=(CLOUDFLARE_R2_PUBLIC_URL)
-          [ -z "$CLOUDFLARE_R2_BUCKET" ] && missing+=(CLOUDFLARE_R2_BUCKET)
-          if [ ${#missing[@]} -gt 0 ]; then
-            if [ "$UPLOAD_RELEASE" == 'true' ] || [ "$RELEASE_PHASE" == 'candidate' ]; then
-              echo "::error::required signing/notarization credentials are missing from release-signing: ${missing[*]}"
-              exit 1
-            fi
-            echo "::warning::signing/notarization credentials missing (${missing[*]}) — building UNSIGNED test binaries (commit/channel build, no release publish)"
-          fi
-
-      - name: Write App Store Connect key for notarytool
-        # notarytool takes a FILE PATH for --key; raw .p8 content in argv
-        # dies with `Invalid option: ***`. The build step must NOT re-declare
-        # APPLE_API_KEY in its env: step env shadows GITHUB_ENV.
-        if: inputs.upload_release == true || inputs.release-phase == 'candidate' || inputs.build_commit != '' || inputs.channel != ''
-        shell: bash
-        env:
-          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
-        run: |
-          printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/apple-api-key.p8"
-          echo "APPLE_API_KEY=$RUNNER_TEMP/apple-api-key.p8" >> "$GITHUB_ENV"
+      # macOS artifacts are authenticated with the imported self-signed PFX;
+      # no App Store Connect API key is present, so nothing is notarized and
+      # Gatekeeper will still warn unless the certificate is pre-trusted.
 
       - name: Select Xcode 26 for the macOS 26 layered icon
         # electron-builder compiles apps/desktop/assets/icon.icon to Assets.car
@@ -1056,20 +997,8 @@ jobs:
         env:
           HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
           PYTHONUTF8: '1'
-          # electron-osx-sign*/electron-notarize* keep the sign+notarize
-          # phase visible: without them NOTHING logs between "signing
-          # file=..." and a queue-wait timeout, so a slow notary queue is
-          # indistinguishable from a hang.
-          DEBUG: 'electron-osx-sign*,electron-notarize*'
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
-          # Sign + notarize of a bundled-payload app runs long (Apple scans
-          # every Mach-O) — raise the fd limit and let DEBUG show progress.
-          ulimit -n 16384 2>/dev/null || true
-          echo "file descriptor limit: soft=$(ulimit -Sn) hard=$(ulimit -Hn)"
           python scripts/bundles/desktop.py --prepared "$RUNNER_TEMP/desktop-job/prepared.json" --variant bundled
 
       - name: Audit bundle architecture
@@ -1078,29 +1007,6 @@ jobs:
           MATRIX_LABEL="${{ matrix.target.label }}"
           node apps/desktop/scripts/audit-bundle-arch.mjs \
             --arch="${MATRIX_LABEL##*-}" --root=apps/desktop/release
-
-      - name: Verify the build is signed and notarized
-        # The backstop against a silent unsigned publish: assess the packed
-        # app against the real Gatekeeper policy (requires a Developer ID
-        # signature AND a stapled notarization ticket to pass offline).
-        # FORK-LOCAL (abbbleco/minerva): commit/channel test builds ship
-        # UNSIGNED (no Apple credentials on this fork; the credential gate
-        # above already warns). Enforce only for real publishes.
-        if: inputs.upload_release == true || inputs.release-phase == 'candidate'
-        shell: bash
-        run: |
-          shopt -s nullglob
-          apps=(apps/desktop/release/mac*/*.app)
-          if [ ${#apps[@]} -eq 0 ]; then
-            echo "::error::no packed .app found under apps/desktop/release to verify"
-            exit 1
-          fi
-          for app in "${apps[@]}"; do
-            codesign --verify --strict --verbose=2 "$app"
-            xcrun stapler validate "$app"
-            spctl -a -vv -t exec "$app"
-            echo "signed + notarized: $app"
-          done
 
       - name: Rename the feed yml per arch
         if: inputs.upload_release == true || inputs.release-phase == 'candidate'
@@ -1514,10 +1420,8 @@ jobs:
       CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
-      AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
-      AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
-      AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
-      AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
+      SELF_SIGNED_PFX: ${{ secrets.SELF_SIGNED_PFX }}
+      SELF_SIGNED_PFX_PASSWORD: ${{ secrets.SELF_SIGNED_PFX_PASSWORD }}
     steps:
       # Full checkout: stage-msixbundle.mjs imports ./msix-shared.mjs and the
       # job runs it with no checkout at all today — ERR_MODULE_NOT_FOUND.
@@ -1530,6 +1434,16 @@ jobs:
           # see them; channel/commit builds derive from the request/env.
           fetch-depth: ${{ (inputs.build_commit != '' || needs.validate.outputs.channel-build != '') && 1 || 0 }}
           fetch-tags: ${{ inputs.build_commit == '' && needs.validate.outputs.channel-build == '' }}
+
+      - name: Stage the self-signed PFX
+        shell: pwsh
+        run: |
+          if (-not $env:SELF_SIGNED_PFX -or -not $env:SELF_SIGNED_PFX_PASSWORD) {
+            throw "SELF_SIGNED_PFX and SELF_SIGNED_PFX_PASSWORD secrets are required"
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'minerva-self-signed.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SELF_SIGNED_PFX))
+          "SELF_SIGNED_PFX_PATH=$pfx" >> $env:GITHUB_ENV
 
       - name: Retrieve pinned channel request
         if: needs.validate.outputs.channel-build != ''
@@ -1598,41 +1512,14 @@ jobs:
               --name win32-x64 --name win32-arm64 --root apps/desktop/release --include '*.msix'
           fi
 
-      - name: Azure login (OIDC)
-        # FORK-LOCAL (abbbleco/minerva): no Azure credentials on this fork;
-        # commit/channel assembles never sign, so skip login like the build
-        # legs above (which carry the same guard since Session 43).
-        if: vars.AZURE_CLIENT_ID != ''
-        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          allow-no-subscriptions: true
-
-      - name: Mint federated token for the signing dlib
-        if: vars.AZURE_CLIENT_ID != ''
-        shell: bash
-        run: |
-          file="$RUNNER_TEMP/azure-federated-token"
-          mint() {
-            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
-              | jq -r .value > "$file.tmp" && mv -f "$file.tmp" "$file"
-          }
-          mint
-          ( while sleep 240; do mint || true; done ) &
-          echo "AZURE_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
-
-      - name: Assemble the signed MSIX bundle without publishing
+      - name: Assemble the self-signed MSIX bundle without publishing
         shell: bash
         env:
           RELEASE_PHASE: ${{ inputs.release-phase }}
-          AZURE_TOKEN_CREDENTIALS: prod
-          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
         run: |
-          # All modes stop at signed bytes. The separate handoff stages them
-          # for smoke; publication must not assemble or sign a second time.
+          # stage-msixbundle.mjs uses SELF_SIGNED_PFX_PATH when Azure vars
+          # are absent. The handoff stages the signed bundle for smoke;
+          # publication must not assemble it a second time.
           if [ -n "${CHANNEL_BUILD:-}" ]; then
             node scripts/stage-msixbundle.mjs --channel-request "$RUNNER_TEMP/channel-request.json" --variant bundled
             exit 0

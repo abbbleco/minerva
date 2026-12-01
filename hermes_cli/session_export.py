@@ -221,7 +221,7 @@ Formats:
 
 Options:
   filename   optional output name/path (default: auto-named;
-             CLI saves under ~/.hermes/sessions/saved/)
+             CLI saves under ~/.minerva/sessions/saved/)
   redact     scrub API keys, tokens, and credentials before writing
 
 Examples:

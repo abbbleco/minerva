@@ -95,7 +95,7 @@ def test_due_at_respects_interval_enable_and_backoff():
 
 
 def test_poll_due_persists_items_sources_and_backoff(tmp_path):
-    store = FeedStore(tmp_path / "hermes")
+    store = FeedStore(tmp_path / "minerva")
     good = add_source(store, name="Good", url="https://example.invalid/good.xml")
     bad = add_source(store, name="Bad", url="https://example.invalid/bad.xml")
 
@@ -119,14 +119,14 @@ def test_poll_due_persists_items_sources_and_backoff(tmp_path):
 def test_poll_due_caps_per_source(tmp_path, monkeypatch):
     import hermes_cli.feeds as feeds_mod
     monkeypatch.setattr(feeds_mod, "MAX_ITEMS_PER_SOURCE", 1)
-    store = FeedStore(tmp_path / "hermes")
+    store = FeedStore(tmp_path / "minerva")
     add_source(store, name="Good", url="https://example.invalid/good.xml")
     poll_due(store, now=100000.0, fetcher=lambda url: RSS)
     assert len(store.list_items()) == 1
 
 
 def test_add_source_idempotent_on_url_remove_drops_items(tmp_path):
-    store = FeedStore(tmp_path / "hermes")
+    store = FeedStore(tmp_path / "minerva")
     first = add_source(store, name="A", url="https://example.invalid/a.xml")
     assert add_source(store, name="B", url="https://example.invalid/a.xml").id == first.id
     assert len(store.list_sources()) == 1
@@ -137,7 +137,7 @@ def test_add_source_idempotent_on_url_remove_drops_items(tmp_path):
 
 
 def test_set_source_enabled_and_mark_read(tmp_path):
-    store = FeedStore(tmp_path / "hermes")
+    store = FeedStore(tmp_path / "minerva")
     source = add_source(store, name="A", url="https://example.invalid/a.xml")
     assert set_source_enabled(store, source.id, False) is True
     assert store.list_sources()[0].enabled is False
@@ -149,7 +149,7 @@ def test_set_source_enabled_and_mark_read(tmp_path):
 
 
 def test_default_sources_ship_something_sane(tmp_path):
-    store = FeedStore(tmp_path / "hermes")
+    store = FeedStore(tmp_path / "minerva")
     assert store.list_sources() == []
     sources = store.ensure_defaults()
     assert len(sources) >= 1

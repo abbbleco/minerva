@@ -45,7 +45,7 @@ description: "将 MCP 服务器连接到 Minerva Agent、过滤其工具并在�
 如果你在没有附加组件的情况下安装，需要单独添加 MCP：
 
 ```bash
-cd ~/.hermes/hermes-agent
+cd ~/.minerva/hermes-agent
 python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
 

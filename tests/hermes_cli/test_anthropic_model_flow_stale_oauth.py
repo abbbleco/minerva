@@ -1,7 +1,7 @@
 """Tests for Bug #12905 fix — stale OAuth token detection in minerva model flow.
 
 Bug 3: `minerva model` with `provider=anthropic` skips OAuth re-authentication
-when a stale ANTHROPIC_TOKEN exists in ~/.hermes/.env but no valid
+when a stale ANTHROPIC_TOKEN exists in ~/.minerva/.env but no valid
 Claude Code credentials are available. The fast-path silently proceeds to
 model selection with a broken token instead of offering re-auth.
 """

@@ -38,7 +38,7 @@ The install's origin is the official URL rewritten (``url.<store>.insteadOf``) t
 store, so the updater takes the normal non-fork path and never touches the network.
 
 All processes run in the bubblewrap sandbox from ``_helpers`` (own PID namespace, no user
-systemd bus, real ~/.hermes read-only): the updater's all-profile gateway scan cannot reach a
+systemd bus, real ~/.minerva read-only): the updater's all-profile gateway scan cannot reach a
 live gateway on the host.
 """
 
@@ -88,7 +88,7 @@ def _git(*args: str, cwd: Path, check: bool = True) -> str:
 
 
 def _real_uv() -> str | None:
-    cand = shutil.which("uv") or str(H.REAL_HOME / ".hermes" / "bin" / "uv")
+    cand = shutil.which("uv") or str(H.REAL_HOME / ".minerva" / "bin" / "uv")
     return cand if cand and Path(cand).exists() else None
 
 
@@ -262,8 +262,8 @@ class Leg:
 
     @property
     def hermes(self) -> str:
-        published = self.install / ".hermes" / "bin" / "hermes"
-        return str(published if published.exists() else self.install / "venv" / "bin" / "hermes")
+        published = self.install / ".minerva" / "bin" / "minerva"
+        return str(published if published.exists() else self.install / "venv" / "bin" / "minerva")
 
     @property
     def python(self) -> str:
@@ -277,13 +277,13 @@ class Leg:
 
     def run(self, *args: str, timeout: float = CLI_TIMEOUT, argv0: str | None = None,
             cwd: Path | None = None) -> subprocess.CompletedProcess:
-        return H.run([argv0 or self.hermes, *args], env=self.env, cwd=cwd or self.install,
+        return H.run([argv0 or self.minerva, *args], env=self.env, cwd=cwd or self.install,
                      writable=[self.root], timeout=timeout)
 
     def popen(self, *args: str) -> subprocess.Popen:
         log = open(self.root / f"popen-{int(time.monotonic() * 1000)}.log", "w")  # noqa: SIM115
         return subprocess.Popen(
-            H.sandbox_argv([*_KILLED_RUN_PREFIX, self.hermes, *args], writable=[self.root]),
+            H.sandbox_argv([*_KILLED_RUN_PREFIX, self.minerva, *args], writable=[self.root]),
             env=self.env, cwd=str(self.install), stdin=subprocess.DEVNULL,
             stdout=log, stderr=subprocess.STDOUT, text=True, start_new_session=True,
         )
@@ -589,7 +589,7 @@ def _publish_head(leg: Leg) -> None:
 
 
 def _update(leg: Leg) -> subprocess.CompletedProcess:
-    return leg.run(*_RETRY_PREFIX[1:], leg.hermes, "update", "--yes", "--branch", "main",
+    return leg.run(*_RETRY_PREFIX[1:], leg.minerva, "update", "--yes", "--branch", "main",
                    argv0=_RETRY_PREFIX[0], timeout=UPDATE_TIMEOUT)
 
 

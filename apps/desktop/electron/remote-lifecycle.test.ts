@@ -78,7 +78,7 @@ function ownedLock(over: any = {}) {
     port: 40000,
     profile: '',
     hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesHome: '~/.minerva',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
     tokenFingerprint: fingerprintToken('stored-token'),
     startedAt: '2026-07-14T00:00:00.000Z',
@@ -150,7 +150,7 @@ test('POSIX relaunch gate refuses live and uncertain install markers without exe
         }
 
         if (command.includes('HERMES_HOME')) {
-          return '/home/alice/.hermes\n'
+          return '/home/alice/.minerva\n'
         }
 
         if (command.includes('.hermes-update-in-progress')) {
@@ -183,7 +183,7 @@ test('POSIX relaunch gate permits absent/dead markers and normalizes named-profi
     }
   }
 
-  await assertRemoteInstallUpdateClear(ssh, '/home/alice/.hermes/profiles/research')
+  await assertRemoteInstallUpdateClear(ssh, '/home/alice/.minerva/profiles/research')
   assert.match(commands[0], /home\.parent\.name/)
   assert.match(commands[0], /profiles/)
   assert.match(commands[0], /\.hermes-update-in-progress/)
@@ -204,7 +204,7 @@ test('POSIX relaunch gate rechecks after token upload immediately before process
       }
 
       if (command.includes('HERMES_HOME')) {
-        return '/home/alice/.hermes\n'
+        return '/home/alice/.minerva\n'
       }
 
       if (command.includes('.hermes-update-in-progress')) {
@@ -246,7 +246,7 @@ test('POSIX relaunch gate rechecks after token upload immediately before process
 
 test('readRemoteInstallId reads the backend identity without spawning a dashboard or minting one', async () => {
   const ssh = fakeSsh([
-    [/HERMES_HOME/, '/Users/zillajr/.hermes\n'],
+    [/HERMES_HOME/, '/Users/zillajr/.minerva\n'],
     [/cat .*install_id/, '0f8a1c2b3d4e5f60718293a4b5c6d7e8\n']
   ])
 
@@ -262,13 +262,13 @@ test('readRemoteInstallId reports the INSTALL root id for a profile-pinned home'
   // The whole point of the id: two ssh connections to one machine — one pinned at a profile,
   // one at the root — must report the SAME backend so their roster rows collapse.
   const pinned = fakeSsh([
-    [/HERMES_HOME/, '/Users/zillajr/.hermes/profiles/dixie\n'],
+    [/HERMES_HOME/, '/Users/zillajr/.minerva/profiles/dixie\n'],
     [/cat .*install_id/, '0f8a1c2b3d4e5f60718293a4b5c6d7e8\n']
   ])
 
   assert.equal(await readRemoteInstallId(pinned), '0f8a1c2b3d4e5f60718293a4b5c6d7e8')
   assert.equal(
-    pinned.calls.some(cmd => cmd.includes('/Users/zillajr/.hermes/install_id')),
+    pinned.calls.some(cmd => cmd.includes('/Users/zillajr/.minerva/install_id')),
     true
   )
   assert.equal(
@@ -280,7 +280,7 @@ test('readRemoteInstallId reports the INSTALL root id for a profile-pinned home'
 test('readRemoteInstallId reports no id rather than a bad one', async () => {
   for (const payload of ['', 'not-an-id\n', 'ABCDEF\n', '0f8a1c2b3d4e5f60718293a4b5c6d7e8extra\n']) {
     const ssh = fakeSsh([
-      [/HERMES_HOME/, '/Users/zillajr/.hermes\n'],
+      [/HERMES_HOME/, '/Users/zillajr/.minerva\n'],
       [/cat .*install_id/, payload]
     ])
 
@@ -292,7 +292,7 @@ test('readRemoteInstallId reports no id rather than a bad one', async () => {
 
 test('listRemoteHermesProfiles inventories Mini-style profile dirs without spawning a dashboard', async () => {
   const ssh = fakeSsh([
-    [/HERMES_HOME/, '/Users/zillajr/.hermes\n'],
+    [/HERMES_HOME/, '/Users/zillajr/.minerva\n'],
     [/ls -1/, 'bob\ndixie\ngoose\nrambo\nbob.rollback-old\n']
   ])
 
@@ -321,8 +321,8 @@ test('listRemoteHermesProfiles rejects a hostile HERMES_HOME', async () => {
 })
 
 test('locateMinerva prefers the explicit profile path when executable', async () => {
-  const ssh = fakeSsh([[/\[ -x .*\/opt\/hermes/, 'OK']])
-  assert.equal(await locateHermes(ssh, '/opt/hermes'), '/opt/hermes')
+  const ssh = fakeSsh([[/\[ -x .*\/opt\/minerva/, 'OK']])
+  assert.equal(await locateHermes(ssh, '/opt/minerva'), '/opt/minerva')
 })
 
 test('locateMinerva throws (no silent fallback) when an EXPLICIT path is not executable', async () => {
@@ -330,14 +330,14 @@ test('locateMinerva throws (no silent fallback) when an EXPLICIT path is not exe
   // silently fall back to it — that is the "connected to the wrong hermes" bug.
   const ssh = fakeSsh([
     [/command -v hermes/, '/home/u/.local/bin/hermes\n'],
-    [/\[ -x .*\.local\/bin\/hermes/, 'OK']
+    [/\[ -x .*\.local\/bin\/minerva/, 'OK']
   ])
 
   await assert.rejects(
     () => locateHermes(ssh, '/bad/path/hermes'),
     (err: any) => {
       assert.equal(err.kind, 'hermes-not-found')
-      assert.match(err.message, /\/bad\/path\/hermes/)
+      assert.match(err.message, /\/bad\/path\/minerva/)
 
       return true
     }
@@ -347,7 +347,7 @@ test('locateMinerva throws (no silent fallback) when an EXPLICIT path is not exe
 test('locateMinerva falls back to the login-shell command -v probe', async () => {
   const ssh = fakeSsh([
     [/command -v hermes/, '/home/u/.local/bin/hermes\n'],
-    [/\[ -x .*\.local\/bin\/hermes/, 'OK']
+    [/\[ -x .*\.local\/bin\/minerva/, 'OK']
   ])
 
   assert.equal(await locateHermes(ssh, ''), '/home/u/.local/bin/hermes')
@@ -361,10 +361,10 @@ test('locateMinerva preserves an installer wrapper instead of resolving its inte
   // executable and forwards args correctly — return it untouched.
   const ssh = fakeSsh([
     [/command -v hermes/, '/home/u/.local/bin/hermes\n'],
-    [/\[ -x .*\.local\/bin\/hermes/, 'OK'],
+    [/\[ -x .*\.local\/bin\/minerva/, 'OK'],
     // If the removed python3 wrapper-parser were ever reintroduced, this rule
     // would reward it with an interpreter path and the assertions below fail.
-    [/python3 -c/, '/home/u/.hermes/hermes-agent/venv/bin/python\n']
+    [/python3 -c/, '/home/u/.minerva/hermes-agent/venv/bin/python\n']
   ])
 
   assert.equal(await locateHermes(ssh, ''), '/home/u/.local/bin/hermes')
@@ -379,8 +379,8 @@ test('locateMinerva returns an explicit remoteHermesPath unchanged', async () =>
   // wrapper was also canonicalized to its interpreter, so overriding to
   // ~/.local/bin/hermes changed nothing for affected users.
   const ssh = fakeSsh([
-    [/\[ -x .*\.local\/bin\/hermes/, 'OK'],
-    [/python3 -c/, '/home/u/.hermes/hermes-agent/venv/bin/python\n']
+    [/\[ -x .*\.local\/bin\/minerva/, 'OK'],
+    [/python3 -c/, '/home/u/.minerva/hermes-agent/venv/bin/python\n']
   ])
 
   assert.equal(await locateHermes(ssh, '~/.local/bin/hermes'), '~/.local/bin/hermes')
@@ -391,15 +391,15 @@ test('locateMinerva falls back to ~/.local/bin/hermes when the login-shell probe
   // ~/.local/bin is the non-root installer's command location (scripts/install.sh).
   const ssh = fakeSsh([
     [/command -v hermes/, ''],
-    [/\[ -x .*\.local\/bin\/hermes/, 'OK']
+    [/\[ -x .*\.local\/bin\/minerva/, 'OK']
   ])
 
   assert.equal(await locateHermes(ssh, ''), '~/.local/bin/hermes')
 })
 
 test('locateMinerva tries the conventional venv path last', async () => {
-  const ssh = fakeSsh([[/\[ -x .*venv\/bin\/hermes/, 'OK']])
-  assert.equal(await locateHermes(ssh, ''), '~/.hermes/hermes-agent/venv/bin/hermes')
+  const ssh = fakeSsh([[/\[ -x .*venv\/bin\/minerva/, 'OK']])
+  assert.equal(await locateHermes(ssh, ''), '~/.minerva/hermes-agent/venv/bin/hermes')
 })
 
 test('locateMinerva throws a hermes-not-found error with an install hint', async () => {
@@ -451,9 +451,9 @@ test('probeRemotePlatform rejects unsupported remote platforms', async () => {
 })
 
 test('ownership paths are isolated by ownership ID and spawn nonce', () => {
-  assert.equal(ownershipDirectory(OWNERSHIP_ID), `~/.hermes/desktop-ssh/${OWNERSHIP_ID}`)
-  assert.equal(lockfilePath(OWNERSHIP_ID), `~/.hermes/desktop-ssh/${OWNERSHIP_ID}/backend.lock.json`)
-  assert.equal(spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE), `~/.hermes/desktop-ssh/${OWNERSHIP_ID}/${SPAWN_NONCE}.log`)
+  assert.equal(ownershipDirectory(OWNERSHIP_ID), `~/.minerva/desktop-ssh/${OWNERSHIP_ID}`)
+  assert.equal(lockfilePath(OWNERSHIP_ID), `~/.minerva/desktop-ssh/${OWNERSHIP_ID}/backend.lock.json`)
+  assert.equal(spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE), `~/.minerva/desktop-ssh/${OWNERSHIP_ID}/${SPAWN_NONCE}.log`)
 })
 
 test('readLockfile returns null ONLY for a missing/empty lockfile', async () => {
@@ -619,7 +619,7 @@ test('pidIsOurDashboard accepts the venv entrypoint an installer wrapper execs i
   ])
 
   assert.equal(
-    await pidIsOurDashboard(ssh, 5, SPAWN_NONCE, '~/.local/bin/hermes', '/Users/cd9c/.hermes', OWNERSHIP_ID, 'ops'),
+    await pidIsOurDashboard(ssh, 5, SPAWN_NONCE, '~/.local/bin/hermes', '/Users/cd9c/.minerva', OWNERSHIP_ID, 'ops'),
     true
   )
   assert.match(ownershipProbe, /hermes-agent.*venv.*bin.*hermes/)
@@ -635,7 +635,7 @@ test.skipIf(process.platform === 'win32')(
     const installDir = path.join(temp, 'install dir')
     const venvBin = path.join(installDir, 'venv', 'bin')
     const pythonLink = path.join(venvBin, 'python')
-    const entrypoint = path.join(installDir, 'hermes')
+    const entrypoint = path.join(installDir, 'minerva')
     const launcher = path.join(temp, 'minerva launcher')
     const python: string = (await exec('command -v python3', { shell })).stdout.trim()
     const tokenPath: string = path.join(temp, spawnTokenPath(OWNERSHIP_ID, SPAWN_NONCE).replace(/^~\//, ''))
@@ -807,7 +807,7 @@ test.skipIf(process.platform !== 'linux')(
     const installDir = path.join(temp, 'install dir')
     const venvBin = path.join(installDir, 'venv', 'bin')
     const pythonLink = path.join(venvBin, 'python')
-    const entrypoint = path.join(installDir, 'hermes')
+    const entrypoint = path.join(installDir, 'minerva')
     const launcher = path.join(temp, 'minerva launcher')
     const python = (await exec('command -v python3')).stdout.trim()
     const tokenPath = path.join(os.homedir(), spawnTokenPath(OWNERSHIP_ID, SPAWN_NONCE).replace(/^~\//, ''))
@@ -986,7 +986,7 @@ test.skipIf(process.platform === 'win32')(
   async (): Promise<void> => {
     const shell: string = (await exec('command -v bash', { shell: 'bash' })).stdout.trim()
     const directory: string = await mkdtemp(path.join(os.tmpdir(), 'hermes-update-mutex-'))
-    const hermesPath: string = path.join(directory, 'hermes')
+    const hermesPath: string = path.join(directory, 'minerva')
     const reportPath: string = path.join(directory, 'descriptor-report')
     const logPath: string = path.join(directory, 'spawn.log')
 
@@ -1206,7 +1206,7 @@ test('managed SSH maps a local scope to a different non-default remote profile',
   assert.match(spawn, /--profile\b/)
   assert.ok(spawn.includes('writer_2'))
   assert.match(spawn, /serve\s+--isolated/)
-  assert.match(spawn, /\.hermes\/desktop-ssh\/[0-9a-f]{32}\/[0-9a-f]{16}\.token/)
+  assert.match(spawn, /\.minerva\/desktop-ssh\/[0-9a-f]{32}\/[0-9a-f]{16}\.token/)
   assert.ok(!spawn.includes(' work'), 'the local Desktop scope must not become the remote profile')
 })
 
@@ -1322,7 +1322,7 @@ test('connect() fresh spawn writes hermesHome + protocolVersion into the lockfil
     [/uname/, 'Linux\nx86_64'],
     [/\[ -x/, 'OK'],
     [/cat .*lock\.json/, ''], // no lockfile
-    [/HERMES_HOME/, '/home/alice/.hermes\n'],
+    [/HERMES_HOME/, '/home/alice/.minerva\n'],
     [/grep -q ssh-session-token-file/, 'YES\n'],
     [/python3 -c/, ''],
     [/printf '%s\\n'/, ''],
@@ -1342,7 +1342,7 @@ test('connect() fresh spawn writes hermesHome + protocolVersion into the lockfil
   await connect(connectDeps(ssh, { adoptServedToken: async () => 'fresh' }))
   const lockWrite = writes.find(c => c.includes('schemaVersion')) || ''
   assert.match(lockWrite, new RegExp(`"protocolVersion":${PROTOCOL_VERSION}`))
-  assert.match(lockWrite, /"hermesHome":"\/home\/alice\/\.hermes"/)
+  assert.match(lockWrite, /"hermesHome":"\/home\/alice\/\.minerva"/)
 })
 
 test('connect() respawns when the lockfile pid is dead (killed dashboard)', async () => {
@@ -1584,12 +1584,12 @@ test('connect() preserves an owned backend when a reuse transport throws', async
 
 test('validateRemotePath accepts absolute POSIX paths', () => {
   assert.doesNotThrow(() => validateRemotePath('/usr/bin/hermes'))
-  assert.doesNotThrow(() => validateRemotePath('/home/user/.hermes/hermes-agent/venv/bin/hermes'))
+  assert.doesNotThrow(() => validateRemotePath('/home/user/.minerva/hermes-agent/venv/bin/hermes'))
 })
 
 test('validateRemotePath accepts ~/ prefix paths', () => {
   assert.doesNotThrow(() => validateRemotePath('~/bin/hermes'))
-  assert.doesNotThrow(() => validateRemotePath('~/.hermes/logs/desktop-ssh.log'))
+  assert.doesNotThrow(() => validateRemotePath('~/.minerva/logs/desktop-ssh.log'))
   assert.doesNotThrow(() => validateRemotePath('~'))
 })
 
@@ -1600,7 +1600,7 @@ test('validateRemotePath accepts paths with spaces and quotes', () => {
 })
 
 test('validateRemotePath rejects relative paths', () => {
-  assert.throws(() => validateRemotePath('hermes'), /absolute|relative/i)
+  assert.throws(() => validateRemotePath('minerva'), /absolute|relative/i)
   assert.throws(() => validateRemotePath('./bin/hermes'), /absolute|relative/i)
   assert.throws(() => validateRemotePath('../etc/passwd'), /absolute|relative/i)
 })
@@ -1619,7 +1619,7 @@ test('validateRemotePath preserves shell metacharacters as path data', () => {
 })
 
 test('expandRemotePath expands ~/ to "$HOME"/', () => {
-  const result = expandRemotePath('~/.hermes/logs/desktop-ssh.log')
+  const result = expandRemotePath('~/.minerva/logs/desktop-ssh.log')
   assert.match(result, /\$HOME/)
   assert.ok(!result.includes('eval'), 'must not use eval')
   assert.ok(!result.includes('echo'), 'must not use echo for expansion')
@@ -1638,13 +1638,13 @@ test('expandRemotePath preserves spaces as data', () => {
 
 test('buildSpawnCommand includes --ssh-session-token-file when tokenFilePath is provided', () => {
   const cmd = buildSpawnCommand('/x/hermes', 'work', {
-    tokenFilePath: `~/.hermes/desktop-ssh/${OWNERSHIP_ID}/${SPAWN_NONCE}.token`,
+    tokenFilePath: `~/.minerva/desktop-ssh/${OWNERSHIP_ID}/${SPAWN_NONCE}.token`,
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
     spawnNonce: SPAWN_NONCE
   })
 
   assert.match(cmd, /--ssh-session-token-file/)
-  assert.match(cmd, /\.hermes\/desktop-ssh\//)
+  assert.match(cmd, /\.minerva\/desktop-ssh\//)
 })
 
 test('spawnRemoteDashboard removes a token file when upload reporting fails', async () => {
@@ -1814,7 +1814,7 @@ test('spawnRemoteDashboard fails with update-required when remote lacks --ssh-se
 })
 
 test('readLockfile treats a log path outside the exact ownership and spawn path as skew', async () => {
-  const lock = ownedLock({ logPath: '~/.hermes/desktop-ssh/other.log' })
+  const lock = ownedLock({ logPath: '~/.minerva/desktop-ssh/other.log' })
   const ssh = fakeSsh([[/cat .*lock\.json/, JSON.stringify(lock)]])
   assert.equal(isLockfileSkew(await readLockfile(ssh, OWNERSHIP_ID)), true)
 })
@@ -1825,7 +1825,7 @@ test('cleanupStale never deletes a lock-supplied unexpected log path', async () 
     [cmd => /pidfd_open/.test(cmd), 'TERMINATED\n']
   ])
 
-  await cleanupStale(ssh, OWNERSHIP_ID, ownedLock({ logPath: '~/.hermes/unrelated.log' }))
+  await cleanupStale(ssh, OWNERSHIP_ID, ownedLock({ logPath: '~/.minerva/unrelated.log' }))
   assert.ok(!ssh.calls.some(command => command.includes('unrelated.log')))
 })
 
@@ -1961,8 +1961,8 @@ test.skipIf(process.platform === 'win32')(
     const dir = await mkdtemp(path.join(os.tmpdir(), 'hermes-zsh-probe-'))
 
     try {
-      const minerva = path.join(dir, 'hermes')
-      await writeFile (minerva, '#!/bin/sh\necho "--ssh-session-token-file --ssh-owner-nonce"\n', { mode: 0o700 })
+      const minerva = path.join(dir, 'minerva')
+      await writeFile(minerva, '#!/bin/sh\necho "--ssh-session-token-file --ssh-owner-nonce"\n', { mode: 0o700 })
 
       const ssh = { exec: async (command: string) => (await exec(command, { shell: zsh })).stdout }
 
@@ -2063,7 +2063,7 @@ test.skipIf(process.platform === 'win32')(
     // characters to the remote python. Parse the composed command with a real sh,
     // as the remote login shell does, and require every path to come out clean.
     const cmd = buildSpawnCommand('/x/hermes', 'work', {
-      hermesHome: '~/.hermes',
+      hermesHome: '~/.minerva',
       logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
       ownershipId: OWNERSHIP_ID,
       reservationNonce: SPAWN_NONCE,
@@ -2094,7 +2094,7 @@ test.skipIf(process.platform === 'win32')(
       // argv: ['-c', <mutex script>, <mutex path>, <payload>]
       assert.equal(
         argv[2],
-        `${fakeHome}/.hermes/.hermes-update-in-progress.mutex`,
+        `${fakeHome}/.minerva/.hermes-update-in-progress.mutex`,
         'mutex path must reach python fully expanded, with no quote characters'
       )
 
@@ -2113,7 +2113,7 @@ test.skipIf(process.platform === 'win32')(
       )
 
       const [reservation, lock, ownerFile] = stdout.split('\n')
-      const base = `${fakeHome}/.hermes/desktop-ssh/${OWNERSHIP_ID}`
+      const base = `${fakeHome}/.minerva/desktop-ssh/${OWNERSHIP_ID}`
       assert.equal(reservation, `${base}/.connect.lock`)
       assert.equal(lock, `${base}/backend.lock.json`)
       assert.equal(ownerFile, `${base}/.connect.lock/owner`)

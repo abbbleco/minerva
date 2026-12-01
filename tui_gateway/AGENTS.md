@@ -53,7 +53,7 @@ New event = `event("<type>", Payload)` in `contracts/events.py`; the emitter is 
 
 One `serve` process may host sessions from several profile homes (Desktop pooled backends launch
 under a profile; the dashboard serves several). The launch profile is a profile: "default" means
-the launch home, never `~/.hermes`. The first non-launch home hosted flips
+the launch home, never `~/.minerva`. The first non-launch home hosted flips
 `launch_profile_policy.py` → `set_multiplex_active(True)`; without it every fail-closed guard is
 silently off. Every method that reads or writes home-, config- or `.env`-derived state runs under
 `server.py::@_profile_scoped` (resolved from the live session's `profile_home`, or the explicit

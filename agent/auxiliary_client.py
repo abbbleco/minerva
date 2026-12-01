@@ -1956,7 +1956,7 @@ def _maybe_wrap_anthropic(
 
 
 def _read_nous_auth() -> Optional[dict]:
-    """Nous provider state dict from the credential pool or ~/.hermes/auth.json; None when not active with tokens."""
+    """Nous provider state dict from the credential pool or ~/.minerva/auth.json; None when not active with tokens."""
     pool_present, entry = _select_pool_entry("nous")
     if pool_present:
         if entry is None:
@@ -4519,7 +4519,7 @@ def _try_main_fallback_chain(
 
 def _warn_stale_openai_base_url(runtime_provider: str) -> None:
     """Warn once when OPENAI_BASE_URL is set but config.yaml names a non-custom provider (a stale
-    ~/.hermes/.env value after `minerva model` poisons routing)."""
+    ~/.minerva/.env value after `minerva model` poisons routing)."""
     global _stale_base_url_warned
     if _stale_base_url_warned:
         return
@@ -4530,7 +4530,7 @@ def _warn_stale_openai_base_url(runtime_provider: str) -> None:
             "OPENAI_BASE_URL is set (%s) but model.provider is '%s'. "
             "Auxiliary clients may route to the wrong endpoint. "
             "Run: minerva model to reconfigure, or remove "
-            "OPENAI_BASE_URL from ~/.hermes/.env",
+            "OPENAI_BASE_URL from ~/.minerva/.env",
             _env_base, _cfg_provider,
         )
         _stale_base_url_warned = True

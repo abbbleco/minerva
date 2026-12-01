@@ -56,8 +56,8 @@ def _seed_openrouter_pool(token: str = "sk-or-FAKEKEY123") -> None:
 
 def test_auto_detects_openrouter_from_pool(tmp_path, monkeypatch):
     """With only a pool credential (no env var), auto-detection finds it."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    (tmp_path / "hermes").mkdir(parents=True, exist_ok=True)
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
+    (tmp_path / "minerva").mkdir(parents=True, exist_ok=True)
     _seed_openrouter_pool()
 
     from hermes_cli.auth import resolve_provider

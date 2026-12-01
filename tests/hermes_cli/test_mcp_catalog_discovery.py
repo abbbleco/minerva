@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def catalog_client(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     other = home / "profiles" / "b"
     other.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)

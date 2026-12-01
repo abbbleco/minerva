@@ -116,7 +116,7 @@ def test_cold_cli_builds_own_runtime_discovers_plugins_and_repairs_app(tmp_path,
         '[tool.uv]\npackage=false\n', encoding="utf-8",
     )
     home = tmp_path / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".minerva"
     plugin = hermes_home / "plugins" / "cold-proof"
     plugin.mkdir(parents=True)
     config = hermes_home / "config.yaml"
@@ -182,7 +182,7 @@ assert importlib.util.find_spec('yaml') is None
 assert importlib.util.find_spec('packaging') is None
 assert importlib.util.find_spec('idna') is None
 """
-    cli = "\nsys.argv = ['hermes', 'pm', {action!r}]; import hermes_cli.main\n"
+    cli = "\nsys.argv = ['minerva', 'pm', {action!r}]; import hermes_cli.main\n"
     try:
         assert not store.exists()
         assert not (hermes_home / "installs").exists()

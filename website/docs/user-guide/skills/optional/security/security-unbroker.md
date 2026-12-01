@@ -1,7 +1,7 @@
 ---
-title: "Unbroker — Autonomously remove your info from data-broker sites"
-sidebar_label: "Unbroker"
-description: "Autonomously remove your info from data-broker sites"
+title: 'Unbroker — Autonomously remove your info from data-broker sites'
+sidebar_label: 'Unbroker'
+description: 'Autonomously remove your info from data-broker sites'
 ---
 
 {/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
@@ -12,15 +12,15 @@ Autonomously remove your info from data-broker sites.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `minerva skills install official/security/unbroker` |
-| Path | `optional-skills/security/unbroker` |
-| Version | `1.0.0` |
-| Author | SHL0MS (github.com/SHL0MS) |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `privacy`, `data-broker`, `opt-out`, `ccpa`, `gdpr`, `security`, `doxxing` |
+|                |                                                                                                                                                                                                                                                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `minerva skills install official/security/unbroker`                                                                                                                                                                                                                                                                    |
+| Path           | `optional-skills/security/unbroker`                                                                                                                                                                                                                                                                                                            |
+| Version        | `1.0.0`                                                                                                                                                                                                                                                                                                                                        |
+| Author         | SHL0MS (github.com/SHL0MS)                                                                                                                                                                                                                                                                                                                     |
+| License        | MIT                                                                                                                                                                                                                                                                                                                                            |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                                                                          |
+| Tags           | `privacy`, `data-broker`, `opt-out`, `ccpa`, `gdpr`, `security`, `doxxing`                                                                                                                                                                                                                                                                     |
 | Related skills | [`google-workspace`](../../bundled/productivity/productivity-google-workspace.md), [`agentmail`](../../optional/email/email-agentmail.md), [`himalaya`](../../bundled/email/email-himalaya.md), [`scrapling`](../../optional/research/research-scrapling.md), [`osint-investigation`](../../optional/research/research-osint-investigation.md) |
 
 ## Reference: full SKILL.md
@@ -56,7 +56,7 @@ digest at the end of the run (`$PDD tasks`). Between those:
   recorded at intake is standing authorization for T0-T2 opt-outs. (`autonomy=assisted` restores
   per-submission confirmation for cautious operators - honor `confirm_first` flags in `next` output.)
 - **Never interrupt the run for human-only work.** Record it (`record ... human_task_queued
-  --reason "..."`) and keep going; it all surfaces once in the final digest.
+--reason "..."`) and keep going; it all surfaces once in the final digest.
 - **Drive the whole run as a loop over `$PDD next <subject>`** - it returns the exact ordered actions
   to take right now (scan, poll verification, re-check, opt out parents-first, requeue blocked), plus
   the human digest. Execute every action, record outcomes, re-run `next`, repeat until
@@ -94,7 +94,7 @@ verifying re-scan.
       logged-in browser, **NOT** a cloud browser: a headless cloud browser (Browserbase) holds no
       webmail session and is itself Cloudflare/DataDome-gated on webmail and on session-bound broker
       gates (e.g. PeopleConnect guided-mode). Drive the operator's real Chrome over CDP - launch
-      `chrome --remote-debugging-port=9222 --user-data-dir="$HOME/.hermes/chrome-debug"` (a dedicated
+      `chrome --remote-debugging-port=9222 --user-data-dir="$HOME/.minerva/chrome-debug"` (a dedicated
       debug profile signed into the webmail once, not the Default profile) and connect the browser
       tools to `127.0.0.1:9222`. **`$PDD cdp` launches this for you** (finds Chrome/Chromium/Brave/Edge,
       starts it detached on the dedicated profile, prints the CDP endpoint; `--check` to test, `--print`
@@ -121,46 +121,46 @@ breaks reading the dossier).
 
 ## Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `$PDD setup --auto` | **Autonomous setup**: detect capabilities, pick the most autonomous valid config (no questions) |
-| `$PDD doctor` | Readiness check: config, broker count, and which upgrades are on/available |
-| `$PDD cdp [--check] [--print] [--port N]` | Launch/detect the operator's Chrome over CDP for Phase-2 browser + webmail (dedicated debug profile; the reliable way to send webmail and clear session-bound gates) |
-| `$PDD intake --full-name "..." [--alias ...] [--email ... --phone ...] [--city --state] [--prior-location "City,ST"] --consent` | Create a consenting subject; captures aliases + multiple emails/phones + prior locations; prints `subject_id` |
-| `$PDD next <subject>` | **The autonomous loop driver**: ordered agent actions right now + human digest + `next_wake_at` |
-| `$PDD brokers [--priority crucial]` | List the people-search broker database (curated + live) |
-| `$PDD refresh-brokers` | Pull the latest BADBOOL people-search list **and the CA Data Broker Registry** (`next` requeues this automatically when the cache is stale) |
-| `$PDD registry [--search NAME]` | State registry coverage (CA ~545 ingested; VT/OR/TX portals surfaced); the DROP/email lane, not scanned |
-| `$PDD drop <subject> [--filed]` | **The one-shot legal lever**: one CA DROP request deletes from ALL registered brokers; `--filed` records it |
-| `$PDD plan <subject> [--priority crucial]` | Per-broker tier + method + `search_vectors` + the exact fields to disclose |
-| `$PDD plan <subject> --batch` | **Reduce view**: overlays ledger state, groups brokers by next action (unscanned/found/indirect/blocked/in_progress/done), collapses ownership clusters, **orders `found` cluster-parents-first + emits a tailored `parent_playbook`**, prints `next_actions` |
-| `$PDD fanout <subject> [--priority crucial] [--size 5]` | Batch brokers into parallel `delegate_task` subagents (auto for large runs; batches of 5 - 8+ time out) |
-| `$PDD record <subject> <broker> <state> [--found true] [--evidence JSON] [--disclosed F --channel C] [--reason "..."]` | Update the ledger (validated state machine); **auto-stamps `next_recheck_at`** |
-| `$PDD show <subject> <broker>` | Read back a case's recorded state + evidence + disclosure log (so the parent re-verifies a subagent's `found` without re-deriving the listing URL) |
-| `$PDD send-email <subject> <broker> --listing <url> [--kind ccpa_indirect ...]` | Render + record the request (recipient locked to the broker's own address). **browser** mode returns a `compose` payload to send via webmail (no password); **programmatic** mode SMTP-sends |
-| `$PDD verify-link <subject> <broker> --text '<body>'` | **browser mode**: extract a broker's verification link from webmail text you read (anti-phishing scored) |
-| `$PDD poll-verification <subject> [--broker <id>]` | **programmatic mode**: poll IMAP for verification links (anti-phishing scored); auto-advances `submitted → verification_pending` |
-| `$PDD render-email <subject> <broker> --listing <url>` | Draft only (fallback when no email mode is configured) |
-| `$PDD due <subject>` | Cases whose recheck window arrived (the cron re-scan queue) |
-| `$PDD tasks <subject>` | ONE consolidated human-task digest (present at END of run) |
-| `$PDD status <subject>` | Markdown status report |
-| `$PDD report <subject> --sheets` | Rows for the Google Sheets tracker |
+| Command                                                                                                                         | Purpose                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$PDD setup --auto`                                                                                                             | **Autonomous setup**: detect capabilities, pick the most autonomous valid config (no questions)                                                                                                                                                               |
+| `$PDD doctor`                                                                                                                   | Readiness check: config, broker count, and which upgrades are on/available                                                                                                                                                                                    |
+| `$PDD cdp [--check] [--print] [--port N]`                                                                                       | Launch/detect the operator's Chrome over CDP for Phase-2 browser + webmail (dedicated debug profile; the reliable way to send webmail and clear session-bound gates)                                                                                          |
+| `$PDD intake --full-name "..." [--alias ...] [--email ... --phone ...] [--city --state] [--prior-location "City,ST"] --consent` | Create a consenting subject; captures aliases + multiple emails/phones + prior locations; prints `subject_id`                                                                                                                                                 |
+| `$PDD next <subject>`                                                                                                           | **The autonomous loop driver**: ordered agent actions right now + human digest + `next_wake_at`                                                                                                                                                               |
+| `$PDD brokers [--priority crucial]`                                                                                             | List the people-search broker database (curated + live)                                                                                                                                                                                                       |
+| `$PDD refresh-brokers`                                                                                                          | Pull the latest BADBOOL people-search list **and the CA Data Broker Registry** (`next` requeues this automatically when the cache is stale)                                                                                                                   |
+| `$PDD registry [--search NAME]`                                                                                                 | State registry coverage (CA ~545 ingested; VT/OR/TX portals surfaced); the DROP/email lane, not scanned                                                                                                                                                       |
+| `$PDD drop <subject> [--filed]`                                                                                                 | **The one-shot legal lever**: one CA DROP request deletes from ALL registered brokers; `--filed` records it                                                                                                                                                   |
+| `$PDD plan <subject> [--priority crucial]`                                                                                      | Per-broker tier + method + `search_vectors` + the exact fields to disclose                                                                                                                                                                                    |
+| `$PDD plan <subject> --batch`                                                                                                   | **Reduce view**: overlays ledger state, groups brokers by next action (unscanned/found/indirect/blocked/in_progress/done), collapses ownership clusters, **orders `found` cluster-parents-first + emits a tailored `parent_playbook`**, prints `next_actions` |
+| `$PDD fanout <subject> [--priority crucial] [--size 5]`                                                                         | Batch brokers into parallel `delegate_task` subagents (auto for large runs; batches of 5 - 8+ time out)                                                                                                                                                       |
+| `$PDD record <subject> <broker> <state> [--found true] [--evidence JSON] [--disclosed F --channel C] [--reason "..."]`          | Update the ledger (validated state machine); **auto-stamps `next_recheck_at`**                                                                                                                                                                                |
+| `$PDD show <subject> <broker>`                                                                                                  | Read back a case's recorded state + evidence + disclosure log (so the parent re-verifies a subagent's `found` without re-deriving the listing URL)                                                                                                            |
+| `$PDD send-email <subject> <broker> --listing <url> [--kind ccpa_indirect ...]`                                                 | Render + record the request (recipient locked to the broker's own address). **browser** mode returns a `compose` payload to send via webmail (no password); **programmatic** mode SMTP-sends                                                                  |
+| `$PDD verify-link <subject> <broker> --text '<body>'`                                                                           | **browser mode**: extract a broker's verification link from webmail text you read (anti-phishing scored)                                                                                                                                                      |
+| `$PDD poll-verification <subject> [--broker <id>]`                                                                              | **programmatic mode**: poll IMAP for verification links (anti-phishing scored); auto-advances `submitted → verification_pending`                                                                                                                              |
+| `$PDD render-email <subject> <broker> --listing <url>`                                                                          | Draft only (fallback when no email mode is configured)                                                                                                                                                                                                        |
+| `$PDD due <subject>`                                                                                                            | Cases whose recheck window arrived (the cron re-scan queue)                                                                                                                                                                                                   |
+| `$PDD tasks <subject>`                                                                                                          | ONE consolidated human-task digest (present at END of run)                                                                                                                                                                                                    |
+| `$PDD status <subject>`                                                                                                         | Markdown status report                                                                                                                                                                                                                                        |
+| `$PDD report <subject> --sheets`                                                                                                | Rows for the Google Sheets tracker                                                                                                                                                                                                                            |
 
 ## Batch operation (two-phase: crawl-all, then delete)
 
 For anything past a couple of brokers, run this as **map → reduce → act**, not broker-by-broker:
 
-- **Phase 1 - DISCOVER (read-only, parallel, idempotent).** Crawl *every* broker first and record a
+- **Phase 1 - DISCOVER (read-only, parallel, idempotent).** Crawl _every_ broker first and record a
   verdict for each (`found` / `not_found` / `indirect_exposure` / `blocked`). Scanning has no side
-  effects, so it is safe to parallelize and retry. Getting the full exposure map *before* acting is
+  effects, so it is safe to parallelize and retry. Getting the full exposure map _before_ acting is
   what unlocks cluster dedup and prioritization below. **Default: the parent drives `web_extract`
   probes directly** - most people-search sites render name/phone/address results as static HTML that
   `web_extract` reads in seconds. Escalate to `browser_*` only for the few JS-only sites, and to
-  `delegate_task` subagents only for genuinely *reasoning*-heavy work (large-scale namesake/relative
+  `delegate_task` subagents only for genuinely _reasoning_-heavy work (large-scale namesake/relative
   disambiguation). **Do NOT hand a browser-toolset subagent a big list of brokers to crawl** - in the
   field this timed out repeatedly (600s, ~5-6 brokers each, no summary) because browser navigation is
   heavy; the ledger writes that survived came at 10x the cost of parent `web_extract`. A `blocked`
-  (DataDome/Cloudflare/`antibot`) site is *not* a subagent job either: record `blocked` and requeue it
+  (DataDome/Cloudflare/`antibot`) site is _not_ a subagent job either: record `blocked` and requeue it
   for a stealth/cloud browser (Browserbase) pass. Subagent reports are self-reports - the parent
   re-fetches key URLs to confirm a `found` before trusting it (this cuts both ways: it caught a real
   listing the parent had wrongly assumed was a false positive).
@@ -194,7 +194,7 @@ For anything past a couple of brokers, run this as **map → reduce → act**, n
   submission after a correct answer (it is fingerprinting the automation). Third-party/indirect records
   are the exception - still confirm those before acting. Per-site game plans + the meta-search no-op
   skip-list are in `references/site-playbooks.md`; the full policy is in `references/methods.md`.
-- **PeopleConnect delete-wipes-suppression (permanent rule).** A PeopleConnect *deletion* wipes the
+- **PeopleConnect delete-wipes-suppression (permanent rule).** A PeopleConnect _deletion_ wipes the
   suppression and the subject re-lists across the whole affiliate cluster. If a "Your deletion request
   for PeopleConnect.us is Complete" email ever appears, the suppression is gone -> **re-run suppression
   and re-verify** the Control step reads "suppressed". Never leave this cluster on a completed deletion
@@ -233,6 +233,7 @@ recording `found` and before any deletion.
    `indirect_email_send`, and `stealth_rescan`. Human-only work never appears as an action - it
    accumulates in `q.human_digest`. In `autonomy=full`, execute actions without pausing; honor
    `confirm_first` in `assisted` mode.
+
 4. **Scanning (when `next` says so).** For `fanout_scan`: run `$PDD fanout <subject>` and **spawn one
    `delegate_task` subagent per `batch`, in parallel, passing that batch's ready-made `brief`** - do
    not scan all brokers yourself sequentially. For `scan_inline`: scan the few brokers yourself.
@@ -253,34 +254,34 @@ recording `found` and before any deletion.
      only `disclosure_fields`, screenshot the confirmation, then the action's `after` record command.
      Playbooks may end with a right-to-delete `send-email` follow-up - do it (full erasure, not just
      listing suppression).
-    - **email** → `$PDD send-email <subject> <broker> --kind <ccpa|gdpr|generic> --to <addr>
-      --listing <url>` records + discloses in one step (recipient locked to addresses the broker
-      record declares; `next` picks the kind from residency - never claim CCPA/GDPR for someone who
-      can't). In **browser** mode it returns a recipient-locked `compose` payload: compose a new
-      message to `compose.to` with `compose.subject`/`compose.body` exactly in the operator's webmail
-      via `browser_*` and send (no password); in **programmatic** mode it SMTP-sends. `next` also
-      routes human-gated forms (phone-callback/gov-ID) through a broker's deletion email when one
-      exists - the **rescue lane** (verified Whitepages pattern). Draft-only falls back to
-      `render-email` + a digest entry.
+   - **email** → `$PDD send-email <subject> <broker> --kind <ccpa|gdpr|generic> --to <addr>
+--listing <url>` records + discloses in one step (recipient locked to addresses the broker
+     record declares; `next` picks the kind from residency - never claim CCPA/GDPR for someone who
+     can't). In **browser** mode it returns a recipient-locked `compose` payload: compose a new
+     message to `compose.to` with `compose.subject`/`compose.body` exactly in the operator's webmail
+     via `browser_*` and send (no password); in **programmatic** mode it SMTP-sends. `next` also
+     routes human-gated forms (phone-callback/gov-ID) through a broker's deletion email when one
+     exists - the **rescue lane** (verified Whitepages pattern). Draft-only falls back to
+     `render-email` + a digest entry.
    - **captcha** → soft/managed challenges clear automatically on the default cloud browser (proceed
      as normal); only a hard interactive/behavioral challenge it can't pass is recorded `blocked`
      (requeued for the stealth/operator-browser pass). Never a solver service.
-   - **phone_callback / account / gov_id / fax / mail / voice (T3)** *without a deletion email* →
+   - **phone_callback / account / gov_id / fax / mail / voice (T3)** _without a deletion email_ →
      never an agent action; `next` already routed these to the digest. Record them:
      `$PDD record <subject> <broker> human_task_queued --reason "..."`.
- 6. **Verification (when `next` says so).** In **programmatic** mode `$PDD poll-verification <subject>`
-    finds arrived confirmation links via IMAP (anti-phishing scored, auto-advances state). In
-    **browser** mode, open the broker's confirmation email in the operator's webmail and run
-    `$PDD verify-link <subject> <broker> --text '<body>'` to score the link. Either way **open the
-    link in the same browser** (several brokers bind the verification session to the browser that
-    opens it), finish the flow, then record `awaiting_processing`. `confirmed_removed` ONLY after a
-    verifying re-scan shows the listing gone - never off the submission flow's own confirmation page.
+6. **Verification (when `next` says so).** In **programmatic** mode `$PDD poll-verification <subject>`
+   finds arrived confirmation links via IMAP (anti-phishing scored, auto-advances state). In
+   **browser** mode, open the broker's confirmation email in the operator's webmail and run
+   `$PDD verify-link <subject> <broker> --text '<body>'` to score the link. Either way **open the
+   link in the same browser** (several brokers bind the verification session to the browser that
+   opens it), finish the flow, then record `awaiting_processing`. `confirmed_removed` ONLY after a
+   verifying re-scan shows the listing gone - never off the submission flow's own confirmation page.
 7. **Wrap up (once per run).** When `next` returns no actions: present `$PDD tasks <subject>` (the
    consolidated human digest) if non-empty, then `$PDD status <subject>`; if the Sheets tracker is
    on, append `$PDD report <subject> --sheets` rows via the `google-workspace` skill.
 8. **Schedule the next wake-up.** `next` returns `next_wake_at` (earliest due re-check). Create ONE
-   `cronjob` that re-runs this skill's loop for the subject (a prompt like: *"run the
-   unbroker loop for &lt;subject_id>: `$PDD next` and execute all actions"*). Processing
+   `cronjob` that re-runs this skill's loop for the subject (a prompt like: _"run the
+   unbroker loop for &lt;subject_id>: `$PDD next` and execute all actions"_). Processing
    windows, verification polls, and reappearance sweeps all flow through the same queue, so the case
    keeps advancing with zero human attention.
 
@@ -295,7 +296,7 @@ recording `found` and before any deletion.
   a successful SMTP handoff is not proof of delivery; the due-queue re-scan is the real confirmation.
 - **Ledger writes are locked.** Concurrent runs (cron + manual) serialize safely; if you ever see a
   lock timeout, another run is mid-write - let it finish, don't delete the `.lock` by hand.
-- **Autonomy ≠ improvisation.** Full autonomy means not *asking* between steps; it does not loosen any
+- **Autonomy ≠ improvisation.** Full autonomy means not _asking_ between steps; it does not loosen any
   gate. If a broker demands MORE than the planned `disclosure_fields` mid-flow, stop that case and
   queue it (`human_task_queued --reason`) rather than deciding alone to disclose extra PII.
 - **Don't interrupt the run with questions.** Config choices are `setup --auto`'s job; human-only work
@@ -306,7 +307,7 @@ recording `found` and before any deletion.
   `$PDD setup --encryption age` - it generates a local `age` key and encrypts dossiers + ledgers (the
   audit log holds field names only and stays plaintext). It guards casual/backup/commit exposure, not
   a full-`HERMES_HOME` read; set `PDD_AGE_IDENTITY` to a separate volume for real key separation.
-  `$PDD doctor` shows whether encryption is *actually* engaged (not just whether `age` is installed).
+  `$PDD doctor` shows whether encryption is _actually_ engaged (not just whether `age` is installed).
 - **"Hidden from free search" ≠ deleted.** Only mark `confirmed_removed` after verifying the record is
   actually gone; note paid-tier retention in the report.
 - **Soft CAPTCHAs clear by default; don't fight the hard ones.** The default cloud browser passes
@@ -317,7 +318,7 @@ recording `found` and before any deletion.
   `references/brokers/` for re-verification instead of guessing.
 - **Verify non-field-verified records before submitting.** `confidence: auto` records came from
   parsing BADBOOL (read `optout.notes`/`optout.links`, confirm the real opt-out URL). `confidence:
-  documented` records (several people-search sites) carry the correct published opt-out URL but have
+documented` records (several people-search sites) carry the correct published opt-out URL but have
   **not** been field-verified (they 403 datacenter IPs), so confirm the live flow via the operator's
   residential browser on first use, then set `last_verified`. Field-verified curated records (no
   `confidence`, e.g. the cluster parents) have checked mechanics and take precedence.
@@ -327,5 +328,5 @@ recording `found` and before any deletion.
 - `scripts/run_tests.sh tests/skills/test_unbroker_skill.py` (hermetic; no network), or the
   dependency-free runner `python tests/skills/test_unbroker_skill.py`.
 - Dry run: `$PDD setup --auto && $PDD doctor && SID=$($PDD intake --full-name "Test Person"
-  --email t@example.com --consent | python -c 'import sys,json;print(json.load(sys.stdin)["subject_id"])')
-  && $PDD next "$SID"` and confirm a readiness summary plus an ordered action queue.
+--email t@example.com --consent | python -c 'import sys,json;print(json.load(sys.stdin)["subject_id"])')
+&& $PDD next "$SID"` and confirm a readiness summary plus an ordered action queue.

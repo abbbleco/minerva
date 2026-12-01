@@ -1,4 +1,4 @@
-"""Tests for xAI Grok OAuth — tokens stored in Minerva auth store (~/.hermes/auth.json)."""
+"""Tests for xAI Grok OAuth — tokens stored in Minerva auth store (~/.minerva/auth.json)."""
 
 import base64
 import json
@@ -139,7 +139,7 @@ def test_resolve_provider_normalizes_xai_oauth_aliases():
 
 
 def test_save_and_read_xai_oauth_tokens_roundtrip(tmp_path, monkeypatch):
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -164,7 +164,7 @@ def test_save_and_read_xai_oauth_tokens_roundtrip(tmp_path, monkeypatch):
 
 def test_refresh_xai_oauth_tokens_preserves_active_provider(tmp_path, monkeypatch):
     """Token refresh must not flip active_provider away from the chat provider."""
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     near = _jwt_with_exp(int(time.time()) + 30)
     _setup_hermes_auth(hermes_home, access_token=near, refresh_token="rt-old")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -201,7 +201,7 @@ def test_refresh_xai_oauth_tokens_preserves_active_provider(tmp_path, monkeypatc
 
 
 def test_read_xai_oauth_tokens_missing(tmp_path, monkeypatch):
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -218,7 +218,7 @@ def test_read_xai_oauth_tokens_missing(tmp_path, monkeypatch):
 
 
 def test_resolve_xai_runtime_credentials_refreshes_expiring_token(tmp_path, monkeypatch):
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     expiring = _jwt_with_exp(int(time.time()) - 10)
     _setup_hermes_auth(
         hermes_home,
@@ -299,7 +299,7 @@ def test_resolve_credentials_quarantines_dead_tokens_on_terminal_refresh_failure
     last_auth_error marker so subsequent calls fail fast without a network retry.
     Mirrors the credential_pool.py quarantine for the singleton/direct resolve path.
     """
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     _seed_xai_oauth_state(hermes_home, dict(_STALE_XAI_OAUTH_STATE), active_provider="nous")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -348,7 +348,7 @@ def test_resolve_credentials_quarantines_dead_tokens_on_terminal_refresh_failure
 
 
 def test_get_xai_oauth_auth_status_logged_out(tmp_path, monkeypatch):
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -497,7 +497,7 @@ def test_credential_pool_seeds_xai_oauth_from_singleton(tmp_path, monkeypatch):
     always surfaced as ``device_code``."""
     from agent.credential_pool import load_pool
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     fresh = _jwt_with_exp(int(time.time()) + 2 * 60 * 60)
     _setup_hermes_auth(hermes_home, access_token=fresh, refresh_token="rt-1")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -517,7 +517,7 @@ def test_credential_pool_device_code_seed_respects_suppression(tmp_path, monkeyp
     from agent.credential_pool import load_pool
     from hermes_cli.auth import suppress_credential_source
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     fresh = _jwt_with_exp(int(time.time()) + 2 * 60 * 60)
     _setup_hermes_auth(
         hermes_home,
@@ -550,7 +550,7 @@ def test_auth_remove_xai_oauth_clears_singleton_and_sticks(tmp_path, monkeypatch
     from hermes_cli.auth_commands import auth_remove_command
     from types import SimpleNamespace
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     fresh = _jwt_with_exp(int(time.time()) + 2 * 60 * 60)
     _setup_hermes_auth(hermes_home, access_token=fresh, refresh_token="rt-1")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -603,7 +603,7 @@ def test_login_xai_oauth_relogin_clears_suppression_and_reseeds(tmp_path, monkey
         suppress_credential_source,
     )
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -668,7 +668,7 @@ def test_login_xai_oauth_relogin_clears_suppression_and_reseeds(tmp_path, monkey
 def test_runtime_provider_uses_pool_entry_for_xai_oauth(tmp_path, monkeypatch):
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     fresh = _jwt_with_exp(int(time.time()) + 2 * 60 * 60)
     _setup_hermes_auth(hermes_home, access_token=fresh)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -697,7 +697,7 @@ def test_pool_refresh_recovers_when_other_process_already_refreshed(tmp_path, mo
     entry exhausted."""
     from agent.credential_pool import load_pool
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     in_memory_at = _jwt_with_exp(int(time.time()) + 30)
     _setup_hermes_auth(hermes_home, access_token=in_memory_at, refresh_token="rt-shared")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -744,7 +744,7 @@ def test_pool_manual_entry_does_not_sync_back_to_singleton(tmp_path, monkeypatch
     from agent.credential_pool import load_pool, AUTH_TYPE_OAUTH, PooledCredential
     import uuid
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     # Singleton has its own tokens (separate login).
     singleton_at = _jwt_with_exp(int(time.time()) + 2 * 60 * 60)
     _setup_hermes_auth(hermes_home, access_token=singleton_at, refresh_token="rt-singleton")
@@ -814,7 +814,7 @@ def test_auxiliary_client_routes_xai_oauth_through_responses_api(tmp_path, monke
         resolve_provider_client,
     )
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     fresh = _jwt_with_exp(int(time.time()) + 2 * 60 * 60)
     _setup_hermes_auth(hermes_home, access_token=fresh)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -841,7 +841,7 @@ def test_auxiliary_client_xai_oauth_requires_explicit_model(tmp_path, monkeypatc
     must pass an explicit model (auxiliary.<task>.model in config.yaml)."""
     from agent.auxiliary_client import resolve_provider_client
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     fresh = _jwt_with_exp(int(time.time()) + 2 * 60 * 60)
     _setup_hermes_auth(hermes_home, access_token=fresh)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -866,7 +866,7 @@ def test_pool_sync_back_preserves_active_provider(tmp_path, monkeypatch):
     no future refactor regresses to the legacy semantic."""
     from agent.credential_pool import load_pool
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     near_expiry = _jwt_with_exp(int(time.time()) + 30)
     _setup_hermes_auth(hermes_home, access_token=near_expiry, refresh_token="rt-xai")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))

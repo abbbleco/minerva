@@ -7,7 +7,7 @@ malformed-input skip reports, and the never-import-secrets rule.
 
 Uses the profile_env fixture pattern from tests/hermes_cli/test_profiles.py:
 Path.home() and HERMES_HOME are redirected to tmp_path so nothing touches
-the real ~/.hermes.
+the real ~/.minerva.
 """
 
 import json
@@ -33,9 +33,9 @@ from hermes_cli.agent_import import (
 
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
-    """Isolated environment: Path.home() -> tmp_path, HERMES_HOME -> tmp/.hermes."""
+    """Isolated environment: Path.home() -> tmp_path, HERMES_HOME -> tmp/.minerva."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".minerva"
     default_home.mkdir(exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(default_home))
     return tmp_path
@@ -43,7 +43,7 @@ def profile_env(tmp_path, monkeypatch):
 
 @pytest.fixture()
 def hermes_home(profile_env):
-    return profile_env / ".hermes"
+    return profile_env / ".minerva"
 
 
 # ---------------------------------------------------------------------------

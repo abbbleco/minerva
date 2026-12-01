@@ -33,8 +33,8 @@ class TestParseFrontmatterQuick:
         assert fm["name"] == "test-skill"
         assert fm["description"] == "A test."
 
-        nested = "---\nname: test\nmetadata:\n  hermes:\n    tags: [a, b]\n---\n\nBody.\n"
-        assert GitHubSource._parse_frontmatter_quick(nested)["metadata"]["hermes"]["tags"] == ["a", "b"]
+        nested = "---\nname: test\nmetadata:\n  minerva:\n    tags: [a, b]\n---\n\nBody.\n"
+        assert GitHubSource._parse_frontmatter_quick(nested)["metadata"]["minerva"]["tags"] == ["a", "b"]
 
     def test_degenerate_frontmatter_returns_empty(self):
         for content in (

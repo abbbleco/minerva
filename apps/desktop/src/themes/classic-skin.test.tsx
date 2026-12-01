@@ -119,7 +119,7 @@ describe('Classic Minerva is an explicit Desktop pick, never inferred from stock
     expect(run.api.theme?.themeName).toBe('classic')
 
     act(() => void run.api.skin?.('nous'))
-    act(() => void run.api.skin?.('hermes'))
+    act(() => void run.api.skin?.('minerva'))
     expect(run.api.theme?.themeName).toBe('classic')
 
     act(() => void run.api.skin?.('default'))

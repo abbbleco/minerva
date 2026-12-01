@@ -27,7 +27,7 @@ class TestHolderSubcommand:
             # -c consumes ONE value token; later bare tokens are (harmless,
             # unhinted) subcommand candidates — pin that shape honestly
             (r"python -m hermes_cli.main -c mysession serve", "serve"),
-            (r"C:\bin\hermes.exe dashboard", "dashboard"),
+            (r"C:\bin\minerva.exe dashboard", "dashboard"),
             (r"/usr/local/bin/hermes serve", "serve"),
             # rebrand alias: same entry point, same classification
             (r"C:\bin\minerva.exe dashboard", "dashboard"),
@@ -50,5 +50,5 @@ class TestHolderSubcommand:
 
         from hermes_cli._launchers import runtime_command
 
-        cmdline = shlex.join(runtime_command(Path("/opt/hermes-agent"), ["dashboard"], python="/opt/store/python"))
+        cmdline = shlex.join(runtime_command(Path("/opt/minerva-agent"), ["dashboard"], python="/opt/store/python"))
         assert _hermes_holder_subcommand(cmdline) == "dashboard"

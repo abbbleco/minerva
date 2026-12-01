@@ -262,7 +262,7 @@ def _is_serve_orphaned(
     """True when the exact Desktop process that owns this backend is gone.
 
     ``HERMES_PARENT_PID`` is the Electron PID, not necessarily our PPID (the
-    Windows ``hermes.exe`` launcher adds shims), so never compare getppid().
+    Windows ``minerva.exe`` launcher adds shims), so never compare getppid().
     The start marker (newer Desktops) defeats PID recycling; PID-only probing
     stays for older ones. Any inconclusive failure keeps serving (fail-safe).
     """

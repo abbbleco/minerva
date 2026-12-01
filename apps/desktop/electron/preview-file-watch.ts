@@ -7,7 +7,7 @@
  * the main window drops the event.
  */
 
-export const PREVIEW_FILE_CHANGED_CHANNEL = 'hermes:preview-file-changed'
+export const PREVIEW_FILE_CHANGED_CHANNEL = 'minerva:preview-file-changed'
 
 /** The events a watch needs from the WebContents that registered it. */
 export type PreviewWatchOwner = Pick<Electron.WebContents, 'isDestroyed' | 'send'> & {

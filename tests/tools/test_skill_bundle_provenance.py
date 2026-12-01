@@ -499,17 +499,17 @@ UPSTREAM_STUB_MD = """---
 name: upstream-demo
 description: Upstream-maintained catalog entry.
 metadata:
-  hermes:
+  minerva:
     upstream:
       repo: acme/design-skill
-      path: .hermes/skills/design
+      path: .minerva/skills/design
 ---
 # Stub
 """
 
 
 def test_optional_source_upstream_stub_fetches_from_external_repo(tmp_path, monkeypatch):
-    """A catalog stub with metadata.hermes.upstream installs the upstream repo's
+    """A catalog stub with metadata.minerva.upstream installs the upstream repo's
     content (relabelled official/trusted), not the stub itself."""
     from tools.skills_hub_official import OptionalSkillSource
 
@@ -540,7 +540,7 @@ def test_optional_source_upstream_stub_fetches_from_external_repo(tmp_path, monk
 
     bundle = source.fetch("official/creative/upstream-demo")
 
-    assert fetched_ids == ["acme/design-skill/.hermes/skills/design"]
+    assert fetched_ids == ["acme/design-skill/.minerva/skills/design"]
     assert bundle is not None
     assert bundle.source == "official"
     assert bundle.identifier == "official/creative/upstream-demo"
@@ -554,10 +554,10 @@ def test_optional_source_upstream_pointer_rejects_malformed(tmp_path):
 
     source = OptionalSkillSource()
     bad = [
-        "---\nname: x\nmetadata:\n  hermes:\n    upstream:\n      repo: acme\n      path: skills/x\n---\n",          # repo not owner/name
-        "---\nname: x\nmetadata:\n  hermes:\n    upstream:\n      repo: a/b/c\n      path: skills/x\n---\n",        # repo too deep
-        "---\nname: x\nmetadata:\n  hermes:\n    upstream:\n      repo: acme/skill\n      path: ../../etc\n---\n",  # traversal
-        "---\nname: x\nmetadata:\n  hermes:\n    upstream:\n      repo: acme/skill\n---\n",                          # missing path
+        "---\nname: x\nmetadata:\n  minerva:\n    upstream:\n      repo: acme\n      path: skills/x\n---\n",          # repo not owner/name
+        "---\nname: x\nmetadata:\n  minerva:\n    upstream:\n      repo: a/b/c\n      path: skills/x\n---\n",        # repo too deep
+        "---\nname: x\nmetadata:\n  minerva:\n    upstream:\n      repo: acme/skill\n      path: ../../etc\n---\n",  # traversal
+        "---\nname: x\nmetadata:\n  minerva:\n    upstream:\n      repo: acme/skill\n---\n",                          # missing path
         "---\nname: x\n---\n",                                                                                       # no pointer
     ]
     for content in bad:

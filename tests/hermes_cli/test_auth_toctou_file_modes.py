@@ -29,7 +29,7 @@ pytestmark = pytest.mark.platforms("posix")  # POSIX mode bits not enforced on W
 
 
 # ---------------------------------------------------------------------------
-# _save_auth_store  (~/.hermes/auth.json — every native OAuth provider)
+# _save_auth_store  (~/.minerva/auth.json — every native OAuth provider)
 # ---------------------------------------------------------------------------
 
 

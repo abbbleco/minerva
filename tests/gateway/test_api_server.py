@@ -909,7 +909,7 @@ class TestModelsEndpoint:
             assert data["object"] == "list"
             assert len(data["data"]) == 1
             assert data["data"][0]["id"] == "hermes-agent"
-            assert data["data"][0]["owned_by"] == "hermes"
+            assert data["data"][0]["owned_by"] == "minerva"
 
     @pytest.mark.asyncio
     async def test_models_returns_profile_name(self):
@@ -2277,7 +2277,7 @@ class TestChatCompletionsAgentIncomplete:
             assert raw_secret not in body
             assert raw_secret not in resp.headers.get("X-Hermes-Error", "")
             assert "OPENAI_API_KEY=" in body
-            assert data["error"]["hermes"]["failed"] is True
+            assert data["error"]["minerva"]["failed"] is True
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 """The holographic fact DB set up with the default path belongs to whichever profile opens it.
 
-Setup used to offer, and store, the active profile's concrete path (``~/.hermes/memory_store.db``).
+Setup used to offer, and store, the active profile's concrete path (``~/.minerva/memory_store.db``).
 ``profile create --clone`` copies config.yaml verbatim, so the clone opened the source profile's
 facts; ``profile rename`` moves the directory, so the renamed profile opened an empty DB in a
 re-created directory under its old name.
@@ -25,7 +25,7 @@ def root(tmp_path, monkeypatch):
     # A ``~/`` path is displayed through Path.home() and expanded through HOME; both name the sandbox.
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     return home
@@ -81,7 +81,7 @@ def test_save_config_stores_only_this_profiles_default_path_as_the_placeholder(r
     profile = create_profile("work", no_alias=True)
     monkeypatch.setenv("HERMES_HOME", str(profile))
     given = {
-        "display": "~/.hermes/profiles/work/memory_store.db",
+        "display": "~/.minerva/profiles/work/memory_store.db",
         "absolute": str(profile / "memory_store.db"),
         "elsewhere": str(root / "shared" / "facts.db"),
     }[spelling]

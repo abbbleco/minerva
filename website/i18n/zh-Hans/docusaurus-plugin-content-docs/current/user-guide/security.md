@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
-title: "安全"
-description: "安全模型、危险命令审批、用户授权、容器隔离及生产部署最佳实践"
+title: '安全'
+description: '安全模型、危险命令审批、用户授权、容器隔离及生产部署最佳实践'
 ---
 
 # 安全
@@ -26,19 +26,19 @@ Minerva Agent 采用纵深防御安全模型。本页涵盖所有安全边界—
 
 ### 审批模式
 
-审批系统支持三种模式，通过 `~/.hermes/config.yaml` 中的 `approvals.mode` 配置：
+审批系统支持三种模式，通过 `~/.minerva/config.yaml` 中的 `approvals.mode` 配置：
 
 ```yaml
 approvals:
-  mode: smart     # smart | manual | off
-  timeout: 300    # 等待用户响应的秒数（默认：300）
+  mode: smart # smart | manual | off
+  timeout: 300 # 等待用户响应的秒数（默认：300）
 ```
 
-| 模式 | 行为 |
-|------|----------|
+| 模式              | 行为                                                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | **smart**（默认） | 使用辅助 LLM 评估风险。低风险命令（如 `python -c "print('hello')"`）仅对当前命令自动批准，真正危险的命令自动拒绝，不确定的情况升级为手动提示。 |
-| **manual** | 始终提示用户审批危险命令。 |
-| **off** | 禁用所有审批检查——等同于使用 `--yolo` 运行。所有命令无需提示即可执行。 |
+| **manual**        | 始终提示用户审批危险命令。                                                                                                                     |
+| **off**           | 禁用所有审批检查——等同于使用 `--yolo` 运行。所有命令无需提示即可执行。                                                                         |
 
 :::warning
 设置 `approvals.mode: off` 将禁用所有安全提示。仅在受信任的环境（CI/CD、容器等）中使用。
@@ -86,13 +86,13 @@ YOLO 模式会禁用会话中**所有**危险命令安全检查——**但硬性
 
 黑名单是 `--yolo` 之下的底线。它在审批层看到命令**之前**就会触发，且没有任何覆盖标志。当前涵盖的模式（非详尽列表；与 `tools/approval.py::UNRECOVERABLE_BLOCKLIST` 保持同步）：
 
-| 模式 | 为何列为硬性规则 |
-|---|---|
-| `rm -rf /` 及明显变体 | 清除文件系统根目录 |
-| `rm -rf --no-preserve-root /` | 明确表示"我就是要删根目录"的变体 |
-| `:(){ :\|:& };:` （bash fork 炸弹） | 使主机挂起直至重启 |
-| `mkfs.*` 作用于已挂载的根设备 | 格式化运行中的系统 |
-| `dd if=/dev/zero of=/dev/sd*` | 清零物理磁盘 |
+| 模式                                                       | 为何列为硬性规则                 |
+| ---------------------------------------------------------- | -------------------------------- |
+| `rm -rf /` 及明显变体                                      | 清除文件系统根目录               |
+| `rm -rf --no-preserve-root /`                              | 明确表示"我就是要删根目录"的变体 |
+| `:(){ :\|:& };:` （bash fork 炸弹）                        | 使主机挂起直至重启               |
+| `mkfs.*` 作用于已挂载的根设备                              | 格式化运行中的系统               |
+| `dd if=/dev/zero of=/dev/sd*`                              | 清零物理磁盘                     |
 | 将不受信任的 URL 通过管道传给 `sh`（作用于根文件系统顶层） | 远程代码执行攻击面过大，无法批准 |
 
 若触发黑名单，工具调用会向 Agent 返回一条说明性错误，且不执行任何操作。如果某个合法工作流确实需要这些命令（例如，你是一个清除并重装流水线的操作者），请在 Agent 外部运行。
@@ -101,47 +101,47 @@ YOLO 模式会禁用会话中**所有**危险命令安全检查——**但硬性
 
 当危险命令提示出现时，用户有一段可配置的时间来响应。若在超时内未响应，命令将**默认被拒绝**（故障关闭）。
 
-在 `~/.hermes/config.yaml` 中配置超时：
+在 `~/.minerva/config.yaml` 中配置超时：
 
 ```yaml
 approvals:
-  timeout: 300  # 秒（默认：300）
+  timeout: 300 # 秒（默认：300）
 ```
 
 ### 触发审批的条件
 
 以下模式会触发审批提示（定义于 `tools/approval.py`）：
 
-| 模式 | 描述 |
-|---------|-------------|
-| `rm -r` / `rm --recursive` | 递归删除 |
-| `rm ... /` | 在根路径下删除 |
-| `chmod 777/666` / `o+w` / `a+w` | 全局/其他用户可写权限 |
-| `chmod --recursive` 配合不安全权限 | 递归全局/其他用户可写（长标志） |
-| `chown -R root` / `chown --recursive root` | 递归 chown 为 root |
-| `mkfs` | 格式化文件系统 |
-| `dd if=` | 磁盘复制 |
-| `> /dev/sd` | 写入块设备 |
-| `DROP TABLE/DATABASE` | SQL DROP |
-| `DELETE FROM`（不含 WHERE） | 不含 WHERE 的 SQL DELETE |
-| `TRUNCATE TABLE` | SQL TRUNCATE |
-| `> /etc/` | 覆盖系统配置 |
-| `systemctl stop/restart/disable/mask` | 停止/重启/禁用系统服务 |
-| `kill -9 -1` | 杀死所有进程 |
-| `pkill -9` | 强制杀死进程 |
-| Fork 炸弹模式 | Fork 炸弹 |
-| `bash -c` / `sh -c` / `zsh -c` / `ksh -c` | 通过 `-c` 标志执行 shell 命令（包括组合标志如 `-lc`） |
-| `python -e` / `perl -e` / `ruby -e` / `node -c` | 通过 `-e`/`-c` 标志执行脚本 |
-| `curl ... \| sh` / `wget ... \| sh` | 将远程内容通过管道传给 shell |
-| `bash <(curl ...)` / `sh <(wget ...)` | 通过进程替换执行远程脚本 |
-| `tee` 写入 `/etc/`、`~/.ssh/`、`~/.hermes/.env` | 通过 tee 覆盖敏感文件 |
-| `>` / `>>` 写入 `/etc/`、`~/.ssh/`、`~/.hermes/.env` | 通过重定向覆盖敏感文件 |
-| `xargs rm` | xargs 配合 rm |
-| `find -exec rm` / `find -delete` | find 配合破坏性操作 |
-| `cp`/`mv`/`install` 写入 `/etc/` | 复制/移动文件到系统配置目录 |
-| `sed -i` / `sed --in-place` 作用于 `/etc/` | 就地编辑系统配置 |
-| `pkill`/`killall` hermes/gateway | 防止自我终止 |
-| `gateway run` 配合 `&`/`disown`/`nohup`/`setsid` | 防止在服务管理器外启动 gateway |
+| 模式                                                  | 描述                                                  |
+| ----------------------------------------------------- | ----------------------------------------------------- |
+| `rm -r` / `rm --recursive`                            | 递归删除                                              |
+| `rm ... /`                                            | 在根路径下删除                                        |
+| `chmod 777/666` / `o+w` / `a+w`                       | 全局/其他用户可写权限                                 |
+| `chmod --recursive` 配合不安全权限                    | 递归全局/其他用户可写（长标志）                       |
+| `chown -R root` / `chown --recursive root`            | 递归 chown 为 root                                    |
+| `mkfs`                                                | 格式化文件系统                                        |
+| `dd if=`                                              | 磁盘复制                                              |
+| `> /dev/sd`                                           | 写入块设备                                            |
+| `DROP TABLE/DATABASE`                                 | SQL DROP                                              |
+| `DELETE FROM`（不含 WHERE）                           | 不含 WHERE 的 SQL DELETE                              |
+| `TRUNCATE TABLE`                                      | SQL TRUNCATE                                          |
+| `> /etc/`                                             | 覆盖系统配置                                          |
+| `systemctl stop/restart/disable/mask`                 | 停止/重启/禁用系统服务                                |
+| `kill -9 -1`                                          | 杀死所有进程                                          |
+| `pkill -9`                                            | 强制杀死进程                                          |
+| Fork 炸弹模式                                         | Fork 炸弹                                             |
+| `bash -c` / `sh -c` / `zsh -c` / `ksh -c`             | 通过 `-c` 标志执行 shell 命令（包括组合标志如 `-lc`） |
+| `python -e` / `perl -e` / `ruby -e` / `node -c`       | 通过 `-e`/`-c` 标志执行脚本                           |
+| `curl ... \| sh` / `wget ... \| sh`                   | 将远程内容通过管道传给 shell                          |
+| `bash <(curl ...)` / `sh <(wget ...)`                 | 通过进程替换执行远程脚本                              |
+| `tee` 写入 `/etc/`、`~/.ssh/`、`~/.minerva/.env`      | 通过 tee 覆盖敏感文件                                 |
+| `>` / `>>` 写入 `/etc/`、`~/.ssh/`、`~/.minerva/.env` | 通过重定向覆盖敏感文件                                |
+| `xargs rm`                                            | xargs 配合 rm                                         |
+| `find -exec rm` / `find -delete`                      | find 配合破坏性操作                                   |
+| `cp`/`mv`/`install` 写入 `/etc/`                      | 复制/移动文件到系统配置目录                           |
+| `sed -i` / `sed --in-place` 作用于 `/etc/`            | 就地编辑系统配置                                      |
+| `pkill`/`killall` hermes/gateway                      | 防止自我终止                                          |
+| `gateway run` 配合 `&`/`disown`/`nohup`/`setsid`      | 防止在服务管理器外启动 gateway                        |
 
 :::info
 **容器绕过**：在 `docker`、`singularity`、`modal`、`daytona` 或 `vercel_sandbox` 后端运行时，危险命令检查会被**跳过**，因为容器本身就是安全边界。容器内的破坏性命令不会危害宿主机。
@@ -178,7 +178,7 @@ approvals:
 
 ### 永久允许列表
 
-通过"always"批准的命令会保存到 `~/.hermes/config.yaml`：
+通过"always"批准的命令会保存到 `~/.minerva/config.yaml`：
 
 ```yaml
 # 永久允许的危险命令模式
@@ -210,7 +210,7 @@ command_allowlist:
 
 ### 平台允许列表
 
-在 `~/.hermes/.env` 中以逗号分隔的值设置允许的用户 ID：
+在 `~/.minerva/.env` 中以逗号分隔的值设置允许的用户 ID：
 
 ```bash
 # 平台专属允许列表
@@ -234,9 +234,10 @@ GATEWAY_ALLOW_ALL_USERS=true
 
 ```
 No user allowlists configured. All unauthorized users will be denied.
-Set GATEWAY_ALLOW_ALL_USERS=true in ~/.hermes/.env to allow open access,
+Set GATEWAY_ALLOW_ALL_USERS=true in ~/.minerva/.env to allow open access,
 or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id).
 ```
+
 :::
 
 ### DM 配对系统
@@ -250,7 +251,7 @@ or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id).
 3. 机器人所有者在 CLI 上运行 `minerva pairing approve <platform> <code>`
 4. 该用户在该平台上获得永久批准
 
-在 `~/.hermes/config.yaml` 中控制未授权私信的处理方式：
+在 `~/.minerva/config.yaml` 中控制未授权私信的处理方式：
 
 ```yaml
 unauthorized_dm_behavior: pair
@@ -265,16 +266,16 @@ whatsapp:
 
 **安全特性**（基于 OWASP + NIST SP 800-63-4 指南）：
 
-| 特性 | 详情 |
-|---------|---------|
-| 验证码格式 | 8 位字符，来自 32 位无歧义字母表（不含 0/O/1/I） |
-| 随机性 | 密码学安全（`secrets.choice()`） |
-| 验证码有效期 | 1 小时过期 |
-| 速率限制 | 每用户每 10 分钟 1 次请求 |
-| 待处理上限 | 每平台最多 3 个待处理验证码 |
-| 锁定 | 5 次失败的批准尝试 → 1 小时锁定 |
-| 文件安全 | 所有配对数据文件执行 `chmod 0600` |
-| 日志 | 验证码永不记录到 stdout |
+| 特性         | 详情                                             |
+| ------------ | ------------------------------------------------ |
+| 验证码格式   | 8 位字符，来自 32 位无歧义字母表（不含 0/O/1/I） |
+| 随机性       | 密码学安全（`secrets.choice()`）                 |
+| 验证码有效期 | 1 小时过期                                       |
+| 速率限制     | 每用户每 10 分钟 1 次请求                        |
+| 待处理上限   | 每平台最多 3 个待处理验证码                      |
+| 锁定         | 5 次失败的批准尝试 → 1 小时锁定                  |
+| 文件安全     | 所有配对数据文件执行 `chmod 0600`                |
+| 日志         | 验证码永不记录到 stdout                          |
 
 **配对 CLI 命令：**
 
@@ -292,7 +293,8 @@ hermes pairing revoke telegram 123456789
 hermes pairing clear-pending
 ```
 
-**存储：** 配对数据存储于 `~/.hermes/pairing/`，按平台分为独立的 JSON 文件：
+**存储：** 配对数据存储于 `~/.minerva/pairing/`，按平台分为独立的 JSON 文件：
+
 - `{platform}-pending.json` — 待处理的配对请求
 - `{platform}-approved.json` — 已批准的用户
 - `_rate_limits.json` — 速率限制和锁定追踪
@@ -321,22 +323,22 @@ _SECURITY_ARGS = [
 
 ### 资源限制
 
-容器资源可在 `~/.hermes/config.yaml` 中配置：
+容器资源可在 `~/.minerva/config.yaml` 中配置：
 
 ```yaml
 terminal:
   backend: docker
-  docker_image: "nikolaik/python-nodejs:python3.11-nodejs20"
-  docker_forward_env: []  # 仅显式允许列表；空值可防止密钥进入容器
-  container_cpu: 1        # CPU 核心数
-  container_memory: 5120  # MB（默认 5GB）
-  container_disk: 51200   # MB（默认 50GB，需要 XFS 上的 overlay2）
-  container_persistent: true  # 跨会话持久化文件系统
+  docker_image: 'nikolaik/python-nodejs:python3.11-nodejs20'
+  docker_forward_env: [] # 仅显式允许列表；空值可防止密钥进入容器
+  container_cpu: 1 # CPU 核心数
+  container_memory: 5120 # MB（默认 5GB）
+  container_disk: 51200 # MB（默认 50GB，需要 XFS 上的 overlay2）
+  container_persistent: true # 跨会话持久化文件系统
 ```
 
 ### 文件系统持久化
 
-- **持久模式**（`container_persistent: true`）：从 `~/.hermes/sandboxes/docker/<task_id>/` 绑定挂载 `/workspace` 和 `/root`
+- **持久模式**（`container_persistent: true`）：从 `~/.minerva/sandboxes/docker/<task_id>/` 绑定挂载 `/workspace` 和 `/root`
 - **临时模式**（`container_persistent: false`）：工作区使用 tmpfs——清理后所有内容丢失
 
 :::tip
@@ -349,15 +351,15 @@ terminal:
 
 ## 终端后端安全对比
 
-| 后端 | 隔离 | 危险命令检查 | 适用场景 |
-|---------|-----------|-------------------|----------|
-| **local** | 无——在宿主机上运行 | ✅ 是 | 开发、受信任用户 |
-| **ssh** | 远程机器 | ✅ 是 | 在独立服务器上运行 |
-| **docker** | 容器 | ❌ 跳过（容器即边界） | 生产 gateway |
-| **singularity** | 容器 | ❌ 跳过 | HPC 环境 |
-| **modal** | 云沙箱 | ❌ 跳过 | 可扩展的云隔离 |
-| **daytona** | 云沙箱 | ❌ 跳过 | 持久化云工作区 |
-| **vercel_sandbox** | 云微虚拟机 | ❌ 跳过 | 带快照持久化的云执行 |
+| 后端               | 隔离               | 危险命令检查          | 适用场景             |
+| ------------------ | ------------------ | --------------------- | -------------------- |
+| **local**          | 无——在宿主机上运行 | ✅ 是                 | 开发、受信任用户     |
+| **ssh**            | 远程机器           | ✅ 是                 | 在独立服务器上运行   |
+| **docker**         | 容器               | ❌ 跳过（容器即边界） | 生产 gateway         |
+| **singularity**    | 容器               | ❌ 跳过               | HPC 环境             |
+| **modal**          | 云沙箱             | ❌ 跳过               | 可扩展的云隔离       |
+| **daytona**        | 云沙箱             | ❌ 跳过               | 持久化云工作区       |
+| **vercel_sandbox** | 云微虚拟机         | ❌ 跳过               | 带快照持久化的云执行 |
 
 ## 环境变量透传 {#environment-variable-passthrough}
 
@@ -423,17 +425,17 @@ terminal:
     - my_custom_oauth_token.json
 ```
 
-路径相对于 `~/.hermes/`。文件在容器内挂载到 `/root/.hermes/`。
+路径相对于 `~/.minerva/`。文件在容器内挂载到 `/root/.minerva/`。
 
 ### 各沙箱的过滤规则
 
-| 沙箱 | 默认过滤 | 透传覆盖 |
-|---------|---------------|---------------------|
-| **execute_code** | 阻止名称中包含 `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` 的变量；仅允许安全前缀变量通过 | ✅ 透传变量绕过两项检查 |
-| **terminal**（本地） | 阻止明确的 Minerva 基础设施变量（提供商密钥、gateway token、工具 API 密钥） | ✅ 透传变量绕过黑名单 |
-| **terminal**（Docker） | 默认不传入宿主机环境变量 | ✅ 透传变量 + `docker_forward_env` 通过 `-e` 转发 |
-| **terminal**（Modal） | 默认不传入宿主机环境/文件 | ✅ 凭据文件挂载；环境变量通过同步透传 |
-| **MCP** | 阻止所有变量，仅允许安全系统变量 + 显式配置的 `env` | ❌ 不受透传影响（改用 MCP `env` 配置） |
+| 沙箱                   | 默认过滤                                                                                                           | 透传覆盖                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| **execute_code**       | 阻止名称中包含 `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` 的变量；仅允许安全前缀变量通过 | ✅ 透传变量绕过两项检查                           |
+| **terminal**（本地）   | 阻止明确的 Minerva 基础设施变量（提供商密钥、gateway token、工具 API 密钥）                                        | ✅ 透传变量绕过黑名单                             |
+| **terminal**（Docker） | 默认不传入宿主机环境变量                                                                                           | ✅ 透传变量 + `docker_forward_env` 通过 `-e` 转发 |
+| **terminal**（Modal）  | 默认不传入宿主机环境/文件                                                                                          | ✅ 凭据文件挂载；环境变量通过同步透传             |
+| **MCP**                | 阻止所有变量，仅允许安全系统变量 + 显式配置的 `env`                                                                | ❌ 不受透传影响（改用 MCP `env` 配置）            |
 
 ### 安全注意事项
 
@@ -462,10 +464,10 @@ PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_..."  # 仅此变量被传递
+      GITHUB_PERSONAL_ACCESS_TOKEN: 'ghp_...' # 仅此变量被传递
 ```
 
 ### 凭据脱敏
@@ -482,15 +484,15 @@ MCP 工具的错误消息在返回给 LLM 之前会经过清理。以下模式�
 你可以限制 Agent 通过其 Web 和浏览器工具可访问的网站。这对于防止 Agent 访问内部服务、管理面板或其他敏感 URL 非常有用。
 
 ```yaml
-# 在 ~/.hermes/config.yaml 中
+# 在 ~/.minerva/config.yaml 中
 security:
   website_blocklist:
     enabled: true
     domains:
-      - "*.internal.company.com"
-      - "admin.example.com"
+      - '*.internal.company.com'
+      - 'admin.example.com'
     shared_files:
-      - "/etc/hermes/blocked-sites.txt"
+      - '/etc/minerva/blocked-sites.txt'
 ```
 
 当请求被阻止的 URL 时，工具会返回一条错误，说明该域名已被策略阻止。黑名单在 `web_search`、`web_extract`、`browser_navigate` 及所有支持 URL 的工具中均强制执行。
@@ -516,7 +518,7 @@ SSRF 防护对面向互联网的使用始终有效，DNS 失败被视为阻止�
 
 ```yaml
 security:
-  allow_private_urls: true   # 默认：false
+  allow_private_urls: true # 默认：false
 ```
 
 开启后，Web 工具、浏览器、视觉 URL 获取和 gateway 媒体下载不再拒绝 RFC 1918 / 回环 / 链路本地 / CGNAT / 云元数据目标。**这是一个有意为之的信任边界**——仅在 Agent 针对本地网络执行任意 prompt 注入 URL 属于可接受风险的机器上启用。面向公众的 gateway 应保持关闭。
@@ -528,7 +530,7 @@ security:
 以 fake-ip 模式工作的 TUN 代理（Mihomo/Clash `fake-ip`、Surge 增强模式）会对不在其过滤器内的
 每个域名返回自己地址段中的地址——默认是 `198.18.0.0/15`（RFC 2544 基准测试段）。这些地址是代理
 的哨兵地址，而不是内网主机，因此私网 IP 守卫会在这种机器上拦掉全部出网抓取：`web_extract`、平台
-附件下载、浏览器链路都会以 *URL targets a private or internal network address* 失败，而请求根本
+附件下载、浏览器链路都会以 _URL targets a private or internal network address_ 失败，而请求根本
 没有发出。声明该地址段即可放行哨兵地址：
 
 ```yaml
@@ -552,12 +554,12 @@ Minerva 集成了 [tirith](https://github.com/sheeki03/tirith) 用于在执行�
 Tirith 在首次使用时从 GitHub Releases 自动安装，并进行 SHA-256 校验和验证（若 cosign 可用，还会进行 cosign 来源验证）。
 
 ```yaml
-# 在 ~/.hermes/config.yaml 中
+# 在 ~/.minerva/config.yaml 中
 security:
-  tirith_enabled: true       # 启用/禁用 tirith 扫描（默认：true）
-  tirith_path: "tirith"      # tirith 二进制路径（默认：PATH 查找）
-  tirith_timeout: 5          # 子进程超时（秒）
-  tirith_fail_open: true     # tirith 不可用时允许执行（默认：true）
+  tirith_enabled: true # 启用/禁用 tirith 扫描（默认：true）
+  tirith_path: 'tirith' # tirith 二进制路径（默认：PATH 查找）
+  tirith_timeout: 5 # 子进程超时（秒）
+  tirith_fail_open: true # tirith 不可用时允许执行（默认：true）
 ```
 
 当 `tirith_fail_open` 为 `true`（默认）时，若 tirith 未安装或超时，命令照常执行。在高安全性环境中，将其设置为 `false` 可在 tirith 不可用时阻止命令执行。
@@ -589,19 +591,19 @@ Tirith 的判定与审批流程集成：安全命令直接通过，可疑和被�
 1. **设置明确的允许列表** — 生产环境中切勿使用 `GATEWAY_ALLOW_ALL_USERS=true`
 2. **使用容器后端** — 在 config.yaml 中设置 `terminal.backend: docker`
 3. **限制资源上限** — 设置合适的 CPU、内存和磁盘限制
-4. **安全存储密钥** — 将 API 密钥保存在具有适当文件权限的 `~/.hermes/.env` 中
+4. **安全存储密钥** — 将 API 密钥保存在具有适当文件权限的 `~/.minerva/.env` 中
 5. **启用 DM 配对** — 尽可能使用配对码，而非硬编码用户 ID
 6. **审查命令允许列表** — 定期审计 config.yaml 中的 `command_allowlist`
 7. **设置 `MESSAGING_CWD`** — 不要让 Agent 在敏感目录中操作
 8. **以非 root 用户运行** — 切勿以 root 身份运行 gateway
-9. **监控日志** — 检查 `~/.hermes/logs/` 中的未授权访问尝试
+9. **监控日志** — 检查 `~/.minerva/logs/` 中的未授权访问尝试
 10. **保持更新** — 定期运行 `minerva update` 以获取安全补丁
 
 ### 保护 API 密钥
 
 ```bash
 # 为 .env 文件设置适当权限
-chmod 600 ~/.hermes/.env
+chmod 600 ~/.minerva/.env
 
 # 为不同服务使用独立密钥
 # 切勿将 .env 文件提交到版本控制
@@ -609,16 +611,16 @@ chmod 600 ~/.hermes/.env
 
 ### 网络隔离
 
-为获得最高安全性，请在独立的机器或虚拟机上运行 gateway。在 `config.yaml` 中设置 `terminal.backend: ssh`，然后通过 `~/.hermes/.env` 中的环境变量提供主机详情：
+为获得最高安全性，请在独立的机器或虚拟机上运行 gateway。在 `config.yaml` 中设置 `terminal.backend: ssh`，然后通过 `~/.minerva/.env` 中的环境变量提供主机详情：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 terminal:
   backend: ssh
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.minerva/.env
 TERMINAL_SSH_HOST=agent-worker.local
 TERMINAL_SSH_USER=hermes
 TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key

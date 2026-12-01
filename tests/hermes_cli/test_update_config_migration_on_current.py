@@ -78,7 +78,7 @@ def test_update_copies_bundled_skill_bytes_to_default_active_and_sibling(tmp_pat
     from pathlib import Path
     from hermes_cli import update_cmd_maint
 
-    home = tmp_path / '.hermes'
+    home = tmp_path / '.minerva'
     homes = [home, home / 'profiles/active', home / 'profiles/sibling'] if named else [home]
     for profile in homes:
         profile.mkdir(parents=True, exist_ok=True)

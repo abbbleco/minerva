@@ -19,7 +19,7 @@ import pytest
 @pytest.fixture
 def pooled_served_process(tmp_path, monkeypatch):
     """Process whose HERMES_HOME is a served named profile; the default home records a live multiplexer."""
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     for name in ("alpha", "solo"):
         (root / "profiles" / name).mkdir(parents=True)
         (root / "profiles" / name / "config.yaml").write_text("{}\n")  # identity marker

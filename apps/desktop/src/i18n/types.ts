@@ -465,6 +465,21 @@ export interface Translations {
     revealUnavailable: string
   }
 
+  accountGate: {
+    title: string
+    body: string
+    checking: string
+    unavailable: string
+    browserTitle: string
+    browserBody: string
+    copy: string
+    copied: string
+    reopen: string
+    cancel: string
+    expired: string
+    signIn: string
+    retry: string
+  }
   boot: {
     ready: string
     desktopBootFailedWithMessage: (message: string) => string

@@ -206,7 +206,7 @@ Log("Launch clicked; waiting for the Minerva desktop app window")
 try {
     appRect := WaitForRealWindow(appWin, 300000)
 } catch {
-    throw Error("Hermes.exe real-sized window did not appear within 300s of clicking Launch")
+    throw Error("Minerva.exe real-sized window did not appear within 300s of clicking Launch")
 }
 Log(Format("App window appeared at x={1} y={2} w={3} h={4}", appRect.x, appRect.y, appRect.w, appRect.h))
 

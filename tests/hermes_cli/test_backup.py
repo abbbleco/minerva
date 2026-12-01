@@ -58,7 +58,7 @@ def _advance_backup_clock(seconds: float = 1.1) -> None:
 
 
 def _make_hermes_tree(root: Path) -> None:
-    """Create a realistic ~/.hermes directory structure for testing."""
+    """Create a realistic ~/.minerva directory structure for testing."""
     (root / "config.yaml").write_text("model:\n  provider: openrouter\n")
     (root / ".env").write_text("OPENROUTER_API_KEY=sk-test-123\n")
     for db_name in ("memory_store.db", "hermes_state.db"):
@@ -222,7 +222,7 @@ class TestIterBackupFiles:
         this test pins the contract."""
         from hermes_cli.backup import _iter_backup_files
 
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         _make_hermes_tree(root)
 
@@ -250,7 +250,7 @@ class TestIterBackupFiles:
         at the root or under ``profiles/<name>/``; a skill's same-named dir is user data (#117346)."""
         from hermes_cli.backup import _iter_backup_files
 
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         files = {
             "browser_profiles/browser-use-default/Default/Login Data": False,
@@ -268,7 +268,7 @@ class TestIterBackupFiles:
     def test_prunes_regenerable_caches_but_keeps_durable_and_nested(self, tmp_path):
         from hermes_cli.backup import _iter_backup_files
 
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         files = {
             "cache/model_catalog.json": False,
@@ -296,7 +296,7 @@ class TestIterBackupFiles:
     def test_skipped_dirs_collected_for_summary(self, tmp_path):
         from hermes_cli.backup import _iter_backup_files
 
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         _make_hermes_tree(root)
         (root / "models").mkdir()
@@ -311,7 +311,7 @@ class TestIterBackupFiles:
     def test_skips_unix_sockets(self, tmp_path, monkeypatch):
         from hermes_cli.backup import _iter_backup_files
 
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         # AF_UNIX paths are capped at ~108 bytes; pytest's tmp_path overflows that under the
         # test runner's deep temp root, so bind by a relative name from inside ``root``.
@@ -335,7 +335,7 @@ class TestBackup:
         """SQLite staging temp files must be created on the output zip's
         filesystem (dir=out_path.parent), NOT the system /tmp default — a
         small tmpfs there silently drops large DBs from the backup (#35376)."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
 
@@ -366,7 +366,7 @@ class TestBackup:
     def test_pre_update_db_snapshots_staged_beside_output_zip(self, tmp_path, monkeypatch):
         """The pre-update/pre-migration zip path (_write_full_zip_backup) must
         also stage SQLite snapshots beside its output zip, not in /tmp."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
 
@@ -398,7 +398,7 @@ class TestBackup:
 
     def test_skips_symlinked_files(self, tmp_path, monkeypatch):
         """Backup must not dereference symlinks and leak files outside HERMES_HOME."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
         outside = tmp_path / "outside-secret.txt"
@@ -423,7 +423,7 @@ class TestBackup:
         """A quick snapshot left under state-snapshots/ must not be re-shipped
         by the full backup — each snapshot already holds a copy of state.db, so
         nesting them multiplies the archive by (1 + retained snapshots)."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
         with sqlite3.connect(hermes_home / "state.db") as conn:
@@ -489,7 +489,7 @@ class TestImport:
         (the install-then-import dead-gateway bug)."""
         import hermes_cli.gateway as gateway_mod
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -513,7 +513,7 @@ class TestImport:
         """A live gateway is left alone — no reinstall churn during import."""
         import hermes_cli.gateway as gateway_mod
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -536,7 +536,7 @@ class TestImport:
     def test_import_survives_service_layer_import_failure(self, tmp_path, monkeypatch, capsys):
         """If the service helpers can't even be reached, import still completes
         and prints the manual fallback."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -584,7 +584,7 @@ class TestImport:
         zip_path.write_bytes(bytes(raw))
 
     def _home_for_corrupt_import(self, tmp_path, monkeypatch) -> Path:
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: live\n")
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -693,7 +693,7 @@ class TestImport:
         """A member that could not be written is a partial restore: the CLI must not print
         "restored" or exit 0, or a script and the dashboard's "done" badge carry on over it.
         Runtime files the import deliberately keeps are not failures."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         locked = hermes_home / "skills" / "demo"
         locked.mkdir(parents=True)
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -740,7 +740,7 @@ class TestImport:
         """The skip is matched by basename, so a named profile's
         gateway_state.json (profiles/<name>/gateway_state.json) is preserved
         the same way the root profile's is."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         (hermes_home / "profiles" / "coder").mkdir(parents=True)
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -770,7 +770,7 @@ class TestImport:
         """gateway.pid / cron.pid / gateway.lock / processes.json from a backup
         reference the source machine's process namespace and must never be
         written over the target's."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -805,7 +805,7 @@ class TestImport:
     @pytest.mark.skipif(os.name != "posix", reason="POSIX file permissions only")
     def test_restores_secret_files_with_0600_perms(self, tmp_path, monkeypatch):
         """Secret files must end up at 0600 after restore (zipfile drops mode bits)."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -837,7 +837,7 @@ class TestRoundTrip:
     def test_backup_then_import(self, tmp_path, monkeypatch):
         """Full round-trip: backup -> import to a new location -> verify."""
         # Source
-        src_home = tmp_path / "source" / ".hermes"
+        src_home = tmp_path / "source" / ".minerva"
         src_home.mkdir(parents=True)
         _make_hermes_tree(src_home)
 
@@ -852,7 +852,7 @@ class TestRoundTrip:
         assert out_zip.exists()
 
         # Import into a different location
-        dst_home = tmp_path / "dest" / ".hermes"
+        dst_home = tmp_path / "dest" / ".minerva"
         dst_home.mkdir(parents=True)
         monkeypatch.setenv("HERMES_HOME", str(dst_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "dest")
@@ -905,8 +905,8 @@ class TestValidation:
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as zf:
             # Only directory entries (trailing slash)
-            zf.writestr(".hermes/", "")
-            zf.writestr(".hermes/skills/", "")
+            zf.writestr(".minerva/", "")
+            zf.writestr(".minerva/skills/", "")
         buf.seek(0)
         with zipfile.ZipFile(buf, "r") as zf:
             assert _detect_prefix(zf) == ""
@@ -942,7 +942,7 @@ class TestBackupEdgeCases:
     def test_incomplete_archive_is_kept_but_reported_as_failure(self, tmp_path, monkeypatch, capsys):
         """A file that cannot be read is skipped, the zip still lands, and the CLI exits 1: a
         cron/systemd timer must never see a partial archive as success (#101096)."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
         unreadable = hermes_home / "skills" / "locked.md"
@@ -972,7 +972,7 @@ class TestBackupEdgeCases:
 
     def test_empty_hermes_home(self, tmp_path, monkeypatch):
         """Backup handles empty minerva home (no files to back up)."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         # Only excluded dirs, no actual files
         (hermes_home / "__pycache__").mkdir()
@@ -992,7 +992,7 @@ class TestBackupEdgeCases:
 
     def test_pre1980_timestamp_skipped(self, tmp_path, monkeypatch):
         """Backup skips files with pre-1980 timestamps (ZIP limitation)."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
@@ -1029,7 +1029,7 @@ class TestImportEdgeCases:
 
     def test_eof_during_confirmation(self, tmp_path, monkeypatch):
         """Import handles EOFError during confirmation prompt."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("existing\n")
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -1107,7 +1107,7 @@ class TestImportAtomicWrites:
 
     def test_failed_member_leaves_existing_file_intact(self, tmp_path, monkeypatch):
         """A dying member must not destroy the file it was replacing."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         original = "model: original\napi_key: keep-me\n"
         (hermes_home / "config.yaml").write_text(original)
@@ -1130,7 +1130,7 @@ class TestImportAtomicWrites:
         """Same invariant on the `_external/` branch, which writes outside HERMES_HOME."""
         dst_home = tmp_path / "dst"
         dst_home.mkdir()
-        hermes_home = dst_home / ".hermes"
+        hermes_home = dst_home / ".minerva"
         hermes_home.mkdir()
         honcho = dst_home / ".honcho"
         honcho.mkdir()
@@ -1161,7 +1161,7 @@ class TestImportAtomicWrites:
         detach dotfiles-managed deployments (GitHub #16743). ``atomic_replace``
         resolves the link first.
         """
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         store = hermes_home / "store"
         store.mkdir()
@@ -1187,7 +1187,7 @@ class TestImportAtomicWrites:
         """Same guard on the `_external/` branch — the realistic dotfiles case."""
         dst_home = tmp_path / "dst"
         dst_home.mkdir()
-        hermes_home = dst_home / ".hermes"
+        hermes_home = dst_home / ".minerva"
         hermes_home.mkdir()
         dotfiles = dst_home / "dotfiles"
         dotfiles.mkdir()
@@ -1221,7 +1221,7 @@ class TestImportAtomicWrites:
         replaced has to survive the publish, or Docker/NAS installs that rely
         on broader permissions break on restore.
         """
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         target = hermes_home / "config.yaml"
         target.write_text("model: original\n")
@@ -1247,7 +1247,7 @@ class TestImportAtomicWrites:
         HERMES_HOME would hand every restored file to root. The uid/gid is
         forced so the assertion does not require running as root.
         """
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         target = hermes_home / "config.yaml"
         target.write_text("model: original\n")
@@ -1277,7 +1277,7 @@ class TestImportAtomicWrites:
 
     def test_mode_is_applied_before_the_replace(self, tmp_path, monkeypatch):
         """Publish the correct native permission bits with no permissive window."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         target = hermes_home / "config.yaml"
         target.write_text("model: original\n")
@@ -1326,7 +1326,7 @@ class TestImportAtomicWrites:
         discards exactly the bits at issue, so this failure is invisible to
         them.
         """
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         target = hermes_home / "helper.sh"
         target.write_text("#!/bin/sh\necho original\n")
@@ -1388,7 +1388,7 @@ class TestProfileRestoration:
 
     def test_import_skips_profile_dirs_without_config(self, tmp_path, monkeypatch):
         """Import doesn't create wrappers for profile dirs without config."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -1504,7 +1504,7 @@ class TestQuickSnapshot:
     @pytest.fixture
     def hermes_home(self, tmp_path):
         """Create a fake HERMES_HOME with critical state files."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         (home / "config.yaml").write_text("model:\n  provider: openrouter\n")
         (home / ".env").write_text("OPENROUTER_API_KEY=test-key-123\n")
@@ -1715,7 +1715,7 @@ class TestQuickSnapshotProjectsKanban:
 
     @pytest.fixture
     def hermes_home(self, tmp_path):
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         # Minimal critical file so the snapshot is non-empty.
         (home / "config.yaml").write_text("model:\n  provider: openrouter\n")
@@ -1817,7 +1817,7 @@ def _fail_zip_write_after(monkeypatch, member: str, byte_count: int = 120_000) -
 
 class TestFailedZipMemberRecovery:
     def test_automatic_backup_omits_crc_valid_partial_member(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
         (hermes_home / "flaky.bin").write_bytes(os.urandom(300_000))
@@ -1837,7 +1837,7 @@ class TestFailedZipMemberRecovery:
             assert zf.testzip() is None
 
     def test_incomplete_pre_update_backup_does_not_rotate_last_complete(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
@@ -1879,7 +1879,7 @@ class TestPreUpdateBackup:
 
     @pytest.fixture
     def hermes_home(self, tmp_path):
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         _make_hermes_tree(root)
         return root
@@ -1979,7 +1979,7 @@ class TestRunPreUpdateBackup:
 
     @pytest.fixture
     def hermes_home(self, tmp_path, monkeypatch):
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         _make_hermes_tree(root)
         # Point HERMES_HOME at the temp dir so config + backup paths resolve here
@@ -2042,11 +2042,11 @@ class TestRunPreUpdateBackup:
 
 class TestPreMigrationBackup:
     """Tests for create_pre_migration_backup — the auto-backup
-    ``minerva claw migrate`` runs before mutating ~/.hermes/."""
+    ``minerva claw migrate`` runs before mutating ~/.minerva/."""
 
     @pytest.fixture
     def hermes_home(self, tmp_path):
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         root.mkdir()
         _make_hermes_tree(root)
         return root
@@ -2100,7 +2100,7 @@ class TestRestoreCronJobsIfEmptied:
 
     def test_restores_when_emptied_after_migration(self, tmp_path):
         from hermes_cli.backup import restore_cron_jobs_if_emptied
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         # Pre-update: 3 real jobs.
         self._seed_jobs(jobs_path, [{"id": "a"}, {"id": "b"}, {"id": "c"}])
@@ -2125,7 +2125,7 @@ class TestRestoreCronJobsIfEmptied:
         """Desktop scheduler overwrites jobs.json with its own small set,
         losing tool-created crons while keeping desktop-tracked ones."""
         from hermes_cli.backup import restore_cron_jobs_if_emptied
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         # Pre-update: 19 jobs (18 tool-created + 1 desktop watchdog).
         self._seed_jobs(
@@ -2170,7 +2170,7 @@ class TestRestoreCronPromptFieldsIfDegraded:
     def test_restores_prompts_when_count_unchanged_but_clobbered(self, tmp_path):
         """The reported incident: 6 jobs before, 6 after, every prompt == name."""
         from hermes_cli.backup import restore_cron_prompt_fields_if_degraded
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         self._seed_jobs(jobs_path, [
             {"id": f"job-{i}", "name": f"Morning brief {i}",
@@ -2202,7 +2202,7 @@ class TestRestoreCronPromptFieldsIfDegraded:
     def test_blank_prompt_is_restored_too(self, tmp_path):
         """Missing/blank prompt on a live agent job is equally unusable."""
         from hermes_cli.backup import restore_cron_prompt_fields_if_degraded
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         self._seed_jobs(jobs_path, [{"id": "a", "name": "Cleanup", "prompt": "Clean the tmp dir."}])
         snap_id = self._make_snapshot(hermes_home)
@@ -2218,7 +2218,7 @@ class TestRestoreCronPromptFieldsIfDegraded:
     def test_no_agent_jobs_are_untouched(self, tmp_path):
         """Script jobs have no prompt — never restored, never stomped."""
         from hermes_cli.backup import restore_cron_prompt_fields_if_degraded
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         self._seed_jobs(jobs_path, [
             {"id": "agent", "name": "Brief", "prompt": "Write the brief."},
@@ -2244,7 +2244,7 @@ class TestRestoreCronPromptFieldsIfDegraded:
         """Only prompt==name or blank restores — a genuinely different prompt
         is the user's edit during the window, not degradation."""
         from hermes_cli.backup import restore_cron_prompt_fields_if_degraded
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         self._seed_jobs(jobs_path, [{"id": "a", "name": "Old", "prompt": "Old prompt text."}])
         snap_id = self._make_snapshot(hermes_home)
@@ -2260,7 +2260,7 @@ class TestRestoreCronPromptFieldsIfDegraded:
         """A user may legitimately set prompt == name; a blank SNAPSHOT prompt
         means the snapshot has nothing better — restore nothing."""
         from hermes_cli.backup import restore_cron_prompt_fields_if_degraded
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         # Snapshot job had a blank prompt (hand-edited oddity).
         self._seed_jobs(jobs_path, [{"id": "a", "name": "Ping", "prompt": ""}])
@@ -2276,7 +2276,7 @@ class TestRestoreCronPromptFieldsIfDegraded:
     def test_unknown_job_ids_are_left_alone(self, tmp_path):
         """Jobs the snapshot does not know are new since the snapshot — theirs."""
         from hermes_cli.backup import restore_cron_prompt_fields_if_degraded
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         self._seed_jobs(jobs_path, [{"id": "a", "name": "A", "prompt": "A prompt."}])
         snap_id = self._make_snapshot(hermes_home)
@@ -2292,7 +2292,7 @@ class TestRestoreCronPromptFieldsIfDegraded:
 
     def test_healthy_file_is_untouched(self, tmp_path):
         from hermes_cli.backup import restore_cron_prompt_fields_if_degraded
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         jobs_path = hermes_home / "cron" / "jobs.json"
         self._seed_jobs(jobs_path, [{"id": "a", "name": "A", "prompt": "A prompt."}])
         snap_id = self._make_snapshot(hermes_home)
@@ -2344,7 +2344,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         import hermes_yaml as yaml
         from hermes_cli.backup import restore_config_model_settings_if_rewritten
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         cfg = self._seed(hermes_home)
         snap_id = self._make_snapshot(hermes_home)
         assert snap_id
@@ -2378,7 +2378,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
     def test_noop_when_config_untouched(self, tmp_path):
         from hermes_cli.backup import restore_config_model_settings_if_rewritten
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         cfg = self._seed(hermes_home)
         snap_id = self._make_snapshot(hermes_home)
         before = cfg.read_text(encoding="utf-8")
@@ -2395,7 +2395,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         import hermes_yaml as yaml
         from hermes_cli.backup import restore_config_model_settings_if_rewritten
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         cfg = self._seed(hermes_home)
         snap_id = self._make_snapshot(hermes_home)
 
@@ -2420,7 +2420,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         if the update writes those keys fresh — nothing of the user's was lost."""
         from hermes_cli.backup import restore_config_model_settings_if_rewritten
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         hermes_home.mkdir(parents=True)
         cfg = hermes_home / "config.yaml"
         cfg.write_text("_config_version: 39\nagent: {}\n", encoding="utf-8")
@@ -2439,7 +2439,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         the safety net leaves it alone (mirrors the cron net's posture)."""
         from hermes_cli.backup import restore_config_model_settings_if_rewritten
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         cfg = self._seed(hermes_home)
         snap_id = self._make_snapshot(hermes_home)
 
@@ -2454,7 +2454,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         from hermes_cli.backup import restore_config_model_settings_if_rewritten
 
         assert restore_config_model_settings_if_rewritten(
-            "", hermes_home=tmp_path / ".hermes"
+            "", hermes_home=tmp_path / ".minerva"
         ) is None
 
 
@@ -2480,7 +2480,7 @@ class TestMemoryProviderExternalPaths:
     def test_backup_skips_external_paths_outside_home(self, tmp_path, monkeypatch):
         """A declared path outside the home dir is not portable and must be
         skipped, never archived."""
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".minerva"
         self._make_min_tree(hermes_home)
         outside = tmp_path.parent / "outside-home-secret"
         outside.mkdir(exist_ok=True)
@@ -2509,7 +2509,7 @@ class TestMemoryProviderExternalPaths:
         and credential-shaped files get 0600."""
         dst_home = tmp_path / "dst"
         dst_home.mkdir()
-        hermes_home = dst_home / ".hermes"
+        hermes_home = dst_home / ".minerva"
         hermes_home.mkdir()
 
         zip_path = tmp_path / "backup.zip"
@@ -2709,7 +2709,7 @@ class TestImportLiveSessionDatabase:
             zf.write(db_path, "state.db")
 
     def _prepare(self, tmp_path, monkeypatch, live=(3, 4), backup=(2, 2)):
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -2794,7 +2794,7 @@ class TestImportLiveSessionDatabase:
         """A fresh install has no inode to preserve; the member still lands."""
         from hermes_cli.backup import run_import
 
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -2825,7 +2825,7 @@ def test_run_backup_prunes_older_default_named_zips_but_not_others(tmp_path, mon
     from argparse import Namespace
     from hermes_cli import backup as backup_mod
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     (home / "config.yaml").write_text("model: x\n")
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -2846,7 +2846,7 @@ def test_import_restores_the_session_store_with_its_message_uids(tmp_path, monke
     message ids come back with the rows."""
     from hermes_state import SessionDB
 
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".minerva"
     hermes_home.mkdir()
     _make_hermes_tree(hermes_home)
     db = SessionDB(db_path=hermes_home / "state.db")

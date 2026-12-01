@@ -46,7 +46,7 @@ PY
 uv venv -q --python "${HERMES_AB_PYTHON:-3.11}" "$ROOT/install/.venv"
 uv pip install -q --python "$ROOT/install/.venv/bin/python" -e "$ROOT/install"
 
-export HOME="$ROOT/home" HERMES_HOME="$ROOT/home/.hermes"
+export HOME="$ROOT/home" HERMES_HOME="$ROOT/home/.minerva"
 mkdir -p "$HERMES_HOME"
 export PATH="$ROOT/install/.venv/bin:/usr/bin:/bin"
 set +e

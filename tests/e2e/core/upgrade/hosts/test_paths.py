@@ -65,8 +65,8 @@ def test_install_update_gateway_and_turn_under_a_non_ascii_spaced_home(odd_home,
     probe = X.login_shell(sb, "command -v hermes; minerva --version >/dev/null && echo LAUNCH-OK")
     assert probe.returncode == 0, H.describe(probe)
     lines = probe.stdout.strip().splitlines()
-    assert lines and lines[0] == sb.hermes and "LAUNCH-OK" in lines, (
-        f"a new login shell does not run the installed launcher (want {sb.hermes}):\n" + H.describe(probe))
+    assert lines and lines[0] == sb.minerva and "LAUNCH-OK" in lines, (
+        f"a new login shell does not run the installed launcher (want {sb.minerva}):\n" + H.describe(probe))
 
     # Every sys.path entry of the selected interpreter names a real location.
     seen = X.interpreter_paths(sb)

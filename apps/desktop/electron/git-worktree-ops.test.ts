@@ -31,7 +31,7 @@ test('parseWorktrees: main checkout + linked worktree', () => {
     '',
     'worktree /repo/.worktrees/feat',
     'HEAD def456',
-    'branch refs/heads/hermes/feat',
+    'branch refs/heads/minerva/feat',
     ''
   ].join('\n')
 

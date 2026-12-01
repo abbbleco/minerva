@@ -74,7 +74,7 @@ class TestCollectProfileGatewayTopology:
     def test_running_standalone_profile_is_in_topology(self, tmp_path, monkeypatch):
         from hermes_cli import profiles
 
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".minerva"
         solo = root / "profiles" / "solo"
         solo.mkdir(parents=True)
         (solo / "config.yaml").write_text("gateway:\n  standalone: true\n")
@@ -382,7 +382,7 @@ class TestStatusEndpointTopology:
 
     def test_profile_scoped_status_folds_default_flat_adapters_on_default_root(self, monkeypatch, tmp_path):
         # ?profile=default resolves the DEFAULT ROOT directory itself — the shipped root is
-        # ``~/.hermes``, so the directory's basename (".hermes") is not the profile id. The
+        # ``~/.minerva``, so the directory's basename (".minerva") is not the profile id. The
         # re-key used to fold on that basename: the multiplexer rung's flat keys never matched
         # (the ``gateway_platforms: {}`` symptom of #123088, one call site over from the fix
         # bare /api/status got), and the basename read as a NAMED profile, so the mirror arm
@@ -393,7 +393,7 @@ class TestStatusEndpointTopology:
         import hermes_cli.web_routers.status as status_router
         import hermes_cli.web_server_profiles as web_server_profiles
 
-        home = tmp_path / ".hermes"  # the shipped default root: basename != profile id
+        home = tmp_path / ".minerva"  # the shipped default root: basename != profile id
         home.mkdir()
         # The resolver names a default root by IDENTITY, not basename: only the root the
         # process resolves (HERMES_HOME here) folds as "default".

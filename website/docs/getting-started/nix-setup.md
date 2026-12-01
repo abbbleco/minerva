@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
-title: "Nix & NixOS Setup"
-description: "Install and deploy Minerva Agent with Nix — from quick `nix run` to fully declarative NixOS module with container mode"
+title: 'Nix & NixOS Setup'
+description: 'Install and deploy Minerva Agent with Nix — from quick `nix run` to fully declarative NixOS module with container mode'
 ---
 
 # Nix & NixOS Setup
@@ -14,12 +14,12 @@ For a supported setup, use one of the standard [installation](./installation.md)
 
 Minerva Agent ships a Nix flake, a NixOS module, and a Home Manager module.
 
-| Level | Who it's for | What you get |
-|-------|-------------|--------------|
-| **`nix run` / `nix profile install`** | Any Nix user (macOS, Linux) | Pre-built binary with all deps — then use the standard CLI workflow |
-| **Home Manager module** | An agent for one person, on any distribution or on macOS | Declarative configuration and a user service, without root |
-| **NixOS module (native)** | NixOS server deployments | Declarative config, hardened systemd service, managed secrets |
-| **NixOS module (container)** | Agents that need self-modification | Everything above, plus a persistent Ubuntu container where the agent can `apt`/`pip`/`npm install` |
+| Level                                 | Who it's for                                             | What you get                                                                                       |
+| ------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **`nix run` / `nix profile install`** | Any Nix user (macOS, Linux)                              | Pre-built binary with all deps — then use the standard CLI workflow                                |
+| **Home Manager module**               | An agent for one person, on any distribution or on macOS | Declarative configuration and a user service, without root                                         |
+| **NixOS module (native)**             | NixOS server deployments                                 | Declarative config, hardened systemd service, managed secrets                                      |
+| **NixOS module (container)**          | Agents that need self-modification                       | Everything above, plus a persistent Ubuntu container where the agent can `apt`/`pip`/`npm install` |
 
 :::info What's different from the standard install
 The `curl | bash` installer manages Python, Node, and dependencies itself. The Nix flake replaces all of that — every Python dependency is a Nix derivation built by [uv2nix](https://github.com/pyproject-nix/uv2nix), and runtime tools (Node.js, git, ripgrep, ffmpeg) are wrapped into the binary's PATH. There is no runtime pip, no venv activation, no `npm install`.
@@ -78,10 +78,10 @@ hermes setup
 hermes --tui
 ```
 
-After `nix profile install`, `hermes`, `hermes-agent`, and `hermes-acp` are on your PATH. From here, the workflow is identical to the [standard installation](./installation.md) — `minerva setup` walks you through provider selection, `minerva gateway install` sets up a launchd (macOS) or systemd user service, and config lives in `~/.hermes/`.
+After `nix profile install`, `hermes`, `hermes-agent`, and `hermes-acp` are on your PATH. From here, the workflow is identical to the [standard installation](./installation.md) — `minerva setup` walks you through provider selection, `minerva gateway install` sets up a launchd (macOS) or systemd user service, and config lives in `~/.minerva/`.
 
 :::warning Messaging platforms (Discord, Telegram, Slack)
-The default package includes ALL libraries hermes-agent might need. if you want a smaller variant, check the other flake outputs. 
+The default package includes ALL libraries hermes-agent might need. if you want a smaller variant, check the other flake outputs.
 
 The `default` package adds ~700 MB to the closure. If you only need messaging platforms, `#messaging` adds just ~33 MB.
 
@@ -151,16 +151,17 @@ That's it. `nixos-rebuild switch` creates the `hermes` user, generates `config.y
 The `environmentFiles` line above assumes you have [sops-nix](https://github.com/Mic92/sops-nix) or [agenix](https://github.com/ryantm/agenix) configured. The file should contain at least one LLM provider key (e.g., `OPENROUTER_API_KEY=sk-or-...`). See [Secrets Management](#secrets-management) for full setup. If you don't have a secrets manager yet, you can use a plain file as a starting point — just ensure it's not world-readable:
 
 ```bash
-echo "OPENROUTER_API_KEY=sk-or-your-key" | sudo install -m 0600 -o minerva /dev/stdin /var/lib/hermes/env
+echo "OPENROUTER_API_KEY=sk-or-your-key" | sudo install -m 0600 -o minerva /dev/stdin /var/lib/minerva/env
 ```
 
 ```nix
-services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
+services.hermes-agent.environmentFiles = [ "/var/lib/minerva/env" ];
 ```
+
 :::
 
 :::tip addToSystemPackages
-Setting `addToSystemPackages = true` does two things: puts the `hermes` CLI on your system PATH **and** sets `HERMES_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `hermes` in your shell creates a separate `~/.hermes/` directory.
+Setting `addToSystemPackages = true` does two things: puts the `hermes` CLI on your system PATH **and** sets `HERMES_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `hermes` in your shell creates a separate `~/.minerva/` directory.
 :::
 
 ### Container-aware CLI
@@ -173,7 +174,7 @@ When `container.enable = true` and `addToSystemPackages = true`, **every** `herm
 - If the container isn't running, the CLI retries briefly (5s with a spinner for interactive use, 10s silently for scripts) then fails with a clear error — no silent fallback
 - For developers working on the minerva codebase, set `HERMES_DEV=1` to bypass container routing and run the local checkout directly
 
-Set `container.hostUsers` to create a `~/.hermes` symlink to the service state directory, so the host CLI and the container share sessions, config, and memories:
+Set `container.hostUsers` to create a `~/.minerva` symlink to the service state directory, so the host CLI and the container share sessions, config, and memories:
 
 ```nix
 services.hermes-agent = {
@@ -220,13 +221,13 @@ hermes config       # shows the generated config
 
 The module supports two modes, controlled by `container.enable`:
 
-| | **Native** (default) | **Container** |
-|---|---|---|
-| How it runs | Hardened systemd service on the host | Persistent Ubuntu container with `/nix/store` bind-mounted |
-| Security | `NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp` | Container isolation, runs as unprivileged user inside |
-| Agent can self-install packages | No — only tools on the Nix-provided PATH | Yes — `apt`, `pip`, `npm` installs persist across restarts |
-| Config surface | Same | Same |
-| When to choose | Standard deployments, maximum security, reproducibility | Agent needs runtime package installation, mutable environment, experimental tools |
+|                                 | **Native** (default)                                    | **Container**                                                                     |
+| ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| How it runs                     | Hardened systemd service on the host                    | Persistent Ubuntu container with `/nix/store` bind-mounted                        |
+| Security                        | `NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp` | Container isolation, runs as unprivileged user inside                             |
+| Agent can self-install packages | No — only tools on the Nix-provided PATH                | Yes — `apt`, `pip`, `npm` installs persist across restarts                        |
+| Config surface                  | Same                                                    | Same                                                                              |
+| When to choose                  | Standard deployments, maximum security, reproducibility | Agent needs runtime package installation, mutable environment, experimental tools |
 
 To enable container mode, add one line:
 
@@ -350,7 +351,7 @@ Run `nix build .#configKeys && cat result` to see every leaf config key extracte
 If you'd rather manage `config.yaml` entirely outside Nix, use `configFile`:
 
 ```nix
-services.hermes-agent.configFile = /etc/hermes/config.yaml;
+services.hermes-agent.configFile = /etc/minerva/config.yaml;
 ```
 
 This bypasses `settings` entirely — no merge, no generation. The file is copied as-is to `$HERMES_HOME/config.yaml` on each activation.
@@ -359,25 +360,25 @@ This bypasses `settings` entirely — no merge, no generation. The file is copie
 
 Quick reference for the most common things Nix users want to customize:
 
-| I want to... | Option | Example |
-|---|---|---|
-| Change the LLM model | `settings.model.default` | `"anthropic/claude-sonnet-4"` |
-| Use a different provider endpoint | `settings.model.base_url` | `"https://openrouter.ai/api/v1"` |
-| Add API keys | `environmentFiles` | `[ config.sops.secrets."hermes-env".path ]` |
-| Give the agent an identity | `hermesHomeFiles."SOUL.md"` | `"You are a terse ops assistant."` |
-| Add project context to the workspace | `documents."AGENTS.md"` | `./documents/AGENTS.md` |
-| Run the backend for the desktop app or the dashboard | `backend.mode` | `"serve"` or `"dashboard"` |
-| Add MCP tool servers | `mcpServers.<name>` | See [MCP Servers](#mcp-servers) |
-| Enable Discord/Telegram/Slack | `extraDependencyGroups` | `[ "messaging" ]` |
-| Mount host directories into container | `container.extraVolumes` | `[ "/data:/data:rw" ]` |
-| Pass GPU access to container | `container.extraOptions` | `[ "--gpus" "all" ]` |
-| Use Podman instead of Docker | `container.backend` | `"podman"` |
-| Share state between host CLI and container | `container.hostUsers` | `[ "sidbin" ]` |
-| Make extra tools available to the agent | `extraPackages` | `[ pkgs.pandoc pkgs.imagemagick ]` |
-| Use a custom base image | `container.image` | `"ubuntu:24.04"` |
-| Override the minerva package | `package` | `inputs.hermes-agent.packages.${system}.default.override { ... }` |
-| Change state directory | `stateDir` | `"/opt/hermes"` |
-| Set the agent's working directory | `workingDirectory` | `"/home/user/projects"` |
+| I want to...                                         | Option                      | Example                                                           |
+| ---------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
+| Change the LLM model                                 | `settings.model.default`    | `"anthropic/claude-sonnet-4"`                                     |
+| Use a different provider endpoint                    | `settings.model.base_url`   | `"https://openrouter.ai/api/v1"`                                  |
+| Add API keys                                         | `environmentFiles`          | `[ config.sops.secrets."hermes-env".path ]`                       |
+| Give the agent an identity                           | `hermesHomeFiles."SOUL.md"` | `"You are a terse ops assistant."`                                |
+| Add project context to the workspace                 | `documents."AGENTS.md"`     | `./documents/AGENTS.md`                                           |
+| Run the backend for the desktop app or the dashboard | `backend.mode`              | `"serve"` or `"dashboard"`                                        |
+| Add MCP tool servers                                 | `mcpServers.<name>`         | See [MCP Servers](#mcp-servers)                                   |
+| Enable Discord/Telegram/Slack                        | `extraDependencyGroups`     | `[ "messaging" ]`                                                 |
+| Mount host directories into container                | `container.extraVolumes`    | `[ "/data:/data:rw" ]`                                            |
+| Pass GPU access to container                         | `container.extraOptions`    | `[ "--gpus" "all" ]`                                              |
+| Use Podman instead of Docker                         | `container.backend`         | `"podman"`                                                        |
+| Share state between host CLI and container           | `container.hostUsers`       | `[ "sidbin" ]`                                                    |
+| Make extra tools available to the agent              | `extraPackages`             | `[ pkgs.pandoc pkgs.imagemagick ]`                                |
+| Use a custom base image                              | `container.image`           | `"ubuntu:24.04"`                                                  |
+| Override the minerva package                         | `package`                   | `inputs.hermes-agent.packages.${system}.default.override { ... }` |
+| Change state directory                               | `stateDir`                  | `"/opt/minerva"`                                                  |
+| Set the agent's working directory                    | `workingDirectory`          | `"/home/user/projects"`                                           |
 
 ---
 
@@ -410,9 +411,9 @@ The secrets file contains key-value pairs:
 ```yaml
 # secrets/hermes.yaml (encrypted with sops)
 hermes-env: |
-    OPENROUTER_API_KEY=sk-or-...
-    TELEGRAM_BOT_TOKEN=123456:ABC...
-    ANTHROPIC_API_KEY=sk-ant-...
+  OPENROUTER_API_KEY=sk-or-...
+  TELEGRAM_BOT_TOKEN=123456:ABC...
+  ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 ### agenix
@@ -454,7 +455,7 @@ Minerva reads files from two directories. Thus there are two options. Use the op
 {
   services.hermes-agent = {
     # documents needs this option. Read the note below.
-    workingDirectory = "/var/lib/hermes/workspace";
+    workingDirectory = "/var/lib/minerva/workspace";
     documents = {
       "AGENTS.md" = ./documents/AGENTS.md;   # path reference, copied from Nix store
       "notes/oncall.md" = "Page #infra before restarting anything.";
@@ -554,7 +555,7 @@ docker exec -it hermes-agent \
   minerva mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
 
 # Native mode
-sudo -u minerva HERMES_HOME=/var/lib/hermes/.hermes \
+sudo -u minerva HERMES_HOME=/var/lib/minerva/.minerva \
   minerva mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
 ```
 
@@ -564,8 +565,8 @@ The container uses `--network=host`, so the OAuth callback listener on `127.0.0.
 
 ```bash
 hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-scp ~/.hermes/mcp-tokens/my-oauth-server{,.client}.json \
-    server:/var/lib/hermes/.hermes/mcp-tokens/
+scp ~/.minerva/mcp-tokens/my-oauth-server{,.client}.json \
+    server:/var/lib/minerva/.minerva/mcp-tokens/
 # Ensure: chown hermes:hermes, chmod 0600
 ```
 
@@ -597,13 +598,13 @@ Some MCP servers can request LLM completions from the agent:
 
 When minerva runs via the NixOS module, the following CLI commands are **blocked** with a descriptive error pointing you to `configuration.nix`:
 
-| Blocked command | Why |
-|---|---|
-| `minerva setup` | Config is declarative — edit `settings` in your Nix config |
-| `minerva config edit` | Config is generated from `settings` |
-| `minerva config set <key> <value>` | Config is generated from `settings` |
-| `minerva gateway install` | The systemd service is managed by NixOS |
-| `minerva gateway uninstall` | The systemd service is managed by NixOS |
+| Blocked command                    | Why                                                        |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `minerva setup`                    | Config is declarative — edit `settings` in your Nix config |
+| `minerva config edit`              | Config is generated from `settings`                        |
+| `minerva config set <key> <value>` | Config is generated from `settings`                        |
+| `minerva gateway install`          | The systemd service is managed by NixOS                    |
+| `minerva gateway uninstall`        | The systemd service is managed by NixOS                    |
 
 This prevents drift between what Nix declares and what's on disk. Detection uses two signals:
 
@@ -620,14 +621,14 @@ The flake also exports `homeManagerModules.default`. Minerva is an agent for one
 
 The option set is the same set that the NixOS module uses. It is `services.hermes-agent`, with the same `settings`, `environmentFiles`, `documents`, `mcpServers`, `extraPlugins` and `backend` options. Each example above works here without a change. Only the necessary parts are different:
 
-| | NixOS module | Home Manager module |
-|---|---|---|
-| Runs as | a system user that you declare, with `user`, `group` and `createUser` | you |
-| State directory | `stateDir` and `/.hermes` | `hermesHome`, set directly. The default is `~/.hermes`. |
-| Service | `systemd.services` | `systemd.user.services` on Linux, `launchd.agents` on macOS |
-| CLI on the PATH | `addToSystemPackages`, which exports `HERMES_HOME` for the full system | `programs.hermes-agent.enable`, which exports it for your session only |
-| Desktop application | not supported, because a system service cannot own a user session | `programs.hermes-agent.desktop.enable` |
-| Container mode | supported | not supported, because it needs root and the Docker socket |
+|                     | NixOS module                                                           | Home Manager module                                                    |
+| ------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Runs as             | a system user that you declare, with `user`, `group` and `createUser`  | you                                                                    |
+| State directory     | `stateDir` and `/.minerva`                                             | `hermesHome`, set directly. The default is `~/.minerva`.               |
+| Service             | `systemd.services`                                                     | `systemd.user.services` on Linux, `launchd.agents` on macOS            |
+| CLI on the PATH     | `addToSystemPackages`, which exports `HERMES_HOME` for the full system | `programs.hermes-agent.enable`, which exports it for your session only |
+| Desktop application | not supported, because a system service cannot own a user session      | `programs.hermes-agent.desktop.enable`                                 |
+| Container mode      | supported                                                              | not supported, because it needs root and the Docker socket             |
 
 ### Add the Flake Input
 
@@ -657,7 +658,7 @@ Then import the module into your Home Manager configuration. The configuration c
 }
 ```
 
-`home-manager switch` makes `~/.hermes`, writes `config.yaml`, builds `.env` and starts the gateway as a user service.
+`home-manager switch` makes `~/.minerva`, writes `config.yaml`, builds `.env` and starts the gateway as a user service.
 
 :::warning Enable linger, or the service stops at logout
 CAUTION: Enable linger for your account. Without linger, systemd stops the user manager when your last session ends, and the gateway stops with it. Home Manager cannot set linger, because linger is a property of the account:
@@ -677,7 +678,7 @@ macOS has no equivalent option. A `launchd` agent with `RunAtLoad` starts at log
 
 ### Running the Desktop / Dashboard Backend
 
-`gateway.enable` runs the messaging gateway for Telegram, Discord, Slack and the other platforms. Minerva Desktop and the web dashboard connect to a *different* process, which is `minerva serve` or `minerva dashboard`. `backend.mode` runs that process with the gateway:
+`gateway.enable` runs the messaging gateway for Telegram, Discord, Slack and the other platforms. Minerva Desktop and the web dashboard connect to a _different_ process, which is `minerva serve` or `minerva dashboard`. `backend.mode` runs that process with the gateway:
 
 ```nix
 {
@@ -725,12 +726,12 @@ When container mode is enabled, minerva runs inside a persistent Ubuntu containe
 Host                                    Container
 ────                                    ─────────
 /nix/store/...-hermes-agent-0.1.0  ──►  /nix/store/... (ro)
-~/.hermes -> /var/lib/hermes/.hermes       (symlink bridge, per hostUsers)
-/var/lib/hermes/                    ──►  /data/          (rw)
+~/.minerva -> /var/lib/minerva/.minerva       (symlink bridge, per hostUsers)
+/var/lib/minerva/                    ──►  /data/          (rw)
   ├── current-package -> /nix/store/...    (symlink, updated each rebuild)
   ├── .gc-root -> /nix/store/...           (prevents nix-collect-garbage)
   ├── .container-identity                  (sha256 hash, triggers recreation)
-  ├── .hermes/                             (HERMES_HOME)
+  ├── .minerva/                             (HERMES_HOME)
   │   ├── .env                             (merged from environment + environmentFiles)
   │   ├── config.yaml                      (Nix-generated, deep-merged by activation)
   │   ├── .managed                         (marker file)
@@ -749,15 +750,15 @@ The Nix-built binary works inside the Ubuntu container because `/nix/store` is b
 
 ### What Persists Across What
 
-| Event | Container recreated? | `/data` (state) | `/home/hermes` | Writable layer (`apt`/`pip`/`npm`) |
-|---|---|---|---|---|
-| `systemctl restart hermes-agent` | No | Persists | Persists | Persists |
-| `nixos-rebuild switch` (code change) | No (symlink updated) | Persists | Persists | Persists |
-| Host reboot | No | Persists | Persists | Persists |
-| `nix-collect-garbage` | No (GC root) | Persists | Persists | Persists |
-| Image change (`container.image`) | **Yes** | Persists | Persists | **Lost** |
-| Volume/options change | **Yes** | Persists | Persists | **Lost** |
-| `environment`/`environmentFiles` change | No | Persists | Persists | Persists |
+| Event                                   | Container recreated? | `/data` (state) | `/home/hermes` | Writable layer (`apt`/`pip`/`npm`) |
+| --------------------------------------- | -------------------- | --------------- | -------------- | ---------------------------------- |
+| `systemctl restart hermes-agent`        | No                   | Persists        | Persists       | Persists                           |
+| `nixos-rebuild switch` (code change)    | No (symlink updated) | Persists        | Persists       | Persists                           |
+| Host reboot                             | No                   | Persists        | Persists       | Persists                           |
+| `nix-collect-garbage`                   | No (GC root)         | Persists        | Persists       | Persists                           |
+| Image change (`container.image`)        | **Yes**              | Persists        | Persists       | **Lost**                           |
+| Volume/options change                   | **Yes**              | Persists        | Persists       | **Lost**                           |
+| `environment`/`environmentFiles` change | No                   | Persists        | Persists       | Persists                           |
 
 The container is only recreated when its **identity hash** changes. The hash covers: schema version, image, `extraVolumes`, `extraOptions`, and the entrypoint script. Changes to environment variables, settings, documents, or the minerva package itself do **not** trigger recreation.
 
@@ -838,24 +839,24 @@ These groups join the core dependency resolution at build time. Conflicting
 requirements can still fail that resolution. The table lists common groups;
 `pyproject.toml` is authoritative for the complete list and platform markers.
 
-| Group | What it enables |
-|-------|-----------------|
-| `messaging` | Discord, Telegram, Slack |
-| `matrix` | Matrix/Element (mautrix with encryption; Linux only) |
-| `dingtalk` | DingTalk |
-| `feishu` | Feishu/Lark |
-| `voice` | Local speech-to-text (faster-whisper) |
-| `edge-tts` | Edge TTS provider |
-| `tts-premium` | ElevenLabs TTS |
-| `anthropic` | Native Anthropic SDK (not needed via OpenRouter) |
-| `bedrock` | AWS Bedrock (boto3) |
-| `azure-identity` | Azure Entra ID auth |
-| `mem0` | Mem0 memory provider |
-| `modal` | Modal terminal backend |
-| `daytona` | Daytona terminal backend |
-| `exa` | Exa web search |
-| `firecrawl` | Firecrawl web search |
-| `fal` | FAL image generation |
+| Group            | What it enables                                      |
+| ---------------- | ---------------------------------------------------- |
+| `messaging`      | Discord, Telegram, Slack                             |
+| `matrix`         | Matrix/Element (mautrix with encryption; Linux only) |
+| `dingtalk`       | DingTalk                                             |
+| `feishu`         | Feishu/Lark                                          |
+| `voice`          | Local speech-to-text (faster-whisper)                |
+| `edge-tts`       | Edge TTS provider                                    |
+| `tts-premium`    | ElevenLabs TTS                                       |
+| `anthropic`      | Native Anthropic SDK (not needed via OpenRouter)     |
+| `bedrock`        | AWS Bedrock (boto3)                                  |
+| `azure-identity` | Azure Entra ID auth                                  |
+| `mem0`           | Mem0 memory provider                                 |
+| `modal`          | Modal terminal backend                               |
+| `daytona`        | Daytona terminal backend                             |
+| `exa`            | Exa web search                                       |
+| `firecrawl`      | Firecrawl web search                                 |
+| `fal`            | FAL image generation                                 |
 
 Memory providers that live in the [plugin catalog](../user-guide/features/plugins.md) rather than in the Minerva tree (e.g. Hindsight) are not extras. Install them like any catalog plugin with `minerva plugins install hindsight`, or declaratively via [`extraPlugins`](#directory-plugins-extraplugins) pointing at the plugin's source tree.
 
@@ -863,12 +864,12 @@ Or use the pre-built `#messaging` or `#full` flake packages instead of per-extra
 
 **When to use which:**
 
-| Need | Option |
-|------|--------|
-| Enable a pyproject.toml optional extra | `extraDependencyGroups` |
-| Add an external Python plugin not in pyproject.toml | `extraPythonPackages` |
-| Add a system binary (pandoc, jq, etc.) | `extraPackages` |
-| Add a directory-based plugin source tree | `extraPlugins` |
+| Need                                                | Option                  |
+| --------------------------------------------------- | ----------------------- |
+| Enable a pyproject.toml optional extra              | `extraDependencyGroups` |
+| Add an external Python plugin not in pyproject.toml | `extraPythonPackages`   |
+| Add a system binary (pandoc, jq, etc.)              | `extraPackages`         |
+| Add a directory-based plugin source tree            | `extraPlugins`          |
 
 ### Combining Both
 
@@ -962,14 +963,14 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 <details>
 <summary><strong>What each check verifies</strong></summary>
 
-| Check | What it tests |
-|---|---|
-| `package-contents` | `hermes` and `hermes-agent` binaries exist and `minerva --version` runs |
-| `entry-points-sync` | Every `[project.scripts]` entry in `pyproject.toml` has a wrapped binary in the Nix package |
-| `cli-commands` | `minerva --help` exposes `gateway` and `config` subcommands |
-| `managed-guard` | `HERMES_MANAGED=true minerva config set ...` prints the NixOS error |
-| `bundled-skills` | Skills directory exists, contains SKILL.md files, `HERMES_BUNDLED_SKILLS` is set in wrapper |
-| `config-roundtrip` | 7 merge scenarios: fresh install, Nix override, user key preservation, mixed merge, MCP additive merge, nested deep merge, idempotency |
+| Check               | What it tests                                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `package-contents`  | `hermes` and `hermes-agent` binaries exist and `minerva --version` runs                                                                |
+| `entry-points-sync` | Every `[project.scripts]` entry in `pyproject.toml` has a wrapped binary in the Nix package                                            |
+| `cli-commands`      | `minerva --help` exposes `gateway` and `config` subcommands                                                                            |
+| `managed-guard`     | `HERMES_MANAGED=true minerva config set ...` prints the NixOS error                                                                    |
+| `bundled-skills`    | Skills directory exists, contains SKILL.md files, `HERMES_BUNDLED_SKILLS` is set in wrapper                                            |
+| `config-roundtrip`  | 7 merge scenarios: fresh install, Nix override, user key preservation, mixed merge, MCP additive merge, nested deep merge, idempotency |
 
 </details>
 
@@ -979,86 +980,86 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 
 ### Core
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `enable` | `bool` | `false` | Enable the hermes-agent service |
-| `package` | `package` | `hermes-agent` | The hermes-agent package to use |
-| `user` | `str` | `"hermes"` | System user |
-| `group` | `str` | `"hermes"` | System group |
-| `createUser` | `bool` | `true` | Auto-create user/group |
-| `stateDir` | `str` | `"/var/lib/hermes"` | State directory (`HERMES_HOME` parent) |
-| `workingDirectory` | `str` | `"${stateDir}/workspace"` | Agent working directory |
-| `addToSystemPackages` | `bool` | `false` | Add `hermes` CLI to system PATH and set `HERMES_HOME` system-wide |
+| Option                | Type      | Default                   | Description                                                       |
+| --------------------- | --------- | ------------------------- | ----------------------------------------------------------------- |
+| `enable`              | `bool`    | `false`                   | Enable the hermes-agent service                                   |
+| `package`             | `package` | `hermes-agent`            | The hermes-agent package to use                                   |
+| `user`                | `str`     | `"minerva"`               | System user                                                       |
+| `group`               | `str`     | `"minerva"`               | System group                                                      |
+| `createUser`          | `bool`    | `true`                    | Auto-create user/group                                            |
+| `stateDir`            | `str`     | `"/var/lib/hermes"`       | State directory (`HERMES_HOME` parent)                            |
+| `workingDirectory`    | `str`     | `"${stateDir}/workspace"` | Agent working directory                                           |
+| `addToSystemPackages` | `bool`    | `false`                   | Add `hermes` CLI to system PATH and set `HERMES_HOME` system-wide |
 
 ### Configuration
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `settings` | `attrs` (deep-merged) | `{}` | Declarative config rendered as `config.yaml`. Supports arbitrary nesting; multiple definitions are merged via `lib.recursiveUpdate` |
-| `configFile` | `null` or `path` | `null` | Path to an existing `config.yaml`. Overrides `settings` entirely if set |
+| Option       | Type                  | Default | Description                                                                                                                         |
+| ------------ | --------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `settings`   | `attrs` (deep-merged) | `{}`    | Declarative config rendered as `config.yaml`. Supports arbitrary nesting; multiple definitions are merged via `lib.recursiveUpdate` |
+| `configFile` | `null` or `path`      | `null`  | Path to an existing `config.yaml`. Overrides `settings` entirely if set                                                             |
 
 ### Secrets & Environment
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `environmentFiles` | `listOf str` | `[]` | Paths to env files with secrets. Merged into `$HERMES_HOME/.env` at activation time |
-| `environment` | `attrsOf str` | `{}` | Non-secret env vars. **Visible in Nix store** — do not put secrets here |
-| `authFile` | `null` or `path` | `null` | OAuth credentials seed. Only copied on first deploy |
-| `authFileForceOverwrite` | `bool` | `false` | Always overwrite `auth.json` from `authFile` on activation |
+| Option                   | Type             | Default | Description                                                                         |
+| ------------------------ | ---------------- | ------- | ----------------------------------------------------------------------------------- |
+| `environmentFiles`       | `listOf str`     | `[]`    | Paths to env files with secrets. Merged into `$HERMES_HOME/.env` at activation time |
+| `environment`            | `attrsOf str`    | `{}`    | Non-secret env vars. **Visible in Nix store** — do not put secrets here             |
+| `authFile`               | `null` or `path` | `null`  | OAuth credentials seed. Only copied on first deploy                                 |
+| `authFileForceOverwrite` | `bool`           | `false` | Always overwrite `auth.json` from `authFile` on activation                          |
 
 ### Documents
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `documents` | `attrsOf (either str path)` | `{}` | Workspace files. Each key is a path relative to `workingDirectory`. You must set that option to use this one. |
-| `hermesHomeFiles` | `attrsOf (either str path)` | `{}` | Files that go into `HERMES_HOME`. `SOUL.md` and `memories/` must be here, or Minerva does not load them. |
+| Option            | Type                        | Default | Description                                                                                                   |
+| ----------------- | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `documents`       | `attrsOf (either str path)` | `{}`    | Workspace files. Each key is a path relative to `workingDirectory`. You must set that option to use this one. |
+| `hermesHomeFiles` | `attrsOf (either str path)` | `{}`    | Files that go into `HERMES_HOME`. `SOUL.md` and `memories/` must be here, or Minerva does not load them.      |
 
 ### MCP Servers
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `mcpServers` | `attrsOf submodule` | `{}` | MCP server definitions, merged into `settings.mcp_servers` |
-| `mcpServers.<name>.command` | `null` or `str` | `null` | Server command (stdio transport) |
-| `mcpServers.<name>.args` | `listOf str` | `[]` | Command arguments |
-| `mcpServers.<name>.env` | `attrsOf str` | `{}` | Environment variables for the server process |
-| `mcpServers.<name>.url` | `null` or `str` | `null` | Server endpoint URL (HTTP/StreamableHTTP transport) |
-| `mcpServers.<name>.headers` | `attrsOf str` | `{}` | HTTP headers, e.g. `Authorization` |
-| `mcpServers.<name>.auth` | `null` or `"oauth"` | `null` | Authentication method. `"oauth"` enables OAuth 2.1 PKCE |
-| `mcpServers.<name>.enabled` | `bool` | `true` | Enable or disable this server |
-| `mcpServers.<name>.timeout` | `null` or `int` | `null` | Tool call timeout in seconds (default: 120) |
-| `mcpServers.<name>.connect_timeout` | `null` or `int` | `null` | Connection timeout in seconds (default: 60) |
-| `mcpServers.<name>.tools` | `null` or `submodule` | `null` | Tool filtering (`include`/`exclude` lists) |
-| `mcpServers.<name>.sampling` | `null` or `submodule` | `null` | Sampling config for server-initiated LLM requests |
+| Option                              | Type                  | Default | Description                                                |
+| ----------------------------------- | --------------------- | ------- | ---------------------------------------------------------- |
+| `mcpServers`                        | `attrsOf submodule`   | `{}`    | MCP server definitions, merged into `settings.mcp_servers` |
+| `mcpServers.<name>.command`         | `null` or `str`       | `null`  | Server command (stdio transport)                           |
+| `mcpServers.<name>.args`            | `listOf str`          | `[]`    | Command arguments                                          |
+| `mcpServers.<name>.env`             | `attrsOf str`         | `{}`    | Environment variables for the server process               |
+| `mcpServers.<name>.url`             | `null` or `str`       | `null`  | Server endpoint URL (HTTP/StreamableHTTP transport)        |
+| `mcpServers.<name>.headers`         | `attrsOf str`         | `{}`    | HTTP headers, e.g. `Authorization`                         |
+| `mcpServers.<name>.auth`            | `null` or `"oauth"`   | `null`  | Authentication method. `"oauth"` enables OAuth 2.1 PKCE    |
+| `mcpServers.<name>.enabled`         | `bool`                | `true`  | Enable or disable this server                              |
+| `mcpServers.<name>.timeout`         | `null` or `int`       | `null`  | Tool call timeout in seconds (default: 120)                |
+| `mcpServers.<name>.connect_timeout` | `null` or `int`       | `null`  | Connection timeout in seconds (default: 60)                |
+| `mcpServers.<name>.tools`           | `null` or `submodule` | `null`  | Tool filtering (`include`/`exclude` lists)                 |
+| `mcpServers.<name>.sampling`        | `null` or `submodule` | `null`  | Sampling config for server-initiated LLM requests          |
 
 ### Service Behavior
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `extraArgs` | `listOf str` | `[]` | Extra args for `minerva gateway` |
-| `extraPackages` | `listOf package` | `[]` | Extra packages available to the agent. Added to the minerva user's per-user profile so terminal commands, skills, and cron jobs all see them |
-| `extraPlugins` | `listOf package` | `[]` | Directory plugin packages to symlink into `$HERMES_HOME/plugins/`. Each must contain `plugin.yaml` |
-| `extraPythonPackages` | `listOf package` | `[]` | Python packages added to PYTHONPATH for entry-point plugin discovery. Use the selected package’s `python.pkgs` |
-| `extraDependencyGroups` | `listOf str` | `[]` | pyproject.toml optional extras to include in the sealed venv (e.g. `["voice"]`). Resolved by uv — no collisions |
-| `restart` | `str` | `"always"` | The systemd `Restart=` policy. macOS does not use it. |
-| `restartSec` | `int` | `5` | The systemd `RestartSec=` value. macOS does not use it. |
+| Option                  | Type             | Default    | Description                                                                                                                                  |
+| ----------------------- | ---------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `extraArgs`             | `listOf str`     | `[]`       | Extra args for `minerva gateway`                                                                                                             |
+| `extraPackages`         | `listOf package` | `[]`       | Extra packages available to the agent. Added to the minerva user's per-user profile so terminal commands, skills, and cron jobs all see them |
+| `extraPlugins`          | `listOf package` | `[]`       | Directory plugin packages to symlink into `$HERMES_HOME/plugins/`. Each must contain `plugin.yaml`                                           |
+| `extraPythonPackages`   | `listOf package` | `[]`       | Python packages added to PYTHONPATH for entry-point plugin discovery. Use the selected package’s `python.pkgs`                               |
+| `extraDependencyGroups` | `listOf str`     | `[]`       | pyproject.toml optional extras to include in the sealed venv (e.g. `["voice"]`). Resolved by uv — no collisions                              |
+| `restart`               | `str`            | `"always"` | The systemd `Restart=` policy. macOS does not use it.                                                                                        |
+| `restartSec`            | `int`            | `5`        | The systemd `RestartSec=` value. macOS does not use it.                                                                                      |
 
 ### Backend (`minerva serve` / `minerva dashboard`)
 
 This option runs the process that Minerva Desktop and the web dashboard connect to, with the gateway. You cannot use it with `container.enable`.
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `backend.mode` | `enum ["none" "serve" "dashboard"]` | `"none"` | `serve` runs without a user interface and gives `/api/ws` and `/api/pty`. `dashboard` also serves the browser panel. |
-| `backend.host` | `str` | `"127.0.0.1"` | The address to bind to. Each address other than loopback starts the authentication gate. |
-| `backend.port` | `port` | `9119` | The port to bind to |
-| `backend.extraArgs` | `listOf str` | `[]` | More arguments for the backend command |
+| Option              | Type                                | Default       | Description                                                                                                          |
+| ------------------- | ----------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `backend.mode`      | `enum ["none" "serve" "dashboard"]` | `"none"`      | `serve` runs without a user interface and gives `/api/ws` and `/api/pty`. `dashboard` also serves the browser panel. |
+| `backend.host`      | `str`                               | `"127.0.0.1"` | The address to bind to. Each address other than loopback starts the authentication gate.                             |
+| `backend.port`      | `port`                              | `9119`        | The port to bind to                                                                                                  |
+| `backend.extraArgs` | `listOf str`                        | `[]`          | More arguments for the backend command                                                                               |
 
 ### Home Manager only
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `hermesHome` | `str` | `"${config.home.homeDirectory}/.hermes"` | `HERMES_HOME` directly. The NixOS module builds it from `stateDir`. |
-| `gateway.enable` | `bool` | `false` | Run the messaging gateway. On the NixOS module the gateway is the service, so that module has no such option. |
+| Option           | Type   | Default                                   | Description                                                                                                   |
+| ---------------- | ------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `hermesHome`     | `str`  | `"${config.home.homeDirectory}/.minerva"` | `HERMES_HOME` directly. The NixOS module builds it from `stateDir`.                                           |
+| `gateway.enable` | `bool` | `false`                                   | Run the messaging gateway. On the NixOS module the gateway is the service, so that module has no such option. |
 
 ### `programs.hermes-agent` (Home Manager only)
 
@@ -1067,12 +1068,12 @@ daemon". `services.hermes-agent` keeps the state, the configuration and the
 daemons. `programs.hermes-agent` installs what you use, and reads
 `hermesHome` and the backend address from the services.
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `enable` | `bool` | `false` | Add the `hermes` CLI to `home.packages`, and export `HERMES_HOME` for your shells |
-| `package` | `package` | `services.hermes-agent.package` | The package to install. The default applies `extraPythonPackages` and `extraDependencyGroups` from the services, so both are one build. |
-| `desktop.enable` | `bool` | `false` | Add the Minerva Desktop application, with a launcher entry on Linux |
-| `desktop.package` | `package` | `package.hermesDesktop` | The desktop package. The default follows `package`, so the application and the services run one Minerva runtime. |
+| Option            | Type      | Default                         | Description                                                                                                                             |
+| ----------------- | --------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `enable`          | `bool`    | `false`                         | Add the `hermes` CLI to `home.packages`, and export `HERMES_HOME` for your shells                                                       |
+| `package`         | `package` | `services.hermes-agent.package` | The package to install. The default applies `extraPythonPackages` and `extraDependencyGroups` from the services, so both are one build. |
+| `desktop.enable`  | `bool`    | `false`                         | Add the Minerva Desktop application, with a launcher entry on Linux                                                                     |
+| `desktop.package` | `package` | `package.hermesDesktop`         | The desktop package. The default follows `package`, so the application and the services run one Minerva runtime.                        |
 
 ```nix
 programs.hermes-agent = {
@@ -1090,7 +1091,7 @@ services.hermes-agent = {
 The launcher carries `HERMES_HOME` itself. A desktop menu reads no shell
 profile, so the value that `programs.hermes-agent.enable` exports with
 `home.sessionVariables` reaches an interactive shell only. Without the
-value in the launcher, the application opens `~/.hermes` while the
+value in the launcher, the application opens `~/.minerva` while the
 services use `hermesHome`, and you see no sessions and no keys.
 
 With `backend.sessionTokenFile`, the application connects to the backend
@@ -1104,14 +1105,14 @@ replacement.
 
 ### Container (NixOS only)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `container.enable` | `bool` | `false` | Enable OCI container mode |
-| `container.backend` | `enum ["docker" "podman"]` | `"docker"` | Container runtime |
-| `container.image` | `str` | `"ubuntu:24.04"` | Base image (pulled at runtime) |
-| `container.extraVolumes` | `listOf str` | `[]` | Extra volume mounts (`host:container:mode`) |
-| `container.extraOptions` | `listOf str` | `[]` | Extra args passed to `docker create` |
-| `container.hostUsers` | `listOf str` | `[]` | Interactive users who get a `~/.hermes` symlink to the service stateDir and are auto-added to the `hermes` group |
+| Option                   | Type                       | Default          | Description                                                                                                       |
+| ------------------------ | -------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `container.enable`       | `bool`                     | `false`          | Enable OCI container mode                                                                                         |
+| `container.backend`      | `enum ["docker" "podman"]` | `"docker"`       | Container runtime                                                                                                 |
+| `container.image`        | `str`                      | `"ubuntu:24.04"` | Base image (pulled at runtime)                                                                                    |
+| `container.extraVolumes` | `listOf str`               | `[]`             | Extra volume mounts (`host:container:mode`)                                                                       |
+| `container.extraOptions` | `listOf str`               | `[]`             | Extra args passed to `docker create`                                                                              |
+| `container.hostUsers`    | `listOf str`               | `[]`             | Interactive users who get a `~/.minerva` symlink to the service stateDir and are auto-added to the `hermes` group |
 
 ---
 
@@ -1120,8 +1121,8 @@ replacement.
 ### Native Mode
 
 ```
-/var/lib/hermes/                     # stateDir (owned by hermes:hermes, 0750)
-├── .hermes/                         # HERMES_HOME
+/var/lib/minerva/                     # stateDir (owned by hermes:hermes, 0750)
+├── .minerva/                         # HERMES_HOME
 │   ├── SOUL.md                      # from hermesHomeFiles: the agent identity
 │   ├── config.yaml                  # Nix-generated (deep-merged each rebuild)
 │   ├── .managed                     # Marker: CLI config mutation blocked
@@ -1144,7 +1145,7 @@ replacement.
 ### Home Manager
 
 ```
-~/.hermes/                           # hermesHome (HERMES_HOME), 0700
+~/.minerva/                           # hermesHome (HERMES_HOME), 0700
 ├── SOUL.md                          # from hermesHomeFiles
 ├── config.yaml                      # written by Nix, merged at each activation
 ├── .managed                         # marker: names the system that manages this
@@ -1161,12 +1162,12 @@ replacement.
 
 Same layout, mounted into the container:
 
-| Container path | Host path | Mode | Notes |
-|---|---|---|---|
-| `/nix/store` | `/nix/store` | `ro` | Minerva binary + all Nix deps |
-| `/data` | `/var/lib/hermes` | `rw` | All state, config, workspace |
-| `/home/hermes` | `${stateDir}/home` | `rw` | Persistent agent home — `pip install --user`, tool caches |
-| `/usr`, `/usr/local`, `/tmp` | (writable layer) | `rw` | `apt`/`pip`/`npm` installs — persists across restarts, lost on recreation | <!-- no-tmp: ok — documents the container's own writable layer -->
+| Container path               | Host path          | Mode | Notes                                                                     |
+| ---------------------------- | ------------------ | ---- | ------------------------------------------------------------------------- |
+| `/nix/store`                 | `/nix/store`       | `ro` | Minerva binary + all Nix deps                                             |
+| `/data`                      | `/var/lib/hermes`  | `rw` | All state, config, workspace                                              |
+| `/home/hermes`               | `${stateDir}/home` | `rw` | Persistent agent home — `pip install --user`, tool caches                 |
+| `/usr`, `/usr/local`, `/tmp` | (writable layer)   | `rw` | `apt`/`pip`/`npm` installs — persists across restarts, lost on recreation | <!-- no-tmp: ok — documents the container's own writable layer --> |
 
 ---
 
@@ -1219,7 +1220,7 @@ If you need to reset the writable layer (fresh Ubuntu):
 ```bash
 sudo systemctl stop hermes-agent
 docker rm -f hermes-agent
-sudo rm /var/lib/hermes/.container-identity
+sudo rm /var/lib/minerva/.container-identity
 sudo systemctl start hermes-agent
 ```
 
@@ -1229,10 +1230,10 @@ If the agent starts but can't authenticate with the LLM provider, check that the
 
 ```bash
 # Native mode
-sudo -u minerva cat /var/lib/hermes/.hermes/.env
+sudo -u minerva cat /var/lib/minerva/.minerva/.env
 
 # Container mode
-docker exec hermes-agent cat /data/.hermes/.env
+docker exec hermes-agent cat /data/.minerva/.env
 ```
 
 ### GC Root Verification
@@ -1243,14 +1244,14 @@ nix-store --query --roots $(docker exec hermes-agent readlink /data/current-pack
 
 ### Common Issues
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| `Cannot save configuration: managed by NixOS` | CLI guards active | Edit `configuration.nix` and `nixos-rebuild switch` |
-| `No adapter available for discord` (or telegram/slack) | Messaging deps missing from the sealed Nix venv | Install `#messaging` variant: `nix profile install ...#messaging`. For NixOS module: `extraDependencyGroups = [ "messaging" ]`. Read `journalctl -u hermes-agent` for `InstallError` or `requirements not met` and the underlying cause. |
-| Container recreated unexpectedly | `extraVolumes`, `extraOptions`, or `image` changed | Expected — writable layer resets. Reinstall packages or use a custom image |
-| `minerva --version` shows old version | Container not restarted | `systemctl restart hermes-agent` |
-| Permission denied on `/var/lib/hermes` | State dir is `0750 hermes:hermes` | Use `docker exec` or `sudo -u hermes` |
-| `nix-collect-garbage` removed minerva | GC root missing | Restart the service (preStart recreates the GC root) |
-| `no container with name or ID "hermes-agent"` (Podman) | Podman rootful container not visible to regular user | Add passwordless sudo for podman (see [Container Mode](#container-mode) section) |
-| `unable to find user hermes` | Container still starting (entrypoint hasn't created user yet) | Wait a few seconds and retry — the CLI retries automatically |
-| Tool added via `extraPackages` not found in terminal | Requires `nixos-rebuild switch` to update the per-user profile | Rebuild and restart: `nixos-rebuild switch && systemctl restart hermes-agent` |
+| Symptom                                                | Cause                                                          | Fix                                                                                                                                                                                                                                      |
+| ------------------------------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cannot save configuration: managed by NixOS`          | CLI guards active                                              | Edit `configuration.nix` and `nixos-rebuild switch`                                                                                                                                                                                      |
+| `No adapter available for discord` (or telegram/slack) | Messaging deps missing from the sealed Nix venv                | Install `#messaging` variant: `nix profile install ...#messaging`. For NixOS module: `extraDependencyGroups = [ "messaging" ]`. Read `journalctl -u hermes-agent` for `InstallError` or `requirements not met` and the underlying cause. |
+| Container recreated unexpectedly                       | `extraVolumes`, `extraOptions`, or `image` changed             | Expected — writable layer resets. Reinstall packages or use a custom image                                                                                                                                                               |
+| `minerva --version` shows old version                  | Container not restarted                                        | `systemctl restart hermes-agent`                                                                                                                                                                                                         |
+| Permission denied on `/var/lib/hermes`                 | State dir is `0750 hermes:hermes`                              | Use `docker exec` or `sudo -u hermes`                                                                                                                                                                                                    |
+| `nix-collect-garbage` removed minerva                  | GC root missing                                                | Restart the service (preStart recreates the GC root)                                                                                                                                                                                     |
+| `no container with name or ID "hermes-agent"` (Podman) | Podman rootful container not visible to regular user           | Add passwordless sudo for podman (see [Container Mode](#container-mode) section)                                                                                                                                                         |
+| `unable to find user hermes`                           | Container still starting (entrypoint hasn't created user yet)  | Wait a few seconds and retry — the CLI retries automatically                                                                                                                                                                             |
+| Tool added via `extraPackages` not found in terminal   | Requires `nixos-rebuild switch` to update the per-user profile | Rebuild and restart: `nixos-rebuild switch && systemctl restart hermes-agent`                                                                                                                                                            |

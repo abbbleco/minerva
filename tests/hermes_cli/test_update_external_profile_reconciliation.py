@@ -1,6 +1,6 @@
 """A symlinked profile that is really another install must not fail `minerva update` (#120240).
 
-``~/.hermes/profiles/work -> ~/.hermes-work`` where ``~/.hermes-work`` has its own checkout and
+``~/.minerva/profiles/work -> ~/.hermes-work`` where ``~/.hermes-work`` has its own checkout and
 gateway: the plan inventories that gateway, the restart phase correctly leaves it alone, and the
 fleet matrix already classifies it ``external``. Reconciliation must agree instead of reporting it
 ``unaccounted`` and exiting 1.
@@ -71,7 +71,7 @@ def external_profile_host(tmp_path, monkeypatch):
 def _restart_outcome() -> "fleet._GatewayRestartOutcome":
     # The root's own LaunchAgent was restarted; the other install's gateway was left alone.
     return fleet._GatewayRestartOutcome(
-        False, [], [1111, 4242], ["ai.hermes.gateway"], [], [], [], set(),
+        False, [], [1111, 4242], ["ai.minerva.gateway"], [], [], [], set(),
     )
 
 

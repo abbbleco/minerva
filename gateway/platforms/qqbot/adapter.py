@@ -686,7 +686,7 @@ class QQAdapter(OwnAccessPolicyMixin, BasePlatformAdapter):
     async def _default_interaction_dispatch(self, event: InteractionEvent) -> None:
         """Default interaction callback: ``approve:<session_key>:<decision>`` →
         tools.approval.resolve_gateway_approval; ``update_prompt:<answer>`` →
-        ``~/.hermes/.update_response``; anything else is ignored at DEBUG."""
+        ``~/.minerva/.update_response``; anything else is ignored at DEBUG."""
         button_data = event.button_data
         if not button_data:
             return
@@ -1500,7 +1500,7 @@ class QQAdapter(OwnAccessPolicyMixin, BasePlatformAdapter):
         self, chat_id: str, prompt: str, default: str = "", session_key: str = "",
         metadata: Optional[Dict[str, Any]] = None) -> SendResult:
         """Yes/No update-confirmation prompt; button clicks (``update_prompt:y|n``)
-        are written to ``~/.hermes/.update_response`` by the interaction callback."""
+        are written to ``~/.minerva/.update_response`` by the interaction callback."""
         del session_key, metadata  # present for contract parity only.
         default_hint = f" (default: {default})" if default else ""
         content = f"☤ **Update Needs Your Input**\n\n{prompt}{default_hint}"

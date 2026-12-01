@@ -145,7 +145,7 @@ def _fake_agent(stall_guards=True):
 
 def test_notice_appended_to_third_identical_result():
     agent = _fake_agent()
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     r1 = agent._append("web_search", args, "results")
     r2 = agent._append("web_search", args, "results")
     r3 = agent._append("web_search", args, "results")
@@ -157,7 +157,7 @@ def test_notice_appended_to_third_identical_result():
 
 def test_config_gate_disables_notice():
     agent = _fake_agent(stall_guards=False)
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     for _ in range(4):
         result = agent._append("web_search", args, "results")
     assert "minerva note" not in result
@@ -183,7 +183,7 @@ _BIG = "x" * IDENTICAL_RESULT_STUB_MIN_CHARS  # exactly at the stub threshold
 
 def test_stub_on_second_identical_call_first_full():
     agent = _fake_agent()
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     r1 = agent._append("web_search", args, _BIG, tool_call_id="call_1")
     r2 = agent._append("web_search", args, _BIG, tool_call_id="call_2")
     assert r1 == _BIG  # first occurrence always enters context whole
@@ -196,7 +196,7 @@ def test_stub_on_second_identical_call_first_full():
 
 def test_no_stub_when_fresh_result_differs():
     agent = _fake_agent()
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     agent._append("web_search", args, _BIG, tool_call_id="call_1")
     changed = "y" + _BIG
     r2 = agent._append("web_search", args, changed, tool_call_id="call_2")
@@ -218,7 +218,7 @@ def test_changed_result_resets_streak_then_stub_references_new_first():
 def test_no_stub_below_min_chars():
     agent = _fake_agent()
     small = "x" * (IDENTICAL_RESULT_STUB_MIN_CHARS - 1)
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     agent._append("web_search", args, small, tool_call_id="c1")
     r2 = agent._append("web_search", args, small, tool_call_id="c2")
     assert "byte-identical" not in r2
@@ -250,7 +250,7 @@ def test_pollers_get_stub_but_never_loop_notice():
 
 def test_third_identical_call_gets_stub_plus_loop_notice():
     agent = _fake_agent()
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     agent._append("web_search", args, _BIG, tool_call_id="c1")
     agent._append("web_search", args, _BIG, tool_call_id="c2")
     r3 = agent._append("web_search", args, _BIG, tool_call_id="c3")
@@ -263,11 +263,11 @@ def test_stub_carries_spillover_path_when_first_result_persisted():
     agent = _fake_agent()
     args = {"query": "big"}
     agent._tool_guardrails.record_persisted_result(
-        "c1", "/home/u/.hermes/cache/spillover/c1.txt"
+        "c1", "/home/u/.minerva/cache/spillover/c1.txt"
     )
     agent._append("web_search", args, _BIG, tool_call_id="c1")
     r2 = agent._append("web_search", args, _BIG, tool_call_id="c2")
-    assert "/home/u/.hermes/cache/spillover/c1.txt" in r2
+    assert "/home/u/.minerva/cache/spillover/c1.txt" in r2
 
 
 def test_stub_includes_args_summary_for_compression_safety():
@@ -292,7 +292,7 @@ def test_stub_args_summary_truncated_to_120_chars():
 
 def test_config_off_disables_stub():
     agent = _fake_agent(stall_guards=False)
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     agent._append("web_search", args, _BIG, tool_call_id="c1")
     r2 = agent._append("web_search", args, _BIG, tool_call_id="c2")
     assert "byte-identical" not in r2
@@ -301,7 +301,7 @@ def test_config_off_disables_stub():
 
 def test_streak_reset_by_different_call_means_next_identical_is_full():
     agent = _fake_agent()
-    args = {"query": "hermes"}
+    args = {"query": "minerva"}
     agent._append("web_search", args, _BIG, tool_call_id="c1")
     agent._append("read_file", {"path": "/a"}, "other", tool_call_id="c2")
     r3 = agent._append("web_search", args, _BIG, tool_call_id="c3")

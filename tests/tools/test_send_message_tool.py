@@ -1621,11 +1621,11 @@ class TestSendTelegramThreadNotFoundRetry:
 
 def test_not_configured_error_names_resolved_home_and_consulted_sources(tmp_path, monkeypatch):
     """The 'not configured' error names the files this process actually read (resolved home, not a
-    hardcoded ``~/.hermes``) and what each source held, so a Windows/profile home user can fix the right file."""
+    hardcoded ``~/.minerva``) and what each source held, so a Windows/profile home user can fix the right file."""
     from gateway.config import GatewayConfig
     from tools.send_message_tool import _resolve_platform_config
 
-    home = tmp_path / "AppData" / "Local" / "hermes"
+    home = tmp_path / "AppData" / "Local" / "minerva"
     home.mkdir(parents=True)
     (home / ".env").write_text("FIRECRAWL_API_KEY=x\n", encoding="utf-8")
     (home / "config.yaml").write_text("platforms:\n  discord:\n    enabled: false\n", encoding="utf-8")
@@ -1634,7 +1634,7 @@ def test_not_configured_error_names_resolved_home_and_consulted_sources(tmp_path
 
     _, _, _, err = _resolve_platform_config("discord", GatewayConfig())
 
-    assert "~/.hermes" not in err
+    assert "~/.minerva" not in err
     assert str(home / ".env") in err
     assert str(home / "config.yaml") in err
 
@@ -1649,7 +1649,7 @@ def test_not_configured_error_names_default_root_gateway_and_secret_sources(tmp_
     from gateway.config import GatewayConfig
     from tools.send_message_tool import _resolve_platform_config
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     profile = root / "profiles" / "coder"
     profile.mkdir(parents=True)
     (root / "gateway_state.json").write_text(

@@ -1,6 +1,6 @@
 """Derive ACP session-provenance metadata from the existing compression chain.
 
-Additive Minerva extension under ACP ``_meta.hermes`` (unknown to other clients,
+Additive Minerva extension under ACP ``_meta.minerva`` (unknown to other clients,
 so ignored). No new persisted state: everything is derived from the ``sessions``
 table (``parent_session_id`` / ``end_reason``), which already models
 compression-continuation chains.
@@ -32,7 +32,7 @@ def _is_compression_end(row: Any) -> bool:
 def build_session_provenance(
     db: Any, acp_session_id: str, current_hermes_session_id: str, *, previous_hermes_session_id: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Build ``_meta.hermes.sessionProvenance`` for an ACP session.
+    """Build ``_meta.minerva.sessionProvenance`` for an ACP session.
 
     ``db`` must expose ``get_session``. ``current_hermes_session_id`` is the live
     internal id (``state.agent.session_id``); ``previous_hermes_session_id`` is
@@ -80,7 +80,7 @@ def build_session_provenance(
 def session_provenance_meta(
     db: Any, acp_session_id: str, current_hermes_session_id: str, *, previous_hermes_session_id: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Return a ready ``_meta`` payload: ``{"hermes": {"sessionProvenance": ...}}``."""
+    """Return a ready ``_meta`` payload: ``{"minerva": {"sessionProvenance": ...}}``."""
     prov = build_session_provenance(db, acp_session_id, current_hermes_session_id,
                                     previous_hermes_session_id=previous_hermes_session_id)
-    return None if prov is None else {"hermes": {"sessionProvenance": prov}}
+    return None if prov is None else {"minerva": {"sessionProvenance": prov}}

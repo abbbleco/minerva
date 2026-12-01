@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { generateApiKey } from "@minerva/billing";
 import { getSupabaseServer } from "@/app/lib/supabase-server";
+import { agencyRef, chooseDeviceAgency, type DeviceMembershipRow } from "@/app/lib/device-agency";
+import { checkKeyAssignment } from "@/app/lib/key-attribution";
 
 export const dynamic = "force-dynamic";
 
@@ -10,18 +12,6 @@ function serviceClient() {
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !service) throw new Error("Supabase service env missing (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).");
   return createClient(url, service, { auth: { persistSession: false } });
-}
-
-type MembershipRow = {
-  agency_id: string;
-  role: string;
-  agencies: { slug: string; name: string } | Array<{ slug: string; name: string }>;
-};
-
-function agencyOf(membership: MembershipRow | undefined): { slug: string; name: string } | undefined {
-  if (!membership) return undefined;
-  const agencies = membership.agencies;
-  return Array.isArray(agencies) ? agencies[0] : agencies;
 }
 
 /**
@@ -86,14 +76,17 @@ async function provisionPersonalAgency(
  * Viewer-only and suspended memberships keep their existing refusals.
  */
 export async function POST(request: NextRequest) {
-  let body: { user_code?: unknown; name?: unknown };
+  let body: { user_code?: unknown; name?: unknown; agencySlug?: unknown; memberUserId?: unknown };
   try {
-    body = (await request.json()) as { user_code?: unknown; name?: unknown };
+    body = (await request.json()) as { user_code?: unknown; name?: unknown; agencySlug?: unknown; memberUserId?: unknown };
   } catch {
     return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
   }
   const userCode = typeof body.user_code === "string" ? body.user_code.trim().toUpperCase() : "";
   const name = typeof body.name === "string" && body.name.trim() ? body.name.trim().slice(0, 80) : "minerva-desktop";
+  const agencySlug = typeof body.agencySlug === "string" ? body.agencySlug.trim() : "";
+  const requestedMember =
+    typeof body.memberUserId === "string" && body.memberUserId.trim() ? body.memberUserId.trim() : "";
   if (!userCode) return NextResponse.json({ error: "user_code required" }, { status: 400 });
 
   try {
@@ -113,23 +106,30 @@ export async function POST(request: NextRequest) {
       .from("agency_memberships")
       .select("agency_id, role, status, agencies!inner(id, slug, name)")
       .eq("user_id", user.id)
-      .eq("status", "active");
+      .eq("status", "active")
+      // Deterministic: a multi-agency user must get the same answer on every approve,
+      // and the choice must come from an explicit slug, not from row order.
+      .order("created_at", { ascending: false });
     if (mErr) return NextResponse.json({ error: mErr.message }, { status: 500 });
-    const rows = (memberships ?? []) as unknown as Array<{
-      agency_id: string;
-      role: string;
-      agencies: { slug: string; name: string } | Array<{ slug: string; name: string }>;
-    }>;
-    const membership = rows.find((m) => m.role !== "viewer") ?? rows[0];
-    if (membership && membership.role === "viewer") {
+    const rows = (memberships ?? []) as unknown as DeviceMembershipRow[];
+    const choice = chooseDeviceAgency(rows, agencySlug);
+    if (choice.kind === "selection_required") {
+      return NextResponse.json(
+        { error: "org_selection_required", agencies: choice.choices },
+        { status: 409 }
+      );
+    }
+    if (choice.kind === "not_found") {
+      return NextResponse.json({ error: "agency_not_found" }, { status: 404 });
+    }
+    if (choice.kind === "viewer_only") {
       return NextResponse.json({ error: "editor role required" }, { status: 403 });
     }
-    let agencyId = membership?.agency_id;
-    let agency = agencyOf(membership);
-    if (!membership) {
-      // No active membership at all: distinguish suspended/invited (keep the
-      // refusal — a fresh agency must not launder a suspension) from a genuinely
-      // new user (provision a personal agency).
+    let agencyId: string;
+    let agency: { slug: string | null; name: string };
+    if (choice.kind === "none") {
+      // No active membership: distinguish suspended/invited (keep the refusal — a
+      // fresh agency must not launder a suspension) from a genuinely new user.
       const { data: anyRows, error: anyErr } = await supabase
         .from("agency_memberships")
         .select("id")
@@ -143,9 +143,34 @@ export async function POST(request: NextRequest) {
       if ("response" in provisioned) return provisioned.response;
       agencyId = provisioned.agency_id;
       agency = { slug: provisioned.slug, name: provisioned.name };
+    } else {
+      agencyId = choice.row.agency_id;
+      agency = agencyRef(choice.row) ?? { slug: "", name: "" };
     }
 
     const admin = serviceClient();
+    // A provisioning owner/manager may bind this machine to another member. The
+    // router then attributes spend (and applies caps) to that person, not the approver.
+    const attributedUserId = requestedMember || user.id;
+    const { data: target, error: targetError } = await admin
+      .from("agency_memberships")
+      .select("role, status")
+      .eq("agency_id", agencyId)
+      .eq("user_id", attributedUserId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (targetError) return NextResponse.json({ error: targetError.message }, { status: 500 });
+    const callerRole = choice.kind === "none" ? "owner" : choice.row.role;
+    const assignment = checkKeyAssignment({
+      callerRole,
+      callerUserId: user.id,
+      targetUserId: attributedUserId,
+      targetRole: (target as { role: string } | null)?.role ?? null,
+    });
+    if (!assignment.ok) {
+      return NextResponse.json({ error: assignment.error }, { status: assignment.status });
+    }
+
     const { data: device, error: dErr } = await admin
       .from("portal_device_codes")
       .select("id, status, expires_at")
@@ -168,6 +193,7 @@ export async function POST(request: NextRequest) {
         key_last4: gen.last4,
         key_hash: gen.hash,
         created_by: user.id,
+        attributed_user_id: attributedUserId,
       })
       .select("id")
       .single();

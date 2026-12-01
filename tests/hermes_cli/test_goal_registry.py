@@ -25,7 +25,7 @@ import pytest
 
 def _isolate(tmp_path, monkeypatch):
     """Fresh profile home + cleared caches, so nothing leaks between tests."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))

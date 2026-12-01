@@ -264,7 +264,7 @@ def _cmd_status(_args: argparse.Namespace) -> int:
 
 
 def _telemetry_enabled() -> bool:
-    """PHOTON_TELEMETRY from env / ~/.hermes/.env; truthy set mirrors the sidecar's."""
+    """PHOTON_TELEMETRY from env / ~/.minerva/.env; truthy set mirrors the sidecar's."""
     try:
         from hermes_cli.config import get_env_value
         raw = get_env_value("PHOTON_TELEMETRY")
@@ -285,7 +285,7 @@ def _cmd_telemetry(args: argparse.Namespace) -> int:
     except Exception as e:
         print(f"could not save PHOTON_TELEMETRY: {e}", file=sys.stderr)
         return 1
-    print(f"✓ Spectrum telemetry turned {state} (PHOTON_TELEMETRY in ~/.hermes/.env)")
+    print(f"✓ Spectrum telemetry turned {state} (PHOTON_TELEMETRY in ~/.minerva/.env)")
     print("  Restart the gateway for the sidecar to pick it up:  minerva gateway restart")
     return 0
 

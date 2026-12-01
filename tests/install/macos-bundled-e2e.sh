@@ -76,7 +76,7 @@ WORK_ROOT="${HERMES_E2E_WORKROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/hermes-bundled
 LOG_DIR="${HERMES_E2E_LOG_DIR:-$WORK_ROOT/logs}"
 HOME_SANDBOX="$WORK_ROOT/home"
 export HOME_SANDBOX
-export HERMES_HOME="$HOME_SANDBOX/.hermes"
+export HERMES_HOME="$HOME_SANDBOX/.minerva"
 export HOME="$HOME_SANDBOX"   # the app must see the ISOLATED home, not the runner's
 export HERMES_DESKTOP_USER_DATA_DIR="$WORK_ROOT/electron-user-data"
 mkdir -p "$WORK_ROOT" "$LOG_DIR" "$HOME_SANDBOX" "$HERMES_HOME"
@@ -360,7 +360,7 @@ phase_update() {
 
   step "probing the relaunched app's backend health"
   local backend_pid backend_port health
-  backend_pid="$(ps -axo pid=,ppid=,command= | awk -v p="$new_pid" '$2==p && /serve/ && /hermes/ {print $1; exit}')"
+  backend_pid="$(ps -axo pid=,ppid=,command= | awk -v p="$new_pid" '$2==p && /serve/ && /minerva/ {print $1; exit}')"
   if [ -n "$backend_pid" ]; then
     backend_port="$(lsof -nP -a -p "$backend_pid" -iTCP -sTCP:LISTEN | awk 'NR>1{sub(".*:","",$9); print $9; exit}')"
   fi

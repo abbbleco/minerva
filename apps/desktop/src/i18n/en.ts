@@ -429,6 +429,22 @@ export const en: Translations = {
     revealUnavailable: 'That path is not on this computer — it lives on the backend machine. Use “Reveal in filetree”.'
   },
 
+  accountGate: {
+    title: 'Sign in to Minerva',
+    body: "We'll open the portal in a new tab in your browser. Sign in with the link we email you, then approve this device.",
+    checking: 'Checking your Minerva account…',
+    unavailable: "Minerva couldn't check your account. Check your connection and try again.",
+    browserTitle: 'Finish in your browser',
+    browserBody:
+      'A new tab opened on the portal. Sign in with the link we emailed you, then approve this device code. This window updates on its own.',
+    copy: 'Copy',
+    copied: 'Copied',
+    reopen: 'Reopen browser tab',
+    cancel: 'Cancel',
+    expired: 'That sign-in code expired. Start a new one to continue.',
+    signIn: 'Sign in',
+    retry: 'Retry'
+  },
   boot: {
     ready: 'Minerva Desktop is ready',
     desktopBootFailedWithMessage: message => `Desktop boot failed: ${message}`,
@@ -3845,7 +3861,7 @@ export const en: Translations = {
       '/refine': 'Review this conversation now and save lessons to memory/skills',
       '/review': 'Spawn an independent subagent to review the work just discussed (PR, code, docs)',
       '/loop': 'Re-run a prompt on a recurring interval in this session',
-      '/plan': 'Write a markdown implementation plan to .hermes/plans/ without executing anything',
+      '/plan': 'Write a markdown implementation plan to .minerva/plans/ without executing anything',
       '/moa': 'Run one prompt through the default Mixture of Agents preset, then restore your model',
       '/subgoal': 'Add or manage extra criteria on the active goal',
       '/status': 'Show current session status',
@@ -5291,7 +5307,7 @@ export const en: Translations = {
       reject: 'Reject',
       alwaysTitle: 'Always allow this command?',
       alwaysDescription: pattern =>
-        `This adds the “${pattern}” pattern to your permanent allowlist (~/.hermes/config.yaml). Minerva won’t ask again for commands like this — in this session or any future one.`,
+        `This adds the “${pattern}” pattern to your permanent allowlist (~/.minerva/config.yaml). Minerva won’t ask again for commands like this — in this session or any future one.`,
       alwaysAllow: 'Always allow'
     },
     clarify: {

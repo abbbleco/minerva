@@ -1,7 +1,7 @@
 """Shared harness for the security-boundary E2E suite.
 
 Every scenario runs real Minerva processes (``hermes`` CLI, ``minerva serve``, the gateway,
-``tui_gateway``) with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes, every credential env var
+``tui_gateway``) with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.minerva, every credential env var
 stripped, and the model served by ``tests/fakes/fake_llm_provider.FakeLLMServer``. Assertions read
 the boundary's observable outcome: files on disk, state.db rows, logs, and the next wire request.
 
@@ -61,14 +61,14 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES)) and k not in _DROP}
     env.update(
         HOME=str(home),
-        HERMES_HOME=str(home / ".hermes"),
+        HERMES_HOME=str(home / ".minerva"),
         XDG_STATE_HOME=str(home / ".local" / "state"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         TERM="dumb",
         NO_PROXY="127.0.0.1,localhost",
         no_proxy="127.0.0.1,localhost",
-        # the live-DB guard treats $HOME/.hermes/state.db of a pytest descendant as production;
+        # the live-DB guard treats $HOME/.minerva/state.db of a pytest descendant as production;
         # this HOME is the test's own tmp dir (asserted above).
         HERMES_STATE_DB_GUARD_BYPASS="1",
         HERMES_ACCEPT_HOOKS="1",

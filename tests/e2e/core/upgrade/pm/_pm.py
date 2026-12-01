@@ -106,7 +106,7 @@ def managed_imports(sb: I.Sandbox, *modules: str) -> dict[str, str]:
 
 
 def update(sb: I.Sandbox, *, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    return run_env(sb, [sb.hermes, "update", "--yes", "--branch", "main"], env or sb.env, timeout=UPDATE_TIMEOUT)
+    return run_env(sb, [sb.minerva, "update", "--yes", "--branch", "main"], env or sb.env, timeout=UPDATE_TIMEOUT)
 
 
 def publish_dependency_release(origin: Path, scratch: Path, n: int) -> str:
@@ -164,7 +164,7 @@ class Gateway:
         (sb.hermes_home / "gateway_state.json").unlink(missing_ok=True)
         self._out = log.open("w")
         self.proc = subprocess.Popen(
-            H.sandbox_argv([*(argv0 or []), sb.hermes, "gateway", "run"], writable=[sb.root]),
+            H.sandbox_argv([*(argv0 or []), sb.minerva, "gateway", "run"], writable=[sb.root]),
             env=env, cwd=str(sb.root), stdin=subprocess.DEVNULL, stdout=self._out, stderr=subprocess.STDOUT,
             text=True, start_new_session=True)
 
@@ -238,7 +238,7 @@ def process_files(pid: int) -> tuple[str, list[str], dict[str, str]]:
 def turn(sb: I.Sandbox, provider, marker: str) -> subprocess.CompletedProcess:
     """One real ``minerva -z`` turn through the loopback provider; the request must carry ``marker``."""
     n = len(provider.main_requests())
-    cp = run_env(sb, [sb.hermes, "-z", marker], lazy_env(sb), timeout=600)
+    cp = run_env(sb, [sb.minerva, "-z", marker], lazy_env(sb), timeout=600)
     new = provider.main_requests()[n:]
     assert cp.returncode == 0 and len(new) == 1 and marker in json.dumps(new[0]["messages"]), (
         f"`minerva -z` did not reach the provider ({len(new)} requests)\n"

@@ -1,7 +1,7 @@
-import React from "react";
-import Layout from "@theme/Layout";
-import Link from "@docusaurus/Link";
-import Head from "@docusaurus/Head";
+import React from 'react'
+import Layout from '@theme/Layout'
+import Link from '@docusaurus/Link'
+import Head from '@docusaurus/Head'
 import {
   type CatalogPlugin,
   SUBMIT_PLUGIN_URL,
@@ -13,22 +13,22 @@ import {
   pinUrl,
   repoUrl,
   splitDisclosure,
-  tierOf,
-} from "./catalog";
-import CopyButton from "./CopyButton";
-import MiniCard from "./MiniCard";
-import styles from "./pages.module.css";
+  tierOf
+} from './catalog'
+import CopyButton from './CopyButton'
+import MiniCard from './MiniCard'
+import styles from './pages.module.css'
 
 interface PluginPageData {
-  plugin: CatalogPlugin;
+  plugin: CatalogPlugin
   /** Allowlisted HTML rendered at build time from the README at the pinned commit; null when not opted in. */
-  readmeHtml: string | null;
+  readmeHtml: string | null
   /** Raw URL of the README file that was rendered (subdir or repo root at the pinned sha). */
-  readmeSourceUrl: string | null;
-  author: { slug: string; name: string; count: number } | null;
-  moreByAuthor: CatalogPlugin[];
-  generatedAt: string | null;
-  starsFetchedAt: string | null;
+  readmeSourceUrl: string | null
+  author: { slug: string; name: string; count: number } | null
+  moreByAuthor: CatalogPlugin[]
+  generatedAt: string | null
+  starsFetchedAt: string | null
 }
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -37,49 +37,56 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
       <dt className={styles.factLabel}>{label}</dt>
       <dd className={styles.factValue}>{children}</dd>
     </div>
-  );
+  )
 }
 
 function ChipList({ label, items, mono = true }: { label: string; items?: string[]; mono?: boolean }) {
-  if (!items?.length) return null;
+  if (!items?.length) return null
   return (
     <div className={styles.capRow}>
       <h3 className={styles.capLabel}>
         {label} <span className={styles.count}>{items.length}</span>
       </h3>
       <div className={styles.chipWrap}>
-        {items.map((item) =>
+        {items.map(item =>
           mono ? (
-            <code key={item} className={styles.chip}>{item}</code>
+            <code key={item} className={styles.chip}>
+              {item}
+            </code>
           ) : (
-            <span key={item} className={styles.chip}>{item}</span>
-          ),
+            <span key={item} className={styles.chip}>
+              {item}
+            </span>
+          )
         )}
       </div>
     </div>
-  );
+  )
 }
 
 function platformLabel(p: string): string {
-  return p === "macos" ? "macOS" : p === "linux" ? "Linux" : p === "windows" ? "Windows" : p;
+  return p === 'macos' ? 'macOS' : p === 'linux' ? 'Linux' : p === 'windows' ? 'Windows' : p
 }
 
 export default function PluginPage({ data }: { data: PluginPageData }) {
-  const { plugin, readmeHtml, author, moreByAuthor } = data;
-  const tier = tierOf(plugin);
-  const category = categoryOf(plugin);
-  const caps = plugin.capabilities || {};
-  const { prose, disclosures } = splitDisclosure(plugin.description || "");
-  const repo = repoUrl(plugin);
-  const pinned = pinUrl(plugin);
+  const { plugin, readmeHtml, author, moreByAuthor } = data
+  const tier = tierOf(plugin)
+  const category = categoryOf(plugin)
+  const caps = plugin.capabilities || {}
+  const { prose, disclosures } = splitDisclosure(plugin.description || '')
+  const repo = repoUrl(plugin)
+  const pinned = pinUrl(plugin)
   const readmeFileUrl = data.readmeSourceUrl
     ? data.readmeSourceUrl
-        .replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([0-9a-f]{40})\//, "https://github.com/$1/$2/blob/$3/")
-        .replace("/-/raw/", "/-/blob/")
-    : null;
-  const added = formatDate(plugin.addedAt);
-  const updated = formatDate(plugin.updatedAt);
-  const metaDescription = (prose || plugin.description || `${plugin.name} — a Minerva Agent plugin`).slice(0, 160);
+        .replace(
+          /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([0-9a-f]{40})\//,
+          'https://github.com/$1/$2/blob/$3/'
+        )
+        .replace('/-/raw/', '/-/blob/')
+    : null
+  const added = formatDate(plugin.addedAt)
+  const updated = formatDate(plugin.updatedAt)
+  const metaDescription = (prose || plugin.description || `${plugin.name} — a Minerva Agent plugin`).slice(0, 160)
 
   return (
     <Layout title={`${plugin.name} · Plugin Catalog`} description={metaDescription}>
@@ -98,13 +105,7 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
 
         <header className={styles.hero}>
           {plugin.image && (
-            <img
-              className={styles.heroImage}
-              src={plugin.image}
-              alt=""
-              decoding="async"
-              referrerPolicy="no-referrer"
-            />
+            <img className={styles.heroImage} src={plugin.image} alt="" decoding="async" referrerPolicy="no-referrer" />
           )}
           <div className={styles.heroBody}>
             <div className={styles.titleRow}>
@@ -120,18 +121,18 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
               </span>
               {plugin.version && (
                 <span className={styles.versionPill} title={`Version ${plugin.version} at ${plugin.sha}`}>
-                  v{plugin.version.replace(/^v/i, "")}
+                  v{plugin.version.replace(/^v/i, '')}
                 </span>
               )}
-              {typeof plugin.stars === "number" && (
+              {typeof plugin.stars === 'number' && (
                 <a
                   className={styles.starPill}
                   href={`${repo}/stargazers`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={`${plugin.stars.toLocaleString()} GitHub stars${data.starsFetchedAt ? ` as of ${data.starsFetchedAt}` : ""}`}
+                  title={`${plugin.stars.toLocaleString()} GitHub stars${data.starsFetchedAt ? ` as of ${data.starsFetchedAt}` : ''}`}
                 >
-                  {"\u2605"} {formatStars(plugin.stars)}
+                  {'\u2605'} {formatStars(plugin.stars)}
                 </a>
               )}
             </div>
@@ -139,7 +140,7 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
               {category.label}
               {plugin.maintainer && (
                 <>
-                  {" · by "}
+                  {' · by '}
                   {author ? (
                     <Link className={styles.authorLink} to={authorPagePath(author.slug)}>
                       {plugin.maintainer}
@@ -149,13 +150,23 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
                   )}
                 </>
               )}
-              {added && <> {" · added "}<time dateTime={plugin.addedAt || undefined}>{added}</time></>}
+              {added && (
+                <>
+                  {' '}
+                  {' · added '}
+                  <time dateTime={plugin.addedAt || undefined}>{added}</time>
+                </>
+              )}
               {updated && updated !== added && (
-                <> {" · updated "}<time dateTime={plugin.updatedAt || undefined}>{updated}</time></>
+                <>
+                  {' '}
+                  {' · updated '}
+                  <time dateTime={plugin.updatedAt || undefined}>{updated}</time>
+                </>
               )}
             </p>
             {prose && <p className={styles.lede}>{prose}</p>}
-            {disclosures.map((text) => (
+            {disclosures.map(text => (
               <aside key={text} className={styles.disclosure} role="note">
                 <strong>Disclosure</strong> — {text}
               </aside>
@@ -175,12 +186,16 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
               </div>
             </div>
             <div className={styles.links}>
-              <a className={styles.link} href={repo} target="_blank" rel="noopener noreferrer">Repository ↗</a>
+              <a className={styles.link} href={repo} target="_blank" rel="noopener noreferrer">
+                Repository ↗
+              </a>
               <a className={styles.link} href={pinned} target="_blank" rel="noopener noreferrer" title={plugin.sha}>
                 Reviewed source @ {plugin.shaShort} ↗
               </a>
               {plugin.docsUrl && (
-                <a className={styles.link} href={plugin.docsUrl} target="_blank" rel="noopener noreferrer">Documentation ↗</a>
+                <a className={styles.link} href={plugin.docsUrl} target="_blank" rel="noopener noreferrer">
+                  Documentation ↗
+                </a>
               )}
             </div>
           </div>
@@ -191,7 +206,9 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
             <div className={styles.primary}>
               {plugin.screenshots?.length ? (
                 <section className={styles.section} aria-labelledby="screenshots">
-                  <h2 id="screenshots" className={styles.sectionTitle}>Screenshots</h2>
+                  <h2 id="screenshots" className={styles.sectionTitle}>
+                    Screenshots
+                  </h2>
                   <div className={styles.gallery}>
                     {plugin.screenshots.map((src, i) => (
                       <a key={src} href={src} target="_blank" rel="noopener noreferrer" className={styles.shot}>
@@ -208,9 +225,14 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
                 </section>
               ) : null}
 
-              {(caps.providesTools?.length || caps.providesHooks?.length || caps.providesMiddleware?.length || caps.requiresEnv?.length) ? (
+              {caps.providesTools?.length ||
+              caps.providesHooks?.length ||
+              caps.providesMiddleware?.length ||
+              caps.requiresEnv?.length ? (
                 <section className={styles.section} aria-labelledby="capabilities">
-                  <h2 id="capabilities" className={styles.sectionTitle}>What it adds</h2>
+                  <h2 id="capabilities" className={styles.sectionTitle}>
+                    What it adds
+                  </h2>
                   <ChipList label="Tools" items={caps.providesTools} />
                   <ChipList label="Hooks" items={caps.providesHooks} />
                   <ChipList label="Middleware" items={caps.providesMiddleware} />
@@ -221,11 +243,15 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
               {readmeHtml ? (
                 <section className={styles.section} aria-labelledby="readme">
                   <div className={styles.readmeHead}>
-                    <h2 id="readme" className={styles.sectionTitle}>README</h2>
+                    <h2 id="readme" className={styles.sectionTitle}>
+                      README
+                    </h2>
                     <span className={styles.readmeNote}>
-                      From the reviewed commit{" "}
+                      From the reviewed commit{' '}
                       {readmeFileUrl ? (
-                        <a href={readmeFileUrl} target="_blank" rel="noopener noreferrer"><code>{plugin.shaShort}</code> ↗</a>
+                        <a href={readmeFileUrl} target="_blank" rel="noopener noreferrer">
+                          <code>{plugin.shaShort}</code> ↗
+                        </a>
                       ) : (
                         <code>{plugin.shaShort}</code>
                       )}
@@ -249,13 +275,21 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
                     <code>{plugin.shaShort}</code> ↗
                   </a>
                 </Fact>
-                {plugin.version && <Fact label="Version"><code>{plugin.version}</code></Fact>}
-                {plugin.subdir && <Fact label="Path in repo"><code>{plugin.subdir}</code></Fact>}
+                {plugin.version && (
+                  <Fact label="Version">
+                    <code>{plugin.version}</code>
+                  </Fact>
+                )}
+                {plugin.subdir && (
+                  <Fact label="Path in repo">
+                    <code>{plugin.subdir}</code>
+                  </Fact>
+                )}
                 <Fact label="Requires">
-                  <code>hermes {plugin.requiresMinerva || "(any version)"}</code>
+                  <code>minerva {plugin.requiresMinerva || '(any version)'}</code>
                 </Fact>
                 <Fact label="Platforms">
-                  {plugin.platforms?.length ? plugin.platforms.map(platformLabel).join(", ") : "Linux, macOS, Windows"}
+                  {plugin.platforms?.length ? plugin.platforms.map(platformLabel).join(', ') : 'Linux, macOS, Windows'}
                 </Fact>
                 <Fact label="Category">
                   <Link to="/plugins">{category.label}</Link>
@@ -270,8 +304,8 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
                 {updated && updated !== added && <Fact label="Last re-pin">{updated}</Fact>}
               </dl>
               <p className={styles.sideNote}>
-                Every entry installs exactly the commit above. Updates reach users only through a
-                reviewed re-pin PR — <Link to={SUBMIT_PLUGIN_URL}>how listing works</Link>.
+                Every entry installs exactly the commit above. Updates reach users only through a reviewed re-pin PR —{' '}
+                <Link to={SUBMIT_PLUGIN_URL}>how listing works</Link>.
               </p>
             </aside>
           </div>
@@ -279,13 +313,17 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
           {author && moreByAuthor.length > 0 && (
             <section className={styles.section} aria-labelledby="more-by">
               <div className={styles.shelfHead}>
-                <h2 id="more-by" className={styles.sectionTitle}>More by {author.name}</h2>
+                <h2 id="more-by" className={styles.sectionTitle}>
+                  More by {author.name}
+                </h2>
                 <Link className={styles.shelfAll} to={authorPagePath(author.slug)}>
                   All {author.count} plugins by {author.name} →
                 </Link>
               </div>
               <div className={styles.shelf}>
-                {moreByAuthor.slice(0, 6).map((p) => <MiniCard key={p.name} plugin={p} />)}
+                {moreByAuthor.slice(0, 6).map(p => (
+                  <MiniCard key={p.name} plugin={p} />
+                ))}
               </div>
             </section>
           )}
@@ -301,5 +339,5 @@ export default function PluginPage({ data }: { data: PluginPageData }) {
         </main>
       </div>
     </Layout>
-  );
+  )
 }

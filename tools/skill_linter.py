@@ -104,13 +104,13 @@ def _check_frontmatter(frontmatter: Dict[str, Any], skill_dir: Optional[Path]) -
         if key not in frontmatter:
             yield _warn("missing-metadata", f"frontmatter is missing '{key}'; every peer skill has it.")
     meta = frontmatter.get("metadata")
-    hermes_meta = meta.get("hermes") if isinstance(meta, dict) else None
-    if not isinstance(hermes_meta, dict):
-        yield _warn("missing-metadata", "frontmatter is missing metadata.hermes.{tags, related_skills}.")
-    elif "tags" not in hermes_meta:
-        yield _warn("missing-metadata", "metadata.hermes.tags is missing.")
+    minerva_meta = meta.get("minerva") if isinstance(meta, dict) else None
+    if not isinstance(minerva_meta, dict):
+        yield _warn("missing-metadata", "frontmatter is missing metadata.minerva.{tags, related_skills}.")
+    elif "tags" not in minerva_meta:
+        yield _warn("missing-metadata", "metadata.minerva.tags is missing.")
     author = str(frontmatter.get("author", ""))
-    if author and author.strip().lower() in ("hermes", "agent", "minerva agent") and (
+    if author and author.strip().lower() in ("minerva", "agent", "minerva agent") and (
         author != "Minerva Agent"):
         yield _warn("author-caps", f"author '{author}' should be 'Minerva Agent' (proper caps) "
                     f"or a real contributor name.")

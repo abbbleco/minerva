@@ -19,7 +19,7 @@ from hermes_constants import reset_hermes_home_override, set_hermes_home_overrid
 @pytest.fixture
 def multiplexer(tmp_path, monkeypatch):
     """A default-hosted multiplexer whose launch ``.env`` is in ``os.environ``, serving alpha and beta."""
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     for name in ("alpha", "beta"):
         home = root / "profiles" / name
         home.mkdir(parents=True)

@@ -82,7 +82,7 @@ Create an `AGENTS.md` in your project root with architecture decisions, coding c
 
 ### SOUL.md: Customize Personality
 
-Want Minerva to have a stable default voice? Edit `~/.hermes/SOUL.md` (or `$HERMES_HOME/SOUL.md` if you use a custom Minerva home). Minerva now seeds a starter SOUL automatically and uses that global file as the instance-wide personality source.
+Want Minerva to have a stable default voice? Edit `~/.minerva/SOUL.md` (or `$HERMES_HOME/SOUL.md` if you use a custom Minerva home). Minerva now seeds a starter SOUL automatically and uses that global file as the instance-wide personality source.
 
 For a full walkthrough, see [Use SOUL.md with Minerva](./use-soul-with-hermes.md).
 

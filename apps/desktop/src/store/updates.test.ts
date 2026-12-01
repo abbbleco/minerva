@@ -62,12 +62,12 @@ vi.mock('@/store/connections', () => ({
 }))
 
 const checkHermesUpdateSpy = vi.fn()
-const updateHermesSpy = vi.fn()
+const updateMinervaSpy = vi.fn()
 const getActionStatusSpy = vi.fn()
 
 vi.mock('@/minerva', () => ({
   checkHermesUpdate: (...args: unknown[]) => checkHermesUpdateSpy(...args),
-  updateHermes: (...args: unknown[]) => updateHermesSpy(...args),
+  updateMinerva: (...args: unknown[]) => updateMinervaSpy(...args),
   getActionStatus: (...args: unknown[]) => getActionStatusSpy(...args)
 }))
 
@@ -483,7 +483,7 @@ describe('requestActiveUpdate', () => {
     dismissSpy.mockClear()
     applyClientMock.mockReset().mockResolvedValue({ ok: true, handedOff: true })
     checkClientMock.mockReset().mockResolvedValue(status({ behind: 0 }))
-    updateHermesSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
+    updateMinervaSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
     checkHermesUpdateSpy.mockReset().mockResolvedValue({
       install_method: 'git',
       current_version: '0.4.2',
@@ -523,7 +523,7 @@ describe('requestActiveUpdate', () => {
     requestActiveUpdate()
     await vi.waitFor(() => expect(applyClientMock).toHaveBeenCalled())
 
-    expect(updateHermesSpy).not.toHaveBeenCalled()
+    expect(updateMinervaSpy).not.toHaveBeenCalled()
     expect($updateOverlayTarget.get()).toBe('client')
   })
 
@@ -532,7 +532,7 @@ describe('requestActiveUpdate', () => {
     $backendUpdateStatus.set(status({ behind: 3 }))
 
     requestActiveUpdate()
-    await vi.waitFor(() => expect(updateHermesSpy).toHaveBeenCalled())
+    await vi.waitFor(() => expect(updateMinervaSpy).toHaveBeenCalled())
 
     expect(applyClientMock).not.toHaveBeenCalled()
     expect($updateOverlayTarget.get()).toBe('backend')
@@ -555,7 +555,7 @@ describe('requestActiveUpdate', () => {
 
     expect($updateOverlayOpen.get()).toBe(true)
     expect(applyClientMock).not.toHaveBeenCalled()
-    expect(updateHermesSpy).not.toHaveBeenCalled()
+    expect(updateMinervaSpy).not.toHaveBeenCalled()
   })
 
   it('applies on a backend that reports an update it cannot count commits for', async () => {
@@ -563,12 +563,12 @@ describe('requestActiveUpdate', () => {
     $backendUpdateStatus.set(status({ behind: 0, updateAvailable: true }))
 
     requestActiveUpdate()
-    await vi.waitFor(() => expect(updateHermesSpy).toHaveBeenCalled())
+    await vi.waitFor(() => expect(updateMinervaSpy).toHaveBeenCalled())
   })
 
   it('shows the refusal message, not a fake command, when the backend has no command to run', async () => {
     setRemote(true)
-    updateHermesSpy.mockResolvedValue({
+    updateMinervaSpy.mockResolvedValue({
       ok: false,
       name: 'hermes-update',
       error: 'dashboard_update_managed_externally',
@@ -587,7 +587,7 @@ describe('requestActiveUpdate', () => {
 
   it('falls back to `minerva update` only when an older backend omits update_command', async () => {
     setRemote(true)
-    updateHermesSpy.mockResolvedValue({ ok: false, name: 'hermes-update', message: 'Run it yourself.' })
+    updateMinervaSpy.mockResolvedValue({ ok: false, name: 'hermes-update', message: 'Run it yourself.' })
 
     await applyBackendUpdate()
 
@@ -610,7 +610,7 @@ describe('explicit update targets', () => {
     dismissSpy.mockClear()
     applyClientMock.mockReset().mockResolvedValue({ ok: true, handedOff: true })
     checkClientMock.mockReset().mockResolvedValue(status({ behind: 4, updateAvailable: true }))
-    updateHermesSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
+    updateMinervaSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
     checkHermesUpdateSpy.mockReset().mockResolvedValue({
       install_method: 'git',
       current_version: '0.4.2',
@@ -664,7 +664,7 @@ describe('explicit update targets', () => {
 
     expect($updateOverlayTarget.get()).toBe('client')
     await vi.waitFor(() => expect(applyClientMock).toHaveBeenCalledTimes(1))
-    expect(updateHermesSpy).not.toHaveBeenCalled()
+    expect(updateMinervaSpy).not.toHaveBeenCalled()
     expect($updateEverything.get().running).toBe(false)
   })
 
@@ -673,7 +673,7 @@ describe('explicit update targets', () => {
 
     startActiveUpdate()
 
-    await vi.waitFor(() => expect(updateHermesSpy).toHaveBeenCalled(), { timeout: 5000 })
+    await vi.waitFor(() => expect(updateMinervaSpy).toHaveBeenCalled(), { timeout: 5000 })
   })
 
   // A toast raised by the CLIENT check must open the client overlay: the user
@@ -709,7 +709,7 @@ describe('applyEverythingUpdate', () => {
     applyClientMock.mockReset().mockResolvedValue({ ok: true, handedOff: true })
     checkClientMock.mockReset().mockResolvedValue(status({ behind: 0, updateAvailable: false }))
     updateAllMock.mockReset().mockResolvedValue({ ok: true, results: [] })
-    updateHermesSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
+    updateMinervaSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
     checkHermesUpdateSpy.mockReset().mockResolvedValue({
       install_method: 'git',
       current_version: '0.4.2',
@@ -763,7 +763,7 @@ describe('applyEverythingUpdate', () => {
 
     await applyEverythingUpdate()
 
-    expect(updateHermesSpy).toHaveBeenCalledTimes(1)
+    expect(updateMinervaSpy).toHaveBeenCalledTimes(1)
     expect(applyClientMock).toHaveBeenCalledTimes(1)
   })
 
@@ -774,7 +774,7 @@ describe('applyEverythingUpdate', () => {
 
     await applyEverythingUpdate()
 
-    expect(updateHermesSpy).toHaveBeenCalledTimes(1)
+    expect(updateMinervaSpy).toHaveBeenCalledTimes(1)
     expect(applyClientMock).not.toHaveBeenCalled()
   })
 
@@ -798,7 +798,7 @@ describe('applyEverythingUpdate', () => {
 
     await applyEverythingUpdate()
 
-    expect(updateHermesSpy).not.toHaveBeenCalled()
+    expect(updateMinervaSpy).not.toHaveBeenCalled()
     expect(updateAllMock).toHaveBeenCalledTimes(1)
     expect(applyClientMock).toHaveBeenCalledTimes(1)
   })
@@ -806,7 +806,7 @@ describe('applyEverythingUpdate', () => {
   it('a failed backend leg does not strand the fan-out or the client', async () => {
     setRemote(true)
     $mockConnectionsRegistry.set(registryOf(['local', 'vps']))
-    updateHermesSpy.mockRejectedValue(new Error('backend gone'))
+    updateMinervaSpy.mockRejectedValue(new Error('backend gone'))
     checkClientMock.mockResolvedValue(status({ behind: 4, updateAvailable: true }))
 
     await applyEverythingUpdate()
@@ -902,7 +902,7 @@ describe('client nudge after a backend update', () => {
     dismissSpy.mockClear()
     applyClientMock.mockReset().mockResolvedValue({ ok: true, handedOff: true })
     checkClientMock.mockReset()
-    updateHermesSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
+    updateMinervaSpy.mockReset().mockResolvedValue({ ok: true, name: 'update' })
     checkHermesUpdateSpy.mockReset().mockResolvedValue({
       install_method: 'git',
       current_version: '0.4.2',
@@ -1096,7 +1096,7 @@ describe('applyBackendUpdate recovery', () => {
   beforeEach(() => {
     storage.clear()
     checkHermesUpdateSpy.mockReset()
-    updateHermesSpy.mockReset()
+    updateMinervaSpy.mockReset()
     getActionStatusSpy.mockReset()
     $backendUpdateStatus.set(null)
     $backendUpdateApply.set({
@@ -1117,7 +1117,7 @@ describe('applyBackendUpdate recovery', () => {
 
   it('waits for the backend to return after the restart drops the connection, then clears the overlay', async () => {
     const actionId = 'd'.repeat(32)
-    updateHermesSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'update', pid: 1 })
     getActionStatusSpy.mockRejectedValueOnce(new Error('ECONNREFUSED')).mockResolvedValueOnce({
       exit_code: null,
       lines: [`=== hermes-update completed ${actionId} ===`],
@@ -1137,7 +1137,7 @@ describe('applyBackendUpdate recovery', () => {
 
   it('surfaces backend update action log lines while the action is running', async () => {
     const actionId = 'e'.repeat(32)
-    updateHermesSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'update', pid: 1 })
     getActionStatusSpy
       .mockResolvedValueOnce({
         exit_code: null,
@@ -1170,7 +1170,7 @@ describe('applyBackendUpdate recovery', () => {
 
   it('keeps waiting past the old 45-second cutoff while the update action is running', async () => {
     const actionId = 'f'.repeat(32)
-    updateHermesSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'hermes-update', pid: 1 })
 
     for (let attempt = 0; attempt < 31; attempt += 1) {
       getActionStatusSpy.mockResolvedValueOnce({
@@ -1201,7 +1201,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('treats a successful no-op as complete without waiting for a restart', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockResolvedValue({
       exit_code: 0,
       lines: ['stale output from another run', '=== hermes-update started now ===', '✓ Already up to date!'],
@@ -1219,7 +1219,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('treats a successful dependency repair as complete without waiting for a restart', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockResolvedValue({
       exit_code: 0,
       lines: ['=== hermes-update started now ===', '✓ Dependencies repaired!', '✓ Update complete!'],
@@ -1235,7 +1235,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('trusts the current action exit code without parsing its output', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockResolvedValue({
       exit_code: 0,
       lines: ['✓ Already up to date!'],
@@ -1251,7 +1251,7 @@ describe('applyBackendUpdate recovery', () => {
 
   it('waits for current-action completion proof after the backend restarts', async () => {
     const actionId = 'a'.repeat(32)
-    updateHermesSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy
       .mockRejectedValueOnce(new Error('ECONNREFUSED'))
       .mockResolvedValueOnce({
@@ -1277,7 +1277,7 @@ describe('applyBackendUpdate recovery', () => {
 
   it('accepts its terminal receipt when a verbose update pushes the start marker out of the log tail', async () => {
     const actionId = 'b'.repeat(32)
-    updateHermesSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ action_id: actionId, ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockRejectedValueOnce(new Error('ECONNREFUSED')).mockResolvedValueOnce({
       exit_code: null,
       lines: ['final build output', 'Update complete!', `=== hermes-update completed ${actionId} ===`],
@@ -1302,7 +1302,7 @@ describe('applyBackendUpdate recovery', () => {
       targetSha: 'backend:0.18.2',
       updateAvailable: true
     })
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockRejectedValueOnce(new Error('ECONNREFUSED')).mockResolvedValue({
       exit_code: null,
       lines: ['verbose output', 'Update complete!'],
@@ -1348,7 +1348,7 @@ describe('applyBackendUpdate recovery', () => {
       targetSha: 'backend:0.18.2',
       updateAvailable: true
     })
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockResolvedValue({
       exit_code: null,
       lines: ['verbose output without a retained start marker'],
@@ -1375,7 +1375,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('resumes action polling after a transient status failure', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy
       .mockRejectedValueOnce(new Error('ECONNRESET'))
       .mockResolvedValueOnce({
@@ -1400,7 +1400,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('restores the fixed action deadline after reconnecting', async () => {
-    updateHermesSpy.mockResolvedValue({ action_id: 'a'.repeat(32), ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ action_id: 'a'.repeat(32), ok: true, name: 'hermes-update', pid: 1 })
 
     const running = {
       exit_code: null,
@@ -1424,7 +1424,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('shares one in-flight update between concurrent apply requests', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockResolvedValue({
       exit_code: 0,
       lines: ['=== hermes-update started now ===', '✓ Already up to date!'],
@@ -1439,11 +1439,11 @@ describe('applyBackendUpdate recovery', () => {
     expect(second).toBe(first)
     await vi.advanceTimersByTimeAsync(1500)
     await Promise.all([first, second])
-    expect(updateHermesSpy).toHaveBeenCalledTimes(1)
+    expect(updateMinervaSpy).toHaveBeenCalledTimes(1)
   })
 
   it('fails closed when the update action never reaches a terminal state', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockResolvedValue({
       exit_code: null,
       lines: ['=== hermes-update started now ===', 'still running'],
@@ -1459,7 +1459,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('fails immediately when the update action exits nonzero', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'hermes-update', pid: 1 })
     getActionStatusSpy.mockResolvedValue({
       exit_code: 1,
       lines: ['=== hermes-update started now ===', 'update failed'],
@@ -1476,7 +1476,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it('surfaces an error when the backend never comes back after the restart', async () => {
-    updateHermesSpy.mockResolvedValue({ ok: true, name: 'update', pid: 1 })
+    updateMinervaSpy.mockResolvedValue({ ok: true, name: 'update', pid: 1 })
     getActionStatusSpy.mockRejectedValue(new Error('ECONNREFUSED'))
     checkHermesUpdateSpy.mockRejectedValue(new Error('ECONNREFUSED'))
 

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
-title: "定时任务（Cron）"
-description: "用自然语言调度自动化任务，通过单一 cron 工具管理，并附加一个或多个 skill"
+title: '定时任务（Cron）'
+description: '用自然语言调度自动化任务，通过单一 cron 工具管理，并附加一个或多个 skill'
 ---
 
 # 定时任务（Cron）
@@ -237,7 +237,7 @@ hermes cron status
 
 每次 tick 时，Hermes：
 
-1. 从 `~/.hermes/cron/jobs.json` 加载任务
+1. 从 `~/.minerva/cron/jobs.json` 加载任务
 2. 对照当前时间检查 `next_run_at`
 3. 为每个到期任务启动全新的 `AIAgent` 会话
 4. 可选地将一个或多个已附加的 skill 注入该新会话
@@ -245,11 +245,11 @@ hermes cron status
 6. 投递最终响应
 7. 更新运行元数据和下次调度时间
 
-`~/.hermes/cron/.tick.lock` 文件锁可防止重叠的调度器 tick 重复运行同一批任务。
+`~/.minerva/cron/.tick.lock` 文件锁可防止重叠的调度器 tick 重复运行同一批任务。
 
 ### 执行历史
 
-Minerva 会在执行器或调度提供程序分派之前，将每次已领取的 cron 尝试记录到当前 profile 的 `~/.hermes/cron/executions.db`。尝试会依次进入 `claimed`、`running`，然后进入不可变的终态：`completed`、`failed` 或 `unknown`。重启后，只有原 PID 与进程启动时间指纹能够证明所有者已经消失时，Minerva 才会将遗留尝试标记为 `unknown`。未知尝试仅用于审计，绝不会自动重跑。
+Minerva 会在执行器或调度提供程序分派之前，将每次已领取的 cron 尝试记录到当前 profile 的 `~/.minerva/cron/executions.db`。尝试会依次进入 `claimed`、`running`，然后进入不可变的终态：`completed`、`failed` 或 `unknown`。重启后，只有原 PID 与进程启动时间指纹能够证明所有者已经消失时，Minerva 才会将遗留尝试标记为 `unknown`。未知尝试仅用于审计，绝不会自动重跑。
 
 使用 `minerva cron runs [job-id] --limit 20`（别名：`history`）查看最近的尝试。终态历史有界，活动尝试不会被清理；快速备份也包含该账本。
 
@@ -257,32 +257,32 @@ Minerva 会在执行器或调度提供程序分派之前，将每次已领取的
 
 调度任务时，你可以指定输出的去向：
 
-| 选项 | 说明 | 示例 |
-|--------|-------------|---------|
-| `"origin"` | 回传到任务创建的来源 | 消息平台上的默认值 |
-| `"local"` | 仅保存到本地文件（`~/.hermes/cron/output/`） | CLI 上的默认值 |
-| `"telegram"` | Telegram 主频道 | 使用 `TELEGRAM_HOME_CHANNEL` |
-| `"telegram:123456"` | 按 ID 指定的 Telegram 会话 | 直接投递 |
-| `"telegram:-100123:17585"` | 指定 Telegram 话题 | `chat_id:thread_id` 格式 |
-| `"discord"` | Discord 主频道 | 使用 `DISCORD_HOME_CHANNEL` |
-| `"discord:#engineering"` | 按频道名指定的 Discord 频道 | 按频道名 |
-| `"slack"` | Slack 主频道 | |
-| `"whatsapp"` | WhatsApp 主账号 | |
-| `"signal"` | Signal | |
-| `"matrix"` | Matrix 主房间 | |
-| `"mattermost"` | Mattermost 主频道 | |
-| `"email"` | 邮件 | |
-| `"sms"` | 通过 Twilio 发送 SMS | |
-| `"homeassistant"` | Home Assistant | |
-| `"dingtalk"` | 钉钉 | |
-| `"feishu"` | 飞书/Lark | |
-| `"wecom"` | 企业微信 | |
-| `"weixin"` | 微信（WeChat） | |
-| `"bluebubbles"` | BlueBubbles（iMessage） | |
-| `"qqbot"` | QQ Bot（腾讯 QQ） | |
-| `"all"` | 扇出到所有已连接的主频道 | 触发时解析 |
-| `"telegram,discord"` | 扇出到指定的一组频道 | 逗号分隔列表 |
-| `"origin,all"` | 投递到来源**加上**所有其他已连接频道 | 可组合任意 token |
+| 选项                       | 说明                                         | 示例                         |
+| -------------------------- | -------------------------------------------- | ---------------------------- |
+| `"origin"`                 | 回传到任务创建的来源                         | 消息平台上的默认值           |
+| `"local"`                  | 仅保存到本地文件（`~/.minerva/cron/output/`） | CLI 上的默认值               |
+| `"telegram"`               | Telegram 主频道                              | 使用 `TELEGRAM_HOME_CHANNEL` |
+| `"telegram:123456"`        | 按 ID 指定的 Telegram 会话                   | 直接投递                     |
+| `"telegram:-100123:17585"` | 指定 Telegram 话题                           | `chat_id:thread_id` 格式     |
+| `"discord"`                | Discord 主频道                               | 使用 `DISCORD_HOME_CHANNEL`  |
+| `"discord:#engineering"`   | 按频道名指定的 Discord 频道                  | 按频道名                     |
+| `"slack"`                  | Slack 主频道                                 |                              |
+| `"whatsapp"`               | WhatsApp 主账号                              |                              |
+| `"signal"`                 | Signal                                       |                              |
+| `"matrix"`                 | Matrix 主房间                                |                              |
+| `"mattermost"`             | Mattermost 主频道                            |                              |
+| `"email"`                  | 邮件                                         |                              |
+| `"sms"`                    | 通过 Twilio 发送 SMS                         |                              |
+| `"homeassistant"`          | Home Assistant                               |                              |
+| `"dingtalk"`               | 钉钉                                         |                              |
+| `"feishu"`                 | 飞书/Lark                                    |                              |
+| `"wecom"`                  | 企业微信                                     |                              |
+| `"weixin"`                 | 微信（WeChat）                               |                              |
+| `"bluebubbles"`            | BlueBubbles（iMessage）                      |                              |
+| `"qqbot"`                  | QQ Bot（腾讯 QQ）                            |                              |
+| `"all"`                    | 扇出到所有已连接的主频道                     | 触发时解析                   |
+| `"telegram,discord"`       | 扇出到指定的一组频道                         | 逗号分隔列表                 |
+| `"origin,all"`             | 投递到来源**加上**所有其他已连接频道         | 可组合任意 token             |
 
 Agent 的最终响应会自动投递，无需在 cron prompt 中调用 `send_message`。
 
@@ -321,7 +321,7 @@ Note: The agent cannot see this message, and therefore cannot respond to it.
 若要投递不带包装的原始 agent 输出，将 `cron.wrap_response` 设为 `false`：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
   wrap_response: false
 ```
@@ -337,9 +337,9 @@ cron:
 `attach_to_session` 按任务启用（会覆盖该任务的全局设置）：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
-  mirror_delivery: false   # 设为 true 使 cron 投递可继续
+  mirror_delivery: false # 设为 true 使 cron 投递可继续
 ```
 
 行为为**优先使用话题**，范围限定在任务的来源聊天：
@@ -357,11 +357,11 @@ cron:
 时间线**中——不新建话题——将 Slack 的**继续投递方式**设为 `in_channel`：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 slack:
-  cron_continuable_surface: in_channel   # 默认："thread"
-  reply_in_thread: false                 # 必需搭配（见下）
-  require_mention: false                 # 纯文本回复即可继续任务
+  cron_continuable_surface: in_channel # 默认："thread"
+  reply_in_thread: false # 必需搭配（见下）
+  require_mention: false # 纯文本回复即可继续任务
 ```
 
 在 `in_channel` 模式下，简报作为普通的顶层频道消息投递（不新建话题），你的回复通过
@@ -400,7 +400,7 @@ in_channel 任务——都会加入同一段滚动对话。这是「平铺在频
 
 ### 静默抑制
 
-如果 agent 的最终响应以 `[SILENT]` 开头，投递将被完全抑制。输出仍会保存到本地以供审计（位于 `~/.hermes/cron/output/`），但不会向投递目标发送任何消息。
+如果 agent 的最终响应以 `[SILENT]` 开头，投递将被完全抑制。输出仍会保存到本地以供审计（位于 `~/.minerva/cron/output/`），但不会向投递目标发送任何消息。
 
 这对于只在出现问题时才需要上报的监控任务很有用：
 
@@ -416,9 +416,9 @@ Otherwise, report the issue.
 预运行脚本（通过 `script` 参数附加）的默认超时为 120 秒。如果你的脚本需要更长时间——例如，包含随机延迟以避免类机器人的时序模式——可以增加此值：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 cron:
-  script_timeout_seconds: 300   # 5 分钟
+  script_timeout_seconds: 300 # 5 分钟
 ```
 
 或设置 `HERMES_CRON_SCRIPT_TIMEOUT` 环境变量。解析顺序为：环境变量 → config.yaml → 默认 120 秒。
@@ -453,7 +453,7 @@ hermes cron create "every 5m" \
 Ping me on Telegram if RAM is over 85%, every 5 minutes.
 ```
 
-Minerva 会通过 `write_file` 将检查脚本写入 `~/.hermes/scripts/`，然后调用：
+Minerva 会通过 `write_file` 将检查脚本写入 `~/.minerva/scripts/`，然后调用：
 
 ```python
 cronjob(action="create", schedule="every 5m",
@@ -473,7 +473,7 @@ Cron 任务在隔离的会话中运行，不保留之前运行的记忆。但有
 # 任务 1：收集原始数据
 cronjob(
     action="create",
-    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.hermes/data/briefs/raw.md in markdown format with title, URL, and score.",
+    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.minerva/data/briefs/raw.md in markdown format with title, URL, and score.",
     schedule="0 7 * * *",
     name="AI News Collector",
 )
@@ -482,7 +482,7 @@ cronjob(
 # 从 cronjob(action="list") 获取任务 1 的 ID
 cronjob(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.hermes/data/briefs/ranked.md.",
+    prompt="Read ~/.minerva/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.minerva/data/briefs/ranked.md.",
     schedule="30 7 * * *",
     context_from="<job1_id>",
     name="AI News Triage",
@@ -491,7 +491,7 @@ cronjob(
 # 任务 3：发布——接收任务 2 的输出作为上下文
 cronjob(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
+    prompt="Read ~/.minerva/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
     schedule="0 8 * * *",
     context_from="<job2_id>",
     name="AI News Brief",
@@ -500,17 +500,17 @@ cronjob(
 
 **工作原理：**
 
-- 任务 2 触发时，Minerva 从 `~/.hermes/cron/output/{job1_id}/*.md` 读取任务 1 的最新输出
+- 任务 2 触发时，Minerva 从 `~/.minerva/cron/output/{job1_id}/*.md` 读取任务 1 的最新输出
 - 该输出自动前置到任务 2 的 prompt
 - 任务 2 无需硬编码"读取此文件"——它以上下文形式接收内容
 - 链可以是任意长度：任务 1 → 任务 2 → 任务 3 → …
 
 **`context_from` 接受的格式：**
 
-| 格式 | 示例 |
-|--------|---------|
-| 单个任务 ID（字符串） | `context_from="a1b2c3d4"` |
-| 多个任务 ID（列表） | `context_from=["job_a", "job_b"]` |
+| 格式                  | 示例                              |
+| --------------------- | --------------------------------- |
+| 单个任务 ID（字符串） | `context_from="a1b2c3d4"`         |
+| 多个任务 ID（列表）   | `context_from=["job_a", "job_b"]` |
 
 输出按列表顺序拼接。
 
@@ -567,11 +567,11 @@ every 1d     → 每天
 
 ## 重复行为
 
-| 调度类型 | 默认重复次数 | 行为 |
-|--------------|----------------|----------|
-| 一次性（`30m`、时间戳） | 1 | 运行一次 |
-| 间隔（`every 2h`） | 永久 | 运行直到删除 |
-| Cron 表达式 | 永久 | 运行直到删除 |
+| 调度类型                | 默认重复次数 | 行为         |
+| ----------------------- | ------------ | ------------ |
+| 一次性（`30m`、时间戳） | 1            | 运行一次     |
+| 间隔（`every 2h`）      | 永久         | 运行直到删除 |
+| Cron 表达式             | 永久         | 运行直到删除 |
 
 可以覆盖：
 
@@ -653,9 +653,9 @@ print(json.dumps({"wakeAgent": True, "context": {"new_issues": latest - prev}}))
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/feed-changed.sh
+# ~/.minerva/scripts/feed-changed.sh
 FEED="$HOME/data/feed.json"
-STATE="$HOME/.hermes/scripts/.feed-changed.last"
+STATE="$HOME/.minerva/scripts/.feed-changed.last"
 test -f "$FEED" || { echo '{"wakeAgent": false}'; exit 0; }
 mtime=$(stat -c %Y "$FEED")
 last=$(cat "$STATE" 2>/dev/null || echo 0)
@@ -678,7 +678,7 @@ cronjob(action="create", name="process-feed",
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/flag-ready.sh
+# ~/.minerva/scripts/flag-ready.sh
 if test -f /tmp/new-data-ready; then
   rm -f /tmp/new-data-ready
   echo '{"wakeAgent": true}'
@@ -698,7 +698,7 @@ cronjob(action="create", name="nightly-analysis",
 
 ```python
 #!/usr/bin/env python
-# ~/.hermes/scripts/new-rows.py
+# ~/.minerva/scripts/new-rows.py
 import json, sqlite3
 conn = sqlite3.connect("/home/me/data/app.db")
 n = conn.execute(
@@ -720,7 +720,7 @@ cronjob(action="create", name="summarize-new-msgs",
 同样的模式适用于任何可以从脚本查询的数据源——Postgres、HTTP API、你自己的状态存储——无需将 SQL 求值器内置到 cron 子系统中。
 
 :::tip
-Minerva 自身的 `~/.hermes/state.db` 是内部 schema，会在版本间变更。不要从预运行门控中查询它——指向你自己的数据库或 feed。
+Minerva 自身的 `~/.minerva/state.db` 是内部 schema，会在版本间变更。不要从预运行门控中查询它——指向你自己的数据库或 feed。
 :::
 
 致谢：此方案集由 @iankar8 在 [#2654](https://github.com/abbbleco/minerva/pull/2654) 中的探索所启发，该 PR 提议将 sql/file/command 触发器作为并行机制添加。`script` + `wakeAgent` 门控已以零成本覆盖了所有三种情况，因此该工作以文档形式落地。
@@ -740,7 +740,7 @@ cronjob(action="create", name="daily-digest",
 
 ## 任务存储
 
-任务存储在 `~/.hermes/cron/jobs.json`。任务运行的输出保存到 `~/.hermes/cron/output/{job_id}/{timestamp}.md`。
+任务存储在 `~/.minerva/cron/jobs.json`。任务运行的输出保存到 `~/.minerva/cron/output/{job_id}/{timestamp}.md`。
 
 如果手动编辑使 `jobs.json` 格式出错，调度器会在下次加载时修复它，而不是停止运行：`jobs` 列表中不是 JSON 对象的条目会被丢弃，不是非负整数的 `repeat.completed` 会被规范化为非负整数（无法解析时为 0）。每次修复都会记录一条警告（只记录值的类型，不记录内容）。
 

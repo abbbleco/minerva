@@ -7,7 +7,7 @@ license: MIT
 dependencies: []
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [design, poster, print, duotone, risograph, editorial, image-generation]
     category: creative
     related_skills: [baoyu-infographic, meme-generation, pixel-art]

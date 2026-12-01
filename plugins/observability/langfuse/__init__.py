@@ -570,7 +570,7 @@ def _start_root_trace(task_key: str, *, task_id: str, session_id: str, platform:
         if isinstance(messages, list) else None
     trace_input = None if last_user is None else {"role": "user", "content": _capture_content(last_user.get("content"))}
     metadata = {
-        "source": "hermes", "task_id": task_id, "turn_id": turn_id, "api_request_id": api_request_id,
+        "source": "minerva", "task_id": task_id, "turn_id": turn_id, "api_request_id": api_request_id,
         "platform": platform, "provider": provider, "model": model, "api_mode": api_mode,
         "capture_mode": _capture_mode(),
     }
@@ -586,7 +586,7 @@ def _start_root_trace(task_key: str, *, task_id: str, session_id: str, platform:
     if propagate_attributes is not None:
         try:
             with propagate_attributes(session_id=session_id or task_key, trace_name="Minerva turn",
-                                      tags=["hermes", "langfuse"]):
+                                      tags=["minerva", "langfuse"]):
                 root_ctx, root_span = open_root()
         except Exception:
             root_ctx = None

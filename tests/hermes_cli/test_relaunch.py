@@ -16,19 +16,19 @@ class TestResolveHermesBin:
         assert relaunch_mod.resolve_hermes_bin() == fake
 
     def test_resolves_relative_argv0(self, monkeypatch, tmp_path):
-        fake = tmp_path / "hermes"
+        fake = tmp_path / "minerva"
         fake.write_text("#!/bin/sh\n")
         fake.chmod(0o755)
         monkeypatch.setattr(sys, "argv", [str(fake.name)])
         monkeypatch.chdir(tmp_path)
-        # Ensure we don't accidentally match a real 'hermes' on PATH
+        # Ensure we don't accidentally match a real 'minerva' on PATH
         monkeypatch.setattr(relaunch_mod.shutil, "which", lambda _name: None)
         assert relaunch_mod.resolve_hermes_bin() == str(fake)
 
     def test_falls_back_to_path_which(self, monkeypatch):
         monkeypatch.setattr(sys, "argv", ["-c"])  # not a real path
         monkeypatch.setattr(
-            relaunch_mod.shutil, "which", lambda name: "/usr/bin/hermes" if name == "hermes" else None
+            relaunch_mod.shutil, "which", lambda name: "/usr/bin/hermes" if name == "minerva" else None
         )
         assert relaunch_mod.resolve_hermes_bin() == "/usr/bin/hermes"
 
@@ -113,14 +113,14 @@ class TestRelaunch:
         platform only re-asserted the branch we wrote, never the constraint
         that motivated it.
         """
-        monkeypatch.setattr(relaunch_mod, "resolve_hermes_bin", lambda: r"C:\Users\test\hermes.exe")
+        monkeypatch.setattr(relaunch_mod, "resolve_hermes_bin", lambda: r"C:\Users\test\minerva.exe")
         # Pin sys.argv: relaunch() preserves inherited flags from the LIVE
         # argv, so under pytest it happily inherited the runner's own
         # "-m 'platforms and not integration'" and the assertion below saw
         # them in the child argv. Nothing to do with Windows — it only showed
         # up here because this is the first lane that actually executes the
         # test, and -m is how that lane selects it.
-        monkeypatch.setattr(relaunch_mod.sys, "argv", [r"C:\Users\test\hermes.exe"])
+        monkeypatch.setattr(relaunch_mod.sys, "argv", [r"C:\Users\test\minerva.exe"])
 
         import subprocess as _subprocess
 
@@ -148,12 +148,12 @@ class TestRelaunch:
 
         assert exc_info.value.code == 0
         assert execvp_calls == []
-        assert captured_argv == [[r"C:\Users\test\hermes.exe", "chat"]]
+        assert captured_argv == [[r"C:\Users\test\minerva.exe", "chat"]]
 
     @pytest.mark.platforms("windows")
     def test_windows_propagates_child_exit_code(self, monkeypatch):
         """A non-zero exit from the child should flow through to sys.exit."""
-        monkeypatch.setattr(relaunch_mod, "resolve_hermes_bin", lambda: r"C:\hermes.exe")
+        monkeypatch.setattr(relaunch_mod, "resolve_hermes_bin", lambda: r"C:\minerva.exe")
 
         import subprocess as _subprocess
 
@@ -191,16 +191,16 @@ class TestResolveHermesBinWindowsPyGuard:
         script.write_text("# stub")
 
         monkeypatch.setattr(relaunch_mod.sys, "argv", [str(script), "chat"])
-        # Force PATH lookup to return a hermes.exe so the test doesn't
+        # Force PATH lookup to return a minerva.exe so the test doesn't
         # exercise the None-fallback path (that's a separate test).
         monkeypatch.setattr(
             relaunch_mod.shutil, "which",
-            lambda name: r"C:\venv\Scripts\hermes.exe" if name == "hermes" else None,
+            lambda name: r"C:\venv\Scripts\minerva.exe" if name == "minerva" else None,
         )
 
         bin_path = relaunch_mod.resolve_hermes_bin()
-        # Must NOT be the .py — must be the hermes.exe PATH entry.
-        assert bin_path == r"C:\venv\Scripts\hermes.exe"
+        # Must NOT be the .py — must be the minerva.exe PATH entry.
+        assert bin_path == r"C:\venv\Scripts\minerva.exe"
 
     def test_posix_python_launcher_falls_through_to_path(self, monkeypatch, tmp_path):
         """A Python source launcher must not be re-executed through its shebang.
@@ -212,17 +212,17 @@ class TestResolveHermesBinWindowsPyGuard:
         """
         if sys.platform == "win32":
             pytest.skip("POSIX semantics")
-        script = tmp_path / "hermes"
+        script = tmp_path / "minerva"
         script.write_text("#!/usr/bin/env python3\n")
         script.chmod(0o755)
-        wrapper = tmp_path / "bin" / "hermes"
+        wrapper = tmp_path / "bin" / "minerva"
         wrapper.parent.mkdir()
         wrapper.write_text("#!/usr/bin/env bash\n")
         wrapper.chmod(0o755)
         monkeypatch.setattr(relaunch_mod.sys, "argv", [str(script), "chat"])
         monkeypatch.setattr(
             relaunch_mod.shutil, "which",
-            lambda name: str(wrapper) if name == "hermes" else None,
+            lambda name: str(wrapper) if name == "minerva" else None,
         )
         assert relaunch_mod.resolve_hermes_bin() == str(wrapper)
 
@@ -232,20 +232,20 @@ class TestResolveHermesBinWindowsPyGuard:
         """PATH must not re-select the Python launcher rejected from argv[0]."""
         if sys.platform == "win32":
             pytest.skip("POSIX semantics")
-        script = tmp_path / "hermes"
+        script = tmp_path / "minerva"
         script.write_text("#!/usr/bin/env python3\n")
         script.chmod(0o755)
         monkeypatch.setattr(relaunch_mod.sys, "argv", [str(script), "chat"])
         monkeypatch.setattr(
             relaunch_mod.shutil,
             "which",
-            lambda name: str(script) if name == "hermes" else None,
+            lambda name: str(script) if name == "minerva" else None,
         )
 
         assert relaunch_mod.resolve_hermes_bin() is None
 
         # A console script pinned to the running interpreter keeps the venv: still exec-able.
-        pinned = tmp_path / "pinned" / "hermes"
+        pinned = tmp_path / "pinned" / "minerva"
         pinned.parent.mkdir()
         pinned.write_text(f"#!{sys.executable}\n")
         pinned.chmod(0o755)
@@ -254,7 +254,7 @@ class TestResolveHermesBinWindowsPyGuard:
 
     @pytest.mark.platforms("windows")
     def test_windows_py_argv0_with_no_hermes_on_path_returns_none(self, monkeypatch, tmp_path):
-        """Bulletproof fallback: if argv0 is .py on Windows AND hermes.exe
+        """Bulletproof fallback: if argv0 is .py on Windows AND minerva.exe
         isn't on PATH, return None so the caller falls back to
         python -m hermes_cli.main."""
         script = tmp_path / "main.py"

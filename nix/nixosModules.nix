@@ -47,7 +47,7 @@
       effectivePackage = common.effectivePackage cfg;
       hermes-agent = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      hermesHome = "${cfg.stateDir}/.hermes";
+      hermesHome = "${cfg.stateDir}/.minerva";
 
       # In container mode, the agent uses the mount path in the container.
       effectiveWorkDir = if cfg.container.enable then containerWorkDir else cfg.workingDirectory;
@@ -85,7 +85,7 @@
         if [ -n "$EXISTING_GROUP" ]; then
           GROUP_NAME="$EXISTING_GROUP"
         else
-          GROUP_NAME="hermes"
+          GROUP_NAME="minerva"
           if command -v groupadd >/dev/null 2>&1; then
             groupadd -g "$HERMES_GID" "$GROUP_NAME"
           elif command -v addgroup >/dev/null 2>&1; then
@@ -99,7 +99,7 @@
           TARGET_USER=$(echo "$PASSWD_ENTRY" | cut -d: -f1)
           TARGET_HOME=$(echo "$PASSWD_ENTRY" | cut -d: -f6)
         else
-          TARGET_USER="hermes"
+          TARGET_USER="minerva"
           TARGET_HOME="/home/hermes"
           if command -v useradd >/dev/null 2>&1; then
             useradd -u "$HERMES_UID" -g "$HERMES_GID" -m -d "$TARGET_HOME" -s /bin/bash "$TARGET_USER"
@@ -200,7 +200,7 @@
         hermes_bin=${containerDataDir}/current-package/bin/hermes
       '';
 
-      # Default: /var/lib/hermes/workspace → /data/workspace.
+      # Default: /var/lib/minerva/workspace → /data/workspace.
       # Custom paths outside stateDir pass through unchanged (user must add extraVolumes).
       containerWorkDir =
         if lib.hasPrefix "${cfg.stateDir}/" cfg.workingDirectory then
@@ -262,13 +262,13 @@
             # ── Service identity ───────────────────────────────────────────
             user = mkOption {
               type = types.str;
-              default = "hermes";
+              default = "minerva";
               description = "System user running the gateway.";
             };
 
             group = mkOption {
               type = types.str;
-              default = "hermes";
+              default = "minerva";
               description = "System group running the gateway.";
             };
 
@@ -282,7 +282,7 @@
             stateDir = mkOption {
               type = types.str;
               default = "/var/lib/hermes";
-              description = "State directory. Contains .hermes/ subdir (HERMES_HOME).";
+              description = "State directory. Contains .minerva/ subdir (HERMES_HOME).";
             };
 
             addToSystemPackages = mkOption {
@@ -331,7 +331,7 @@
                 type = types.listOf types.str;
                 default = [ ];
                 description = ''
-                  Interactive users who get a ~/.hermes symlink to the service
+                  Interactive users who get a ~/.minerva symlink to the service
                   stateDir. These users are automatically added to the minerva group.
                 '';
                 example = [ "sidbin" ];
@@ -373,7 +373,7 @@
           # ── Host CLI ──────────────────────────────────────────────────────
           # Add the minerva CLI to system PATH and export HERMES_HOME system-wide
           # so interactive shells share state (sessions, skills, cron) with the
-          # gateway service instead of creating a separate ~/.hermes/.
+          # gateway service instead of creating a separate ~/.minerva/.
           (lib.mkIf cfg.addToSystemPackages {
             environment.systemPackages = [ effectivePackage ];
             environment.variables.HERMES_HOME = hermesHome;
@@ -515,7 +515,7 @@
                             user:
                             let
                               userHome = config.users.users.${user}.home;
-                              symlinkPath = "${userHome}/.hermes";
+                              symlinkPath = "${userHome}/.minerva";
                             in
                             ''
                               if [ -L "${symlinkPath}" ] && [ "$(readlink "${symlinkPath}")" = "${hermesHome}" ]; then
@@ -529,7 +529,7 @@
                   }
 
                   # ── Symlink bridge for interactive users ───────────────────────
-                  # Create ~/.hermes -> stateDir/.hermes for each hostUser so the
+                  # Create ~/.minerva -> stateDir/.minerva for each hostUser so the
                   # host CLI shares state with the container service.
                   # Only runs when container mode is enabled.
                   ${lib.optionalString cfg.container.enable (
@@ -538,7 +538,7 @@
                         user:
                         let
                           userHome = config.users.users.${user}.home;
-                          symlinkPath = "${userHome}/.hermes";
+                          symlinkPath = "${userHome}/.minerva";
                         in
                         ''
                           if [ -d "${symlinkPath}" ] && [ ! -L "${symlinkPath}" ]; then
@@ -682,7 +682,7 @@
                     ${lib.concatStringsSep " " (map (v: "--volume ${v}") cfg.container.extraVolumes)} \
                     --env HERMES_UID="$HERMES_UID" \
                     --env HERMES_GID="$HERMES_GID" \
-                    --env HERMES_HOME=${containerDataDir}/.hermes \
+                    --env HERMES_HOME=${containerDataDir}/.minerva \
                     --env HERMES_MANAGED=true \
                     --env HOME=${containerHomeDir} \
                     ${lib.concatStringsSep " " cfg.container.extraOptions} \

@@ -133,10 +133,7 @@ export default function ForYouGraphicDesign(): JSX.Element {
                     </a>
                   </div>
                 </div>
-                <div
-                  id="w-node-f5f86ee2-672a-decb-e50c-e8c83962880a-39628800"
-                  className="solution-page_for-you-card is-unique is-v2"
-                >
+                <div id="w-node-f5f86ee2-672a-decb-e50c-e8c83962880a-39628800" className="solution-page_for-you-card is-unique is-v2">
                   <h3 className="solution-page_for-you-card-heading is-unique">
                     Empower your team with Team Extension
                   </h3>

@@ -642,7 +642,7 @@ gateway:
     mode_new: "⚙️ Progression des outils : **NEW** — affichée lors d'un changement d'outil (longueur d'aperçu : `display.tool_preview_length`, par défaut 40)."
     mode_all: "⚙️ Progression des outils : **ALL** — chaque appel d'outil est affiché (longueur d'aperçu : `display.tool_preview_length`, par défaut 40)."
     mode_verbose: "⚙️ Progression des outils : **VERBOSE** — chaque appel d'outil avec ses arguments complets."
-    mode_log: "⚙️ Progression des outils : **LOG** — silencieux dans le chat ; les appels d'outils sont écrits dans ~/.hermes/logs/tool_calls.log."
+    mode_log: "⚙️ Progression des outils : **LOG** — silencieux dans le chat ; les appels d'outils sont écrits dans ~/.minerva/logs/tool_calls.log."
     saved_suffix: "_(enregistré pour **{platform}** — prend effet au prochain message)_"
     save_failed: "_(impossible d'enregistrer dans la configuration : {error})_"
   voice:
@@ -815,7 +815,7 @@ gateway:
     unknown_subcommand: "Sous-commande /skills inconnue sur cette plateforme. Utilisez : pending, approve <id>, reject <id>, diff <id>, approval <on|off>. (Recherche et installation : CLI uniquement.)"
     diff_truncated: |2-
 
-      … (tronqué — diff complet dans ~/.hermes/pending/skills/{pending_id}.json)
+      … (tronqué — diff complet dans ~/.minerva/pending/skills/{pending_id}.json)
   busy:
     action_restarting: "en cours de redémarrage"
     action_shutting_down: "en cours d'arrêt"
@@ -1298,7 +1298,7 @@ platform:
       insights:
         arg_days: "Nombre de jours à analyser (par défaut : 7)"
       reload_skills:
-        description: "Réanalyser ~/.hermes/skills/ pour détecter les skills ajoutées ou supprimées"
+        description: "Réanalyser ~/.minerva/skills/ pour détecter les skills ajoutées ou supprimées"
       voice:
         description: "Basculer le mode de réponse vocale"
         arg_mode: "Mode vocal : join, channel, leave, on, tts, off ou status"
@@ -1806,7 +1806,7 @@ slash:
   loop:
     description: "Relancer un prompt à intervalle régulier dans cette session"
   plan:
-    description: "Rédiger un plan d'implémentation markdown dans .hermes/plans/ sans rien exécuter"
+    description: "Rédiger un plan d'implémentation markdown dans .minerva/plans/ sans rien exécuter"
   moa:
     description: "Exécuter un prompt via le preset Mixture of Agents par défaut, puis restaurer votre modèle"
   subgoal:
@@ -1896,7 +1896,7 @@ slash:
   reload-mcp:
     description: "Recharger les serveurs MCP depuis la configuration"
   reload-skills:
-    description: "Réanalyser ~/.hermes/skills/ pour détecter les skills installées ou supprimées"
+    description: "Réanalyser ~/.minerva/skills/ pour détecter les skills installées ou supprimées"
   browser:
     description: "Connecter les outils navigateur à votre navigateur Chromium via CDP, ou passer en mode Browser Use"
   plugins:
@@ -3946,7 +3946,7 @@ tips:
   t143: "Les skills peuvent être limitées à certains systèmes — certaines ne se chargent que sous macOS ou Linux."
   t144: "skills.external_dirs dans config.yaml permet de charger des skills depuis des répertoires personnalisés."
   t145: "L'agent peut créer ses propres skills comme mémoire procédurale grâce à skill_manage."
-  t146: "/plan écrit un plan d'implémentation en markdown dans .hermes/plans/ sans rien exécuter."
+  t146: "/plan écrit un plan d'implémentation en markdown dans .minerva/plans/ sans rien exécuter."
   t147: "Les tâches cron peuvent embarquer une skill : minerva cron add --skill blogwatcher \"Vérifie les nouveaux articles\"."
   t148: "Les cibles de livraison cron incluent telegram, discord, slack, email, sms et plus de 12 autres plateformes."
   t149: "Si une réponse cron commence par [SILENT], la livraison est supprimée — pratique pour les tâches de simple surveillance."
@@ -3972,12 +3972,12 @@ tips:
   t169: "La protection SSRF bloque les réseaux privés, le loopback, les adresses link-local et les adresses de métadonnées cloud."
   t170: "L'analyse pré-exécution Tirith détecte l'usurpation d'URL par homoglyphes et les schémas de type « pipe vers interpréteur »."
   t171: "Les sous-processus MCP reçoivent un environnement filtré — seules les variables système sûres sont transmises."
-  t172: "Les fichiers de contexte (.hermes.md, AGENTS.md) sont analysés contre les injections de prompt avant chargement."
+  t172: "Les fichiers de contexte (.minerva.md, AGENTS.md) sont analysés contre les injections de prompt avant chargement."
   t173: "command_allowlist dans config.yaml approuve de façon permanente certains motifs de commandes shell."
   t174: "Le contexte se compresse automatiquement quand il atteint le seuil — les souvenirs sont sauvegardés et l'historique résumé."
   t175: "La barre d'état passe au jaune, puis à l'orange, puis au rouge à mesure que le contexte se remplit."
   t176: "SOUL.md est le fichier d'identité principal de l'agent — personnalisez-le pour façonner son comportement."
-  t177: "Minerva charge le contexte du projet depuis .hermes.md, AGENTS.md, CLAUDE.md ou .cursorrules (première correspondance)."
+  t177: "Minerva charge le contexte du projet depuis .minerva.md, AGENTS.md, CLAUDE.md ou .cursorrules (première correspondance)."
   t178: "Les fichiers AGENTS.md des sous-répertoires sont découverts progressivement à mesure que l'agent explore les dossiers."
   t179: "Les fichiers de contexte sont plafonnés à 20 000 caractères avec une troncature intelligente début/fin."
   t180: "Cinq fournisseurs de navigateur : Chromium local, Browserbase, Browser Use, Camofox et Firecrawl."
@@ -3994,7 +3994,7 @@ tips:
   t191: "Les points de contrôle n'ont aucun surcoût quand aucun fichier n'est modifié — activés par défaut."
   t192: "Un instantané pré-rollback est enregistré automatiquement pour pouvoir annuler l'annulation."
   t193: "/rollback annule aussi le tour de conversation, si bien que l'agent ne se souvient pas des changements annulés."
-  t194: "Les points de contrôle utilisent des dépôts fantômes dans ~/.hermes/checkpoints/ — le .git de votre projet n'est jamais touché."
+  t194: "Les points de contrôle utilisent des dépôts fantômes dans ~/.minerva/checkpoints/ — le .git de votre projet n'est jamais touché."
   t195: "batch_runner.py traite des centaines de prompts en parallèle pour générer des données d'entraînement."
   t196: "minerva chat -Q active le mode silencieux pour un usage programmatique — masque la bannière et le spinner."
   t197: "L'enregistrement des trajectoires (--save-trajectories) capture les traces complètes d'utilisation des outils pour l'entraînement de modèles."
@@ -4017,7 +4017,7 @@ tips:
   t214: "tool_preview_length: 0 dans la configuration affiche les chemins de fichiers complets dans le flux d'activité du spinner."
   t215: "minerva status --deep effectue des vérifications de diagnostic approfondies sur tous les composants."
   t216: "Les tâches cron peuvent embarquer un script Python (--script) dont la sortie standard est injectée dans le prompt comme contexte."
-  t217: "Les scripts cron vivent dans ~/.hermes/scripts/ et s'exécutent avant l'agent — parfait pour les pipelines de collecte de données."
+  t217: "Les scripts cron vivent dans ~/.minerva/scripts/ et s'exécutent avant l'agent — parfait pour les pipelines de collecte de données."
   t218: "prefill_messages_file dans config.yaml injecte des exemples few-shot dans chaque appel API, sans jamais les enregistrer dans l'historique."
   t219: "SOUL.md remplace entièrement l'identité par défaut de l'agent — réécrivez-le pour faire d'Minerva le vôtre."
   t220: "SOUL.md est initialisé avec une personnalité par défaut au premier lancement. Modifiez-le pour le personnaliser."
@@ -4043,13 +4043,13 @@ tips:
   t240: "agent.api_max_retries (3 par défaut) contrôle combien de fois l'agent réessaie un appel API échoué avant de remonter l'erreur — baissez-le pour un basculement rapide."
   t241: "Le gateway met en cache les instances AIAgent par session — détruire ce cache casse le cache de prompt Anthropic."
   t242: "N'importe quel site web peut exposer des skills via /.well-known/skills/index.json — le hub de skills les découvre automatiquement."
-  t243: "Le journal d'audit des skills dans ~/.hermes/skills/.hub/audit.log trace chaque installation et suppression."
+  t243: "Le journal d'audit des skills dans ~/.minerva/skills/.hub/audit.log trace chaque installation et suppression."
   t244: "Les worktrees git obsolètes sont nettoyés automatiquement au démarrage : les arbres propres et entièrement fusionnés sont supprimés ; le travail modifié ou non poussé est toujours préservé."
   t245: "Les profils délimitent l'état d'Minerva via HERMES_HOME ; les sous-processus d'outils sur l'hôte conservent votre vrai HOME sauf si terminal.home_mode vaut profile."
   t246: "La variable d'environnement HERMES_HOME_MODE (octal, ex. 0701) définit des permissions de répertoire personnalisées pour la traversée par le serveur web."
   t247: "Mode conteneur : placez .container-mode dans HERMES_HOME et la CLI hôte s'exécute automatiquement dans le conteneur."
   t248: "Ctrl+C a 5 niveaux de priorité : annuler l'enregistrement → annuler les invites → annuler le sélecteur → interrompre l'agent → quitter."
-  t249: "Chaque interruption pendant une exécution de l'agent est consignée dans ~/.hermes/interrupt_debug.log avec horodatage."
+  t249: "Chaque interruption pendant une exécution de l'agent est consignée dans ~/.minerva/interrupt_debug.log avec horodatage."
   t250: "BROWSER_CDP_URL connecte les outils navigateur à n'importe quel navigateur de la famille Chromium en cours d'exécution — accepte WebSocket, HTTP ou host:port."
   t251: "BROWSERBASE_ADVANCED_STEALTH=true active l'anti-détection avancée avec un Chromium personnalisé (Scale Plan)."
   t252: "La CLI passe automatiquement en mode compact dans les terminaux de moins de 80 colonnes."
@@ -4081,9 +4081,9 @@ tips:
   t278: "En mode interruption, les commandes slash saisies pendant l'exécution de l'agent contournent la logique d'interruption et s'exécutent immédiatement."
   t279: "HERMES_DEV=1 contourne la détection du mode conteneur pour le développement local."
   t280: "Chaque serveur MCP obtient son propre jeu d'outils (mcp-servername) activable indépendamment via minerva tools."
-  t281: "Les marqueurs ${ENV_VAR} des MCP dans la configuration sont résolus au lancement du serveur — y compris les variables de ~/.hermes/.env."
+  t281: "Les marqueurs ${ENV_VAR} des MCP dans la configuration sont résolus au lancement du serveur — y compris les variables de ~/.minerva/.env."
   t282: "Les skills provenant de dépôts de confiance (NousResearch) reçoivent le niveau de sécurité 'trusted' ; les skills communautaires subissent une analyse supplémentaire."
-  t283: "La quarantaine des skills dans ~/.hermes/skills/.hub/quarantine/ conserve les skills en attente de revue de sécurité."
+  t283: "La quarantaine des skills dans ~/.minerva/skills/.hub/quarantine/ conserve les skills en attente de revue de sécurité."
   t284: "/steer <prompt> injecte une note après le prochain appel d'outil — réorientez la tâche en cours sans l'interrompre."
   t285: "/goal <text> fixe un objectif permanent en boucle Ralph — Minerva enchaîne les tours automatiquement jusqu'à ce qu'un juge déclare la tâche terminée."
   t286: "/snapshot create [label] enregistre un instantané complet de la configuration d'Minerva ; /snapshot restore <id> permet d'y revenir plus tard."
@@ -4096,13 +4096,13 @@ tips:
   t293: "/approve session|always exécute une commande dangereuse en attente avec la portée de confiance choisie ; /deny la rejette."
   t294: "/restart redémarre proprement le gateway après avoir laissé finir les exécutions actives, puis prévient le demandeur une fois revenu en ligne."
   t295: "/kanban boards switch <slug> change le tableau Kanban multi-projets actif depuis le chat."
-  t296: "/reload recharge ~/.hermes/.env dans la session en cours — prenez en compte de nouvelles clés API sans redémarrer."
+  t296: "/reload recharge ~/.minerva/.env dans la session en cours — prenez en compte de nouvelles clés API sans redémarrer."
   t297: "cronjob avec no_agent=True exécute un script selon un planning et envoie directement sa sortie standard — zéro token, zéro LLM."
   t298: "Une sortie standard vide d'un script cron signifie un tick silencieux — rien n'est livré, parfait pour les chiens de garde à seuil."
   t299: "HERMES_CRON_MAX_PARALLEL (4 par défaut) limite le nombre de tâches cron exécutées par tick pour que les rafales ne saturent pas vos clés."
-  t300: "Les hooks du gateway vivent sous ~/.hermes/hooks/<name>/ avec HOOK.yaml + handler.py — le handler doit s'appeler `handle`."
+  t300: "Les hooks du gateway vivent sous ~/.minerva/hooks/<name>/ avec HOOK.yaml + handler.py — le handler doit s'appeler `handle`."
   t301: "Les événements de hook incluent gateway:startup, session:start, agent:step et les abonnements génériques command:*."
-  t302: "Déposez une checklist ~/.hermes/BOOT.md et un hook gateway:startup l'exécutera comme agent ponctuel à chaque démarrage."
+  t302: "Déposez une checklist ~/.minerva/BOOT.md et un hook gateway:startup l'exécutera comme agent ponctuel à chaque démarrage."
   t303: "minerva curator run --dry-run prévisualise ce que le curateur archiverait ou consoliderait sans rien modifier."
   t304: "minerva curator pin <skill> verrouille une skill contre l'archivage automatique comme contre l'outil skill_manage de l'agent."
   t305: "minerva curator rollback restaure les skills depuis un instantané pré-exécution — les sauvegardes vivent sous skills/.curator_backups/."
@@ -4117,8 +4117,8 @@ tips:
   t314: "La TUI affiche le LaTeX en ligne — $E=mc^2$ devient des maths Unicode au lieu de TeX brut."
   t315: "minerva dashboard lance une interface web locale sur 127.0.0.1:9119 — aucune donnée ne quitte localhost."
   t316: "minerva dashboard intègre la TUI Minerva complète dans votre navigateur via xterm.js et un PTY WebSocket."
-  t317: "Déposez un YAML dans ~/.hermes/dashboard-themes/ avec deux couleurs de palette pour rhabiller tout le tableau de bord."
-  t318: "Les plugins du tableau de bord se déposent tels quels : manifest.json + bundle JS dans ~/.hermes/dashboard-plugins/ — aucun build npm requis."
+  t317: "Déposez un YAML dans ~/.minerva/dashboard-themes/ avec deux couleurs de palette pour rhabiller tout le tableau de bord."
+  t318: "Les plugins du tableau de bord se déposent tels quels : manifest.json + bundle JS dans ~/.minerva/dashboard-plugins/ — aucun build npm requis."
   t319: "layoutVariant: cockpit dans un thème du tableau de bord ajoute une barre latérale gauche de 260px que les plugins peuvent remplir via l'emplacement sidebar."
   t320: "display.tool_progress_command: true expose /verbose sur les plateformes de messagerie ; par défaut, il est réservé à la CLI."
   t321: "HERMES_BACKGROUND_NOTIFICATIONS=result ne vous notifie qu'à la fin des tâches d'arrière-plan (au lieu de concise/all/error/off)."
@@ -4127,7 +4127,7 @@ tips:
   t324: "HERMES_ACCEPT_HOOKS approuve automatiquement les hooks shell inédits déclarés dans config.yaml, sans invite dans le terminal."
   t325: "auxiliary.goal_judge.model envoie le juge de /goal vers un modèle rapide et peu coûteux pour garder le coût des boucles proche de zéro."
   t326: "Les points de contrôle ignorent les répertoires de plus de 50 000 fichiers pour éviter des opérations git lentes sur les monorepos géants."
-  t327: "tts.provider: piper exécute une TTS locale en 44 langues sur CPU — les voix se téléchargent automatiquement dans ~/.hermes/cache/piper-voices/."
+  t327: "tts.provider: piper exécute une TTS locale en 44 langues sur CPU — les voix se téléchargent automatiquement dans ~/.minerva/cache/piper-voices/."
   t328: "tts.providers.<name>.type: command branche n'importe quel moteur TTS en ligne de commande grâce aux placeholders {input_path} et {output_path}."
   t329: "API_SERVER_ENABLED=true lance un point de terminaison compatible OpenAI à côté du gateway, pour Open WebUI et LibreChat."
   t330: "GATEWAY_PROXY_URL met en place une configuration scindée : les E/S des plateformes en local, le travail de l'agent délégué à un serveur API distant."
@@ -4144,7 +4144,7 @@ tips:
   t341: "/commands pagine la liste complète des commandes slash et des skills installées — pratique sur les plateformes sans complétion par tabulation."
   t342: "/toolsets liste tous les toolsets disponibles pour savoir ce qu'accepte -t/--toolsets."
   t343: "/voice tts bascule en mode TTS seul — l'agent répond à voix haute mais vous continuez à taper vos prompts."
-  t344: "/reload-skills rescanne ~/.hermes/skills/ pour que les skills déposées apparaissent sans redémarrer la session."
+  t344: "/reload-skills rescanne ~/.minerva/skills/ pour que les skills déposées apparaissent sans redémarrer la session."
   t345: "/indicator kaomoji|emoji|unicode|ascii choisit le style de l'indicateur d'activité de la TUI affiché pendant les exécutions de l'agent."
   t346: "/debug téléverse un bundle de support (infos système + journaux) et renvoie des liens partageables — fonctionne aussi dans le chat."
   t347: "minerva -z \"<prompt>\" est le one-shot le plus pur : la réponse finale sur stdout, rien d'autre — idéal pour les pipes dans des scripts."
@@ -4160,7 +4160,7 @@ tips:
   t357: "minerva setup guide les nouveaux utilisateurs à travers le fournisseur, les clés et le branchement des plateformes en un seul parcours interactif."
   t358: "minerva status --deep lance le bilan de santé complet de chaque composant ; minerva status seul donne la vue rapide."
   t359: "HERMES_AGENT_TIMEOUT=0 désactive l'arrêt pour inactivité du gateway sur un agent en cours — utile pour les longues sessions de recherche."
-  t360: "HERMES_ENABLE_PROJECT_PLUGINS=1 charge automatiquement les plugins locaux au dépôt depuis ./.hermes/plugins/ — soumis à une validation de confiance par conception."
+  t360: "HERMES_ENABLE_PROJECT_PLUGINS=1 charge automatiquement les plugins locaux au dépôt depuis ./.minerva/plugins/ — soumis à une validation de confiance par conception."
   t361: "HERMES_DISABLE_FILE_STATE_GUARD=1 désactive la protection « fichier modifié depuis votre lecture » sur patch et write_file."
   t362: "HERMES_ALLOW_PRIVATE_URLS=true autorise les outils web à atteindre localhost et les réseaux privés — désactivé par défaut en mode gateway."
   t363: "HERMES_OPTIONAL_SKILLS=name1,name2 installe automatiquement des skills supplémentaires du catalogue optionnel au premier lancement de chaque profil."
@@ -4180,7 +4180,7 @@ tips:
   t377: "Les chats --source tool sont exclus de minerva sessions list par défaut — passez --source explicitement pour les voir."
   t378: "Les ID de session sont préfixés par un horodatage (20250305_091523_abcd), donc le tri fonctionne naturellement avec ls et jq."
   t379: "API_SERVER_MODEL_NAME personnalise le nom du modèle sur /v1/models — indispensable pour les configurations Open WebUI multi-profils."
-  t380: "Les plugins du tableau de bord sont servis depuis /dashboard-plugins/<name>/ — déposez les fichiers dans ~/.hermes/dashboard-plugins/."
+  t380: "Les plugins du tableau de bord sont servis depuis /dashboard-plugins/<name>/ — déposez les fichiers dans ~/.minerva/dashboard-plugins/."
   placeholder:
     p01: "Posez une question, ou tapez / pour les commandes…"
     p02: "Résume le contenu de ce dossier"

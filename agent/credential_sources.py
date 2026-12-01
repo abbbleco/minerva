@@ -93,7 +93,7 @@ def find_removal_step(provider: str, source: str) -> Optional[RemovalStep]:
 
 
 def _remove_env_source(provider: str, removed) -> RemovalResult:
-    """env:<VAR> — clear from ~/.hermes/.env; hint when the shell exports it."""
+    """env:<VAR> — clear from ~/.minerva/.env; hint when the shell exports it."""
     from hermes_cli.config import get_env_path, remove_env_value
 
     result = RemovalResult()
@@ -122,7 +122,7 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
     if env_in_process and not env_in_dotenv:
         result.hints.extend([
             f"Note: {env_var} is still set in your shell environment "
-            f"(not in ~/.hermes/.env).",
+            f"(not in ~/.minerva/.env).",
             "  Unset it there (shell profile, systemd EnvironmentFile, "
             "launchd plist, etc.) or it will keep being visible to Minerva.",
             f"  The pool entry is now suppressed — Minerva will ignore "
@@ -137,7 +137,7 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
 
 
 def _remove_hermes_pkce(provider: str, removed) -> RemovalResult:
-    """~/.hermes/.anthropic_oauth.json is ours — delete it outright."""
+    """~/.minerva/.anthropic_oauth.json is ours — delete it outright."""
     from hermes_constants import get_hermes_home
 
     result = RemovalResult()
@@ -249,7 +249,7 @@ _REGISTRY: List[RemovalStep] = [
     RemovalStep(
         provider="anthropic", source_id="hermes_pkce",
         remove_fn=_remove_hermes_pkce,
-        description="~/.hermes/.anthropic_oauth.json",
+        description="~/.minerva/.anthropic_oauth.json",
     ),
     RemovalStep(
         provider="nous", source_id="device_code",

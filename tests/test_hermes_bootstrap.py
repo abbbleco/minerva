@@ -276,7 +276,7 @@ class PrePMEditableFinder(MetaPathFinder):
             return importlib.util.spec_from_file_location(name, os.path.join(root, 'hermes_bootstrap.py'))
         return None
 sys.meta_path.append(PrePMEditableFinder())
-sys.argv = ['hermes', 'pm', 'repair']
+sys.argv = ['minerva', 'pm', 'repair']
 import hermes_cli
 import hermes_bootstrap
 assert hermes_bootstrap._pm_repair is True
@@ -349,7 +349,7 @@ class TestHardenImportPath:
                 os.environ["HERMES_PYTHON_SRC_ROOT"] = env
             elif "HERMES_PYTHON_SRC_ROOT" in os.environ:
                 del os.environ["HERMES_PYTHON_SRC_ROOT"]
-            hb.harden_import_path(src_root="/opt/hermes")
+            hb.harden_import_path(src_root="/opt/minerva")
             return sys.path[:]
         finally:
             sys.path[:] = original
@@ -360,25 +360,25 @@ class TestHardenImportPath:
 
     def test_relative_cwd_forms_removed(self):
         hb = _fresh_import()
-        result = self._run(hb, ["", ".", "/opt/hermes", "/usr/lib/python"])
+        result = self._run(hb, ["", ".", "/opt/minerva", "/usr/lib/python"])
         assert "" not in result
         assert "." not in result
 
     def test_src_root_forced_to_front(self):
         hb = _fresh_import()
-        result = self._run(hb, ["", "/opt/hermes", "/usr/lib/python"])
-        assert result[0] == "/opt/hermes"
+        result = self._run(hb, ["", "/opt/minerva", "/usr/lib/python"])
+        assert result[0] == "/opt/minerva"
 
     def test_absolute_cwd_path_loses_to_src_root(self):
         # The real #51286 bug: the launch dir is present as its own absolute
         # path (venv activation / a project on PYTHONPATH), ahead of the
         # Minerva root.  The guard must relocate Minerva to the front.
         hb = _fresh_import()
-        result = self._run(hb, ["/home/user/tg-ws-proxy", "/opt/hermes"])
-        assert result[0] == "/opt/hermes"
+        result = self._run(hb, ["/home/user/tg-ws-proxy", "/opt/minerva"])
+        assert result[0] == "/opt/minerva"
         # The cwd absolute path may still appear (it can hold legit deps),
         # but only AFTER the Minerva root.
-        assert result.index("/opt/hermes") < result.index("/home/user/tg-ws-proxy")
+        assert result.index("/opt/minerva") < result.index("/home/user/tg-ws-proxy")
 
 
     def test_env_var_used_when_no_arg(self):

@@ -13,7 +13,7 @@ import pytest
 import hermes_cli.gateway as gateway_cli
 from hermes_cli.subcommands.gateway import build_gateway_parser
 
-LABEL = "ai.hermes.gateway"
+LABEL = "ai.minerva.gateway"
 DOMAIN = "gui/501"
 
 

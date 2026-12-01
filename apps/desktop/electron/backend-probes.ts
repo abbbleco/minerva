@@ -137,7 +137,7 @@ async function canImportHermesCli(
  * Return true iff `<hermesCommand> --version` exits 0.
  *
  * Used to gate the "existing `hermes` on PATH" rung. Without this, a
- * stale hermes.cmd shim left behind by an uninstalled pip install (or
+ * stale minerva.cmd shim left behind by an uninstalled pip install (or
  * a half-built venv whose `hermes` entry-point points at a deleted
  * Python) survives findOnPath() and gets selected as the backend.
  *

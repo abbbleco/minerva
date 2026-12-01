@@ -9,7 +9,7 @@ local bare origin), then a home built the way users build it, mostly through the
   config sits at the oldest ``_config_version`` HEAD still migrates and ``work``'s one version
   behind, so the update's config migration (active profile + siblings) runs; ``research`` is
   current and must come through byte-for-byte;
-* a custom skill, a user plugin under ``~/.hermes/plugins/``, a cron job made by ``minerva cron``;
+* a custom skill, a user plugin under ``~/.minerva/plugins/``, a cron job made by ``minerva cron``;
 * two broken profiles next to them (a dangling symlink, a profile whose config.yaml is not YAML);
 * local files the user dropped inside the checkout (an untracked notes file and an extension dir).
 
@@ -246,7 +246,7 @@ def test_every_profile_session_resumes_after_update(world, provider):
 def test_broken_profiles_warn_but_do_not_fail_the_update(world):
     sb, up = world["sb"], world["update"]
     out = up.stdout + up.stderr
-    assert up.returncode == 0, "a broken profile under ~/.hermes/profiles/ failed the whole update:\n" + I.describe(up)
+    assert up.returncode == 0, "a broken profile under ~/.minerva/profiles/ failed the whole update:\n" + I.describe(up)
     bad = str(sb.hermes_home / "profiles" / "badyaml" / "config.yaml")
     assert bad in out, "the update did not warn about the profile whose config.yaml is broken:\n" + I.describe(up)
     assert (sb.hermes_home / "profiles" / "badyaml" / "config.yaml").read_bytes() == world["snap"]["badyaml"], (

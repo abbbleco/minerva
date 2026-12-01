@@ -330,7 +330,7 @@ def test_fallback_runtime_resolves_the_fallback_entry_model(monkeypatch, tmp_pat
     from hermes_cli.auth import AuthError
     from hermes_cli.cli_agent_setup_mixin import CLIAgentSetupMixin
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     (home / "config.yaml").write_text(
         "model:\n  default: mimo-v2.5-free\n  provider: opencode\n  base_url: https://opencode.ai/zen/v1\n")
@@ -367,7 +367,7 @@ def test_fallback_runtime_labels_quota_outage_and_bad_credentials_distinctly(mon
     credential failure keeps the auth-failed wording."""
     from hermes_cli.cli_agent_setup_mixin import CLIAgentSetupMixin
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     printed = []
@@ -393,7 +393,7 @@ def test_ensure_runtime_credentials_records_quota_vs_bad_key(monkeypatch, tmp_pa
     from hermes_cli.auth import AuthError
     from hermes_cli.cli_agent_setup_mixin import CLIAgentSetupMixin
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr("cli._cprint", lambda *a, **k: None, raising=False)
@@ -443,7 +443,7 @@ def test_ensure_runtime_credentials_records_quota_vs_bad_key(monkeypatch, tmp_pa
 def test_model_flow_nous_does_not_restore_stale_custom_api_key(tmp_path, monkeypatch):
     import hermes_yaml as yaml
 
-    config_home = tmp_path / "hermes"
+    config_home = tmp_path / "minerva"
     config_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(config_home))
 
@@ -513,7 +513,7 @@ def test_model_flow_nous_does_not_restore_stale_custom_api_key(tmp_path, monkeyp
 def _seed_stale_custom_model(tmp_path, monkeypatch):
     import hermes_yaml as yaml
 
-    config_home = tmp_path / "hermes"
+    config_home = tmp_path / "minerva"
     config_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(config_home))
     config_path = config_home / "config.yaml"

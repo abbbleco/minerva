@@ -30,7 +30,7 @@ test('Windows path prefix match is ordinal case-insensitive', () => {
 
 test('excludes external venv holders that are not the hindsight daemon', () => {
   // a user terminal running the minerva CLI from the venv — must NOT be killed
-  assert.equal(isHermesOwnedVenvDaemon('C:\\Hermes\\venv\\Scripts\\hermes.exe', 'minerva chat -q "hi"', SCRIPTS), false)
+  assert.equal(isHermesOwnedVenvDaemon('C:\\Hermes\\venv\\Scripts\\minerva.exe', 'minerva chat -q "hi"', SCRIPTS), false)
   // an unrelated python script using the venv interpreter
   assert.equal(
     isHermesOwnedVenvDaemon('C:\\Hermes\\venv\\Scripts\\python.exe', 'python C:\\tools\\import.py', SCRIPTS),
@@ -58,11 +58,11 @@ test('null/undefined fields never match', () => {
 
 // --- isExternalVenvHolder (#62311) ------------------------------------------
 
-test('matches the autostart gateway shim (hermes.exe under venv Scripts)', () => {
+test('matches the autostart gateway shim (minerva.exe under venv Scripts)', () => {
   assert.equal(
     isExternalVenvHolder(
-      'C:\\Hermes\\venv\\Scripts\\hermes.exe',
-      '"C:\\Hermes\\venv\\Scripts\\hermes.exe" gateway run --external-supervisor',
+      'C:\\Hermes\\venv\\Scripts\\minerva.exe',
+      '"C:\\Hermes\\venv\\Scripts\\minerva.exe" gateway run --external-supervisor',
       SCRIPTS
     ),
     true
@@ -114,11 +114,11 @@ test('never matches a process outside the venv, even with minerva in the cmdline
     isExternalVenvHolder('C:\\Windows\\System32\\cmd.exe', 'cmd /c cd C:\\Hermes\\venv\\Scripts && dir', SCRIPTS),
     false
   )
-  assert.equal(isExternalVenvHolder('C:\\Other\\hermes.exe', 'minerva gateway run', SCRIPTS), false)
+  assert.equal(isExternalVenvHolder('C:\\Other\\minerva.exe', 'minerva gateway run', SCRIPTS), false)
 })
 
 test('sibling-dir and boundary safety for the external selector', () => {
-  assert.equal(isExternalVenvHolder('C:\\Hermes\\venv\\ScriptsX\\hermes.exe', 'minerva gateway run', SCRIPTS), false)
+  assert.equal(isExternalVenvHolder('C:\\Hermes\\venv\\ScriptsX\\minerva.exe', 'minerva gateway run', SCRIPTS), false)
   assert.equal(isExternalVenvHolder(null, 'minerva gateway run', SCRIPTS), false)
-  assert.equal(isExternalVenvHolder('C:\\Hermes\\venv\\Scripts\\hermes.exe', null, SCRIPTS), false)
+  assert.equal(isExternalVenvHolder('C:\\Hermes\\venv\\Scripts\\minerva.exe', null, SCRIPTS), false)
 })

@@ -22,7 +22,7 @@ def _w():
 
 def _targets_this_home(text: str) -> bool:
     """A bare-named launcher is OURS only when its action points into THIS home's ``gateway-service``
-    dir. The bare name is also the live identity of the default ``~/.hermes`` profile, so a secondary
+    dir. The bare name is also the live identity of the default ``~/.minerva`` profile, so a secondary
     profile that classified every ``Hermes_Gateway`` object as its own stray would delete the default
     profile's gateway autostart on ``uninstall`` / ``install --force``."""
     w = _w()

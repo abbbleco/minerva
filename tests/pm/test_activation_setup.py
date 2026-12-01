@@ -49,7 +49,7 @@ def test_activation_real_setup_pm_lifecycle(tmp_path, served):
     core.mkdir()
     home = tmp_path / "home"
     home.mkdir()
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".minerva"
     runtime = tmp_path / "runtime"
     scratch = tmp_path / "tmp"
     scratch.mkdir()
@@ -74,7 +74,7 @@ def test_activation_real_setup_pm_lifecycle(tmp_path, served):
     # Never copy real user files: these are deliberately public fixture sentinels.
     protected = [core / ".env", home / ".local" / "bin", hermes_home / "skills",
                  home / ".bashrc", home / ".bash_profile", home / ".zshrc"]
-    for path in (home / ".local" / "bin" / "hermes", hermes_home / "skills" / "keep.md",
+    for path in (home / ".local" / "bin" / "minerva", hermes_home / "skills" / "keep.md",
                  home / ".bashrc", home / ".bash_profile", home / ".zshrc"):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("user-owned fixture\n", encoding="utf-8")

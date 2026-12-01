@@ -18,7 +18,7 @@ from hermes_cli.auth_codex import _codex_refresh_failure_error
 
 @pytest.fixture
 def codex_profile_home(tmp_path, monkeypatch):
-    profile_home = tmp_path / ".hermes" / "profiles" / "codex"
+    profile_home = tmp_path / ".minerva" / "profiles" / "codex"
     profile_home.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(profile_home))

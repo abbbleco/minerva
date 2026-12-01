@@ -27,7 +27,7 @@ description: "将你的 ABBBLE Portal 订阅（或其他 OAuth 提供商）用�
 hermes portal
 ```
 
-这会打开浏览器进行 ABBBLE Portal OAuth 流程。Minerva 将刷新令牌存储在 `~/.hermes/auth.json` 中——与所有 Minerva 提供商登录信息存放在同一位置。
+这会打开浏览器进行 ABBBLE Portal OAuth 流程。Minerva 将刷新令牌存储在 `~/.minerva/auth.json` 中——与所有 Minerva 提供商登录信息存放在同一位置。
 
 ### 2. 启动代理
 

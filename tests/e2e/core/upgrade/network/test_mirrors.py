@@ -65,7 +65,7 @@ def test_pip_mirror_update_restages_pm_runtime_through_the_mirror(inst):
     before = inst.state()
     edge = inst.edge(sites=[mirror])
     try:
-        r = inst.hermes("update", "--yes", edge=edge, timeout=900)
+        r = inst.minerva("update", "--yes", edge=edge, timeout=900)
     finally:
         edge.close()
         pip_conf.unlink()
@@ -96,7 +96,7 @@ def test_npm_registry_mirror_serves_pm_npm_download(inst):
         with S.tool_missing(inst, "npm") as tool:
             edge = inst.edge(sites=[mirror])
             try:
-                r = inst.hermes("pm", "install", "npm", edge=edge, timeout=600)
+                r = inst.minerva("pm", "install", "npm", edge=edge, timeout=600)
             finally:
                 edge.close()
             public = _public_index_hits(edge)

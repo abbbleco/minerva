@@ -16,7 +16,7 @@ from tests.hermes_cli.test_relay_shared_metrics_runtime import direct_runtime  #
 
 _LOOP_METRICS = {
     "hermes.memory.op.count", "hermes.curator.run.count", "hermes.delegation.run.count",
-    "hermes.execution_backend.count",
+    "minerva.execution_backend.count",
 }
 
 
@@ -193,7 +193,7 @@ def test_terminal_calls_count_against_the_configured_backend(home):
     assert json.loads(terminal_tool("exit 3"))["exit_code"] == 3  # the command failed, the backend did not
     terminal_tool("echo control-plane", _host_local=True)  # Minerva' own children are not user work
 
-    assert _rows(home, "hermes.execution_backend.count") == [
+    assert _rows(home, "minerva.execution_backend.count") == [
         ({"backend": "local", "error_class": "none", "kind": "terminal", "outcome": "success"}, 2),
     ]
 
@@ -203,7 +203,7 @@ def test_foreground_terminal_timeout_is_a_failed_timeout(home):
 
     assert json.loads(terminal_tool("sleep 5", timeout=1))["exit_code"] == 124
 
-    assert _rows(home, "hermes.execution_backend.count") == [
+    assert _rows(home, "minerva.execution_backend.count") == [
         ({"backend": "local", "error_class": "timeout", "kind": "terminal", "outcome": "failed"}, 1),
     ]
 
@@ -219,7 +219,7 @@ def test_background_review_fork_terminal_calls_are_not_backend_usage(home):
         provenance.reset_current_write_origin(token)
     terminal_tool("echo user-work")
 
-    assert _rows(home, "hermes.execution_backend.count") == [
+    assert _rows(home, "minerva.execution_backend.count") == [
         ({"backend": "local", "error_class": "none", "kind": "terminal", "outcome": "success"}, 1),
     ]
 
@@ -232,7 +232,7 @@ def test_path_completion_listing_is_not_user_backend_work(home):
         assert mc._backend_dir_entries(str(home), "sess-1") is not None
     terminal_tool("echo user-work")
 
-    assert _rows(home, "hermes.execution_backend.count") == [
+    assert _rows(home, "minerva.execution_backend.count") == [
         ({"backend": "local", "error_class": "none", "kind": "terminal", "outcome": "success"}, 1),
     ]
 
@@ -267,7 +267,7 @@ def test_browser_calls_name_the_backend_that_served_them(home):
     with pytest.raises(RuntimeError):
         loop.record_browser_call(lambda legacy: legacy(_raise), lambda: "some-private-provider")
 
-    rows = sorted((d["backend"], d["outcome"], d["error_class"]) for d, _ in _rows(home, "hermes.execution_backend.count"))
+    rows = sorted((d["backend"], d["outcome"], d["error_class"]) for d, _ in _rows(home, "minerva.execution_backend.count"))
     assert rows == [
         ("browserbase", "success", "none"), ("extension", "failed", "tool_error"), ("other", "failed", "exception"),
     ]
@@ -281,7 +281,7 @@ def test_browser_tool_backend_is_resolved_from_the_profile_at_call_time(home, mo
     monkeypatch.setenv("BROWSER_CDP_URL", "ws://127.0.0.1:9/devtools/browser/x")  # `/browser connect` mid-session
     handler({}, task_id="t")
 
-    rows = sorted((d["backend"], d["outcome"]) for d, _ in _rows(home, "hermes.execution_backend.count"))
+    rows = sorted((d["backend"], d["outcome"]) for d, _ in _rows(home, "minerva.execution_backend.count"))
     assert rows == [("cdp", "success"), ("local", "success")]
 
 

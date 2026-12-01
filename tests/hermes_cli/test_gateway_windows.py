@@ -25,7 +25,7 @@ def test_exec_schtasks_decodes_ansi_output_under_utf8_mode(monkeypatch):
     monkeypatch.setattr(gateway_windows.shutil, "which", lambda name: "schtasks.exe")
     monkeypatch.setattr(gateway_windows.locale, "getpreferredencoding", lambda *a, **k: "utf-8")
     monkeypatch.setattr(gateway_windows, "_windows_console_encodings", lambda: ["cp936"], raising=False)
-    xml = r'<Arguments>//B //Nologo "C:\Users\方舟\AppData\Local\hermes\gateway-service\Hermes_Gateway.vbs"</Arguments>'
+    xml = r'<Arguments>//B //Nologo "C:\Users\方舟\AppData\Local\minerva\gateway-service\Hermes_Gateway.vbs"</Arguments>'
 
     def fake_run(argv, **kwargs):
         # schtasks writes cp936 bytes; honour text/encoding like the real subprocess would.
@@ -246,13 +246,13 @@ def test_spawn_detached_warns_and_marks_no_breakaway_fallback(
 
 class TestStableWindowsGatewayWorkingDir:
     def test_stable_gateway_working_dir_uses_hermes_home(self, tmp_path, monkeypatch):
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".minerva"
         home.mkdir()
         monkeypatch.setattr("hermes_cli.config.get_hermes_home", lambda: home)
         assert gateway_windows._stable_gateway_working_dir(tmp_path / "checkout") == str(home.resolve())
 
     def test_stable_gateway_working_dir_falls_back_to_project_root(self, tmp_path, monkeypatch):
-        missing = tmp_path / "missing" / ".hermes"
+        missing = tmp_path / "missing" / ".minerva"
         project = tmp_path / "checkout"
         monkeypatch.setattr("hermes_cli.config.get_hermes_home", lambda: missing)
         assert gateway_windows._stable_gateway_working_dir(project) == str(project)
@@ -553,7 +553,7 @@ def test_status_names_and_uninstall_removes_pre_suffix_launchers(monkeypatch, tm
 
 
 def test_secondary_profile_leaves_default_profiles_bare_launchers_alone(monkeypatch, tmp_path, capsys):
-    """The bare ``Hermes_Gateway`` task and Startup entry are the LIVE identity of the default ``~/.hermes``
+    """The bare ``Hermes_Gateway`` task and Startup entry are the LIVE identity of the default ``~/.minerva``
     profile. From a secondary profile they are a sibling install, not this home's pre-suffix stray:
     ``uninstall`` / ``install --force`` must issue no ``schtasks /Delete`` and unlink nothing."""
     startup, home, default_home = tmp_path / "Startup", tmp_path / "profiles" / "work", tmp_path / "default"
@@ -606,7 +606,7 @@ _PRE_HARDENING_TASK_XML = """<?xml version="1.0" encoding="UTF-16"?>
   <Actions Context="Author">
     <Exec>
       <Command>wscript.exe</Command>
-      <Arguments>"C:\\Users\\me\\.hermes\\gateway-service\\Hermes_Gateway.vbs"</Arguments>
+      <Arguments>"C:\\Users\\me\\.minerva\\gateway-service\\Hermes_Gateway.vbs"</Arguments>
     </Exec>
   </Actions>
 </Task>
@@ -616,7 +616,7 @@ _PRE_HARDENING_TASK_XML = """<?xml version="1.0" encoding="UTF-16"?>
 def test_scheduled_task_drift_names_missing_hardening_leaves(monkeypatch):
     """A pre-hardening registration is reported leaf by leaf, and the report is what
     ``minerva gateway status`` prints together with the ``minerva gateway install`` repair hint."""
-    launcher = Path(r"C:\Users\me\.hermes\gateway-service\Hermes_Gateway.vbs")
+    launcher = Path(r"C:\Users\me\.minerva\gateway-service\Hermes_Gateway.vbs")
     template = gateway_windows._build_scheduled_task_xml("Hermes_Gateway", launcher, r"PC\me")
     drift = gateway_windows.compare_scheduled_task_drift(_PRE_HARDENING_TASK_XML, template)
     assert drift == [
@@ -638,7 +638,7 @@ def test_scheduled_task_drift_names_missing_hardening_leaves(monkeypatch):
 def test_scheduled_task_drift_is_silent_when_aligned_or_unqueryable(monkeypatch):
     """The template compared to itself (with the SID-style <UserId> schtasks exports) is not drift, and
     a failed ``schtasks /Query /XML`` prints nothing — status must never nag a healthy install."""
-    launcher = Path(r"C:\Users\me\.hermes\gateway-service\Hermes_Gateway.vbs")
+    launcher = Path(r"C:\Users\me\.minerva\gateway-service\Hermes_Gateway.vbs")
     template = gateway_windows._build_scheduled_task_xml("Hermes_Gateway", launcher, r"PC\me")
     exported = template.replace(r"<UserId>PC\me</UserId>", "<UserId>S-1-5-21-1-2-3-1001</UserId>")
     assert exported != template
@@ -807,20 +807,20 @@ def test_hermes_owns_windows_service_requires_name_or_binary_under_a_hermes_root
     """Task Scheduler (``Schedule`` in svchost) above a task-launched gateway is never its supervisor;
     a service is Minerva-owned only by a ``hermes*`` name or a binary under the install (#97208)."""
     roots = (
-        r"C:\Users\kaize\AppData\Local\hermes\hermes-agent",
-        r"C:\Users\kaize\AppData\Local\hermes\hermes-agent\venv\Scripts",
-        r"C:\Users\kaize\AppData\Local\hermes\gateway-service",
+        r"C:\Users\kaize\AppData\Local\minerva\hermes-agent",
+        r"C:\Users\kaize\AppData\Local\minerva\hermes-agent\venv\Scripts",
+        r"C:\Users\kaize\AppData\Local\minerva\gateway-service",
     )
     owns = gateway_windows.hermes_owns_windows_service
 
     assert not owns("Schedule", r"C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule", roots)
     assert not owns("BITS", r"C:\Windows\System32\svchost.exe -k netsvcs -p -s BITS", roots)
-    assert not owns("Other", r"C:\Users\kaize\AppData\Local\hermes\hermes-agent-fork\run.exe", roots)
+    assert not owns("Other", r"C:\Users\kaize\AppData\Local\minerva\hermes-agent-fork\run.exe", roots)
 
     assert owns("HermesGateway", r"C:\nssm\nssm.exe", roots)
     assert owns("Hermes_Gateway_derek", "", roots)
-    assert owns("gw", r'"C:\Users\KAIZE\AppData\Local\hermes\hermes-agent\venv\Scripts\hermes.exe" gateway run', roots)
-    assert owns("gw", r"C:\Users\kaize\AppData\Local\hermes\gateway-service\Hermes_Gateway.cmd", roots)
+    assert owns("gw", r'"C:\Users\KAIZE\AppData\Local\minerva\hermes-agent\venv\Scripts\minerva.exe" gateway run', roots)
+    assert owns("gw", r"C:\Users\kaize\AppData\Local\minerva\gateway-service\Hermes_Gateway.cmd", roots)
 
 
 def test_wizard_install_service_asks_once_and_never_starts_after_windows_install(monkeypatch):

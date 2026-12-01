@@ -13,7 +13,7 @@ Invariants pinned, and WHERE each is enforced:
    post-begin run leave a record). A begun-but-never-finalized run
    (simulated crash) writes NOTHING to disk, so the reader the Desktop
    uses (``read_latest_receipt``, surfaced via
-   ``/api/hermes/update/receipt`` — #92780) can never interpret a crash
+   ``/api/minerva/update/receipt`` — #92780) can never interpret a crash
    as success. The HTTP-layer gating of an ``outcome == "running"``
    receipt is already pinned in test_update_receipt_endpoint.py and is
    deliberately not duplicated here.
@@ -55,7 +55,7 @@ from hermes_cli.update_inventory import (
 @pytest.fixture()
 def receipt_home(tmp_path, monkeypatch):
     """Hermetic HERMES_HOME so receipts never touch the real profile."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     monkeypatch.setattr(
         "hermes_cli.config.get_hermes_home", lambda: home, raising=False
@@ -267,7 +267,7 @@ class TestRefusalIsNotFailure:
         """#91439: the refused run's receipt keeps the evidence of WHY —
         the failing preflight step is preserved, not lost."""
         ur.begin_update_receipt()
-        ur.record_step("windows_preflight", False, "hermes.exe running")
+        ur.record_step("windows_preflight", False, "minerva.exe running")
         path = ur.finalize_pending_update_receipt(2, "concurrent instance")
         payload = json.loads(path.read_text(encoding="utf-8"))
         assert payload["steps"][0]["name"] == "windows_preflight"

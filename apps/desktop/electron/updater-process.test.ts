@@ -186,7 +186,7 @@ test('resolveStagedUpdaterBinary falls back to legacy hermes-setup.exe', () => {
 })
 
 test('resolveStagedUpdaterBinary returns null off Windows even when minerva-setup is staged (#74836)', () => {
-  const home = '/Users/hermes/.hermes'
+  const home = '/Users/minerva/.minerva'
   let probes = 0
 
   const resolved = resolveStagedUpdaterBinary(home, {
@@ -214,7 +214,7 @@ test('resolveStagedUpdaterBinary returns null on Windows when nothing is staged'
 })
 
 test('resolveUpdateScriptHandoff prefers the repo script on Windows when present', () => {
-  const root = String.raw`C:\Users\hermes\AppData\Local\hermes\hermes-agent`
+  const root = String.raw`C:\Users\hermes\AppData\Local\minerva\hermes-agent`
   const expected = path.join(root, 'scripts', 'desktop-update', 'windows.ps1')
 
   const handoff = resolveUpdateScriptHandoff(root, {
@@ -229,7 +229,7 @@ test('resolveUpdateScriptHandoff prefers the repo script on Windows when present
 })
 
 test('resolveUpdateScriptHandoff falls back to the pre-reorg flat path', () => {
-  const root = String.raw`C:\Users\hermes\AppData\Local\hermes\hermes-agent`
+  const root = String.raw`C:\Users\hermes\AppData\Local\minerva\hermes-agent`
   const legacy = path.join(root, 'scripts', 'desktop-update.ps1')
 
   const handoff = resolveUpdateScriptHandoff(root, {
@@ -242,7 +242,7 @@ test('resolveUpdateScriptHandoff falls back to the pre-reorg flat path', () => {
 })
 
 test('resolveUpdateScriptHandoff returns null when the checkout predates the script', () => {
-  const handoff = resolveUpdateScriptHandoff(String.raw`C:\Users\hermes\AppData\Local\hermes\hermes-agent`, {
+  const handoff = resolveUpdateScriptHandoff(String.raw`C:\Users\hermes\AppData\Local\minerva\hermes-agent`, {
     isWindows: true,
     fileExists: () => false
   })
@@ -251,7 +251,7 @@ test('resolveUpdateScriptHandoff returns null when the checkout predates the scr
 })
 
 test('resolveUpdateScriptHandoff is Windows-only (POSIX updates in place)', () => {
-  const handoff = resolveUpdateScriptHandoff('/home/hermes/.hermes/hermes-agent', {
+  const handoff = resolveUpdateScriptHandoff('/home/minerva/.minerva/hermes-agent', {
     isWindows: false,
     fileExists: () => true
   })
@@ -263,7 +263,7 @@ test('wrapHandoffForDetachedConsole runs the script inside a non-detached hidden
   // #116161: `start /min` allocated a NEW (minimized, visible) console for
   // powershell on every hand-off; `detached: true` (DETACHED_PROCESS) would
   // leave the wrapper console-less, forcing the same allocation under `/b`.
-  const root = String.raw`C:\Users\hermes\AppData\Local\hermes\hermes-agent`
+  const root = String.raw`C:\Users\hermes\AppData\Local\minerva\hermes-agent`
   const expected = path.join(root, 'scripts', 'desktop-update', 'windows.ps1')
 
   const handoff = resolveUpdateScriptHandoff(root, {
@@ -297,7 +297,7 @@ test('wrapHandoffForDetachedConsole runs the script inside a non-detached hidden
 })
 
 test('resolvePosixScriptHandoff returns the bash recipe when the script exists', () => {
-  const root = '/home/hermes/.hermes/hermes-agent'
+  const root = '/home/minerva/.minerva/hermes-agent'
   const expected = path.join(root, 'scripts', 'desktop-update', 'posix.sh')
 
   const handoff = resolvePosixScriptHandoff(root, {
@@ -311,7 +311,7 @@ test('resolvePosixScriptHandoff returns the bash recipe when the script exists',
 })
 
 test('resolvePosixScriptHandoff is null when the checkout predates the script', () => {
-  const handoff = resolvePosixScriptHandoff('/home/hermes/.hermes/hermes-agent', {
+  const handoff = resolvePosixScriptHandoff('/home/minerva/.minerva/hermes-agent', {
     isWindows: false,
     fileExists: () => false
   })
@@ -320,7 +320,7 @@ test('resolvePosixScriptHandoff is null when the checkout predates the script', 
 })
 
 test('resolvePosixScriptHandoff is null on Windows', () => {
-  const handoff = resolvePosixScriptHandoff(String.raw`C:\Users\hermes\AppData\Local\hermes\hermes-agent`, {
+  const handoff = resolvePosixScriptHandoff(String.raw`C:\Users\hermes\AppData\Local\minerva\hermes-agent`, {
     isWindows: true,
     fileExists: () => true
   })
@@ -340,11 +340,11 @@ test('collectRelaunchArgs drops Electron internals, keeps user/launcher args', (
     '--inspect=9229',
     '--remote-debugging-port=9222',
     '--no-sandbox',
-    'hermes://open/session/abc',
+    'minerva://open/session/abc',
     '--profile=work'
   ]
 
-  assert.deepEqual(collectRelaunchArgs(argv), ['--no-sandbox', 'hermes://open/session/abc', '--profile=work'])
+  assert.deepEqual(collectRelaunchArgs(argv), ['--no-sandbox', 'minerva://open/session/abc', '--profile=work'])
   assert.deepEqual(collectRelaunchArgs(undefined), [])
 })
 
@@ -520,11 +520,11 @@ test('observeUpdaterHandoff settles ok for children without an event interface',
 
 test('resolveInstallationLauncher prefers the minerva launcher, minerva as fallback', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'minerva-launcher-'))
-  const bin = path.join(root, '.hermes', 'bin')
+  const bin = path.join(root, '.minerva', 'bin')
 
   fs.mkdirSync(bin, { recursive: true })
-  fs.writeFileSync(path.join(bin, 'hermes'), '#!/bin/sh\n')
-  assert.equal(resolveInstallationLauncher(root, false), path.join(bin, 'hermes'))
+  fs.writeFileSync(path.join(bin, 'minerva'), '#!/bin/sh\n')
+  assert.equal(resolveInstallationLauncher(root, false), path.join(bin, 'minerva'))
 
   fs.writeFileSync(path.join(bin, 'minerva'), '#!/bin/sh\n')
   assert.equal(resolveInstallationLauncher(root, false), path.join(bin, 'minerva'))

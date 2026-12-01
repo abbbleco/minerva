@@ -23,7 +23,7 @@ from hermes_cli import update_cmd, update_cmd_maint
 @pytest.fixture()
 def receipt_home(tmp_path, monkeypatch):
     """Isolated HERMES_HOME for receipt writes."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     # ``_receipt_dir`` resolves through ``hermes_constants.get_hermes_home`` (env var), not
     # ``hermes_cli.config`` — patch where production reads.
@@ -150,7 +150,7 @@ class TestCommandBoundaryFinalization:
 
     def test_pending_receipt_persisted_on_exit_2_refusal(self, receipt_home):
         ur.begin_update_receipt()
-        ur.record_step("windows_preflight", False, "another hermes.exe running")
+        ur.record_step("windows_preflight", False, "another minerva.exe running")
         path = ur.finalize_pending_update_receipt(2, "sys.exit(2)")
         assert path is not None and path.is_file()
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -194,7 +194,7 @@ class TestCommandBoundaryFinalization:
 
         def _fake_impl(args, gateway_mode):
             ur.begin_update_receipt()
-            ur.record_step("windows_preflight", False, "hermes.exe holds venv")
+            ur.record_step("windows_preflight", False, "minerva.exe holds venv")
             sys.exit(2)
 
         monkeypatch.setattr(update_cmd, "_cmd_update_impl", _fake_impl)
@@ -307,7 +307,7 @@ class TestFleetClassification:
         gateway_record = {
             "gateway_state": "running",
             "kind": "hermes-gateway",
-            "argv": ["hermes", "gateway", "run"],
+            "argv": ["minerva", "gateway", "run"],
             **record,
         }
         (home / "gateway_state.json").write_text(
@@ -436,7 +436,7 @@ class TestFleetClassification:
             "pid": 4242,
             "gateway_state": "running",
             "kind": "hermes-gateway",
-            "argv": ["hermes", "gateway", "run"],
+            "argv": ["minerva", "gateway", "run"],
             "code_sha": "a" * 40,
             "code_version": "1.0",
         }

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
-title: "Model Provider Plugins"
-description: "How to build a model provider (inference backend) plugin for Minerva Agent"
+title: 'Model Provider Plugins'
+description: 'How to build a model provider (inference backend) plugin for Minerva Agent'
 ---
 
 # Building a Model Provider Plugin
@@ -74,46 +74,46 @@ author: Your Name
 
 That's it. After dropping these two files, the following **auto-wire** with no other edits:
 
-| Integration | Where | What it gets |
-|---|---|---|
-| Credential resolution | `hermes_cli/auth.py` | `PROVIDER_REGISTRY["acme-inference"]` populated from profile |
-| `--provider` CLI flag | `hermes_cli/main.py` | Accepts `acme-inference` |
+| Integration                              | Where                                            | What it gets                                                                                                                                                                                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Credential resolution                    | `hermes_cli/auth.py`                             | `PROVIDER_REGISTRY["acme-inference"]` populated from profile                                                                                                                                                                                                                              |
+| `--provider` CLI flag                    | `hermes_cli/main.py`                             | Accepts `acme-inference`                                                                                                                                                                                                                                                                  |
 | `/model --provider`, model picker switch | `hermes_cli/providers.py::resolve_provider_full` | Resolves `acme-inference` and every alias to the profile (switch lands on `name`, so `acme` persists as `acme-inference`); user `providers:` / `custom_providers:` blocks keep precedence. A profile with an empty `base_url` (endpoint minted at runtime) resolves too, on the last rung |
-| `minerva model` picker | `hermes_cli/models.py` | Appears in `CANONICAL_PROVIDERS`, model list fetched from `{base_url}/models` |
-| `minerva doctor` | `hermes_cli/doctor.py` | Health check for `ACME_API_KEY` + `{base_url}/models` probe |
-| `minerva setup` | `hermes_cli/config.py` | `ACME_API_KEY` appears in `OPTIONAL_ENV_VARS` and the setup wizard |
-| URL reverse-mapping | `agent/model_metadata.py` | Hostname → provider name for auto-detection |
-| Auxiliary model | `agent/auxiliary_client.py` | Uses `default_aux_model` for compression / summarization |
-| Runtime resolution | `hermes_cli/runtime_provider.py` | Returns correct `base_url`, `api_key`, `api_mode` |
-| Transport | `agent/transports/chat_completions.py` | Profile path generates kwargs via `prepare_messages` / `build_extra_body` / `build_api_kwargs_extras` |
+| `minerva model` picker                   | `hermes_cli/models.py`                           | Appears in `CANONICAL_PROVIDERS`, model list fetched from `{base_url}/models`                                                                                                                                                                                                             |
+| `minerva doctor`                         | `hermes_cli/doctor.py`                           | Health check for `ACME_API_KEY` + `{base_url}/models` probe                                                                                                                                                                                                                               |
+| `minerva setup`                          | `hermes_cli/config.py`                           | `ACME_API_KEY` appears in `OPTIONAL_ENV_VARS` and the setup wizard                                                                                                                                                                                                                        |
+| URL reverse-mapping                      | `agent/model_metadata.py`                        | Hostname → provider name for auto-detection                                                                                                                                                                                                                                               |
+| Auxiliary model                          | `agent/auxiliary_client.py`                      | Uses `default_aux_model` for compression / summarization                                                                                                                                                                                                                                  |
+| Runtime resolution                       | `hermes_cli/runtime_provider.py`                 | Returns correct `base_url`, `api_key`, `api_mode`                                                                                                                                                                                                                                         |
+| Transport                                | `agent/transports/chat_completions.py`           | Profile path generates kwargs via `prepare_messages` / `build_extra_body` / `build_api_kwargs_extras`                                                                                                                                                                                     |
 
 ## ProviderProfile fields
 
 Full definition in `providers/base.py`. The most useful ones:
 
-| Field | Type | Purpose |
-|---|---|---|
-| `name` | str | Canonical id — matches `model.provider` in `config.yaml` and the `--provider` flag |
-| `aliases` | `tuple[str, ...]` | Alternative names resolved by `get_provider_profile()` (e.g. `grok` → `xai`) |
-| `api_mode` | str | `chat_completions` \| `codex_responses` \| `anthropic_messages` \| `bedrock_converse` |
-| `display_name` | str | Human label shown in `minerva model` picker |
-| `description` | str | Picker subtitle |
-| `signup_url` | str | Shown during first-run setup ("get an API key here") |
-| `env_vars` | `tuple[str, ...]` | API-key env vars in priority order; a final `*_BASE_URL` entry is used as the user base-URL override |
-| `base_url` | str | Default inference endpoint |
-| `models_url` | str | Explicit catalog URL (falls back to `{base_url}/models`) |
-| `auth_type` | str | `api_key` \| `oauth_device_code` \| `oauth_external` \| `copilot` \| `aws_sdk` \| `external_process` |
-| `auth_handler` | `Callable \| None` | Provider-owned `minerva auth add/status/logout/refresh <name>` — see [Provider-owned auth](#provider-owned-auth-auth_handler-refresh_credential) |
-| `refresh_credential` | `Callable \| None` | Provider-owned rotation of a pooled OAuth row — same section |
-| `classify_api_error` | `Callable \| None` | Provider-scoped error-classification override — see [Recovery and error classification](#recovery-and-error-classification) |
-| `fallback_models` | `tuple[str, ...]` | Curated list shown when live catalog fetch fails — in the `/model` picker AND the first-time `minerva setup` / `minerva model` API-key flow, which resolve the catalog the same way (`fetch_models()` merged curated-first with `fallback_models`; `fallback_models` alone when the fetch returns `None` or raises) |
-| `supports_vision` | bool | Declares the provider's API accepts image content inside **tool-result** messages (a provider-wide wire capability). Per-model user-image routing comes from `model_capabilities` / models.dev, not from this flag |
-| `model_capabilities` | `dict[str, dict[str, Any]]` | Per-model capability declarations in the `model_overrides` schema — see [Declaring model capabilities](#declaring-model-capabilities) |
-| `default_headers` | `dict[str, str]` | Sent on every request (e.g. Copilot's `Editor-Version`); also forwarded by the default `fetch_models()` catalog request |
-| `fixed_temperature` | Any | `None` = use caller's value; `OMIT_TEMPERATURE` sentinel = don't send temperature at all (Kimi) |
-| `default_max_tokens` | `int \| None` | Provider-level max_tokens cap (Nvidia: 16384) |
-| `unsupported_response_formats` | `tuple` | `response_format` types the API rejects outright; auxiliary requests omit them instead of paying a guaranteed 400 (DeepSeek: `("json_schema",)`) |
-| `default_aux_model` | str | Cheap model for auxiliary tasks (compression, vision, summarization) |
+| Field                          | Type                        | Purpose                                                                                                                                                                                                                                                                                                             |
+| ------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                         | str                         | Canonical id — matches `model.provider` in `config.yaml` and the `--provider` flag                                                                                                                                                                                                                                  |
+| `aliases`                      | `tuple[str, ...]`           | Alternative names resolved by `get_provider_profile()` (e.g. `grok` → `xai`)                                                                                                                                                                                                                                        |
+| `api_mode`                     | str                         | `chat_completions` \| `codex_responses` \| `anthropic_messages` \| `bedrock_converse`                                                                                                                                                                                                                               |
+| `display_name`                 | str                         | Human label shown in `minerva model` picker                                                                                                                                                                                                                                                                         |
+| `description`                  | str                         | Picker subtitle                                                                                                                                                                                                                                                                                                     |
+| `signup_url`                   | str                         | Shown during first-run setup ("get an API key here")                                                                                                                                                                                                                                                                |
+| `env_vars`                     | `tuple[str, ...]`           | API-key env vars in priority order; a final `*_BASE_URL` entry is used as the user base-URL override                                                                                                                                                                                                                |
+| `base_url`                     | str                         | Default inference endpoint                                                                                                                                                                                                                                                                                          |
+| `models_url`                   | str                         | Explicit catalog URL (falls back to `{base_url}/models`)                                                                                                                                                                                                                                                            |
+| `auth_type`                    | str                         | `api_key` \| `oauth_device_code` \| `oauth_external` \| `copilot` \| `aws_sdk` \| `external_process`                                                                                                                                                                                                                |
+| `auth_handler`                 | `Callable \| None`          | Provider-owned `minerva auth add/status/logout/refresh <name>` — see [Provider-owned auth](#provider-owned-auth-auth_handler-refresh_credential)                                                                                                                                                                    |
+| `refresh_credential`           | `Callable \| None`          | Provider-owned rotation of a pooled OAuth row — same section                                                                                                                                                                                                                                                        |
+| `classify_api_error`           | `Callable \| None`          | Provider-scoped error-classification override — see [Recovery and error classification](#recovery-and-error-classification)                                                                                                                                                                                         |
+| `fallback_models`              | `tuple[str, ...]`           | Curated list shown when live catalog fetch fails — in the `/model` picker AND the first-time `minerva setup` / `minerva model` API-key flow, which resolve the catalog the same way (`fetch_models()` merged curated-first with `fallback_models`; `fallback_models` alone when the fetch returns `None` or raises) |
+| `supports_vision`              | bool                        | Declares the provider's API accepts image content inside **tool-result** messages (a provider-wide wire capability). Per-model user-image routing comes from `model_capabilities` / models.dev, not from this flag                                                                                                  |
+| `model_capabilities`           | `dict[str, dict[str, Any]]` | Per-model capability declarations in the `model_overrides` schema — see [Declaring model capabilities](#declaring-model-capabilities)                                                                                                                                                                               |
+| `default_headers`              | `dict[str, str]`            | Sent on every request (e.g. Copilot's `Editor-Version`); also forwarded by the default `fetch_models()` catalog request                                                                                                                                                                                             |
+| `fixed_temperature`            | Any                         | `None` = use caller's value; `OMIT_TEMPERATURE` sentinel = don't send temperature at all (Kimi)                                                                                                                                                                                                                     |
+| `default_max_tokens`           | `int \| None`               | Provider-level max_tokens cap (Nvidia: 16384)                                                                                                                                                                                                                                                                       |
+| `unsupported_response_formats` | `tuple`                     | `response_format` types the API rejects outright; auxiliary requests omit them instead of paying a guaranteed 400 (DeepSeek: `("json_schema",)`)                                                                                                                                                                    |
+| `default_aux_model`            | str                         | Cheap model for auxiliary tasks (compression, vision, summarization)                                                                                                                                                                                                                                                |
 
 ## Declaring model capabilities
 
@@ -250,12 +250,12 @@ def fetch_account_usage(self, *, api_key=None, base_url=None):
 
 An agent CLI driven over stdio is not an HTTP endpoint. Set `auth_type="external_process"`, describe how to launch the binary, and supply the client with `create_client`. No core edits are needed — `minerva -m <name>`, `/model`, credential resolution, runtime resolution and the auxiliary client (compression, vision) all key on `auth_type`, not on the provider name. `plugins/model-providers/copilot-acp/` is the in-tree example.
 
-| Field | Purpose |
-|---|---|
-| `process_command` | Default binary, e.g. `"copilot"` |
-| `process_args` | Default argv tail, e.g. `("--acp", "--stdio")` |
+| Field                      | Purpose                                             |
+| -------------------------- | --------------------------------------------------- |
+| `process_command`          | Default binary, e.g. `"copilot"`                    |
+| `process_args`             | Default argv tail, e.g. `("--acp", "--stdio")`      |
 | `process_command_env_vars` | Env vars that override the binary, checked in order |
-| `process_args_env_var` | Env var that overrides argv (shlex-split) |
+| `process_args_env_var`     | Env var that overrides argv (shlex-split)           |
 
 The client your `create_client` returns receives `command` and `args` in `client_kwargs`. If it is already complete and async-safe, declare `HERMES_SKIP_TRANSPORT_WRAP = True` / `HERMES_SKIP_ASYNC_WRAP = True` as class attributes so the auxiliary client does not re-dispatch it through an HTTP wire adapter.
 
@@ -263,10 +263,10 @@ The client your `create_client` returns receives `command` and `args` in `client
 
 Every registered profile joins `CANONICAL_PROVIDERS` by slug (a plugin re-declaring a built-in slug such as `bedrock` is deduped, never doubled), so external-process and OAuth plugins appear in `minerva model`, `/model` and the Desktop model selector alongside `copilot-acp`. Visibility is gated by credentials, not by `auth_type`:
 
-| `auth_type` | Row is listed / `authenticated` when | Model list |
-|---|---|---|
-| `external_process` | the binary resolves (`process_command` or one of `process_command_env_vars` is on `PATH`), or `base_url` is `acp+tcp://…` — the same structural gate `minerva auth status` reports. A resolving binary is also the sign-in evidence (`auth_verified`) the Desktop model selector's explicit-only filter uses, so the row shows there like the bundled ACP provider does | `fetch_models()` (your subprocess probe), else `fallback_models` |
-| `oauth_external` / `oauth_device_code` | the credential pool holds a row for the slug with a live (non-expired) token — `minerva auth status <name>` and `list_available_providers().authenticated` both read the pool; an expired row with `refresh_token` and a `refresh_credential` hook reports `needs_refresh` | `fetch_models()` with the pooled token, else `fallback_models` (declare at least one) |
+| `auth_type`                            | Row is listed / `authenticated` when                                                                                                                                                                                                                                                                                                                                    | Model list                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `external_process`                     | the binary resolves (`process_command` or one of `process_command_env_vars` is on `PATH`), or `base_url` is `acp+tcp://…` — the same structural gate `minerva auth status` reports. A resolving binary is also the sign-in evidence (`auth_verified`) the Desktop model selector's explicit-only filter uses, so the row shows there like the bundled ACP provider does | `fetch_models()` (your subprocess probe), else `fallback_models`                      |
+| `oauth_external` / `oauth_device_code` | the credential pool holds a row for the slug with a live (non-expired) token — `minerva auth status <name>` and `list_available_providers().authenticated` both read the pool; an expired row with `refresh_token` and a `refresh_credential` hook reports `needs_refresh`                                                                                              | `fetch_models()` with the pooled token, else `fallback_models` (declare at least one) |
 
 The catalog cache is keyed on the profile's `process_command_env_vars` / `process_args_env_var` values, so pointing `HERMES_<X>_COMMAND` at a different binary re-discovers models. Executable discovery is not a login check: an unauthenticated CLI still lists, and the subprocess reports the failure at first use.
 
@@ -292,19 +292,19 @@ For a nonstandard cost surface, `get_usage_cost(model, usage)` may return an `ag
 
 Look at these bundled plugins for idioms:
 
-| Plugin | Why look |
-|---|---|
-| `plugins/model-providers/openrouter/` | Aggregator with provider preferences, public model catalog |
-| `plugins/model-providers/gemini/` | `thinking_config` translation (native + OpenAI-compat nested forms) |
-| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`, `extra_body.thinking`, top-level `reasoning_effort` |
-| `plugins/model-providers/qwen-oauth/` | Message normalization, `cache_control` injection, VL high-res |
-| `plugins/model-providers/nous/` | Attribution tags, "omit reasoning when disabled" |
-| `plugins/model-providers/custom/` | Ollama `num_ctx` + `think: false` quirks |
-| `plugins/model-providers/bedrock/` | `api_mode="bedrock_converse"`, `fetch_models` returns None (no REST endpoint) |
+| Plugin                                 | Why look                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `plugins/model-providers/openrouter/`  | Aggregator with provider preferences, public model catalog                    |
+| `plugins/model-providers/gemini/`      | `thinking_config` translation (native + OpenAI-compat nested forms)           |
+| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`, `extra_body.thinking`, top-level `reasoning_effort`       |
+| `plugins/model-providers/qwen-oauth/`  | Message normalization, `cache_control` injection, VL high-res                 |
+| `plugins/model-providers/nous/`        | Attribution tags, "omit reasoning when disabled"                              |
+| `plugins/model-providers/custom/`      | Ollama `num_ctx` + `think: false` quirks                                      |
+| `plugins/model-providers/bedrock/`     | `api_mode="bedrock_converse"`, `fetch_models` returns None (no REST endpoint) |
 
 ## User overrides — replace a built-in without editing the repo
 
-Say you want to point `gmi` at your private staging endpoint for testing. Create `~/.hermes/plugins/model-providers/gmi/__init__.py`:
+Say you want to point `gmi` at your private staging endpoint for testing. Create `~/.minerva/plugins/model-providers/gmi/__init__.py`:
 
 ```python
 from providers import register_provider
@@ -324,11 +324,11 @@ In a fresh Minerva process, `get_provider_profile("gmi").base_url` returns the s
 
 The override also reaches the runtime. Built-in providers have a row in `hermes_cli.auth.PROVIDER_REGISTRY` (the table `resolve_runtime_provider()` reads its endpoint and env vars from); a `$HERMES_HOME` plugin re-registering that name rewrites the row's profile-derived fields, so inference goes to the staging URL, not the bundled one:
 
-| Profile field | Registry row field | When |
-|---|---|---|
-| `base_url` | `inference_base_url` | profile sets a non-empty `base_url` |
-| `env_vars` (non-URL entries) | `api_key_env_vars` | api-key row and profile sets `env_vars` |
-| `env_vars` (final `*_BASE_URL` / `*_URL` entry) | `base_url_env_var` | profile declares one; otherwise the built-in env var (e.g. `GMI_BASE_URL`) stays |
+| Profile field                                   | Registry row field   | When                                                                             |
+| ----------------------------------------------- | -------------------- | -------------------------------------------------------------------------------- |
+| `base_url`                                      | `inference_base_url` | profile sets a non-empty `base_url`                                              |
+| `env_vars` (non-URL entries)                    | `api_key_env_vars`   | api-key row and profile sets `env_vars`                                          |
+| `env_vars` (final `*_BASE_URL` / `*_URL` entry) | `base_url_env_var`   | profile declares one; otherwise the built-in env var (e.g. `GMI_BASE_URL`) stays |
 
 Only a **user** plugin (`$HERMES_HOME/plugins/model-providers/` or an installed `kind: model-provider` plugin) triggers this; a bundled profile never rewrites a built-in row, and `copilot`, `kimi-coding`, `kimi-coding-cn` and `zai` keep their bespoke credential resolution. A field the profile leaves empty keeps the built-in value. A `*_BASE_URL` env var still wins over both.
 
@@ -364,14 +364,14 @@ Every `api_mode` gate (`determine_api_mode`, runtime resolution, agent construct
 
 ## Auth types
 
-| `auth_type` | Meaning | Who uses it |
-|---|---|---|
-| `api_key` | Single env var carries a static API key | Most providers |
-| `oauth_device_code` | Device-code OAuth flow | ABBBLE Portal; out-of-tree plugins via `auth_handler` |
-| `oauth_external` | User signs in elsewhere, tokens land in `auth.json` | Anthropic OAuth, MiniMax OAuth, Qwen Portal, ABBBLE Portal |
-| `copilot` | GitHub Copilot token refresh cycle | `copilot` plugin only |
-| `aws_sdk` | AWS SDK credential chain (IAM role, profile, env) | `bedrock` plugin only |
-| `external_process` | Auth handled by a subprocess the agent spawns (see [External-process providers](#external-process-acp-providers)) | `copilot-acp` plugin, out-of-tree ACP plugins |
+| `auth_type`         | Meaning                                                                                                           | Who uses it                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `api_key`           | Single env var carries a static API key                                                                           | Most providers                                             |
+| `oauth_device_code` | Device-code OAuth flow                                                                                            | ABBBLE Portal; out-of-tree plugins via `auth_handler`      |
+| `oauth_external`    | User signs in elsewhere, tokens land in `auth.json`                                                               | Anthropic OAuth, MiniMax OAuth, Qwen Portal, ABBBLE Portal |
+| `copilot`           | GitHub Copilot token refresh cycle                                                                                | `copilot` plugin only                                      |
+| `aws_sdk`           | AWS SDK credential chain (IAM role, profile, env)                                                                 | `bedrock` plugin only                                      |
+| `external_process`  | Auth handled by a subprocess the agent spawns (see [External-process providers](#external-process-acp-providers)) | `copilot-acp` plugin, out-of-tree ACP plugins              |
 
 Every profile is mirrored into Minerva' auth registry under the `auth_type` it declares (two exclusions: an `api_key` profile with empty `env_vars`, and the aggregator/user-supplied slugs `openrouter`/`custom` plus the bespoke-refresh built-ins `copilot`/`kimi-coding`/`zai`), so `minerva auth`,
 `--provider <name>` and runtime resolution accept it whatever its shape. What differs is who performs the
@@ -382,7 +382,7 @@ silently doing nothing.
 
 ## Provider-owned auth (`auth_handler`, `refresh_credential`)
 
-`auth_type` describes *what kind* of credential a provider needs; `auth_handler` is how the plugin
+`auth_type` describes _what kind_ of credential a provider needs; `auth_handler` is how the plugin
 **acquires** it — its own device-code / OIDC / IdC flow inside the existing `minerva auth` command family
 (model-provider manifests are skipped by the generic command-plugin loader, so `register(ctx)` is not the
 way to add commands). `refresh_credential` is how the credential pool **rotates** a pooled token the plugin
@@ -424,13 +424,13 @@ register_provider(ProviderProfile(
     auth_handler=example_auth, refresh_credential=example_refresh))
 ```
 
-| Contract | |
-|---|---|
-| `auth_handler(action, args)` | `args` is the parsed `minerva auth` namespace for CLI actions; the interactive setup picker passes a minimal namespace carrying only `provider`, so read options with `getattr(args, name, None)`. Truthy = handled (Minerva prints nothing more, exit 0); falsy = fall back to the built-in path **for that action**. An exception becomes `SystemExit("<provider> auth handler failed for `&lt;action&gt;`: …")`. |
-| `refresh_credential(entry)` | Receives the `PooledCredential`; returns a mapping of rotated values or `None`. Keys that are `PooledCredential` fields (`access_token`, `refresh_token`, `expires_at_ms`, …) replace the row's fields; every other key (`expires_in`, `token_type`, `scope` — the raw token-endpoint shape) lands in `entry.extra` and round-trips through `auth.json`. Returning `None`/an empty mapping means the plugin could not rotate: the row is benched exactly like a failed refresh request (never reported as refreshed, so a dead bearer is not replayed). Its presence is what makes the provider *refreshable* — `minerva auth refresh <name>` and the main-loop 401 recovery call it through the pool with no core name list involved; the auxiliary client's 401 recovery reaches it only for pooled rows it already treats as recoverable (api-key rows and the built-in OAuth routes). |
-| Refresh failures | Raise `hermes_cli.auth_constants.AuthError(..., relogin_required=True)` (or with `code` `invalid_grant` / `invalid_token` / `refresh_token_reused`) when the grant is dead: the row goes **DEAD**, leaves rotation and Minerva logs a WARNING naming `minerva auth add <name>`. Any other exception (network, 429, 5xx) is transient — the row is benched for one cooldown and retried. |
-| Concurrency | The hook runs under the shared `auth.json` lock. Before calling it the pool re-reads the row; if another Minerva process (gateway + CLI, two profiles) already rotated the pair, that pair is adopted and your hook is **not** called — safe for single-use refresh tokens. After the hook returns, the rotated row is written through to `auth.json`. |
-| No hooks | `api_key` profiles behave exactly as before. Any other `auth_type` without `auth_handler` fails loud on `minerva auth add`. |
+| Contract                     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth_handler(action, args)` | `args` is the parsed `minerva auth` namespace for CLI actions; the interactive setup picker passes a minimal namespace carrying only `provider`, so read options with `getattr(args, name, None)`. Truthy = handled (Minerva prints nothing more, exit 0); falsy = fall back to the built-in path **for that action**. An exception becomes `SystemExit("<provider> auth handler failed for `&lt;action&gt;`: …")`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `refresh_credential(entry)`  | Receives the `PooledCredential`; returns a mapping of rotated values or `None`. Keys that are `PooledCredential` fields (`access_token`, `refresh_token`, `expires_at_ms`, …) replace the row's fields; every other key (`expires_in`, `token_type`, `scope` — the raw token-endpoint shape) lands in `entry.extra` and round-trips through `auth.json`. Returning `None`/an empty mapping means the plugin could not rotate: the row is benched exactly like a failed refresh request (never reported as refreshed, so a dead bearer is not replayed). Its presence is what makes the provider _refreshable_ — `minerva auth refresh <name>` and the main-loop 401 recovery call it through the pool with no core name list involved; the auxiliary client's 401 recovery reaches it only for pooled rows it already treats as recoverable (api-key rows and the built-in OAuth routes). |
+| Refresh failures             | Raise `hermes_cli.auth_constants.AuthError(..., relogin_required=True)` (or with `code` `invalid_grant` / `invalid_token` / `refresh_token_reused`) when the grant is dead: the row goes **DEAD**, leaves rotation and Minerva logs a WARNING naming `minerva auth add <name>`. Any other exception (network, 429, 5xx) is transient — the row is benched for one cooldown and retried.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Concurrency                  | The hook runs under the shared `auth.json` lock. Before calling it the pool re-reads the row; if another Minerva process (gateway + CLI, two profiles) already rotated the pair, that pair is adopted and your hook is **not** called — safe for single-use refresh tokens. After the hook returns, the rotated row is written through to `auth.json`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| No hooks                     | `api_key` profiles behave exactly as before. Any other `auth_type` without `auth_handler` fails loud on `minerva auth add`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 `minerva auth add|status|logout|refresh <provider>` consults the handler **first** — before the built-in
 credential-pool flow. Registering the same name twice is last-writer-wins, so a user plugin can replace a
@@ -497,11 +497,11 @@ register_provider(ProviderProfile(name="example-oauth", auth_type="oauth_externa
                                   refresh_credential=example_refresh, classify_api_error=classify))
 ```
 
-| Contract | |
-|---|---|
+| Contract                                                                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `classify_api_error(error, *, status_code, error_code, message, body, model)` | Consulted by `agent.error_classifier.classify_api_error` for failures of **this provider only**, after any generic `transform_api_error_classification` hooks and before the built-in pipeline. `message` is the lower-cased error text, `body` the parsed JSON body (may be empty). Return `{"reason": <FailoverReason name>}` plus optional `retryable` / `should_compress` / `should_rotate_credential` / `should_fallback` / `error_context` to override (for terminal reasons — billing, auth, model_not_found … — `should_fallback: True` implies `retryable: False` unless you set it, because the fallback chain only runs for non-retryable verdicts; rate-limit reasons keep the built-in retry-then-fallback shape); `None` (or an unknown reason) leaves the built-in verdict. Exceptions are swallowed and logged at DEBUG. The verdict drives the same recovery as for built-ins — e.g. `billing` benches the credential for the billing TTL instead of the transient 403 cooldown. |
-| 401 on a plugin credential | Handled by the credential pool, no core edit: the failing pooled row is refreshed through `refresh_credential` once per attempt (capped at two refreshes per row per session), the client is rebuilt with the rotated token and the request retried. A `None`/empty return or an exception benches the row — the request then rotates or falls to the generic "sign in again: `minerva auth add <name>`" copy, never to a built-in provider's guidance. |
-| Auxiliary calls | Auxiliary-client 401s take the same pool refresh (`try_refresh_current` → `refresh_credential`). |
+| 401 on a plugin credential                                                    | Handled by the credential pool, no core edit: the failing pooled row is refreshed through `refresh_credential` once per attempt (capped at two refreshes per row per session), the client is rebuilt with the rotated token and the request retried. A `None`/empty return or an exception benches the row — the request then rotates or falls to the generic "sign in again: `minerva auth add <name>`" copy, never to a built-in provider's guidance.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Auxiliary calls                                                               | Auxiliary-client 401s take the same pool refresh (`try_refresh_current` → `refresh_credential`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Recovery that remains name-keyed in core is behaviour with no safe generic shape (a provider-specific
 token store to re-sync, a plan-tier entitlement wall, a single-use refresh-token quarantine). A plugin
@@ -530,7 +530,7 @@ for p in list_providers():
 Point `HERMES_HOME` at a temp directory so you don't pollute your real config:
 
 ```bash
-export HERMES_HOME=$HOME/.hermes/cache/scratch/hermes-plugin-test
+export HERMES_HOME=$HOME/.minerva/cache/scratch/hermes-plugin-test
 mkdir -p $HERMES_HOME/plugins/model-providers/my-provider
 cat > $HERMES_HOME/plugins/model-providers/my-provider/__init__.py <<'EOF'
 from providers import register_provider

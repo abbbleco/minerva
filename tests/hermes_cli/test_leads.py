@@ -234,7 +234,7 @@ def test_unread_accumulates_across_channels():
 
 
 def test_overrides_round_trip_and_empty_directory(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
     assert leads.get_overrides() == {}
     assert leads.list_contacts() == []
     leads.set_override("c_abc", muted=True, note="hi")
@@ -292,7 +292,7 @@ def test_merge_rejects_self_and_empty_ids():
 
 
 def test_merge_rules_against_stored_overrides(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
     leads.merge_contacts("c_a", "c_b")
     try:
         leads.merge_contacts("c_c", "c_a")

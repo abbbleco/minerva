@@ -212,7 +212,7 @@ describe('ConnectionsRegistrySection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Minerva Cloud' }))
     fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Team cloud' } })
     fireEvent.change(screen.getByPlaceholderText('http://homelab.lan:9119'), {
-      target: { value: 'https://team.hermes.cloud' }
+      target: { value: 'https://team.minerva.cloud' }
     })
 
     // Cloud never takes a pasted token: no token box, a sign-in button instead.
@@ -224,7 +224,7 @@ describe('ConnectionsRegistrySection', () => {
     // draft must sign in on the legacy shared portal jar, which is the jar the
     // saved cloud entry reads — never a private per-connection jar.
     await waitFor(() =>
-      expect(oauthLoginConnectionConfig).toHaveBeenCalledWith('https://team.hermes.cloud', {
+      expect(oauthLoginConnectionConfig).toHaveBeenCalledWith('https://team.minerva.cloud', {
         connectionId: null,
         label: 'Team cloud',
         authMode: 'oauth',
@@ -239,7 +239,7 @@ describe('ConnectionsRegistrySection', () => {
       authMode: 'oauth',
       kind: 'cloud',
       label: 'Team cloud',
-      url: 'https://team.hermes.cloud'
+      url: 'https://team.minerva.cloud'
     })
     expect(save.mock.calls[0][0].token).toBeUndefined()
   })
@@ -253,7 +253,7 @@ describe('ConnectionsRegistrySection', () => {
     fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Build host' } })
     fireEvent.change(screen.getByPlaceholderText('user@host:22'), { target: { value: 'dev@build.test:2222' } })
     fireEvent.change(screen.getByPlaceholderText('auto-detect'), {
-      target: { value: '/opt/hermes/bin/hermes' }
+      target: { value: '/opt/minerva/bin/hermes' }
     })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 
@@ -262,7 +262,7 @@ describe('ConnectionsRegistrySection', () => {
       host: 'dev@build.test:2222',
       kind: 'ssh',
       label: 'Build host',
-      remoteHermesPath: '/opt/hermes/bin/hermes'
+      remoteHermesPath: '/opt/minerva/bin/hermes'
     })
   })
 
@@ -276,7 +276,7 @@ describe('ConnectionsRegistrySection', () => {
           id: 'build-host',
           kind: 'ssh',
           label: 'Build host',
-          remoteHermesPath: '/opt/hermes/bin/hermes',
+          remoteHermesPath: '/opt/minerva/bin/hermes',
           tokenPreview: null,
           tokenSet: false,
           user: 'dev'
@@ -290,7 +290,7 @@ describe('ConnectionsRegistrySection', () => {
     await screen.findByText('Build host')
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const pathInput = screen.getByPlaceholderText('auto-detect') as HTMLInputElement
-    expect(pathInput.value).toBe('/opt/hermes/bin/hermes')
+    expect(pathInput.value).toBe('/opt/minerva/bin/hermes')
     fireEvent.change(pathInput, { target: { value: '   ' } })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 

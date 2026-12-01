@@ -21,7 +21,7 @@ from hermes_cli import uninstall
 @pytest.fixture
 def managed_bin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Default-root ``bin`` holding staged launcher copies."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     bin_dir = home / "bin"
     bin_dir.mkdir(parents=True)
     (bin_dir / "hermes.exe").write_bytes(b"MZ launcher")
@@ -57,7 +57,7 @@ def test_noop_on_posix(managed_bin: Path):
 
 
 def test_noop_when_no_bin_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
 

@@ -393,7 +393,7 @@ class TestSensitivePathCheck:
 
     @patch("tools.file_tools._get_file_ops")
     def test_normal_file_not_blocked(self, mock_get, monkeypatch):
-        monkeypatch.setattr("tools.file_tools_write_guards._hermes_config_resolved", "/home/user/.hermes/config.yaml")
+        monkeypatch.setattr("tools.file_tools_write_guards._hermes_config_resolved", "/home/user/.minerva/config.yaml")
         monkeypatch.setattr("tools.file_tools_write_guards._hermes_config_resolved_loaded", True)
         mock_ops = MagicMock()
         result_obj = MagicMock()
@@ -946,10 +946,10 @@ class TestSecretFileReadRedaction:
 
     @pytest.fixture
     def hermes_home(self, tmp_path, monkeypatch):
-        """A Minerva home with no ``.hermes`` segment, like ``%LOCALAPPDATA%\\hermes``."""
+        """A Minerva home with no ``.minerva`` segment, like ``%LOCALAPPDATA%\\minerva``."""
         import agent.file_safety as file_safety
 
-        home = tmp_path / "hermes"
+        home = tmp_path / "minerva"
         home.mkdir()
         monkeypatch.setattr(file_safety, "_hermes_home_path", lambda: home)
         monkeypatch.setattr(file_safety, "_hermes_root_path", lambda: home)

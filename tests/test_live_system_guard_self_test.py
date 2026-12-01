@@ -249,7 +249,7 @@ def test_asyncio_create_subprocess_shell_systemctl_blocked():
 
 def test_subprocess_pkill_hermes_blocked():
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["pkill", "-f", "hermes"])
+        subprocess.run(["pkill", "-f", "minerva"])
 
 
 
@@ -262,7 +262,7 @@ def test_subprocess_pkill_python_dash_f_blocked():
 
 def test_subprocess_killall_hermes_blocked():
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["killall", "hermes"])
+        subprocess.run(["killall", "minerva"])
 
 
 # ──────────────────── pass-through cases (must NOT raise) ──────

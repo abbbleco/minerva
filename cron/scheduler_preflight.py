@@ -159,7 +159,7 @@ def _primary_profile_routes_for_current_home() -> list:
             return []  # this IS the primary home — nothing to consult
 
         # Same layers the primary gateway's own loader reads: routes pinned in the managed scope
-        # (/etc/hermes/config.yaml) never reached the raw user-file read (#121212), so preflight
+        # (/etc/minerva/config.yaml) never reached the raw user-file read (#121212), so preflight
         # false-blocked and routed delivery failed closed on centrally-managed installs.
         from gateway.config_loader import read_yaml_layers
         layered = read_yaml_layers(primary_home.expanduser())

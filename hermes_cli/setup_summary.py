@@ -46,7 +46,7 @@ _EDIT_CONFIG_ROWS = (
     ("minerva config", "         View current settings"), ("minerva config edit", "    Open config in your editor"),
     ("minerva config set <key> <value>", ""))
 _READY_ROWS = (
-    ("hermes", "              Start chatting"), ("minerva gateway", "      Start messaging gateway"),
+    ("minerva", "              Start chatting"), ("minerva gateway", "      Start messaging gateway"),
     ("minerva doctor", "       Check for issues"))
 
 

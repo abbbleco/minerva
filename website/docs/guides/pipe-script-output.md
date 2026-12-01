@@ -36,7 +36,7 @@ hermes send --to telegram "deploy finished"
 echo "RAM 92%" | minerva send --to telegram:-1001234567890
 
 # Send a file
-hermes send --to discord:#ops --file ~/.hermes/cache/scratch/report.md
+hermes send --to discord:#ops --file ~/.minerva/cache/scratch/report.md
 
 # Attach a subject/header line
 hermes send --to slack:#eng --subject "[CI] build.log" --file build.log
@@ -153,7 +153,7 @@ fi
 ```bash
 # Crontab entry
 0 9 * * * /usr/local/bin/generate-metrics.sh \
-  | /home/me/.hermes/bin/hermes send \
+  | /home/me/.minerva/bin/hermes send \
       --to telegram --subject "Daily metrics $(date +%Y-%m-%d)"
 ```
 
@@ -186,15 +186,15 @@ msg_id=$(hermes send --to discord:#ops --json "build started" \
 **Usually no.** For any bot-token platform — Telegram, Discord, Slack,
 Signal, SMS, WhatsApp Cloud API, and most others — `minerva send` calls
 the platform's REST endpoint directly using credentials from
-`~/.hermes/.env` and `~/.hermes/config.yaml` (or the equivalent files under
-your resolved Minerva home — `%LOCALAPPDATA%\hermes` on Windows, or the profile
+`~/.minerva/.env` and `~/.minerva/config.yaml` (or the equivalent files under
+your resolved Minerva home — `%LOCALAPPDATA%\minerva` on Windows, or the profile
 directory when `HERMES_HOME` / `-p` is set). It's a standalone subprocess
 that exits as soon as the message is delivered.
 
 If a platform reports `not configured`, the error lists the exact files it
 read and what each one held, e.g.
-`Looked in: C:\Users\me\AppData\Local\hermes\.env (no DISCORD_BOT_TOKEN),
-C:\Users\me\AppData\Local\hermes\config.yaml (no platforms.discord block),
+`Looked in: C:\Users\me\AppData\Local\minerva\.env (no DISCORD_BOT_TOKEN),
+C:\Users\me\AppData\Local\minerva\config.yaml (no platforms.discord block),
 environment (DISCORD_BOT_TOKEN unset), external secret sources (none configured)`.
 When a gateway started from the same home has that platform connected, the
 token only exists in the gateway's process environment — add it to that home's
@@ -225,7 +225,7 @@ hermes send --list telegram
 hermes send --list --json
 ```
 
-The listing is built from `~/.hermes/channel_directory.json`, which the
+The listing is built from `~/.minerva/channel_directory.json`, which the
 gateway refreshes every few minutes while it's running. If you see
 "no channels discovered yet", start the gateway once (`minerva gateway
 start`) so it can populate the cache.

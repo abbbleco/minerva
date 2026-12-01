@@ -10,7 +10,7 @@ description: "Turn your Minerva profiles into a roster of named Bots — each wi
 Bot Mode ships **built into the [desktop app](./desktop.md)** and is **on by default** — no install needed. It appears as a **Bots** tab next to Sessions in the left sidebar, with a **Routines** tile docked beside the conversation while the Bots tab is active.
 
 :::tip A Bot is a profile
-There is no new primitive to learn: a Bot **is** a Minerva profile — isolated config, memory, skills, credentials, and chat history under `~/.hermes/profiles/<name>/`. Bot Mode is a UI over that primitive, so everything you do in it is visible from the CLI too: `minerva -p <bot> chat` opens the same agent, and Bot routines appear in `minerva cron list`. No core patches, no background daemons, no extra storage.
+There is no new primitive to learn: a Bot **is** a Minerva profile — isolated config, memory, skills, credentials, and chat history under `~/.minerva/profiles/<name>/`. Bot Mode is a UI over that primitive, so everything you do in it is visible from the CLI too: `minerva -p <bot> chat` opens the same agent, and Bot routines appear in `minerva cron list`. No core patches, no background daemons, no extra storage.
 
 See [Profiles, agents, and bots](./profiles.md#profiles-agents-and-bots) for how
 Bot Mode relates to messaging bots and delegated subagents.
@@ -27,7 +27,7 @@ Your profiles keep working exactly as they did; Bot Mode adds the parts a profil
 | Profiles never talk to each other | Bots [message each other](#bot-to-bot-messaging) and share [group chats](#groups-and-group-chats) |
 | Scheduled jobs live in `minerva cron`, apart from any chat | Each Bot's [routines](#routines) are scheduled and edited beside its chat |
 
-Nothing moves: config, memory, skills, and credentials stay in `~/.hermes/profiles/<name>/`, and `minerva -p <bot> chat` still opens the same agent.
+Nothing moves: config, memory, skills, and credentials stay in `~/.minerva/profiles/<name>/`, and `minerva -p <bot> chat` still opens the same agent.
 
 ## The Bots pane
 
@@ -211,7 +211,7 @@ hermes -p <bot> chat -c "Bot Chat" --create-if-missing
 ```
 
 ```yaml
-# ~/.hermes/profiles/<any-bot>/profile.yaml — an empty block is enough to mark the install
+# ~/.minerva/profiles/<any-bot>/profile.yaml — an empty block is enough to mark the install
 ui_meta:
   hermes-bots: {}
 ```
@@ -259,9 +259,9 @@ Bots on one machine can message Bots on **another machine's gateway** without an
 ```bash
 hermes peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
 hermes peer list
-hermes peer dm spark < ~/.hermes/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
-hermes peer dm spark/researcher < ~/.hermes/cache/scratch/dm.txt   # named profile on a multiplexed peer
-hermes peer run spark --idempotency-key ticket-123 < ~/.hermes/cache/scratch/long-task.txt
+hermes peer dm spark < ~/.minerva/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
+hermes peer dm spark/researcher < ~/.minerva/cache/scratch/dm.txt   # named profile on a multiplexed peer
+hermes peer run spark --idempotency-key ticket-123 < ~/.minerva/cache/scratch/long-task.txt
 hermes peer status spark run_abc123
 hermes peer stop spark run_abc123
 ```
@@ -285,7 +285,7 @@ with that exact run ID to interrupt it without targeting another turn.
 
 Once a peer is registered, the messaging protocol taught to every Bot Chat (`agent.bot_mode_protocol`) automatically includes the peer roster, and `message_agent` accepts peer targets directly — `message_agent(target="spark/researcher", …)`, or `target="spark"` for the peer's main agent — so **your bots learn on their own** that teammates exist on other machines and how to reach them. Registering or removing a peer refreshes each Bot Chat's protocol on its next message (capability epoch).
 
-Requirements: the peer machine runs the `api_server` gateway platform with a strong `API_SERVER_KEY`; reachability is your network's business (LAN, Tailscale, VPN). The key is a credential and lives in `~/.hermes/.env` as `HERMES_PEER_<NAME>_KEY`; peer names/URLs live in `config.yaml` under `bot_peers`.
+Requirements: the peer machine runs the `api_server` gateway platform with a strong `API_SERVER_KEY`; reachability is your network's business (LAN, Tailscale, VPN). The key is a credential and lives in `~/.minerva/.env` as `HERMES_PEER_<NAME>_KEY`; peer names/URLs live in `config.yaml` under `bot_peers`.
 
 :::note One-way reachability (NAT)
 Cross-gateway links are direct gateway-to-gateway connections — Desktop is a
@@ -387,7 +387,7 @@ Because Bots are profiles, everything has a terminal equivalent:
 | In Bot Mode | From a shell |
 | --- | --- |
 | Chat with a Bot | `minerva -p <bot> chat` |
-| A Bot's files, skills, memory | `~/.hermes/profiles/<bot>/` |
+| A Bot's files, skills, memory | `~/.minerva/profiles/<bot>/` |
 | Routines | `minerva cron list` (jobs named `[bot:<name>] …`) |
 | Create / inspect profiles | `minerva profile create`, `minerva profile list` |
 

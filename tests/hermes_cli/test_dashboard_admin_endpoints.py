@@ -151,7 +151,7 @@ class TestCredentialPoolEndpoints:
     def test_env_seeded_delete_stays_deleted(self):
         """#55217: DELETE must suppress the source or load_pool() resurrects it.
 
-        load_pool() re-seeds from ~/.hermes/.env on every call, so removing
+        load_pool() re-seeds from ~/.minerva/.env on every call, so removing
         just the pool row silently reverts on the next dashboard refresh.
         The endpoint must mirror `minerva auth remove`: clean up the backing
         source and suppress (provider, source).
@@ -789,11 +789,11 @@ class TestSkillsHubScanEndpoint:
 
 
 class TestUpdateCheckEndpoint:
-    """``GET /api/hermes/update/check`` reports availability without applying.
+    """``GET /api/minerva/update/check`` reports availability without applying.
 
     Powers the dashboard's check-before-you-update flow: the System page
     shows the commit-behind count and asks the user to confirm before
-    ``POST /api/hermes/update`` runs ``minerva update``.
+    ``POST /api/minerva/update`` runs ``minerva update``.
     """
 
     @pytest.fixture(autouse=True)
@@ -808,7 +808,7 @@ class TestUpdateCheckEndpoint:
 
         monkeypatch.setattr("hermes_cli.source_check.check_for_updates", lambda **kw: {"behind": 5, "commits": []})
 
-        r = self.client.get("/api/hermes/update/check")
+        r = self.client.get("/api/minerva/update/check")
         assert r.status_code == 200
         body = r.json()
         assert {
@@ -838,7 +838,7 @@ class TestUpdateCheckEndpoint:
             ),
         )
 
-        body = self.client.get("/api/hermes/update/check").json()
+        body = self.client.get("/api/minerva/update/check").json()
         assert body["install_method"] == "managed-runtime"
         assert body["can_apply"] is False
         assert body["update_available"] is False
@@ -848,7 +848,7 @@ class TestUpdateCheckEndpoint:
         # as a copyable shell line, so prose here is a fake command.
         assert body["update_command"] == ""
 
-        refused = self.client.post("/api/hermes/update").json()
+        refused = self.client.post("/api/minerva/update").json()
         assert refused["ok"] is False
         assert refused["error"] == "dashboard_update_managed_externally"
         assert refused["update_command"] == ""
@@ -1009,7 +1009,7 @@ def test_named_profile_action_isolates_parent_env_and_loads_target_env(monkeypat
     import hermes_cli.web_server as ws
 
     user_home = tmp_path / "user"
-    default_home = user_home / ".hermes"
+    default_home = user_home / ".minerva"
     target_home = default_home / "profiles" / "verifier"
     target_home.mkdir(parents=True)
 

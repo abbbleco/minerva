@@ -70,7 +70,7 @@ class TestReasoningCommand:
 
     @pytest.mark.asyncio
     async def test_reasoning_command_reloads_current_state_from_config(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         config_path = hermes_home / "config.yaml"
         config_path.write_text(
@@ -95,7 +95,7 @@ class TestReasoningCommand:
     async def test_handle_reasoning_command_accepts_extended_efforts(
         self, tmp_path, monkeypatch, effort
     ):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "agent:\n  reasoning_effort: medium\n", encoding="utf-8"
@@ -115,7 +115,7 @@ class TestReasoningCommand:
 
 
     def test_resolve_session_reasoning_prefers_session_override(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("agent:\n  reasoning_effort: low\n", encoding="utf-8")
 
@@ -130,7 +130,7 @@ class TestReasoningCommand:
 
 
     def test_run_agent_includes_enabled_mcp_servers_in_gateway_toolsets(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "platform_toolsets:\n"
@@ -194,7 +194,7 @@ class TestLoadShowReasoningCoercion:
     """Regression: display.show_reasoning must be coerced, not bool()'d."""
 
     def _load_with_config(self, tmp_path, monkeypatch, yaml_body: str) -> bool:
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(yaml_body, encoding="utf-8")
         monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)

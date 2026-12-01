@@ -1,5 +1,5 @@
-"""Cron job storage: ~/.hermes/cron/jobs.json; output in
-~/.hermes/cron/output/{job_id}/{timestamp}.md"""
+"""Cron job storage: ~/.minerva/cron/jobs.json; output in
+~/.minerva/cron/output/{job_id}/{timestamp}.md"""
 
 import contextlib
 import copy
@@ -76,7 +76,7 @@ def _ensure_croniter() -> bool:
 # and run them under the ticker's HERMES_HOME, leaking config/credentials/skills across profiles.
 # Each profile owns its own cron store under its own HERMES_HOME, and a profile-scoped gateway runs that
 # profile's jobs under that same HERMES_HOME — so a job authored in profile `coder` lives in
-# `~/.hermes/profiles/coder/cron/jobs.json` and executes with `coder`'s `.env`, `config.yaml`, and skills.
+# `~/.minerva/profiles/coder/cron/jobs.json` and executes with `coder`'s `.env`, `config.yaml`, and skills.
 # Do NOT change this to the default root: that re-breaks per-profile isolation. See also the dynamic
 # `_get_hermes_home()` / `_get_lock_paths()` resolution in cron/scheduler.py. See #4707.
 HERMES_DIR = get_hermes_home().resolve()

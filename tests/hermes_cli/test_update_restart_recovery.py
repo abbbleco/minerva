@@ -244,14 +244,14 @@ def test_service_matching_is_exact_for_overlapping_profile_names():
         "foo", "hermes-gateway-foobar.service"
     )
     assert update_cmd._gateway_service_matches_profile(
-        "default", "ai.hermes.gateway"
+        "default", "ai.minerva.gateway"
     )
     assert not update_cmd._gateway_service_matches_profile(
-        "default", "ai.hermes.gateway-foo"
+        "default", "ai.minerva.gateway-foo"
     )
     # Scope-qualified identities the restart phase may record.
     assert update_cmd._gateway_service_matches_profile(
-        "default", "gui/501/ai.hermes.gateway"
+        "default", "gui/501/ai.minerva.gateway"
     )
     assert update_cmd._gateway_service_matches_profile(
         "foo", "user/hermes-gateway-foo.service"

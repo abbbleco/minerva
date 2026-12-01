@@ -6,7 +6,7 @@ author: Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [Honcho, Memory, Profiles, Observation, Dialectic, User-Modeling, Session-Summary]
     homepage: https://docs.honcho.dev
     related_skills: [hermes-agent]
@@ -395,7 +395,7 @@ This fix addresses edge cases where raw user conclusions containing markup or sp
 ## Troubleshooting
 
 ### "Honcho not configured"
-Run `minerva honcho setup`. Ensure `memory.provider: honcho` is in `~/.hermes/config.yaml`.
+Run `minerva honcho setup`. Ensure `memory.provider: honcho` is in `~/.minerva/config.yaml`.
 
 ### Memory not persisting across sessions
 Check `minerva honcho status` -- verify `saveMessages: true` and `writeFrequency` isn't `session` (which only writes on exit).

@@ -182,45 +182,89 @@ export async function requireAgencyMember(): Promise<
   }
 }
 
+export interface MemberUsage {
+  spendUsd: number;
+  requests: number;
+  promptTokens: number;
+  completionTokens: number;
+}
+
+export interface UsageRollup {
+  /** False when the aggregate could not be read — never present zeroes as fact. */
+  readable: boolean;
+  byUser: Map<string, MemberUsage>;
+  /** NULL user_id bucket: guest keys, legacy keys, deleted members, pre-043 rows. */
+  unattributed: MemberUsage;
+  total: MemberUsage;
+}
+
+function emptyUsage(): MemberUsage {
+  return { spendUsd: 0, requests: 0, promptTokens: 0, completionTokens: 0 };
+}
+
+function num(value: number | string | null | undefined): number {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
 /**
- * Month-to-date inference spend per member (absolute USD), for the roster's
- * allowance display. One indexed aggregate per member — agencies are small,
- * and unattributed (pre-migration) rows are excluded, never guessed.
- * Fail-open: unreadable members map to null, never zero-as-fact.
+ * Month-to-date inference usage per member, plus the unattributed pool bucket,
+ * in one indexed RPC (`agency_member_usage`, migration 047). Used by the owner's
+ * "who spends most" view and by the per-seat cap display.
  */
-export async function monthSpendByUser(
+export async function memberUsageRollup(
   admin: ReturnType<typeof serviceClient>,
   agencyId: string,
-  userIds: readonly string[]
-): Promise<Map<string, number | null>> {
-  const out = new Map<string, number | null>();
-  if (userIds.length === 0) return out;
-  const since = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
-  await Promise.all(
-    userIds.map(async (userId) => {
-      try {
-        const { data, error } = await admin
-          .from("agency_credits_ledger")
-          .select("amount_usd")
-          .eq("agency_id", agencyId)
-          .eq("user_id", userId)
-          .eq("kind", "inference")
-          .gte("created_at", since);
-        if (error) {
-          out.set(userId, null);
-          return;
-        }
-        const total = ((data ?? []) as Array<{ amount_usd: number | string }>).reduce(
-          (sum, r) => sum + Number(r.amount_usd),
-          0
-        );
-        out.set(userId, Math.abs(total));
-      } catch {
-        out.set(userId, null);
-      }
-    })
-  );
-  return out;
+  now = new Date()
+): Promise<UsageRollup> {
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  const failed = (): UsageRollup => ({
+    readable: false,
+    byUser: new Map(),
+    unattributed: emptyUsage(),
+    total: emptyUsage(),
+  });
+  try {
+    const { data, error } = await admin.rpc("agency_member_usage", {
+      p_agency_id: agencyId,
+      p_since: since,
+    });
+    if (error) return failed();
+    const rows = ((data ?? []) as Array<{
+      user_id: string | null;
+      spend_usd: number | string;
+      requests: number | string;
+      prompt_tokens: number | string;
+      completion_tokens: number | string;
+    }>).map((row) => ({
+      userId: row.user_id,
+      usage: {
+        spendUsd: num(row.spend_usd),
+        requests: num(row.requests),
+        promptTokens: num(row.prompt_tokens),
+        completionTokens: num(row.completion_tokens),
+      },
+    }));
+
+    const byUser = new Map<string, MemberUsage>();
+    const unattributed = emptyUsage();
+    const total = emptyUsage();
+    for (const row of rows) {
+      const target = row.userId ? byUser.get(row.userId) ?? emptyUsage() : unattributed;
+      target.spendUsd += row.usage.spendUsd;
+      target.requests += row.usage.requests;
+      target.promptTokens += row.usage.promptTokens;
+      target.completionTokens += row.usage.completionTokens;
+      if (row.userId) byUser.set(row.userId, target);
+      total.spendUsd += row.usage.spendUsd;
+      total.requests += row.usage.requests;
+      total.promptTokens += row.usage.promptTokens;
+      total.completionTokens += row.usage.completionTokens;
+    }
+    return { readable: true, byUser, unattributed, total };
+  } catch {
+    return failed();
+  }
 }
 
 /** Active owners of an agency besides `excludeId` (the last-owner guard). */

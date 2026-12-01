@@ -261,7 +261,7 @@ def _is_valid_installed_skill_name(name: str) -> bool:
 
 
 def _existing_categories() -> List[str]:
-    """Sorted category buckets under ``~/.hermes/skills/`` (children without their own SKILL.md)."""
+    """Sorted category buckets under ``~/.minerva/skills/`` (children without their own SKILL.md)."""
     from tools.skills_hub import SKILLS_DIR
     from tools.skills_hub_install import _category_skill_dirs
     try:
@@ -562,7 +562,7 @@ def _resolve_url_bundle_name(c: Console, bundle, meta, identifier: str,
 
 
 def _announce_blueprint(c: Console, skill_name: str) -> None:
-    """Offer an installed skill's ``metadata.hermes.blueprint`` via /suggestions — never
+    """Offer an installed skill's ``metadata.minerva.blueprint`` via /suggestions — never
     auto-scheduled (installing must not silently create a recurring job). Never raises."""
     try:
         from tools.blueprints import BlueprintError, blueprint_spec_for_installed, register_blueprint_suggestion

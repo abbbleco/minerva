@@ -10,7 +10,7 @@ import { provisionCliLinks, removeBundleCliLinks } from './cli-provision'
 function fixture(): { root: string; binDir: string; source: string } {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-cli-links-'))
   const binDir = path.join(root, 'bin')
-  const source = path.join(root, 'new', 'agent-payload', 'bin', 'hermes')
+  const source = path.join(root, 'new', 'agent-payload', 'bin', 'minerva')
 
   fs.mkdirSync(path.dirname(source), { recursive: true })
   fs.mkdirSync(binDir)
@@ -24,7 +24,7 @@ test.runIf(process.platform !== 'win32')(
   (): void => {
     const { root, binDir, source }: ReturnType<typeof fixture> = fixture()
     const payload: string = path.dirname(path.dirname(source))
-    const target: string = path.join(binDir, 'hermes')
+    const target: string = path.join(binDir, 'minerva')
 
     try {
       provisionCliLinks({ hermes: source }, binDir, (): void => {})
@@ -46,10 +46,10 @@ test.runIf(process.platform !== 'win32')(
 test('repairs owned dangling CLI links without changing foreign or live entries', context => {
   const { root, binDir, source } = fixture()
   const messages: string[] = []
-  const target = path.join(binDir, 'hermes')
+  const target = path.join(binDir, 'minerva')
 
   try {
-    const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'hermes')
+    const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'minerva')
 
     try {
       fs.symlinkSync(oldSource, target)
@@ -64,9 +64,9 @@ test('repairs owned dangling CLI links without changing foreign or live entries'
     provisionCliLinks({ hermes: source }, binDir, message => messages.push(message))
     assert.equal(fs.readlinkSync(target), source)
     assert.equal(fs.readFileSync(source, 'utf8'), 'payload command\n')
-    assert.deepEqual(fs.readdirSync(binDir), ['hermes'])
+    assert.deepEqual(fs.readdirSync(binDir), ['minerva'])
 
-    const foreign = path.join(root, 'removed-other-tool', 'hermes')
+    const foreign = path.join(root, 'removed-other-tool', 'minerva')
     const otherName = path.join(root, 'old', 'agent-payload', 'bin', 'other')
 
     for (const destination of [source, foreign, otherName, 'agent-payload/bin/hermes']) {
@@ -76,7 +76,7 @@ test('repairs owned dangling CLI links without changing foreign or live entries'
 
       provisionCliLinks({ hermes: source }, binDir, message => messages.push(message))
       assert.equal(fs.readlinkSync(target), original)
-      assert.deepEqual(fs.readdirSync(binDir), ['hermes'])
+      assert.deepEqual(fs.readdirSync(binDir), ['minerva'])
     }
 
     fs.unlinkSync(target)
@@ -96,7 +96,7 @@ test('qualified CLI paths expose their filenames, not shared canonical command k
   const { root, binDir, source }: ReturnType<typeof fixture> = fixture()
 
   try {
-    const plain: string = path.join(binDir, 'hermes')
+    const plain: string = path.join(binDir, 'minerva')
     fs.writeFileSync(plain, 'stable command')
 
     try {
@@ -129,8 +129,8 @@ test('qualified CLI paths expose their filenames, not shared canonical command k
 
 test('a failed link swap preserves its source and target, then provisions later commands', context => {
   const { root, binDir, source } = fixture()
-  const target = path.join(binDir, 'hermes')
-  const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'hermes')
+  const target = path.join(binDir, 'minerva')
+  const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'minerva')
   const acpSource = path.join(path.dirname(source), 'hermes-acp')
   const messages: string[] = []
   let swaps = 0
@@ -160,8 +160,8 @@ test('a failed link swap preserves its source and target, then provisions later 
     assert.equal(fs.readlinkSync(target), oldSource)
     assert.equal(fs.readFileSync(source, 'utf8'), 'payload command\n')
     assert.equal(fs.readlinkSync(path.join(binDir, 'hermes-acp')), acpSource)
-    assert.deepEqual(fs.readdirSync(binDir).sort(), ['hermes', 'hermes-acp'])
-    assert.ok(messages.some(message => message.includes('hermes') && message.includes('ENOENT')))
+    assert.deepEqual(fs.readdirSync(binDir).sort(), ['minerva', 'hermes-acp'])
+    assert.ok(messages.some(message => message.includes('minerva') && message.includes('ENOENT')))
     assert.ok(messages.some(message => message.includes('linked 1')))
   } finally {
     fs.rmSync(root, { recursive: true, force: true })

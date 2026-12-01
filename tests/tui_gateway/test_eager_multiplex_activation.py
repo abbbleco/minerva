@@ -14,7 +14,7 @@ from tui_gateway import launch_profile_policy
 @pytest.fixture
 def two_profile_host(tmp_path, monkeypatch):
     """Fake HOME so ``profiles/`` never resolves to the live install (see hermes-agent-dev)."""
-    home = tmp_path / "fakehome" / ".hermes"
+    home = tmp_path / "fakehome" / ".minerva"
     (home / "profiles" / "b").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
     monkeypatch.setenv("HERMES_HOME", str(home))

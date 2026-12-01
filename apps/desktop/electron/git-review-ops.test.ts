@@ -64,7 +64,7 @@ test('gitFor accepts internally resolved git paths with restricted non-space cha
   const restrictedBinaries = [
     String.raw`C:\Git(x86)\cmd\git.exe`,
     String.raw`C:\tools\git+portable\cmd\git.exe`,
-    String.raw`C:\Users\João\AppData\Local\hermes\git\cmd\git.exe`
+    String.raw`C:\Users\João\AppData\Local\minerva\git\cmd\git.exe`
   ]
 
   for (const binary of restrictedBinaries) {

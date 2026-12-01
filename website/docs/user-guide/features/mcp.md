@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
-title: "MCP (Model Context Protocol)"
-description: "Connect Minerva Agent to external tool servers via MCP — and control exactly which MCP tools Minerva loads"
+title: 'MCP (Model Context Protocol)'
+description: 'Connect Minerva Agent to external tool servers via MCP — and control exactly which MCP tools Minerva loads'
 ---
 
 # MCP (Model Context Protocol)
@@ -30,13 +30,13 @@ The `mcpServers` block in your `~/.claude.json` maps to `mcp_servers` in Minerva
 
 1. MCP support ships with the standard install — no extra step needed.
 
-2. Add an MCP server to `~/.hermes/config.yaml`:
+2. Add an MCP server to `~/.minerva/config.yaml`:
 
 ```yaml
 mcp_servers:
   filesystem:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/projects"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-filesystem', '/home/user/projects']
 ```
 
 3. Start Minerva:
@@ -120,7 +120,7 @@ available. This change does not migrate existing connections to
 Catalog entries can require:
 
 - **API key** — Minerva prompts at install time and writes the value to
-  `~/.hermes/.env`. Non-secret values (base URLs) go to the same file.
+  `~/.minerva/.env`. Non-secret values (base URLs) go to the same file.
 - **OAuth** (remote MCP) — written as `auth: oauth` in your config; the MCP
   client opens a browser on first connection.
 - **OAuth** (third-party provider like Google/GitHub) — Minerva points you at
@@ -221,7 +221,7 @@ to install the latest Minerva when you see that.
 
 Inside an entry's `transport.command`, `transport.args`, `transport.url`,
 and `headers`, `${VAR}` placeholders are resolved at server-connect time
-from environment variables (which include everything in `~/.hermes/.env`).
+from environment variables (which include everything in `~/.minerva/.env`).
 This is useful when a catalog entry wants to reference a value the user
 configured elsewhere — e.g. `${HOME}/foo` or `${MY_PROVIDER_TOKEN}`.
 
@@ -254,10 +254,10 @@ mcp_servers:
     url: https://mcp.asana.com/v2/mcp
     auth: oauth
     oauth:
-      client_id: "${ASANA_CLIENT_ID}"
-      client_secret: "${ASANA_CLIENT_SECRET}"
-      redirect_host: localhost      # the vendor matches the redirect URL exactly
-      redirect_port: 27890          # register http://localhost:27890/callback on the app
+      client_id: '${ASANA_CLIENT_ID}'
+      client_secret: '${ASANA_CLIENT_SECRET}'
+      redirect_host: localhost # the vendor matches the redirect URL exactly
+      redirect_port: 27890 # register http://localhost:27890/callback on the app
 ```
 
 Read the entry's `post_install` notes for the exact app type and redirect URL
@@ -314,13 +314,14 @@ Stdio servers run as local subprocesses and talk over stdin/stdout.
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
 ```
 
 Use stdio servers when:
+
 - the server is installed locally
 - you want low-latency access to local resources
 - you are following MCP server docs that show `command`, `args`, and `env`
@@ -332,12 +333,13 @@ HTTP MCP servers are remote endpoints Minerva connects to directly.
 ```yaml
 mcp_servers:
   remote_api:
-    url: "https://mcp.example.com/mcp"
+    url: 'https://mcp.example.com/mcp'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
 ```
 
 Use HTTP servers when:
+
 - the MCP server is hosted elsewhere
 - your organization exposes internal MCP endpoints
 - you do not want Minerva spawning a local subprocess for that integration
@@ -356,7 +358,7 @@ Figma's hosted endpoint (`https://mcp.figma.com/mcp`) allowlists Dynamic Client 
 ```yaml
 mcp_servers:
   figma:
-    url: "https://mcp.figma.com/mcp"
+    url: 'https://mcp.figma.com/mcp'
     auth: oauth
 ```
 
@@ -366,11 +368,11 @@ Or: `minerva mcp install figma`, then `minerva mcp login figma`.
 ```yaml
 mcp_servers:
   linear:
-    url: "https://mcp.linear.app/mcp"
+    url: 'https://mcp.linear.app/mcp'
     auth: oauth
 ```
 
-On first connect, Minerva prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. Tokens are cached at `~/.hermes/mcp-tokens/<server>.json` with 0o600 perms; subsequent runs reuse them silently until refresh fails.
+On first connect, Minerva prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. Tokens are cached at `~/.minerva/mcp-tokens/<server>.json` with 0o600 perms; subsequent runs reuse them silently until refresh fails.
 
 Refresh tokens are bound to the authorization server that granted them: Minerva records the discovered issuer alongside the cached tokens and, if a server's advertised authorization server ever changes (server migration, metadata edit, or hijack), the stored refresh token is dropped instead of being sent to the new issuer. The current access token keeps working until it expires, then a normal re-authorization runs against the new issuer.
 
@@ -382,7 +384,7 @@ The authorization server's metadata document must name the server the resource a
 
 **Remote / headless hosts.** When Minerva runs on a different machine than your browser, the loopback callback can't reach your laptop. Ways to complete the flow:
 
-- **Minerva Desktop (automatic):** when you run the OAuth sign-in from the Desktop app's MCP setup UI against a remote backend, Desktop hosts the callback listener on *your* machine and relays the authorization back to the gateway automatically — no tunnel, paste, or proxy needed. Requires both the Desktop app and the backend to be up to date.
+- **Minerva Desktop (automatic):** when you run the OAuth sign-in from the Desktop app's MCP setup UI against a remote backend, Desktop hosts the callback listener on _your_ machine and relays the authorization back to the gateway automatically — no tunnel, paste, or proxy needed. Requires both the Desktop app and the backend to be up to date.
 - **Paste-back (no setup):** on an interactive terminal Minerva prints "Or paste the redirect URL here…" alongside the authorize URL. Open the URL in your browser, approve, copy the full URL the browser ends up on (the redirect will show a connection error — that's expected), paste it at the prompt. Bare `?code=…&state=…` query strings work too.
 - **Device-code login (no callback at all):** if the server's authorization server advertises a device authorization endpoint, run `minerva mcp login <server> --flow device` on the machine running Minerva. It prints a verification URL and a short code; open the URL on any device, enter the code, and Minerva polls for approval. No browser is launched on the host and no callback listener is needed. Set `oauth.flow: device` on the server to make `login` and `reauth` use it by default. Details: [Device-code login](../../reference/mcp-config-reference.md#device-code-login-rfc-8628).
 - **SSH port forward:** `ssh -N -L <port>:127.0.0.1:<port> user@host` in a separate terminal, then let the redirect flow normally.
@@ -391,11 +393,11 @@ The authorization server's metadata document must name the server the resource a
 ```yaml
 mcp_servers:
   myserver:
-    url: "https://mcp.example.com/mcp"
+    url: 'https://mcp.example.com/mcp'
     auth: oauth
     oauth:
-      redirect_port: 8765                                # fixed port for the proxy to target
-      redirect_uri: "https://oauth.example.ts.net/callback"
+      redirect_port: 8765 # fixed port for the proxy to target
+      redirect_uri: 'https://oauth.example.ts.net/callback'
 ```
 
 For fully headless gateways (messaging bot, no interactive terminal at all), the optional [`mcp-oauth-remote-gateway` skill](../skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md) walks the agent through completing the flow manually and writing tokens where Minerva expects them.
@@ -404,21 +406,21 @@ For fully headless gateways (messaging bot, no interactive terminal at all), the
 
 See [OAuth over SSH / Remote Hosts](../../guides/oauth-over-ssh.md#mcp-servers) for the full walkthrough, including DCR-less servers (e.g. Slack), pre-registered `client_id`/`client_secret`, scope customization, and re-auth via `minerva mcp login <server>`.
 
-**Pitfall — providers that don't support automatic registration (Google Drive, Atlassian).** Some servers reject the dynamic client registration step (RFC 7591) that bare `auth: oauth` relies on — Google's official Drive server (`https://drivemcp.googleapis.com/mcp/v1`) returns a `400 Bad Request`, so no OAuth client is created and no token is acquired. The symptom is subtle: these servers also serve `tools/list` *without* auth, so `minerva mcp login` can list the tools and look like it worked, but every real tool call later times out. `minerva mcp login` now detects this (it checks that a token actually landed on disk) and tells you to supply your own OAuth client. Create one in the provider's console and add it to config:
+**Pitfall — providers that don't support automatic registration (Google Drive, Atlassian).** Some servers reject the dynamic client registration step (RFC 7591) that bare `auth: oauth` relies on — Google's official Drive server (`https://drivemcp.googleapis.com/mcp/v1`) returns a `400 Bad Request`, so no OAuth client is created and no token is acquired. The symptom is subtle: these servers also serve `tools/list` _without_ auth, so `minerva mcp login` can list the tools and look like it worked, but every real tool call later times out. `minerva mcp login` now detects this (it checks that a token actually landed on disk) and tells you to supply your own OAuth client. Create one in the provider's console and add it to config:
 
 ```yaml
 mcp_servers:
   googledrive:
-    url: "https://drivemcp.googleapis.com/mcp/v1"
+    url: 'https://drivemcp.googleapis.com/mcp/v1'
     auth: oauth
     oauth:
-      client_id: "<your-oauth-client-id>"
-      client_secret: "<your-oauth-client-secret>"
+      client_id: '<your-oauth-client-id>'
+      client_secret: '<your-oauth-client-secret>'
 ```
 
 Then run `minerva mcp login googledrive` — with the pre-registered client, Minerva skips registration and runs the normal browser authorization flow.
 
-**Pitfall — config auto-reload race.** When you edit `~/.hermes/config.yaml` from inside a running Minerva session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough for an interactive OAuth flow. Add the entry, then run `minerva mcp login <server>` from a fresh terminal — it waits the full 5 minutes for you to complete auth.
+**Pitfall — config auto-reload race.** When you edit `~/.minerva/config.yaml` from inside a running Minerva session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough for an interactive OAuth flow. Add the entry, then run `minerva mcp login <server>` from a fresh terminal — it waits the full 5 minutes for you to complete auth.
 
 **Need longer than 5 minutes to approve?** Set `oauth.timeout` on the server entry (seconds). `minerva mcp login`, the dashboard and Desktop re-auth all wait `oauth.timeout` + 15 s (or the entry's `connect_timeout`, whichever is longer); a login that still runs out of time reports `Connecting to MCP server '<name>' timed out after Ns` naming both knobs instead of a blank failure line.
 
@@ -433,8 +435,8 @@ Remote HTTP MCP servers that require mutual TLS (client-certificate authenticati
 ```yaml
 mcp_servers:
   internal_api:
-    url: "https://mcp.internal.example.com/mcp"
-    client_cert: "~/.certs/mcp-client.pem"
+    url: 'https://mcp.internal.example.com/mcp'
+    client_cert: '~/.certs/mcp-client.pem'
 ```
 
 - **A `[cert, key]` 2-tuple** — certificate and key in separate files (equivalent to setting `client_cert` + `client_key`):
@@ -442,8 +444,8 @@ mcp_servers:
 ```yaml
 mcp_servers:
   internal_api:
-    url: "https://mcp.internal.example.com/mcp"
-    client_cert: ["~/.certs/mcp-client.crt", "~/.certs/mcp-client.key"]
+    url: 'https://mcp.internal.example.com/mcp'
+    client_cert: ['~/.certs/mcp-client.crt', '~/.certs/mcp-client.key']
 ```
 
 - **A `[cert, key, password]` 3-tuple** — when the private key is encrypted, the third element is the key passphrase:
@@ -451,8 +453,8 @@ mcp_servers:
 ```yaml
 mcp_servers:
   internal_api:
-    url: "https://mcp.internal.example.com/mcp"
-    client_cert: ["~/.certs/mcp-client.crt", "~/.certs/mcp-client.key", "${MCP_KEY_PASSWORD}"]
+    url: 'https://mcp.internal.example.com/mcp'
+    client_cert: ['~/.certs/mcp-client.crt', '~/.certs/mcp-client.key', '${MCP_KEY_PASSWORD}']
 ```
 
 You can also keep the cert and key fully separate via `client_cert` (combined PEM) plus an explicit `client_key`. Paths support `~` expansion; a missing file raises a clear, server-scoped error rather than an opaque TLS handshake failure.
@@ -464,11 +466,11 @@ Remote HTTP/SSE MCP servers that key behavior on a caller identity (per-user rat
 ```yaml
 mcp_servers:
   team_api:
-    url: "https://mcp.team.example.com/mcp"
+    url: 'https://mcp.team.example.com/mcp'
     identity_header:
-      name: "X-User-Id"
-      value_from: "static"   # "static" (default) or "profile"
-      value: "alice"         # required for static
+      name: 'X-User-Id'
+      value_from: 'static' # "static" (default) or "profile"
+      value: 'alice' # required for static
 ```
 
 - `value_from: static` sends the literal `value` from config.yaml.
@@ -478,37 +480,37 @@ An explicit entry in the server's `headers` mapping with the same name (any casi
 
 ## Basic configuration reference
 
-Minerva reads MCP config from `~/.hermes/config.yaml` under `mcp_servers`.
+Minerva reads MCP config from `~/.minerva/config.yaml` under `mcp_servers`.
 
 ### Common keys
 
-| Key | Type | Meaning |
-|---|---|---|
-| `command` | string | Executable for a stdio MCP server |
-| `args` | list | Arguments for the stdio server |
-| `env` | mapping | Environment variables passed to the stdio server |
-| `cwd` | string | Working directory for the stdio server process. Default: the session working directory when one is pinned (ACP/gateway sessions, `terminal.cwd`), else the Minerva process directory |
-| `url` | string | HTTP MCP endpoint |
-| `headers` | mapping | HTTP headers for remote servers |
-| `client_cert` | string \| list | Client certificate for mTLS — a combined PEM path, or `[cert, key]` / `[cert, key, password]` |
-| `client_key` | string | Client private-key PEM path (when separate from `client_cert`) |
-| `identity_header` | mapping | Optional per-user identity header for HTTP/SSE servers — `{name, value_from: static\|profile, value}` |
-| `timeout` | number | Tool call timeout |
-| `connect_timeout` | number | Initial connection timeout (also bounds the MCP `initialize` handshake) |
-| `lazy` | bool | If `true`, register the server's tools from the schema cache at startup and only start/connect it on the first tool call (default `false`). Needs one prior live connect to fill the cache. |
-| `idle_timeout_seconds` | number | Recycle a stdio server after this many seconds without a tool call (`0` = never, default). The server restarts transparently on the next tool call. |
-| `max_lifetime_seconds` | number | Recycle a stdio server after this total age (`0` = never, default). Restarts transparently on next use. |
-| `enabled` | bool | If `false`, Minerva skips the server entirely |
-| `supports_parallel_tool_calls` | bool | If `true`, tools from this server may run concurrently |
-| `tools` | mapping | Per-server tool filtering and utility policy |
+| Key                            | Type           | Meaning                                                                                                                                                                                     |
+| ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `command`                      | string         | Executable for a stdio MCP server                                                                                                                                                           |
+| `args`                         | list           | Arguments for the stdio server                                                                                                                                                              |
+| `env`                          | mapping        | Environment variables passed to the stdio server                                                                                                                                            |
+| `cwd`                          | string         | Working directory for the stdio server process. Default: the session working directory when one is pinned (ACP/gateway sessions, `terminal.cwd`), else the Minerva process directory        |
+| `url`                          | string         | HTTP MCP endpoint                                                                                                                                                                           |
+| `headers`                      | mapping        | HTTP headers for remote servers                                                                                                                                                             |
+| `client_cert`                  | string \| list | Client certificate for mTLS — a combined PEM path, or `[cert, key]` / `[cert, key, password]`                                                                                               |
+| `client_key`                   | string         | Client private-key PEM path (when separate from `client_cert`)                                                                                                                              |
+| `identity_header`              | mapping        | Optional per-user identity header for HTTP/SSE servers — `{name, value_from: static\|profile, value}`                                                                                       |
+| `timeout`                      | number         | Tool call timeout                                                                                                                                                                           |
+| `connect_timeout`              | number         | Initial connection timeout (also bounds the MCP `initialize` handshake)                                                                                                                     |
+| `lazy`                         | bool           | If `true`, register the server's tools from the schema cache at startup and only start/connect it on the first tool call (default `false`). Needs one prior live connect to fill the cache. |
+| `idle_timeout_seconds`         | number         | Recycle a stdio server after this many seconds without a tool call (`0` = never, default). The server restarts transparently on the next tool call.                                         |
+| `max_lifetime_seconds`         | number         | Recycle a stdio server after this total age (`0` = never, default). Restarts transparently on next use.                                                                                     |
+| `enabled`                      | bool           | If `false`, Minerva skips the server entirely                                                                                                                                               |
+| `supports_parallel_tool_calls` | bool           | If `true`, tools from this server may run concurrently                                                                                                                                      |
+| `tools`                        | mapping        | Per-server tool filtering and utility policy                                                                                                                                                |
 
 ### Minimal stdio example
 
 ```yaml
 mcp_servers:
   filesystem:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/allowed/dir"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-filesystem', '/path/to/allowed/dir']
 ```
 
 ### Recycling memory-heavy stdio servers
@@ -522,10 +524,10 @@ its tools is called (its tools stay registered the whole time):
 ```yaml
 mcp_servers:
   playwright:
-    command: "npx"
-    args: ["-y", "@playwright/mcp@latest", "--headless"]
-    idle_timeout_seconds: 900     # recycle after 15 min without a tool call
-    max_lifetime_seconds: 86400   # and at least once a day regardless
+    command: 'npx'
+    args: ['-y', '@playwright/mcp@latest', '--headless']
+    idle_timeout_seconds: 900 # recycle after 15 min without a tool call
+    max_lifetime_seconds: 86400 # and at least once a day regardless
 ```
 
 ### Minimal HTTP example
@@ -533,17 +535,17 @@ mcp_servers:
 ```yaml
 mcp_servers:
   company_api:
-    url: "https://mcp.internal.example.com"
+    url: 'https://mcp.internal.example.com'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
 ```
 
 ## Built-in presets
 
 For well-known MCP servers, `minerva mcp add` accepts a `--preset` flag that fills in the transport details so you don't have to look up the command and args. The preset only supplies defaults — anything else (env vars, headers, filtering) you pass on the same command line still wins.
 
-| Preset | What it wires up |
-|---|---|
+| Preset  | What it wires up                                                                              |
+| ------- | --------------------------------------------------------------------------------------------- |
 | `codex` | The Codex CLI's MCP server (`codex mcp-server` over stdio). Requires the `codex` CLI on PATH. |
 
 ```bash
@@ -556,8 +558,8 @@ That writes the equivalent of:
 ```yaml
 mcp_servers:
   codex:
-    command: "codex"
-    args: ["mcp-server"]
+    command: 'codex'
+    args: ['mcp-server']
 ```
 
 You can pick any local name (`minerva mcp add my-codex --preset codex` is fine); the preset only provides the `command`/`args` defaults.
@@ -572,11 +574,11 @@ mcp_<server_name>_<tool_name>
 
 Examples:
 
-| Server | MCP tool | Registered name |
-|---|---|---|
-| `filesystem` | `read_file` | `mcp_filesystem_read_file` |
-| `github` | `create-issue` | `mcp_github_create_issue` |
-| `my-api` | `query.data` | `mcp_my_api_query_data` |
+| Server       | MCP tool       | Registered name            |
+| ------------ | -------------- | -------------------------- |
+| `filesystem` | `read_file`    | `mcp_filesystem_read_file` |
+| `github`     | `create-issue` | `mcp_github_create_issue`  |
+| `my-api`     | `query.data`   | `mcp_my_api_query_data`    |
 
 In practice, you usually do not need to call the prefixed name manually — Minerva sees the tool and chooses it during normal reasoning.
 
@@ -604,6 +606,7 @@ These are registered per server with the same prefix pattern, for example:
 ### Important
 
 These utility tools are now capability-aware:
+
 - Minerva only registers resource utilities if the MCP session actually supports resource operations
 - Minerva only registers prompt utilities if the MCP session actually supports prompt operations
 
@@ -618,7 +621,7 @@ You can control which tools each MCP server contributes to Minerva, allowing fin
 ```yaml
 mcp_servers:
   legacy:
-    url: "https://mcp.legacy.internal"
+    url: 'https://mcp.legacy.internal'
     enabled: false
 ```
 
@@ -629,10 +632,10 @@ If `enabled: false`, Minerva skips the server completely and does not even attem
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
     tools:
       include: [create_issue, list_issues]
 ```
@@ -650,7 +653,7 @@ auto-generated endpoint tools by product family.
 ```yaml
 mcp_servers:
   stripe:
-    url: "https://mcp.stripe.com"
+    url: 'https://mcp.stripe.com'
     tools:
       exclude: [delete_customer]
 ```
@@ -666,10 +669,10 @@ tools) where excluding product areas one endpoint at a time is impractical:
 ```yaml
 mcp_servers:
   cloudflare:
-    url: "https://mcp.cloudflare.com/mcp?codemode=false"
+    url: 'https://mcp.cloudflare.com/mcp?codemode=false'
     auth: oauth
     tools:
-      exclude: ["*_radar_*", "*_accounts_dlp_*", "*_zones_web3_*"]
+      exclude: ['*_radar_*', '*_accounts_dlp_*', '*_zones_web3_*']
 ```
 
 Entries without glob metacharacters (`*`, `?`, `[`) match exactly — `docs`
@@ -694,13 +697,14 @@ You can also separately disable Minerva-added utility wrappers:
 ```yaml
 mcp_servers:
   docs:
-    url: "https://mcp.docs.example.com"
+    url: 'https://mcp.docs.example.com'
     tools:
       prompts: false
       resources: false
 ```
 
 That means:
+
 - `tools.resources: false` disables `list_resources` and `read_resource`
 - `tools.prompts: false` disables `list_prompts` and `get_prompt`
 
@@ -709,24 +713,24 @@ That means:
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
     tools:
       include: [create_issue, list_issues, search_code]
       prompts: false
 
   stripe:
-    url: "https://mcp.stripe.com"
+    url: 'https://mcp.stripe.com'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
     tools:
       exclude: [delete_customer]
       resources: false
 
   legacy:
-    url: "https://mcp.legacy.internal"
+    url: 'https://mcp.legacy.internal'
     enabled: false
 ```
 
@@ -749,7 +753,7 @@ simultaneous provider calls. Tune it in `config.yaml`:
 
 ```yaml
 mcp:
-  discovery_concurrency: 4   # max simultaneous server connects; 0 = unlimited
+  discovery_concurrency: 4 # max simultaneous server connects; 0 = unlimited
 ```
 
 A pass with more servers than the cap runs in waves; each wave keeps the usual 120 s budget (whole
@@ -779,7 +783,7 @@ This reloads MCP servers from config and refreshes the available tool list. It i
 
 A running messaging gateway (`minerva gateway run`) also watches `config.yaml` on its own: within about a minute of you removing an `mcp_servers` entry or setting `enabled: false`, that server's connection is torn down; a newly added entry is connected. A server whose first connect failed (an unreachable host, or an OAuth server on a headless box that had no token yet) is retried automatically on its connect cooldown schedule (30 s, doubling up to 10 min) once you fix the cause. No restart or `/reload-mcp` needed for the edit to take effect.
 
-**Expired OAuth tokens in the background.** The gateway, `/reload-mcp`, and the periodic self-probe of a parked server never open a browser — nobody is there to complete the flow. When a refresh token dies, the server parks with a warning in `gateway.log` and you re-authorize once with `minerva mcp login <server>` (or the Desktop/dashboard *Authorize* button); the parked server picks the new token up on its next probe.
+**Expired OAuth tokens in the background.** The gateway, `/reload-mcp`, and the periodic self-probe of a parked server never open a browser — nobody is there to complete the flow. When a refresh token dies, the server parks with a warning in `gateway.log` and you re-authorize once with `minerva mcp login <server>` (or the Desktop/dashboard _Authorize_ button); the parked server picks the new token up on its next probe.
 
 ### Toolsets
 
@@ -802,6 +806,7 @@ Only explicitly configured `env` plus a safe baseline are passed through. This r
 ### Config-level exposure control
 
 The new filtering support is also a security control:
+
 - disable dangerous tools you do not want the model to see
 - expose only a minimal whitelist for a sensitive server
 - disable resource/prompt wrappers when you do not want that surface exposed
@@ -813,10 +818,10 @@ The new filtering support is also a security control:
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: '***'
     tools:
       include: [list_issues, create_issue, update_issue]
       prompts: false
@@ -834,9 +839,9 @@ Show me open issues labeled bug, then draft a new issue for the flaky MCP reconn
 ```yaml
 mcp_servers:
   stripe:
-    url: "https://mcp.stripe.com"
+    url: 'https://mcp.stripe.com'
     headers:
-      Authorization: "Bearer ***"
+      Authorization: 'Bearer ***'
     tools:
       exclude: [delete_customer, refund_payment]
 ```
@@ -852,8 +857,8 @@ Look up the last 10 failed payments and summarize common failure reasons.
 ```yaml
 mcp_servers:
   project_fs:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/my-project"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-filesystem', '/home/user/my-project']
 ```
 
 Use it like:
@@ -870,7 +875,7 @@ Check:
 
 ```bash
 # Verify MCP deps are installed (already included in standard install)
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 node --version
 npx --version
@@ -907,6 +912,7 @@ endpoint. `minerva logs --level debug` additionally shows the exact endpoint eac
 ### Tools not appearing
 
 Possible causes:
+
 - the server failed to connect
 - discovery failed
 - your filter config excluded the tools
@@ -918,6 +924,7 @@ If you are intentionally filtering, this is expected.
 ### Why didn't resource or prompt utilities appear?
 
 Because Minerva now only registers those wrappers when both are true:
+
 1. your config allows them
 2. the server session actually supports the capability
 
@@ -930,7 +937,7 @@ By default, MCP tools run sequentially — one at a time. If your MCP server exp
 ```yaml
 mcp_servers:
   docs:
-    command: "docs-server"
+    command: 'docs-server'
     supports_parallel_tool_calls: true
 ```
 
@@ -949,16 +956,16 @@ Sampling is **enabled by default** for all MCP servers (when the MCP SDK support
 ```yaml
 mcp_servers:
   my_server:
-    command: "my-mcp-server"
+    command: 'my-mcp-server'
     sampling:
-      enabled: true            # Enable sampling (default: true)
-      model: "openai/gpt-4o"  # Override model for sampling requests (optional)
-      max_tokens_cap: 4096     # Max tokens per sampling response (default: 4096)
-      timeout: 30              # Timeout in seconds per request (default: 30)
-      max_rpm: 10              # Rate limit: max requests per minute (default: 10)
-      max_tool_rounds: 5       # Max tool-use rounds in sampling loops (default: 5)
-      allowed_models: []       # Allowlist of model names the server may request (empty = any)
-      log_level: "info"        # Audit log level: debug, info, or warning (default: info)
+      enabled: true # Enable sampling (default: true)
+      model: 'openai/gpt-4o' # Override model for sampling requests (optional)
+      max_tokens_cap: 4096 # Max tokens per sampling response (default: 4096)
+      timeout: 30 # Timeout in seconds per request (default: 30)
+      max_rpm: 10 # Rate limit: max requests per minute (default: 10)
+      max_tool_rounds: 5 # Max tool-use rounds in sampling loops (default: 5)
+      allowed_models: [] # Allowlist of model names the server may request (empty = any)
+      log_level: 'info' # Audit log level: debug, info, or warning (default: info)
 ```
 
 The sampling handler includes a sliding-window rate limiter, per-request timeouts, and tool-loop depth limits to prevent runaway usage. Metrics (request count, errors, tokens used) are tracked per server instance.
@@ -968,7 +975,7 @@ To disable sampling for a specific server:
 ```yaml
 mcp_servers:
   untrusted_server:
-    url: "https://mcp.example.com"
+    url: 'https://mcp.example.com'
     sampling:
       enabled: false
 ```
@@ -982,10 +989,10 @@ Elicitation is **enabled by default** per server. Configure it under the `elicit
 ```yaml
 mcp_servers:
   my_server:
-    command: "my-mcp-server"
+    command: 'my-mcp-server'
     elicitation:
-      enabled: true    # default: true
-      timeout: 300     # seconds to wait for your answer (default: 300)
+      enabled: true # default: true
+      timeout: 300 # seconds to wait for your answer (default: 300)
 ```
 
 The 5-minute default timeout mirrors the gateway approval default so users on async surfaces have time to respond before the server gives up. Per-server metrics (requests, accepted, declined, errors) are tracked on the handler.
@@ -1015,8 +1022,8 @@ Add Minerva to your MCP client config. For example, in Claude Code's `~/.claude/
 ```json
 {
   "mcpServers": {
-    "hermes": {
-      "command": "hermes",
+    "minerva": {
+      "command": "minerva",
       "args": ["mcp", "serve"]
     }
   }
@@ -1028,8 +1035,8 @@ Or if you installed Minerva in a specific location:
 ```json
 {
   "mcpServers": {
-    "hermes": {
-      "command": "/home/user/.hermes/hermes-agent/venv/bin/hermes",
+    "minerva": {
+      "command": "/home/user/.minerva/hermes-agent/venv/bin/hermes",
       "args": ["mcp", "serve"]
     }
   }
@@ -1040,18 +1047,18 @@ Or if you installed Minerva in a specific location:
 
 The MCP server exposes 10 tools, matching OpenClaw's channel bridge surface plus a Minerva-specific channel browser:
 
-| Tool | Description |
-|------|-------------|
-| `conversations_list` | List active messaging conversations. Filter by platform or search by name. |
-| `conversation_get` | Get detailed info about one conversation by session key. |
-| `messages_read` | Read recent message history for a conversation. |
-| `attachments_fetch` | Extract non-text attachments (images, media) from a specific message. |
-| `events_poll` | Poll for new conversation events since a cursor position. |
-| `events_wait` | Long-poll / block until the next event arrives (near-real-time). |
-| `messages_send` | Send a message through a platform (e.g. `telegram:123456`, `discord:#general`). |
-| `channels_list` | List available messaging targets across all platforms. |
-| `permissions_list_open` | List pending approval requests observed during this bridge session. |
-| `permissions_respond` | Allow or deny a pending approval request. |
+| Tool                    | Description                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `conversations_list`    | List active messaging conversations. Filter by platform or search by name.      |
+| `conversation_get`      | Get detailed info about one conversation by session key.                        |
+| `messages_read`         | Read recent message history for a conversation.                                 |
+| `attachments_fetch`     | Extract non-text attachments (images, media) from a specific message.           |
+| `events_poll`           | Poll for new conversation events since a cursor position.                       |
+| `events_wait`           | Long-poll / block until the next event arrives (near-real-time).                |
+| `messages_send`         | Send a message through a platform (e.g. `telegram:123456`, `discord:#general`). |
+| `channels_list`         | List available messaging targets across all platforms.                          |
+| `permissions_list_open` | List pending approval requests observed during this bridge session.             |
+| `permissions_respond`   | Allow or deny a pending approval request.                                       |
 
 ### Event system
 
@@ -1078,7 +1085,7 @@ hermes mcp serve --verbose    # Debug logging on stderr
 
 ### How it works
 
-The MCP server reads conversation data directly from Minerva's session store — `~/.hermes/state.db` is the primary source, with `sessions.json` kept only as a legacy fallback. A background thread polls the database for new messages and maintains an in-memory event queue. For sending messages, it uses the same internal send engine (`tools/send_message_tool.py`) that powers cron delivery and the `minerva send` CLI.
+The MCP server reads conversation data directly from Minerva's session store — `~/.minerva/state.db` is the primary source, with `sessions.json` kept only as a legacy fallback. A background thread polls the database for new messages and maintains an in-memory event queue. For sending messages, it uses the same internal send engine (`tools/send_message_tool.py`) that powers cron delivery and the `minerva send` CLI.
 
 The gateway does NOT need to be running for read operations (listing conversations, reading history, polling events). It DOES need to be running for send operations, since the platform adapters need active connections.
 

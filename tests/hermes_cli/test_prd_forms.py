@@ -16,7 +16,7 @@ from hermes_cli.prd_store import PrdStore
 
 
 def _store(tmp_path):
-    return PrdStore(tmp_path / "hermes")
+    return PrdStore(tmp_path / "minerva")
 
 
 def _premium(monkeypatch, ok=True):
@@ -167,7 +167,7 @@ def test_drain_fetch_failure_is_a_result_not_an_exception(tmp_path, monkeypatch)
 
 
 def test_forms_sync_job_lifecycle(tmp_path, monkeypatch):
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     monkeypatch.setattr("cron.jobs.CRON_DIR", home / "cron")
     monkeypatch.setattr("cron.jobs.JOBS_FILE", home / "cron" / "jobs.json")
     monkeypatch.setattr("cron.jobs.OUTPUT_DIR", home / "cron" / "output")
@@ -186,7 +186,7 @@ def test_forms_script_run_end_to_end(tmp_path, monkeypatch):
     _premium(monkeypatch)
     monkeypatch.setenv("MINERVA_INTAKE_API_KEY", "qkt_sec_site")
     monkeypatch.setenv("MINERVA_INTAKE_BASE_URL", "https://portal.example")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
     acks = []
     _portal(monkeypatch, [_sub("s7")], acks)
     from cron.scripts import prd_forms_sync

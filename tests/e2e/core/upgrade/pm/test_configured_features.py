@@ -154,7 +154,7 @@ def migrated(tmp_path_factory, provider):
     probe = "import telegram, discord, mcp.client.streamable_http; print('ok')"
     pre = leg.run("-c", probe, argv0=leg.python)
     I.git("update-ref", "refs/heads/main", _refs().head, cwd=leg.origin)
-    up = leg.run(*_RETRY_PREFIX[1:], leg.hermes, "update", "--yes", "--branch", "main",
+    up = leg.run(*_RETRY_PREFIX[1:], leg.minerva, "update", "--yes", "--branch", "main",
                  argv0=_RETRY_PREFIX[0], timeout=P.UPDATE_TIMEOUT)
     return {"leg": leg, "pre": pre, "update": up}
 

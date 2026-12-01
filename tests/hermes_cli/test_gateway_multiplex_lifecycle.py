@@ -8,7 +8,7 @@ import pytest
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
     from hermes_cli import profiles
-    root = tmp_path / '.hermes'
+    root = tmp_path / '.minerva'
     secondary = root / 'profiles' / 'worker'
     secondary.mkdir(parents=True)
     (secondary / 'config.yaml').write_text('model: {default: worker-model}\n')

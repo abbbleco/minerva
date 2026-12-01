@@ -35,7 +35,7 @@ const APP = (() => {
       .find(exists)
     return {
       appPath: unpacked,
-      binary: unpacked ? path.join(unpacked, 'Hermes.exe') : path.join(RELEASE_ROOT, 'win-unpacked', 'Hermes.exe'),
+      binary: unpacked ? path.join(unpacked, 'Minerva.exe') : path.join(RELEASE_ROOT, 'win-unpacked', 'Minerva.exe'),
       resourcesPath: unpacked ? path.join(unpacked, 'resources') : path.join(RELEASE_ROOT, 'win-unpacked', 'resources'),
       asarPath: unpacked ? path.join(unpacked, 'resources', 'app.asar') : path.join(RELEASE_ROOT, 'win-unpacked', 'resources', 'app.asar'),
       unpackedDistIndex: unpacked
@@ -470,7 +470,7 @@ function validateBundle() {
       die(`Missing bundled payload Python: ${payloadPython}`)
     }
     if (PLATFORM === 'win32') {
-      const payloadShim = path.join(payloadRoot, payloadManifest.venv, 'Scripts', 'hermes.exe')
+      const payloadShim = path.join(payloadRoot, payloadManifest.venv, 'Scripts', 'minerva.exe')
       if (!exists(payloadShim)) {
         die(`Missing bundled payload shim: ${payloadShim}`)
       }

@@ -255,7 +255,7 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
   if (!updateMechanism) throw new Error(`Unknown desktop variant: ${variant}`)
   if (channelBuild && updateMechanism === 'external') throw new Error('Channel builds require a supported native update owner')
   const bundled = variant === 'bundled' || variant === 'store'
-  if (bundled && !payload?.runtime?.commands?.hermes) {
+  if (bundled && !payload?.runtime?.commands?.minerva) {
     throw new Error('PM payload has no completed launch contract; stage the bundle before packaging')
   }
   return {

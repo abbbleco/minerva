@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createInstalledRuntimeGate } from './backend-resolution'
 
-const ROOT = '/home/u/.hermes/hermes-agent'
+const ROOT = '/home/u/.minerva/hermes-agent'
 const active = { label: 'active runtime' }
 
 function gate(env: NodeJS.ProcessEnv) {

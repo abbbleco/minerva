@@ -64,25 +64,43 @@ test('unknown model is a 400, not a 402', () => {
   assert.equal(d?.status, 400);
 });
 
-// ── Fail-open contract (plan §3.4.2, rev.4 C5) ─────────────────────────────
-// A failed read must never fabricate a denial: a false 402 is an outage for every tenant
-// at once, whereas a missed debit is a finance ticket.
+// ── Strict contract (mandatory for every agency) ───────────────────────────
+// An unverifiable balance or allowance is a denial: an unmetered call is a real cost,
+// and a failed read is not consent to spend.
 
-test('FAIL-OPEN: an unreadable balance does not deny', () => {
-  assert.equal(evaluateGates(base({ balanceUsd: null }), FREE_MODELS), null);
+test('STRICT: an unreadable balance denies paid models', () => {
+  const d = evaluateGates(base({ balanceUsd: null }), FREE_MODELS);
+  assert.equal(d?.code, 'credits_unavailable');
+  assert.equal(d?.status, 402);
 });
 
-test('FAIL-OPEN: an unreadable quota does not deny', () => {
-  assert.equal(evaluateGates(base({ quota: null }), FREE_MODELS), null);
+test('STRICT: an unreadable quota denies', () => {
+  const d = evaluateGates(base({ quota: null }), FREE_MODELS);
+  assert.equal(d?.code, 'quota_unavailable');
+  assert.equal(d?.status, 402);
 });
 
-test('FAIL-OPEN: every dependency read failing still serves the request', () => {
-  assert.equal(evaluateGates(base({ balanceUsd: null, quota: null }), FREE_MODELS), null);
+test('STRICT: every dependency read failing still denies', () => {
+  const d = evaluateGates(base({ balanceUsd: null, quota: null }), FREE_MODELS);
+  assert.equal(d?.code, 'credits_unavailable');
 });
 
-test('FAIL-OPEN does not extend to billing state, which is read from the subscription row', () => {
-  // Billing state is authoritative once read; only unknown/missing reads fail open.
-  assert.equal(evaluateGates(base({ billingState: 'past_due', balanceUsd: null }), FREE_MODELS)?.code, 'billing_required');
+test('STRICT: billing state still wins over an unreadable balance', () => {
+  assert.equal(
+    evaluateGates(base({ billingState: 'past_due', balanceUsd: null }), FREE_MODELS)?.code,
+    'billing_required',
+  );
+});
+
+test('quota === undefined means the gate is not applicable, not a failed read', () => {
+  assert.equal(evaluateGates(base({ quota: undefined }), FREE_MODELS), null);
+});
+
+test('a free model is not blocked by an unreadable balance', () => {
+  assert.equal(
+    evaluateGates(base({ plan: 'free', balanceUsd: null, model: freeModel, quota: undefined }), FREE_MODELS),
+    null,
+  );
 });
 
 // ---------------------------------------------------------------------------

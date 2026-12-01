@@ -227,7 +227,7 @@ class TmuxTui:
                  tui_dir: Path | None = None) -> None:
         self.root = root
         self.home = root / "home"
-        self.hermes_home = self.home / ".hermes"
+        self.hermes_home = self.home / ".minerva"
         # A socket path of our own (never the shared default dir tmux-<uid> under the system temp
         # dir, where a crashed run would leave it behind); close() removes it.
         self._sock_dir: str | None = None

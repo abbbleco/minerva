@@ -50,7 +50,7 @@ _PHOTON_ENV = (
 
 @pytest.fixture
 def tmp_hermes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     for key in _PHOTON_ENV:

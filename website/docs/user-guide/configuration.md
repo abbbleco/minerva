@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
-title: "Minerva Agent Configuration"
-description: "Configure Minerva Agent — config.yaml, providers, models, API keys, and more"
+title: 'Minerva Agent Configuration'
+description: 'Configure Minerva Agent — config.yaml, providers, models, API keys, and more'
 ---
 
 # Minerva Agent Configuration
@@ -10,7 +10,7 @@ Python dependency commands on this page use a
 [PM-prepared source checkout](../reference/package-management.md#developer-workflow).
 After a dependency change, reactivate the checkout and restart Minerva.
 
-All settings are stored in the `~/.hermes/` directory for easy access.
+All settings are stored in the `~/.minerva/` directory for easy access.
 
 :::tip Easiest path to a working `config.yaml`
 Run `minerva setup --portal` — one OAuth gets you a model provider and all four Tool Gateway tools without hand-editing YAML. Portal subscribers also get 10% off token-billed providers. See [ABBBLE Portal](../integrations/nous-portal.md).
@@ -19,7 +19,7 @@ Run `minerva setup --portal` — one OAuth gets you a model provider and all fou
 ## Directory Structure
 
 ```text
-~/.hermes/
+~/.minerva/
 ├── config.yaml     # Settings (model, terminal, TTS, compression, etc.)
 ├── .env            # API keys and secrets
 ├── auth.json       # OAuth provider credentials (ABBBLE Portal, etc.)
@@ -59,8 +59,8 @@ The `minerva config set` command automatically routes values to the right file �
 Settings are resolved in this order (highest priority first):
 
 1. **CLI arguments** — e.g., `minerva chat --model anthropic/claude-sonnet-4` (per-invocation override)
-2. **`~/.hermes/config.yaml`** — the primary config file for all non-secret settings
-3. **`~/.hermes/.env`** — fallback for env vars; **required** for secrets (API keys, tokens, passwords)
+2. **`~/.minerva/config.yaml`** — the primary config file for all non-secret settings
+3. **`~/.minerva/.env`** — fallback for env vars; **required** for secrets (API keys, tokens, passwords)
 4. **Built-in defaults** — hardcoded safe defaults when nothing else is set
 
 :::info Rule of Thumb
@@ -204,10 +204,10 @@ an override that permits prompting can still interrupt a background check.
 
 ```yaml
 updates:
-  pre_update_backup: quick       # quick (state snapshot, default) | full (snapshot + HERMES_HOME zip) | off
-  backup_keep: 5                 # Keep this many full pre-update backup zips
-  non_interactive_local_changes: stash  # stash | discard
-  auto_switch_parked_branch: true       # auto-switch a clean, fully merged parked branch back to main
+  pre_update_backup: quick # quick (state snapshot, default) | full (snapshot + HERMES_HOME zip) | off
+  backup_keep: 5 # Keep this many full pre-update backup zips
+  non_interactive_local_changes: stash # stash | discard
+  auto_switch_parked_branch: true # auto-switch a clean, fully merged parked branch back to main
 ```
 
 `pre_update_backup` is the single pre-update safety knob: `quick` (default) snapshots critical state files (pairing data, cron jobs, config, auth; files over 1 GiB are skipped) into `state-snapshots/`; `full` additionally zips all of `HERMES_HOME` into `backups/` and can add minutes on large homes; `off` disables both. Legacy booleans are honored (`true` → `full`, `false` → `off`).
@@ -224,24 +224,24 @@ Minerva supports seven terminal backends. Each determines where the agent's shel
 
 ```yaml
 terminal:
-  backend: local    # local | docker | ssh | modal | daytona | vercel_sandbox | singularity
-  cwd: "."          # Gateway/cron working directory (CLI always uses launch dir)
-  temp_dir: ""      # Session temp root; empty = TMPDIR, else ~/.hermes/cache/terminal
-  font_family: ""   # Desktop terminal font; e.g. "MesloLGS NF"
-  timeout: 180      # Per-command timeout in seconds
-  home_mode: auto   # auto | real | profile — subprocess HOME policy
-  env_passthrough: []  # Env var names to forward to sandboxed execution (terminal + execute_code)
-  sync_back_max_bytes: 2147483648  # Remote backends: refuse to extract a state archive larger than this (bytes)
-  singularity_image: "docker://nousresearch/hermes-sandbox:desktop"  # Container image for Singularity backend
-  modal_image: "nousresearch/hermes-sandbox:desktop"                 # Container image for Modal backend
-  daytona_image: "nousresearch/hermes-sandbox:desktop"               # Container image for Daytona backend
+  backend: local # local | docker | ssh | modal | daytona | vercel_sandbox | singularity
+  cwd: '.' # Gateway/cron working directory (CLI always uses launch dir)
+  temp_dir: '' # Session temp root; empty = TMPDIR, else ~/.minerva/cache/terminal
+  font_family: '' # Desktop terminal font; e.g. "MesloLGS NF"
+  timeout: 180 # Per-command timeout in seconds
+  home_mode: auto # auto | real | profile — subprocess HOME policy
+  env_passthrough: [] # Env var names to forward to sandboxed execution (terminal + execute_code)
+  sync_back_max_bytes: 2147483648 # Remote backends: refuse to extract a state archive larger than this (bytes)
+  singularity_image: 'docker://nousresearch/hermes-sandbox:desktop' # Container image for Singularity backend
+  modal_image: 'nousresearch/hermes-sandbox:desktop' # Container image for Modal backend
+  daytona_image: 'nousresearch/hermes-sandbox:desktop' # Container image for Daytona backend
 ```
 
 `terminal.temp_dir` controls where Minerva puts session temp artifacts on the
 local backend — background-process logs/pid/exit files, code-execution
 sandboxes, and spilled tool results. When it's empty (the default), Minerva
 honors an explicit `TMPDIR`/`TMP`/`TEMP` from the environment and otherwise
-uses a managed directory on real storage at `~/.hermes/cache/terminal`
+uses a managed directory on real storage at `~/.minerva/cache/terminal`
 instead of `/tmp` — on many distros (Arch-based setups in particular) `/tmp` <!-- no-tmp: ok — explains why /tmp is avoided -->
 is a small RAM-backed tmpfs that Minerva session artifacts can fill under
 load. The managed directory is auto-pruned: artifacts idle for 24 hours (no write
@@ -251,7 +251,7 @@ temp anywhere else; user-set paths are never auto-pruned.
 
 Independently of `terminal.temp_dir`, every Minerva process (CLI, TUI, gateway, Desktop
 backend, cron) and every child it launches gets `TMPDIR`, `TMP` and `TEMP` pointed at
-**`~/.hermes/cache/scratch`** (per profile) at startup, so `tempfile.mkdtemp()`,
+**`~/.minerva/cache/scratch`** (per profile) at startup, so `tempfile.mkdtemp()`,
 `mktemp`, browser profiles and probe scripts all land on real storage instead of a
 RAM-backed system temp dir. The system prompt names this directory as the scratch
 directory. Minerva only sets these when they are not already set — a `TMPDIR` exported
@@ -272,15 +272,15 @@ For cloud sandboxes such as Modal, Daytona, and Vercel Sandbox, `container_persi
 
 ### Backend Overview
 
-| Backend | Where commands run | Isolation | Best for |
-|---------|-------------------|-----------|----------|
-| **local** | Your machine directly | None | Development, personal use |
-| **docker** | Single persistent Docker container (shared across session, `/new`, subagents) | Full (namespaces, cap-drop) | Safe sandboxing, CI/CD |
-| **ssh** | Remote server via SSH | Network boundary | Remote dev, powerful hardware |
-| **modal** | Modal cloud sandbox | Full (cloud VM) | Ephemeral cloud compute, evals |
-| **daytona** | Daytona workspace | Full (cloud container) | Managed cloud dev environments |
-| **vercel_sandbox** | Vercel Sandbox | Full (cloud microVM) | Cloud execution with snapshot-backed filesystem persistence |
-| **singularity** | Singularity/Apptainer container | Namespaces (--containall) | HPC clusters, shared machines |
+| Backend            | Where commands run                                                            | Isolation                   | Best for                                                    |
+| ------------------ | ----------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------- |
+| **local**          | Your machine directly                                                         | None                        | Development, personal use                                   |
+| **docker**         | Single persistent Docker container (shared across session, `/new`, subagents) | Full (namespaces, cap-drop) | Safe sandboxing, CI/CD                                      |
+| **ssh**            | Remote server via SSH                                                         | Network boundary            | Remote dev, powerful hardware                               |
+| **modal**          | Modal cloud sandbox                                                           | Full (cloud VM)             | Ephemeral cloud compute, evals                              |
+| **daytona**        | Daytona workspace                                                             | Full (cloud container)      | Managed cloud dev environments                              |
+| **vercel_sandbox** | Vercel Sandbox                                                                | Full (cloud microVM)        | Cloud execution with snapshot-backed filesystem persistence |
+| **singularity**    | Singularity/Apptainer container                                               | Namespaces (--containall)   | HPC clusters, shared machines                               |
 
 ### Local Backend
 
@@ -304,11 +304,11 @@ background terminal processes, `execute_code`, and ACP helper processes.
 
 #### `terminal.home_mode`
 
-| Mode | Host installs | Containers | Tradeoff |
-|---|---|---|---|
-| `auto` | Keep the real OS-user `HOME` | Use `{HERMES_HOME}/home` | Recommended default. Host CLIs keep working; container state persists. |
-| `real` | Force the real OS-user `HOME` | Force the real OS-user `HOME` if visible | Useful if a parent process accidentally started with `HOME` pointed at a profile home. |
-| `profile` | Use `{HERMES_HOME}/home` when it exists | Use `{HERMES_HOME}/home` when it exists | Strict per-profile CLI config isolation, but normal `~/.ssh`, `~/.gitconfig`, `~/.azure`, `~/.config/gh`, Claude/Codex auth, npm state, etc. will not be visible unless you initialize or link them inside the profile home. |
+| Mode      | Host installs                           | Containers                               | Tradeoff                                                                                                                                                                                                                     |
+| --------- | --------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`    | Keep the real OS-user `HOME`            | Use `{HERMES_HOME}/home`                 | Recommended default. Host CLIs keep working; container state persists.                                                                                                                                                       |
+| `real`    | Force the real OS-user `HOME`           | Force the real OS-user `HOME` if visible | Useful if a parent process accidentally started with `HOME` pointed at a profile home.                                                                                                                                       |
+| `profile` | Use `{HERMES_HOME}/home` when it exists | Use `{HERMES_HOME}/home` when it exists  | Strict per-profile CLI config isolation, but normal `~/.ssh`, `~/.gitconfig`, `~/.azure`, `~/.config/gh`, Claude/Codex auth, npm state, etc. will not be visible unless you initialize or link them inside the profile home. |
 
 The downside of the default is that host profiles share the same normal
 user-level CLI credentials/config under `~`. If you need a profile with a
@@ -359,41 +359,41 @@ terminal:
   # Any other image works for shell work; the screen then needs bot_desktop.placement: gateway.
   # Writing this key is a decision: a persisted container on another image is recreated on the next
   # terminal call. Left unset, an existing container is kept and the CLI / Screen pane ask first.
-  docker_image: "nousresearch/hermes-sandbox:desktop"
-  docker_mount_cwd_to_workspace: false  # Mount launch dir into /workspace
-  docker_run_as_host_user: false   # See "Running container as host user" below
-  docker_snap_compat: false        # See "Snap-packaged Docker (AppArmor)" below
-  docker_forward_env:              # Host env vars to forward into container
-    - "GITHUB_TOKEN"
-  docker_env:                      # Literal env vars to inject (KEY=value)
-    DEBUG: "1"
-    PYTHONUNBUFFERED: "1"
-  docker_volumes:                  # Host directory mounts
-    - "/home/user/projects:/workspace/projects"
-    - "/home/user/data:/data:ro"   # :ro for read-only
-  docker_extra_args:               # Extra flags appended verbatim to `docker run`
-    - "--gpus=all"
-    - "--network=host"
-  docker_network: true             # false = air-gap the container (--network=none)
+  docker_image: 'nousresearch/hermes-sandbox:desktop'
+  docker_mount_cwd_to_workspace: false # Mount launch dir into /workspace
+  docker_run_as_host_user: false # See "Running container as host user" below
+  docker_snap_compat: false # See "Snap-packaged Docker (AppArmor)" below
+  docker_forward_env: # Host env vars to forward into container
+    - 'GITHUB_TOKEN'
+  docker_env: # Literal env vars to inject (KEY=value)
+    DEBUG: '1'
+    PYTHONUNBUFFERED: '1'
+  docker_volumes: # Host directory mounts
+    - '/home/user/projects:/workspace/projects'
+    - '/home/user/data:/data:ro' # :ro for read-only
+  docker_extra_args: # Extra flags appended verbatim to `docker run`
+    - '--gpus=all'
+    - '--network=host'
+  docker_network: true # false = air-gap the container (--network=none)
 
   # Resource limits
-  container_cpu: 1                 # CPU cores (0 = unlimited)
-  container_memory: 5120           # MB (0 = unlimited)
-  container_disk: 51200            # MB (requires overlay2 on XFS+pquota)
-  container_persistent: true       # true = persist /workspace + /root, shared container; false = fresh container per session (see below)
+  container_cpu: 1 # CPU cores (0 = unlimited)
+  container_memory: 5120 # MB (0 = unlimited)
+  container_disk: 51200 # MB (requires overlay2 on XFS+pquota)
+  container_persistent: true # true = persist /workspace + /root, shared container; false = fresh container per session (see below)
 
   # Cross-process container reuse (defaults match the "one long-lived
   # container shared across sessions" contract — see Container lifecycle).
-  docker_persist_across_processes: true   # Reuse container across Minerva restarts
-  docker_shared_container_key: ""         # Opt in trusted profiles to one identity
-  docker_orphan_reaper: true              # Sweep abandoned Exited containers at startup
+  docker_persist_across_processes: true # Reuse container across Minerva restarts
+  docker_shared_container_key: '' # Opt in trusted profiles to one identity
+  docker_orphan_reaper: true # Sweep abandoned Exited containers at startup
 
   # Cross-backend lifecycle settings (apply to docker as well)
-  timeout: 180                     # Per-command timeout in seconds
-  lifetime_seconds: 300            # Idle-reaper window; also feeds 2× orphan-reaper threshold
+  timeout: 180 # Per-command timeout in seconds
+  lifetime_seconds: 300 # Idle-reaper window; also feeds 2× orphan-reaper threshold
 ```
 
-**`docker_env`** vs **`docker_forward_env`**: the former injects literal `KEY=value` pairs you specify in the config (the values live in your `config.yaml` or are passed as a JSON dict via `TERMINAL_DOCKER_ENV='{"DEBUG":"1"}'`). The latter forwards values from your shell or `~/.hermes/.env`, so the actual secret never appears in the config file. Use `docker_forward_env` for tokens and `docker_env` for static knobs the container needs.
+**`docker_env`** vs **`docker_forward_env`**: the former injects literal `KEY=value` pairs you specify in the config (the values live in your `config.yaml` or are passed as a JSON dict via `TERMINAL_DOCKER_ENV='{"DEBUG":"1"}'`). The latter forwards values from your shell or `~/.minerva/.env`, so the actual secret never appears in the config file. Use `docker_forward_env` for tokens and `docker_env` for static knobs the container needs.
 
 **`terminal.docker_extra_args`** (also overridable via `TERMINAL_DOCKER_EXTRA_ARGS='["--gpus=all"]'`) lets you pass arbitrary `docker run` flags that Minerva doesn't surface as first-class keys — `--gpus`, `--network`, `--add-host`, alternative `--security-opt` overrides, etc. Each entry must be a string; the list is appended last to the assembled `docker run` invocation so it can override Minerva' defaults if needed. Use sparingly — flags that conflict with the sandbox hardening (capability drops, `--user`, the workspace bind mount) will silently weaken isolation.
 
@@ -418,12 +418,12 @@ When a Minerva process exits — `/quit`, closing a TUI session, gateway shutdow
 
 **The container is only torn down (stopped and `docker rm -f`'d) in these cases:**
 
-| Trigger | When it fires |
-|---|---|
-| `docker_persist_across_processes: false` | Explicit per-process isolation. Every `cleanup()` does `stop` + `rm -f`. Matches pre-issue-#20561 behavior. |
-| Idle reaper (`lifetime_seconds`, default 300s) | Only when the env is `persist_across_processes=false`. Persist-mode envs are no-op'd; container survives the idle sweep. |
-| Orphan reaper at next startup | Sweeps **Exited** hermes-labeled containers older than `2 × lifetime_seconds` (default 600s = 10 min), scoped to the current profile. **Running containers are never touched** — sibling-process safety. Set `docker_orphan_reaper: false` to disable. |
-| Direct user action | `docker rm -f`, `docker system prune`, Docker Desktop restart. We don't set `--restart=always`, so a host reboot leaves the container `Exited` (its CoW layer survives and gets reused on next startup, but bg processes are gone). |
+| Trigger                                        | When it fires                                                                                                                                                                                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docker_persist_across_processes: false`       | Explicit per-process isolation. Every `cleanup()` does `stop` + `rm -f`. Matches pre-issue-#20561 behavior.                                                                                                                                            |
+| Idle reaper (`lifetime_seconds`, default 300s) | Only when the env is `persist_across_processes=false`. Persist-mode envs are no-op'd; container survives the idle sweep.                                                                                                                               |
+| Orphan reaper at next startup                  | Sweeps **Exited** hermes-labeled containers older than `2 × lifetime_seconds` (default 600s = 10 min), scoped to the current profile. **Running containers are never touched** — sibling-process safety. Set `docker_orphan_reaper: false` to disable. |
+| Direct user action                             | `docker rm -f`, `docker system prune`, Docker Desktop restart. We don't set `--restart=always`, so a host reboot leaves the container `Exited` (its CoW layer survives and gets reused on next startup, but bg processes are gone).                    |
 
 Edge cases worth knowing:
 
@@ -434,39 +434,40 @@ Edge cases worth knowing:
 Parallel subagents spawned via `delegate_task(tasks=[...])` share this one container — concurrent `cd`, env mutations, and writes to the same path will collide. If a subagent needs an isolated sandbox, it must register a per-task image override via `register_task_env_overrides()`, which RL and benchmark environments (TerminalBench2, HermesSweEnv, etc.) do automatically for their per-task Docker images.
 
 **Security hardening:**
+
 - `--cap-drop ALL` with only `DAC_OVERRIDE`, `CHOWN`, `FOWNER` added back
 - `--security-opt no-new-privileges`
 - `--pids-limit 256`
 - Size-limited tmpfs for `/tmp` (512MB), `/var/tmp` (256MB), `/run` (64MB) <!-- no-tmp: ok — documents the sandbox's own tmpfs -->
 
-**Credential forwarding:** Env vars listed in `docker_forward_env` are resolved from your shell environment first, then `~/.hermes/.env`. Skills can also declare `required_environment_variables` which are merged automatically.
+**Credential forwarding:** Env vars listed in `docker_forward_env` are resolved from your shell environment first, then `~/.minerva/.env`. Skills can also declare `required_environment_variables` which are merged automatically.
 
 #### Environment variable overrides
 
 Every key under `terminal:` has an env-var override of the form `TERMINAL_<KEY_UPPERCASE>`. The most useful ones for the Docker backend:
 
-| Env var | Maps to | Notes |
-|---|---|---|
-| `TERMINAL_DOCKER_IMAGE` | `docker_image` | Base image |
-| `TERMINAL_DOCKER_FORWARD_ENV` | `docker_forward_env` | JSON array: `'["GITHUB_TOKEN","OPENAI_API_KEY"]'` |
-| `TERMINAL_DOCKER_ENV` | `docker_env` | JSON dict: `'{"DEBUG":"1"}'` |
-| `TERMINAL_DOCKER_VOLUMES` | `docker_volumes` | JSON array of `"host:container[:ro]"` strings |
-| `TERMINAL_DOCKER_EXTRA_ARGS` | `docker_extra_args` | JSON array |
-| `TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE` | `docker_mount_cwd_to_workspace` | `true` / `false` |
-| `TERMINAL_DOCKER_RUN_AS_HOST_USER` | `docker_run_as_host_user` | `true` / `false` |
-| `TERMINAL_DOCKER_SNAP_COMPAT` | `docker_snap_compat` | `true` / `false` — default `false` |
-| `TERMINAL_DOCKER_NETWORK` | `docker_network` | `true` / `false` — default `true`; `false` = `--network=none` |
-| `TERMINAL_DOCKER_PERSIST_ACROSS_PROCESSES` | `docker_persist_across_processes` | `true` / `false` — default `true` |
-| `TERMINAL_DOCKER_SHARED_CONTAINER_KEY` | `docker_shared_container_key` | Explicit shared identity for trusted profiles; empty by default |
-| `TERMINAL_DOCKER_ORPHAN_REAPER` | `docker_orphan_reaper` | `true` / `false` — default `true` |
-| `TERMINAL_CONTAINER_CPU` | `container_cpu` | CPU cores |
-| `TERMINAL_CONTAINER_MEMORY` | `container_memory` | MB |
-| `TERMINAL_CONTAINER_DISK` | `container_disk` | MB |
-| `TERMINAL_CONTAINER_PERSISTENT` | `container_persistent` | `true` / `false` — controls the bind-mount workspace dirs, distinct from `docker_persist_across_processes` |
-| `TERMINAL_LIFETIME_SECONDS` | `lifetime_seconds` | Idle reaper window |
-| `TERMINAL_TEMP_DIR` | `temp_dir` | Session temp root (local backend) |
-| `TERMINAL_TIMEOUT` | `timeout` | Per-command timeout |
-| `HERMES_DOCKER_BINARY` | _none_ | Force a specific docker/podman binary path |
+| Env var                                    | Maps to                           | Notes                                                                                                      |
+| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `TERMINAL_DOCKER_IMAGE`                    | `docker_image`                    | Base image                                                                                                 |
+| `TERMINAL_DOCKER_FORWARD_ENV`              | `docker_forward_env`              | JSON array: `'["GITHUB_TOKEN","OPENAI_API_KEY"]'`                                                          |
+| `TERMINAL_DOCKER_ENV`                      | `docker_env`                      | JSON dict: `'{"DEBUG":"1"}'`                                                                               |
+| `TERMINAL_DOCKER_VOLUMES`                  | `docker_volumes`                  | JSON array of `"host:container[:ro]"` strings                                                              |
+| `TERMINAL_DOCKER_EXTRA_ARGS`               | `docker_extra_args`               | JSON array                                                                                                 |
+| `TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE`   | `docker_mount_cwd_to_workspace`   | `true` / `false`                                                                                           |
+| `TERMINAL_DOCKER_RUN_AS_HOST_USER`         | `docker_run_as_host_user`         | `true` / `false`                                                                                           |
+| `TERMINAL_DOCKER_SNAP_COMPAT`              | `docker_snap_compat`              | `true` / `false` — default `false`                                                                         |
+| `TERMINAL_DOCKER_NETWORK`                  | `docker_network`                  | `true` / `false` — default `true`; `false` = `--network=none`                                              |
+| `TERMINAL_DOCKER_PERSIST_ACROSS_PROCESSES` | `docker_persist_across_processes` | `true` / `false` — default `true`                                                                          |
+| `TERMINAL_DOCKER_SHARED_CONTAINER_KEY`     | `docker_shared_container_key`     | Explicit shared identity for trusted profiles; empty by default                                            |
+| `TERMINAL_DOCKER_ORPHAN_REAPER`            | `docker_orphan_reaper`            | `true` / `false` — default `true`                                                                          |
+| `TERMINAL_CONTAINER_CPU`                   | `container_cpu`                   | CPU cores                                                                                                  |
+| `TERMINAL_CONTAINER_MEMORY`                | `container_memory`                | MB                                                                                                         |
+| `TERMINAL_CONTAINER_DISK`                  | `container_disk`                  | MB                                                                                                         |
+| `TERMINAL_CONTAINER_PERSISTENT`            | `container_persistent`            | `true` / `false` — controls the bind-mount workspace dirs, distinct from `docker_persist_across_processes` |
+| `TERMINAL_LIFETIME_SECONDS`                | `lifetime_seconds`                | Idle reaper window                                                                                         |
+| `TERMINAL_TEMP_DIR`                        | `temp_dir`                        | Session temp root (local backend)                                                                          |
+| `TERMINAL_TIMEOUT`                         | `timeout`                         | Per-command timeout                                                                                        |
+| `HERMES_DOCKER_BINARY`                     | _none_                            | Force a specific docker/podman binary path                                                                 |
 
 ### SSH Backend
 
@@ -475,7 +476,7 @@ Runs commands on a remote server over SSH. Uses ControlMaster for connection reu
 ```yaml
 terminal:
   backend: ssh
-  persistent_shell: true           # Keep a long-lived bash session (default: true)
+  persistent_shell: true # Keep a long-lived bash session (default: true)
 ```
 
 **Required environment variables:**
@@ -487,11 +488,11 @@ TERMINAL_SSH_USER=ubuntu
 
 **Optional:**
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `TERMINAL_SSH_PORT` | `22` | SSH port |
-| `TERMINAL_SSH_KEY` | (system default) | Path to SSH private key |
-| `TERMINAL_SSH_PERSISTENT` | `true` | Enable persistent shell |
+| Variable                  | Default          | Description             |
+| ------------------------- | ---------------- | ----------------------- |
+| `TERMINAL_SSH_PORT`       | `22`             | SSH port                |
+| `TERMINAL_SSH_KEY`        | (system default) | Path to SSH private key |
+| `TERMINAL_SSH_PERSISTENT` | `true`           | Enable persistent shell |
 
 **How it works:** Connects at init time with `BatchMode=yes` and `StrictHostKeyChecking=accept-new`. Persistent shell keeps a single `bash -l` process alive on the remote host, communicating via temporary files. Commands that need `stdin_data` or `sudo` automatically fall back to one-shot mode.
 
@@ -510,17 +511,17 @@ Runs commands in a [Modal](https://modal.com) cloud sandbox. Each task gets an i
 ```yaml
 terminal:
   backend: modal
-  container_cpu: 1                 # CPU cores
-  container_memory: 5120           # MB (5GB)
-  container_disk: 51200            # MB (50GB)
-  container_persistent: true       # Snapshot/restore filesystem
+  container_cpu: 1 # CPU cores
+  container_memory: 5120 # MB (5GB)
+  container_disk: 51200 # MB (50GB)
+  container_persistent: true # Snapshot/restore filesystem
 ```
 
 **Required:** Either `MODAL_TOKEN_ID` + `MODAL_TOKEN_SECRET` environment variables, or a `~/.modal.toml` config file.
 
-**Persistence:** When enabled, the sandbox filesystem is snapshotted on cleanup and restored on next session. Snapshots are tracked in `~/.hermes/modal_snapshots.json` and are retained until you delete them (Minerva opts out of the Modal SDK's 30-day snapshot expiry). This preserves filesystem state, not live processes, PID space, or background jobs.
+**Persistence:** When enabled, the sandbox filesystem is snapshotted on cleanup and restored on next session. Snapshots are tracked in `~/.minerva/modal_snapshots.json` and are retained until you delete them (Minerva opts out of the Modal SDK's 30-day snapshot expiry). This preserves filesystem state, not live processes, PID space, or background jobs.
 
-**Credential files:** Automatically mounted from `~/.hermes/` (OAuth tokens, etc.) and synced before each command.
+**Credential files:** Automatically mounted from `~/.minerva/` (OAuth tokens, etc.) and synced before each command.
 
 ### Daytona Backend
 
@@ -529,10 +530,10 @@ Runs commands in a [Daytona](https://daytona.io) managed workspace. Supports sto
 ```yaml
 terminal:
   backend: daytona
-  container_cpu: 1                 # CPU cores
-  container_memory: 5120           # MB → converted to GiB
-  container_disk: 10240            # MB → converted to GiB (max 10 GiB)
-  container_persistent: true       # Stop/resume instead of delete
+  container_cpu: 1 # CPU cores
+  container_memory: 5120 # MB → converted to GiB
+  container_disk: 10240 # MB → converted to GiB (max 10 GiB)
+  container_persistent: true # Stop/resume instead of delete
 ```
 
 **Required:** `DAYTONA_API_KEY` environment variable.
@@ -548,10 +549,10 @@ Runs commands in a [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) clou
 ```yaml
 terminal:
   backend: vercel_sandbox
-  vercel_image: vercel/sandbox/universal:latest   # Vercel managed image or a VCR repository[:tag]
-  cwd: /vercel/sandbox            # default workspace root
-  container_persistent: true      # Snapshot/restore filesystem
-  container_disk: 51200           # Shared default only; custom disk is unsupported
+  vercel_image: vercel/sandbox/universal:latest # Vercel managed image or a VCR repository[:tag]
+  cwd: /vercel/sandbox # default workspace root
+  container_persistent: true # Snapshot/restore filesystem
+  container_disk: 51200 # Shared default only; custom disk is unsupported
 ```
 
 **Required install:** Install the optional SDK extra:
@@ -591,17 +592,17 @@ Runs commands in a [Singularity/Apptainer](https://apptainer.org) container. Des
 ```yaml
 terminal:
   backend: singularity
-  singularity_image: "docker://nousresearch/hermes-sandbox:desktop"
-  container_cpu: 1                 # CPU cores
-  container_memory: 5120           # MB
-  container_persistent: true       # Writable overlay persists across sessions
+  singularity_image: 'docker://nousresearch/hermes-sandbox:desktop'
+  container_cpu: 1 # CPU cores
+  container_memory: 5120 # MB
+  container_persistent: true # Writable overlay persists across sessions
 ```
 
 **Requirements:** `apptainer` or `singularity` binary in `$PATH`.
 
 **Image handling:** Docker URLs (`docker://...`) are automatically converted to SIF files and cached. Existing `.sif` files are used directly.
 
-**Scratch directory:** Resolved in order: `TERMINAL_SCRATCH_DIR` → `TERMINAL_SANDBOX_DIR/singularity` → `/scratch/$USER/hermes-agent` (HPC convention) → `~/.hermes/sandboxes/singularity`.
+**Scratch directory:** Resolved in order: `TERMINAL_SCRATCH_DIR` → `TERMINAL_SANDBOX_DIR/singularity` → `/scratch/$USER/hermes-agent` (HPC convention) → `~/.minerva/sandboxes/singularity`.
 
 **Isolation:** Uses `--containall --no-home` for full namespace isolation without mounting the host home directory.
 
@@ -620,12 +621,12 @@ When in doubt, set `terminal.backend` back to `local` and verify that commands r
 
 ### Remote-to-Host State Sync on Teardown
 
-For the **SSH**, **Modal**, and **Daytona** backends, Minerva pushes your `~/.hermes/` state (credential files, skills, cache) into the remote sandbox during the session, and on teardown **syncs changed state files back** to their original host locations. Files that differ from what was originally pushed (compared by content hash) are applied back in place; new remote files under a synced directory (e.g. a skill the agent created remotely) are mapped back to the corresponding host path. Upload-only credential files are never overwritten on the host.
+For the **SSH**, **Modal**, and **Daytona** backends, Minerva pushes your `~/.minerva/` state (credential files, skills, cache) into the remote sandbox during the session, and on teardown **syncs changed state files back** to their original host locations. Files that differ from what was originally pushed (compared by content hash) are applied back in place; new remote files under a synced directory (e.g. a skill the agent created remotely) are mapped back to the corresponding host path. Upload-only credential files are never overwritten on the host.
 
-- The sync-back retries up to 3 times with backoff and refuses to extract remote archives larger than 2 GiB; set `terminal.sync_back_max_bytes` (bytes) in `config.yaml` to raise the cap for a larger state tree. Live sockets under the remote `~/.hermes/` (e.g. `gateway.sock`) are skipped rather than failing the transfer.
+- The sync-back retries up to 3 times with backoff and refuses to extract remote archives larger than 2 GiB; set `terminal.sync_back_max_bytes` (bytes) in `config.yaml` to raise the cap for a larger state tree. Live sockets under the remote `~/.minerva/` (e.g. `gateway.sock`) are skipped rather than failing the transfer.
 - The downloaded archive is staged under the system temp directory (`hermes-sync-back-<pid>-*`); leftovers from a hard-killed process are reclaimed on the next sync-back.
 - Docker and Singularity use bind mounts (live host filesystem view) and don't need this.
-- This covers Minerva state (`~/.hermes/`), **not** arbitrary working-tree files inside the sandbox — have the agent copy important artifacts out explicitly (e.g. `scp`, `modal volume put`) before the sandbox is destroyed.
+- This covers Minerva state (`~/.minerva/`), **not** arbitrary working-tree files inside the sandbox — have the agent copy important artifacts out explicitly (e.g. `scp`, `modal volume put`) before the sandbox is destroyed.
 
 ### Docker Volume Mounts
 
@@ -635,23 +636,24 @@ When using the Docker backend, `docker_volumes` lets you share host directories 
 terminal:
   backend: docker
   docker_volumes:
-    - "/home/user/projects:/workspace/projects"   # Read-write (default)
-    - "/home/user/datasets:/data:ro"              # Read-only
-    - "/home/user/.hermes/cache/documents:/output" # Gateway-visible exports
+    - '/home/user/projects:/workspace/projects' # Read-write (default)
+    - '/home/user/datasets:/data:ro' # Read-only
+    - '/home/user/.minerva/cache/documents:/output' # Gateway-visible exports
 ```
 
 This is useful for:
+
 - **Providing files** to the agent (datasets, configs, reference code)
 - **Receiving files** from the agent (generated code, reports, exports)
 - **Shared workspaces** where both you and the agent access the same files
 
 If you use a messaging gateway and want the agent to send generated files via
 `MEDIA:/...`, prefer a dedicated host-visible export mount such as
-`/home/user/.hermes/cache/documents:/output`.
+`/home/user/.minerva/cache/documents:/output`.
 
 - Write files inside Docker to `/output/...`
 - Emit the **host path** in `MEDIA:`, for example:
-  `MEDIA:/home/user/.hermes/cache/documents/report.txt`
+  `MEDIA:/home/user/.minerva/cache/documents/report.txt`
 - Do **not** emit `/workspace/...` or `/output/...` unless that exact path also
   exists for the gateway process on the host
 
@@ -671,11 +673,11 @@ By default, Docker terminal sessions do not inherit arbitrary host credentials. 
 terminal:
   backend: docker
   docker_forward_env:
-    - "GITHUB_TOKEN"
-    - "NPM_TOKEN"
+    - 'GITHUB_TOKEN'
+    - 'NPM_TOKEN'
 ```
 
-Minerva resolves each listed variable from your current shell first, then falls back to `~/.hermes/.env` if it was saved with `minerva config set`.
+Minerva resolves each listed variable from your current shell first, then falls back to `~/.minerva/.env` if it was saved with `minerva config set`.
 
 :::warning
 Anything listed in `docker_forward_env` becomes visible to commands run inside the container. Only forward credentials you are comfortable exposing to the terminal session.
@@ -688,7 +690,7 @@ By default Docker containers run as `root` (UID 0). Files created inside `/works
 ```yaml
 terminal:
   backend: docker
-  docker_run_as_host_user: true   # default: false
+  docker_run_as_host_user: true # default: false
 ```
 
 When enabled, Minerva appends `--user $(id -u):$(id -g)` to the `docker run` command so files written into bind-mounted directories (`/workspace`, `/root`, anything in `docker_volumes`) are owned by your host user, not root. The trade-off: the container can no longer `apt install` or write to root-owned paths like `/root/.npm` — use a base image whose `HOME` is owned by a non-root user (or add your required tooling at image build time) if you need both.
@@ -708,7 +710,7 @@ This is a snapd limitation ([LP#1908448](https://bugs.launchpad.net/snapd/+bug/1
 
 ```yaml
 terminal:
-  docker_snap_compat: true   # drops --init and no-new-privileges; cap-drop, tmpfs, PID limits stay
+  docker_snap_compat: true # drops --init and no-new-privileges; cap-drop, tmpfs, PID limits stay
 ```
 
 With it on, zombie processes inside the sandbox are not reaped by an init and a setuid binary inside the container can regain privileges; a warning is logged at container start.
@@ -726,6 +728,7 @@ terminal:
 ```
 
 When enabled:
+
 - if you launch Minerva from `~/projects/my-app`, that host directory is bind-mounted to `/workspace`
 - the Docker backend starts in `/workspace`
 - file tools and terminal commands both see the same mounted project
@@ -733,6 +736,7 @@ When enabled:
 When disabled, `/workspace` stays sandbox-owned unless you explicitly mount something via `docker_volumes`.
 
 Security tradeoff:
+
 - `false` preserves the sandbox boundary
 - `true` gives the sandbox direct access to the directory you launched Minerva from
 
@@ -748,7 +752,7 @@ This is most useful for the **SSH backend**, where it also eliminates per-comman
 
 ```yaml
 terminal:
-  persistent_shell: true   # default — enables persistent shell for SSH
+  persistent_shell: true # default — enables persistent shell for SSH
 ```
 
 To disable:
@@ -758,17 +762,18 @@ hermes config set terminal.persistent_shell false
 ```
 
 **What persists across commands:**
+
 - Working directory (`cd ~/project` sticks for the next command)
 - Exported environment variables (`export FOO=bar`)
 - Shell variables (`MY_VAR=hello`)
 
 **Precedence:**
 
-| Level | Variable | Default |
-|-------|----------|---------|
-| Config | `terminal.persistent_shell` | `true` |
-| SSH override | `TERMINAL_SSH_PERSISTENT` | follows config |
-| Local override | `TERMINAL_LOCAL_PERSISTENT` | `false` |
+| Level          | Variable                    | Default        |
+| -------------- | --------------------------- | -------------- |
+| Config         | `terminal.persistent_shell` | `true`         |
+| SSH override   | `TERMINAL_SSH_PERSISTENT`   | follows config |
+| Local override | `TERMINAL_LOCAL_PERSISTENT` | `false`        |
 
 Per-backend environment variables take highest precedence. If you want persistent shell on the local backend too:
 
@@ -790,7 +795,7 @@ Skills can declare their own configuration settings via their SKILL.md frontmatt
 skills:
   config:
     myplugin:
-      path: ~/myplugin-data   # Example — each skill defines its own keys
+      path: ~/myplugin-data # Example — each skill defines its own keys
 ```
 
 **How skill settings work:**
@@ -826,7 +831,7 @@ When the agent uses `skill_manage` to create, edit, patch, or delete a skill, Mi
 
 ```yaml
 skills:
-  guard_agent_created: true   # default: false
+  guard_agent_created: true # default: false
 ```
 
 When on, any flagged `skill_manage` write surfaces as an approval prompt with the scanner's rationale. Accepted writes land; denied writes return an explanatory error to the agent.
@@ -837,10 +842,10 @@ Independent of the content scanner above, `skills.write_approval` gates **every*
 
 ```yaml
 skills:
-  write_approval: false   # false = write freely (default) | true = stage every write for review
+  write_approval: false # false = write freely (default) | true = stage every write for review
 ```
 
-When on, skill writes are staged under `~/.hermes/pending/skills/` and reviewed with `/skills pending`, `/skills diff <id>`, `/skills approve <id>`, `/skills reject <id>` — from the CLI or any messaging platform. Toggle at runtime with `/skills approval on|off`. Memory has the same gate (`memory.write_approval`, below). Full walkthrough: [Gating agent skill writes](./features/skills.md#gating-agent-skill-writes-skillswrite_approval).
+When on, skill writes are staged under `~/.minerva/pending/skills/` and reviewed with `/skills pending`, `/skills diff <id>`, `/skills approve <id>`, `/skills reject <id>` — from the CLI or any messaging platform. Toggle at runtime with `/skills approval on|off`. Memory has the same gate (`memory.write_approval`, below). Full walkthrough: [Gating agent skill writes](./features/skills.md#gating-agent-skill-writes-skillswrite_approval).
 
 ## Memory Configuration
 
@@ -848,19 +853,19 @@ When on, skill writes are staged under `~/.hermes/pending/skills/` and reviewed 
 memory:
   memory_enabled: true
   user_profile_enabled: true
-  memory_char_limit: 2200   # ~800 tokens
-  user_char_limit: 1375     # ~500 tokens
-  write_approval: false     # true = require approval before any memory write
+  memory_char_limit: 2200 # ~800 tokens
+  user_char_limit: 1375 # ~500 tokens
+  write_approval: false # true = require approval before any memory write
 ```
 
 With `memory.write_approval: true`, memory writes need your approval before they land: interactive CLI turns prompt inline; messaging sessions and the background self-improvement review stage the write for `/memory pending` → `/memory approve <id>` / `/memory reject <id>` review. Toggle at runtime with `/memory approval on|off`. See [Controlling memory writes](./features/memory.md#controlling-memory-writes-write_approval).
 
 ## Context File Truncation
 
-Controls how much content Minerva loads from each automatic context file before applying head/tail truncation. This applies to files injected into the system prompt such as `SOUL.md`, `.hermes.md`, `AGENTS.md`, `CLAUDE.md`, and `.cursorrules`. It does **not** affect the `read_file` tool.
+Controls how much content Minerva loads from each automatic context file before applying head/tail truncation. This applies to files injected into the system prompt such as `SOUL.md`, `.minerva.md`, `AGENTS.md`, `CLAUDE.md`, and `.cursorrules`. It does **not** affect the `read_file` tool.
 
 ```yaml
-context_file_max_chars: null  # default — dynamic cap scaled to the model's context window (floor 20K, ceiling 500K chars)
+context_file_max_chars: null # default — dynamic cap scaled to the model's context window (floor 20K, ceiling 500K chars)
 ```
 
 Set a positive integer to pin a fixed cap instead of the dynamic behavior:
@@ -880,7 +885,7 @@ context_file_read_timeout: 5.0
 Controls how much content a single `read_file` call can return. Reads that exceed the limit are rejected with an error telling the agent to use `offset` and `limit` for a smaller range. This prevents a single read of a minified JS bundle or large data file from flooding the context window.
 
 ```yaml
-file_read_max_chars: 100000  # default — ~25-35K tokens
+file_read_max_chars: 100000 # default — ~25-35K tokens
 ```
 
 Raise it if you're on a model with a large context window and frequently read big files. Lower it for small-context models to keep reads efficient:
@@ -901,9 +906,9 @@ Three related caps control how much raw output a tool can return before Minerva 
 
 ```yaml
 tool_output:
-  max_bytes: 50000        # terminal output cap (chars)
-  max_lines: 2000         # read_file pagination cap
-  max_line_length: 2000   # per-line cap in read_file's line-numbered view
+  max_bytes: 50000 # terminal output cap (chars)
+  max_lines: 2000 # read_file pagination cap
+  max_line_length: 2000 # per-line cap in read_file's line-numbered view
 ```
 
 - **`max_bytes`** — When a `terminal` command produces more than this many characters of combined stdout/stderr, Minerva keeps the first 40% and last 60% and inserts a `[OUTPUT TRUNCATED]` notice between them. Default `50000` (≈12-15K tokens across typical tokenisers).
@@ -926,13 +931,13 @@ tool_output:
 
 ### Tool-Result Spillover Budget
 
-Separately from truncation, oversized tool *results* are spilled to disk rather than cut: the full output is saved under `$HERMES_HOME/cache/spillover/` and the in-context content is replaced by a preview plus the saved file's path (readable with `read_file` using `offset`/`limit`, or processable with `execute_code`). The generic per-result spillover threshold is 100,000 chars, scaled down automatically for small-context models.
+Separately from truncation, oversized tool _results_ are spilled to disk rather than cut: the full output is saved under `$HERMES_HOME/cache/spillover/` and the in-context content is replaced by a preview plus the saved file's path (readable with `read_file` using `offset`/`limit`, or processable with `execute_code`). The generic per-result spillover threshold is 100,000 chars, scaled down automatically for small-context models.
 
 MCP tool results (tools named `mcp_*`) spill at a tighter **50,000-char** default: MCP servers routinely return large un-paginated payloads (tool-discovery catalogs, batched executions) that would otherwise sit under the generic threshold and bloat context on every subsequent turn. Nothing is lost — the full result is preserved on disk. Override the threshold via:
 
 ```yaml
 tool_budget:
-  mcp_result_size_chars: 50000   # per-result spillover threshold for mcp_* tools
+  mcp_result_size_chars: 50000 # per-result spillover threshold for mcp_* tools
 ```
 
 The MCP threshold is always capped at the (possibly context-scaled) generic per-result threshold, so raising it cannot exceed what the active model's window allows.
@@ -947,8 +952,8 @@ place, list their names under `agent.disabled_toolsets`:
 ```yaml
 agent:
   disabled_toolsets:
-    - memory       # hide memory tools + MEMORY_GUIDANCE injection
-    - web          # no web_search / web_extract anywhere
+    - memory # hide memory tools + MEMORY_GUIDANCE injection
+    - web # no web_search / web_extract anywhere
 ```
 
 This applies **after** per-platform tool config (`platform_toolsets` written by
@@ -964,7 +969,7 @@ Leaving the list empty, or omitting the key, is a no-op.
 Enable isolated git worktrees for running multiple agents in parallel on the same repo:
 
 ```yaml
-worktree: true    # Always create a worktree (same as minerva -w)
+worktree: true # Always create a worktree (same as minerva -w)
 # worktree: false # Default — only when -w flag is passed
 ```
 
@@ -973,7 +978,7 @@ When enabled, each CLI session creates a fresh worktree under `.worktrees/` with
 By default the new worktree branches from the **freshly-fetched remote tip** (the current branch's upstream, otherwise the remote's default branch) so it starts current with the project rather than from the local clone's possibly-stale `HEAD`. This keeps a PR's diff scoped to the actual change instead of inheriting whatever the local clone was behind by. Set `worktree_sync: false` to branch from local `HEAD` instead — useful offline, or when you deliberately want the clone's exact current state as the base. If the remote can't be reached, it falls back to local `HEAD` automatically.
 
 ```yaml
-worktree_sync: true    # Default — branch from the fetched remote tip
+worktree_sync: true # Default — branch from the fetched remote tip
 # worktree_sync: false # Branch from local HEAD (offline / pinned base)
 ```
 
@@ -996,33 +1001,33 @@ All compression settings live in `config.yaml` (no environment variables).
 
 ```yaml
 compression:
-  enabled: true                                     # Toggle compression on/off
-  progress_notices: false                           # Opt-in: deliver routine compression progress notices to chat platforms — see below
-  threshold: 0.50                                   # Compress at this % of context limit
-  threshold_tokens: null                            # Absolute token cap (optional) — takes lower of ratio vs absolute
-  target_ratio: 0.20                                # Fraction of threshold to preserve as recent tail
-  tail_mode: lean                                   # Tail retention: "lean" (default — clamped 2.5% tail, 10K-25K, never above 20% of the window, with a detailed session log + anchor index + session_search recovery pointers in the summary, all from ONE auxiliary summarizer call; ~3x fewer retained tokens after compaction) or "legacy" (0.20×threshold verbatim tail)
-  protect_last_n: 20                                # Min recent messages to keep uncompressed
-  protect_first_n: 3                                # Non-system head messages pinned across compactions (0 = pin nothing)
-  in_place: true                                    # Compact on the same session id (no rotation) — see below
-  idle_compact_after_seconds: 0                     # Opt-in idle compaction (0 = disabled) — see below
-  hygiene_hard_message_limit: 5000                  # Gateway safety valve — see below
-  hygiene_timeout_seconds: 30                       # Max seconds of NO summary-model output before hygiene compression is cut off
-  hygiene_total_ceiling_seconds: 600                # Absolute cap on the hygiene wait even while tokens are still streaming
-  hygiene_max_turn_hold_seconds: 10                 # Max wall-clock the incoming turn waits on hygiene compression before proceeding uncompressed — see below
-  hygiene_failure_cooldown_seconds: 300             # First rung of the per-session hygiene-failure backoff (x1/x3/x9, capped at 1h)
-  context_timeout_seconds: 120                      # Inactivity budget for in-agent compress_context (loop /compress / preflight) — see below
-  context_total_ceiling_seconds: 600                # Absolute cap on the *pre-commit* in-agent compress_context wait even while tokens are still streaming (an already-started SessionDB commit is never abandoned; overruns are logged + surfaced)
-  proactive_prune_tokens: 0                         # Opt-in tokens trigger for the no-LLM tool-result prune (0 = off; see below)
-  proactive_prune_min_result_chars: 8000            # Prune's summarize pass only touches tool results larger than this (clamped >= 200)
-  proactive_prune_min_reclaim_tokens: 4096          # Prune only commits when it reclaims at least this many tokens (0 = commit any)
+  enabled: true # Toggle compression on/off
+  progress_notices: false # Opt-in: deliver routine compression progress notices to chat platforms — see below
+  threshold: 0.50 # Compress at this % of context limit
+  threshold_tokens: null # Absolute token cap (optional) — takes lower of ratio vs absolute
+  target_ratio: 0.20 # Fraction of threshold to preserve as recent tail
+  tail_mode: lean # Tail retention: "lean" (default — clamped 2.5% tail, 10K-25K, never above 20% of the window, with a detailed session log + anchor index + session_search recovery pointers in the summary, all from ONE auxiliary summarizer call; ~3x fewer retained tokens after compaction) or "legacy" (0.20×threshold verbatim tail)
+  protect_last_n: 20 # Min recent messages to keep uncompressed
+  protect_first_n: 3 # Non-system head messages pinned across compactions (0 = pin nothing)
+  in_place: true # Compact on the same session id (no rotation) — see below
+  idle_compact_after_seconds: 0 # Opt-in idle compaction (0 = disabled) — see below
+  hygiene_hard_message_limit: 5000 # Gateway safety valve — see below
+  hygiene_timeout_seconds: 30 # Max seconds of NO summary-model output before hygiene compression is cut off
+  hygiene_total_ceiling_seconds: 600 # Absolute cap on the hygiene wait even while tokens are still streaming
+  hygiene_max_turn_hold_seconds: 10 # Max wall-clock the incoming turn waits on hygiene compression before proceeding uncompressed — see below
+  hygiene_failure_cooldown_seconds: 300 # First rung of the per-session hygiene-failure backoff (x1/x3/x9, capped at 1h)
+  context_timeout_seconds: 120 # Inactivity budget for in-agent compress_context (loop /compress / preflight) — see below
+  context_total_ceiling_seconds: 600 # Absolute cap on the *pre-commit* in-agent compress_context wait even while tokens are still streaming (an already-started SessionDB commit is never abandoned; overruns are logged + surfaced)
+  proactive_prune_tokens: 0 # Opt-in tokens trigger for the no-LLM tool-result prune (0 = off; see below)
+  proactive_prune_min_result_chars: 8000 # Prune's summarize pass only touches tool results larger than this (clamped >= 200)
+  proactive_prune_min_reclaim_tokens: 4096 # Prune only commits when it reclaims at least this many tokens (0 = commit any)
 
 # The summarization model/provider is configured under auxiliary:
 auxiliary:
   compression:
-    model: ""                                       # Empty = use main chat model. Override with e.g. "google/gemini-3-flash-preview" for cheaper/faster compression.
-    provider: "auto"                                # Provider: "auto", "openrouter", "nous", "codex", "main", etc.
-    base_url: null                                  # Custom OpenAI-compatible endpoint (overrides provider)
+    model: '' # Empty = use main chat model. Override with e.g. "google/gemini-3-flash-preview" for cheaper/faster compression.
+    provider: 'auto' # Provider: "auto", "openrouter", "nous", "codex", "main", etc.
+    base_url: null # Custom OpenAI-compatible endpoint (overrides provider)
 ```
 
 :::info Legacy config migration
@@ -1066,38 +1071,44 @@ As of recent releases, editing `model.context_length` or any `compression.*` key
 ### Common setups
 
 **Default (auto-detect) — no configuration needed:**
+
 ```yaml
 compression:
   enabled: true
   threshold: 0.50
 ```
+
 Uses your main provider and main model. Override per-task (e.g. `auxiliary.compression.provider: openrouter` + `model: google/gemini-2.5-flash`) if you want compression on a cheaper model than your main chat model.
 
 **Force a specific provider** (OAuth or API-key based):
+
 ```yaml
 auxiliary:
   compression:
     provider: nous
     model: gemini-3-flash
 ```
+
 Works with any provider: `nous`, `openrouter`, `codex`, `anthropic`, `main`, etc.
 
 **Custom endpoint** (self-hosted, Ollama, zai, DeepSeek, etc.):
+
 ```yaml
 auxiliary:
   compression:
     model: glm-4.7
     base_url: https://api.z.ai/api/coding/paas/v4
 ```
+
 Points at a custom OpenAI-compatible endpoint. Uses `OPENAI_API_KEY` for auth.
 
 ### How the three knobs interact
 
-| `auxiliary.compression.provider` | `auxiliary.compression.base_url` | Result |
-|---------------------|---------------------|--------|
-| `auto` (default) | not set | Auto-detect best available provider |
-| `nous` / `openrouter` / etc. | not set | Force that provider, use its auth |
-| any | set | Use the custom endpoint directly (provider ignored) |
+| `auxiliary.compression.provider` | `auxiliary.compression.base_url` | Result                                              |
+| -------------------------------- | -------------------------------- | --------------------------------------------------- |
+| `auto` (default)                 | not set                          | Auto-detect best available provider                 |
+| `nous` / `openrouter` / etc.     | not set                          | Force that provider, use its auth                   |
+| any                              | set                              | Use the custom endpoint directly (provider ignored) |
 
 ### Stream progress timeout (Responses routes)
 
@@ -1113,7 +1124,7 @@ auxiliary:
   compression:
     provider: openai-codex
     timeout: 600
-    no_progress_timeout: 180   # tolerate a 3-minute silent gap on a long reasoning summary
+    no_progress_timeout: 180 # tolerate a 3-minute silent gap on a long reasoning summary
 ```
 
 :::warning Summary model context length requirement
@@ -1154,21 +1165,21 @@ Semantics:
 
 ```yaml
 agent:
-  session_stall_timeout: 300   # seconds; 0 disables the watchdog
+  session_stall_timeout: 300 # seconds; 0 disables the watchdog
 ```
 
 ## Reconnect Attention Escalation
 
-When a platform adapter fails to connect (network outage, revoked bot token, broken sidecar), the gateway retries it indefinitely with capped exponential backoff — retries never stop, so a transient outage always self-heals without operator action. The downside is that a *permanent* failure (a revoked Telegram token, missing Discord privileged intents) looks identical to a blip: "retrying", forever.
+When a platform adapter fails to connect (network outage, revoked bot token, broken sidecar), the gateway retries it indefinitely with capped exponential backoff — retries never stop, so a transient outage always self-heals without operator action. The downside is that a _permanent_ failure (a revoked Telegram token, missing Discord privileged intents) looks identical to a blip: "retrying", forever.
 
 Two mechanisms make permanent failures visible:
 
-- **Terminal classification.** Failures whose exception *type* proves they can never self-heal — rejected/revoked tokens (`telegram_auth_error`, `discord_auth_error`, `email_auth_error`), missing privileged intents (`discord_intents_required`), a Photon sidecar whose dependencies cannot install (`SIDECAR_DEPS_MISSING`) or whose node binary is missing (`SIDECAR_NODE_MISSING`) — are marked fatal instead of entering the retry queue. Classification is strictly type-based; ambiguous errors always keep retrying.
+- **Terminal classification.** Failures whose exception _type_ proves they can never self-heal — rejected/revoked tokens (`telegram_auth_error`, `discord_auth_error`, `email_auth_error`), missing privileged intents (`discord_intents_required`), a Photon sidecar whose dependencies cannot install (`SIDECAR_DEPS_MISSING`) or whose node binary is missing (`SIDECAR_NODE_MISSING`) — are marked fatal instead of entering the retry queue. Classification is strictly type-based; ambiguous errors always keep retrying.
 - **Needs-attention escalation.** A platform continuously in the retry queue past `agent.reconnect_attention_after` (default `7200` seconds = 2 hours, `0` disables) gets `needs_attention: true` and a `retrying_since` timestamp in gateway runtime status (`minerva status`), plus a WARNING log. Retries continue unchanged — this is a signal, not a circuit breaker. The flag clears on successful reconnect.
 
 ```yaml
 agent:
-  reconnect_attention_after: 7200   # seconds; 0 disables the escalation flag
+  reconnect_attention_after: 7200 # seconds; 0 disables the escalation flag
 ```
 
 ## Gateway Agent Cache
@@ -1178,9 +1189,9 @@ The gateway keeps one agent per session so a conversation reuses its cached prom
 ```yaml
 agent:
   agent_cache:
-    max_size: 128            # LRU entry cap
-    idle_ttl_secs: 3600      # evict an agent idle this long
-    memory_high_mb: auto     # anon-RSS budget; number, "auto", or 0/off
+    max_size: 128 # LRU entry cap
+    idle_ttl_secs: 3600 # evict an agent idle this long
+    memory_high_mb: auto # anon-RSS budget; number, "auto", or 0/off
     max_evictions_per_pass: 16
     protect_recent: 8
 ```
@@ -1201,14 +1212,14 @@ The context engine controls how conversations are managed when approaching the m
 
 ```yaml
 context:
-  engine: "compressor"    # default — built-in lossy summarization
+  engine: 'compressor' # default — built-in lossy summarization
 ```
 
 To use a plugin engine (e.g., LCM for lossless context management):
 
 ```yaml
 context:
-  engine: "lcm"          # must match the plugin's name
+  engine: 'lcm' # must match the plugin's name
 ```
 
 Plugin engines are **never auto-activated** — you must explicitly set `context.engine` to the plugin name. Available engines can be browsed and selected via `minerva plugins` → Provider Plugins → Context Engine.
@@ -1223,12 +1234,13 @@ Instead, when the budget is actually exhausted (500/500), Minerva injects one me
 
 ```yaml
 agent:
-  max_turns: none              # Iterations per conversation turn (default: none = unlimited)
-                               # Set a positive integer to cap; "none"/"null"/
-                               # "unlimited"/"inf"/"infinity"/"infinite"/0/-1 = no limit
-  budget_warning_ratio: null   # Optional one-time checkpoint warning, e.g. 0.75
-  api_max_retries: 3           # Retries per provider before fallback engages (default: 3)
-  auto_recovery_cycles: 5      # Wait-and-retry cycles after retries + fallback are spent on an outage (0 = off)
+  max_turns:
+    none # Iterations per conversation turn (default: none = unlimited)
+    # Set a positive integer to cap; "none"/"null"/
+    # "unlimited"/"inf"/"infinity"/"infinite"/0/-1 = no limit
+  budget_warning_ratio: null # Optional one-time checkpoint warning, e.g. 0.75
+  api_max_retries: 3 # Retries per provider before fallback engages (default: 3)
+  auto_recovery_cycles: 5 # Wait-and-retry cycles after retries + fallback are spent on an outage (0 = off)
 ```
 
 `agent.max_turns` is **unlimited by default** — the turn cap caused more problems than it solved (silent mid-task truncation), so out of the box Minerva runs a conversation turn to completion. To impose a cap, set a positive integer. To be explicit about "no limit", any of these case-insensitive spellings work: `"none"`, `"null"`, `"unlimited"`, `"infinite"`, `"infinity"`, `"inf"`, `0`, `-1` (they resolve to a `sys.maxsize` sentinel so the loop never exits on a turn count).
@@ -1237,7 +1249,7 @@ agent:
 
 `agent.api_max_retries` controls how many times Minerva retries a provider API call on transient errors (rate limits, connection drops, 5xx) **before** fallback-provider switching engages. The default is `3` — four attempts total. If you have [fallback providers](./features/fallback-providers.md) configured and want to fail over faster, drop this to `0` so the first transient error on your primary immediately hands off to the fallback instead of churning retries against the flaky endpoint.
 
-`agent.auto_recovery_cycles` is the safety net *after* both the retries and the fallback chain are spent. When the failure is a transient outage (HTTP 5xx, an `overloaded`/529 response, a connect or read timeout) and no answer text has reached you yet, Minerva does not end the turn with "API failed after N retries" — it waits and tries again, up to this many cycles (default `5`), with a jittered 15/30/60/60/60 s schedule. A provider `Retry-After` header wins over the schedule (honoured up to 120 s). Every surface shows the same line while it waits — `⏳ Provider temporarily unavailable — retrying automatically in 30s (cycle 2/5); press Esc to stop` on the CLI/TUI/Desktop, a status bubble on messaging platforms (`send /stop to cancel`), a `hermes.status` SSE event on the API server, and a log line for cron jobs. Pressing Esc (or `/stop`) cancels the wait immediately. Fallback still comes first: with a fallback chain configured, exhaustion moves to the next provider as before, and the ladder only engages once the chain has nothing left. Authentication, billing, request-format, entitlement, content-policy and account-policy errors never enter the ladder. Set `0` to disable it.
+`agent.auto_recovery_cycles` is the safety net _after_ both the retries and the fallback chain are spent. When the failure is a transient outage (HTTP 5xx, an `overloaded`/529 response, a connect or read timeout) and no answer text has reached you yet, Minerva does not end the turn with "API failed after N retries" — it waits and tries again, up to this many cycles (default `5`), with a jittered 15/30/60/60/60 s schedule. A provider `Retry-After` header wins over the schedule (honoured up to 120 s). Every surface shows the same line while it waits — `⏳ Provider temporarily unavailable — retrying automatically in 30s (cycle 2/5); press Esc to stop` on the CLI/TUI/Desktop, a status bubble on messaging platforms (`send /stop to cancel`), a `hermes.status` SSE event on the API server, and a log line for cron jobs. Pressing Esc (or `/stop`) cancels the wait immediately. Fallback still comes first: with a fallback chain configured, exhaustion moves to the next provider as before, and the ladder only engages once the chain has nothing left. Authentication, billing, request-format, entitlement, content-policy and account-policy errors never enter the ladder. Set `0` to disable it.
 
 ## Wall-Clock Run Budget
 
@@ -1245,7 +1257,7 @@ Separate from the iteration budget, you can give each conversation run an option
 
 ```yaml
 agent:
-  run_budget_seconds: null     # Optional; unset/null = feature fully off (default)
+  run_budget_seconds: null # Optional; unset/null = feature fully off (default)
 ```
 
 Or per-invocation via the CLI:
@@ -1257,7 +1269,7 @@ hermes chat --run-budget 850 -q "..."
 When a budget is set, two things happen:
 
 1. **Wrap-up notice at 80%.** When 80% of the budget has elapsed, Minerva injects a **one-time** notice (delivered cache-safely, appended to the newest tool result like `/steer` messages) telling the model to stop new discovery/verification work and produce the final deliverable from the state it already has. It fires at most once per run and mirrors the existing iteration-budget wrap-up mechanism — there are no repeated pressure warnings.
-2. **Deadline-scaled stale timeouts.** Implicit non-streaming stale timeouts (the 90s default and the reasoning-model floors, e.g. 600s for DeepSeek reasoning models) are capped at `max(60, remaining_budget × 0.5)` so a single silently-hung provider call can never consume the rest of the run. The cap only ever *tightens* the timeout — it never raises it — and an explicitly configured `stale_timeout_seconds` (provider/model config or `HERMES_API_CALL_STALE_TIMEOUT`) always wins untouched.
+2. **Deadline-scaled stale timeouts.** Implicit non-streaming stale timeouts (the 90s default and the reasoning-model floors, e.g. 600s for DeepSeek reasoning models) are capped at `max(60, remaining_budget × 0.5)` so a single silently-hung provider call can never consume the rest of the run. The cap only ever _tightens_ the timeout — it never raises it — and an explicitly configured `stale_timeout_seconds` (provider/model config or `HERMES_API_CALL_STALE_TIMEOUT`) always wins untouched.
 
 The budget is per `run_conversation` turn (it resets on each user message) and the feature is completely dormant when unset — no clock reads, no injection, no timeout changes.
 
@@ -1267,15 +1279,15 @@ When enabled, Minerva refuses to accept a final answer on a turn where the agent
 
 ```yaml
 agent:
-  verify_on_stop: false        # true | false | "auto" (surface-aware: on for CLI/TUI/desktop, off for messaging)
-  verify_guidance: true        # Append creative-UI / clean-diff guidance to the missing-evidence nudge
-  max_verify_nudges: 3         # Cap on consecutive continue nudges per turn (built-in + pre_verify hooks)
-  coding_instructions: ""      # Standing project-wide coding rules appended to the coding brief
+  verify_on_stop: false # true | false | "auto" (surface-aware: on for CLI/TUI/desktop, off for messaging)
+  verify_guidance: true # Append creative-UI / clean-diff guidance to the missing-evidence nudge
+  max_verify_nudges: 3 # Cap on consecutive continue nudges per turn (built-in + pre_verify hooks)
+  coding_instructions: '' # Standing project-wide coding rules appended to the coding brief
 ```
 
 `verify_on_stop` accepts `true` (on everywhere), `false` (off — the default), or `"auto"` (legacy surface-aware behavior: on for interactive coding surfaces — CLI, TUI, desktop — and programmatic callers; off for messaging surfaces like Telegram/Discord where the verification narrative reads as chat noise). Off is the default everywhere: fresh installs ship `false` and the config migration turned it off on existing installs, so enabling it is an explicit opt-in. The `HERMES_VERIFY_ON_STOP` env var overrides the config value when set.
 
-The evidence that feeds this guard (which test/lint/build commands ran, which files were edited since) lives in `~/.hermes/verification_evidence.db`. That ledger is only written or created while the guard is enabled; with `verify_on_stop: false` nothing is recorded and an existing file can be deleted freely.
+The evidence that feeds this guard (which test/lint/build commands ran, which files were edited since) lives in `~/.minerva/verification_evidence.db`. That ledger is only written or created while the guard is enabled; with `verify_on_stop: false` nothing is recorded and an existing file can be deleted freely.
 
 For a user/plugin policy gate at the same point — keep the agent going with your own checks — see the [`pre_verify` hook](./features/hooks.md#pre_verify).
 
@@ -1285,7 +1297,7 @@ When a standing goal is active, Minerva judges whether each assistant response s
 
 ```yaml
 goals:
-  max_turns: 20   # Max continuation turns before Minerva auto-pauses the goal (default: 20)
+  max_turns: 20 # Max continuation turns before Minerva auto-pauses the goal (default: 20)
 ```
 
 `max_turns` caps how many continuation turns a goal can drive before Minerva auto-pauses it and asks the user to `/goal resume`. It protects against judge false negatives (goal actually done but judge says continue) and unbounded model spend on fuzzy or unachievable goals. See [Goals](./features/goals.md) for the full feature.
@@ -1294,14 +1306,14 @@ goals:
 
 Minerva has separate timeout layers for streaming, plus a stale detector for non-streaming calls. The stale detectors auto-adjust for local providers only when you leave them at their implicit defaults.
 
-| Timeout | Default | Local providers | Config / env |
-|---------|---------|----------------|--------------|
-| Socket read timeout | 120s | Auto-raised to 1800s | `HERMES_STREAM_READ_TIMEOUT` |
-| Stale stream detection | 180s | Raised to a 900s ceiling (`agent.local_stream_stale_timeout`) | `HERMES_STREAM_STALE_TIMEOUT` |
-| Stale non-stream detection | 90s | Auto-disabled when left implicit | `providers.<id>.stale_timeout_seconds` or `HERMES_API_CALL_STALE_TIMEOUT` |
-| Responses first-event watchdog | 120s | Raised to the 900s ceiling (`agent.local_stream_stale_timeout`) | `HERMES_CODEX_TTFB_TIMEOUT_SECONDS` |
-| API call (non-streaming) | 1800s | Unchanged | `providers.<id>.request_timeout_seconds` / `timeout_seconds` or `HERMES_API_TIMEOUT` |
-| Post-terminal stream drain (Codex/Responses) | 2s | Unchanged | `agent.stream_drain_timeout` |
+| Timeout                                      | Default | Local providers                                                 | Config / env                                                                         |
+| -------------------------------------------- | ------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Socket read timeout                          | 120s    | Auto-raised to 1800s                                            | `HERMES_STREAM_READ_TIMEOUT`                                                         |
+| Stale stream detection                       | 180s    | Raised to a 900s ceiling (`agent.local_stream_stale_timeout`)   | `HERMES_STREAM_STALE_TIMEOUT`                                                        |
+| Stale non-stream detection                   | 90s     | Auto-disabled when left implicit                                | `providers.<id>.stale_timeout_seconds` or `HERMES_API_CALL_STALE_TIMEOUT`            |
+| Responses first-event watchdog               | 120s    | Raised to the 900s ceiling (`agent.local_stream_stale_timeout`) | `HERMES_CODEX_TTFB_TIMEOUT_SECONDS`                                                  |
+| API call (non-streaming)                     | 1800s   | Unchanged                                                       | `providers.<id>.request_timeout_seconds` / `timeout_seconds` or `HERMES_API_TIMEOUT` |
+| Post-terminal stream drain (Codex/Responses) | 2s      | Unchanged                                                       | `agent.stream_drain_timeout`                                                         |
 
 The **socket read timeout** controls how long httpx waits for the next chunk of data from the provider. Local LLMs can take minutes for prefill on large contexts before producing the first token, so Minerva raises this to 30 minutes when it detects a local endpoint. If you explicitly set `HERMES_STREAM_READ_TIMEOUT`, that value is always used regardless of endpoint detection.
 
@@ -1321,7 +1333,7 @@ Cron jobs and delegated subagents stream too. They run the request inline on the
 
 ### Disabling API streaming
 
-`model.streaming: false` forces non-streaming requests for the whole session — parent and subagents alike. It is an escape hatch for self-hosted OpenAI-compatible servers whose *streaming* tool-call path is broken (for example vLLM with `--tool-call-parser qwen3_xml` plus a reasoning parser can leak tool-call markup into plain text and return zero `tool_calls`, so delegated tasks silently no-op). Default is `true`; leave it unless you hit that class of bug, since non-streaming calls lose the liveness properties described above. This is separate from `display.streaming`, which only controls token rendering in the terminal.
+`model.streaming: false` forces non-streaming requests for the whole session — parent and subagents alike. It is an escape hatch for self-hosted OpenAI-compatible servers whose _streaming_ tool-call path is broken (for example vLLM with `--tool-call-parser qwen3_xml` plus a reasoning parser can leak tool-call markup into plain text and return zero `tool_calls`, so delegated tasks silently no-op). Default is `true`; leave it unless you hit that class of bug, since non-streaming calls lose the liveness properties described above. This is separate from `display.streaming`, which only controls token rendering in the terminal.
 
 Minerva also switches a session to non-streaming on its own when streaming cannot make progress: the provider reports that streaming is not supported, or an OpenAI-compatible gateway answers a streaming request with a contentless SSE frame (a bare `data:` / `event: ping` keepalive with no payload, typical of a degraded relay). The turn is retried without streaming, a warning is shown, and streaming stays off for the rest of that session.
 
@@ -1334,10 +1346,10 @@ model:
 
 Separate from iteration budget pressure, context pressure tracks how close the conversation is to the **compaction threshold** — the point where context compression fires to summarize older messages. This helps both you and the agent understand when the conversation is getting long.
 
-| Progress | Level | What happens |
-|----------|-------|-------------|
-| **≥ 60%** to threshold | Info | CLI shows a cyan progress bar; gateway sends an informational notice |
-| **≥ 85%** to threshold | Warning | CLI shows a bold yellow bar; gateway warns compaction is imminent |
+| Progress               | Level   | What happens                                                         |
+| ---------------------- | ------- | -------------------------------------------------------------------- |
+| **≥ 60%** to threshold | Info    | CLI shows a cyan progress bar; gateway sends an informational notice |
+| **≥ 85%** to threshold | Warning | CLI shows a bold yellow bar; gateway warns compaction is imminent    |
 
 In the CLI, context pressure appears as a progress bar in the tool output feed:
 
@@ -1361,8 +1373,8 @@ When you have multiple API keys or OAuth tokens for the same provider, configure
 
 ```yaml
 credential_pool_strategies:
-  openrouter: round_robin    # cycle through keys evenly
-  anthropic: least_used      # always pick the least-used key
+  openrouter: round_robin # cycle through keys evenly
+  anthropic: least_used # always pick the least-used key
 ```
 
 Options: `fill_first` (default), `round_robin`, `least_used`, `random`. See [Credential Pools](./features/credential-pools.md) for full documentation.
@@ -1381,7 +1393,7 @@ The one explicit knob is the cache TTL tier Minerva requests on Anthropic-style 
 
 ```yaml
 prompt_caching:
-  cache_ttl: "5m"   # "5m", "1h" (Anthropic-supported tiers) or "auto"; other values are ignored
+  cache_ttl: '5m' # "5m", "1h" (Anthropic-supported tiers) or "auto"; other values are ignored
 ```
 
 `cache_ttl` selects the breakpoint TTL Minerva attaches for Claude via the native Anthropic API, OpenRouter, and ABBBLE Portal. The two Anthropic tiers (`"5m"`, `"1h"`) are sent as-is; any other value is ignored. Providers with their own caps (e.g. Qwen Cloud, which maxes at 5 minutes) still clamp to what the upstream allows.
@@ -1455,7 +1467,7 @@ Some OpenAI-compatible endpoints reject non-streaming chat requests outright (e.
 ```yaml
 auxiliary:
   stream_only_base_urls:
-    - "my-stream-only-proxy.example.com"
+    - 'my-stream-only-proxy.example.com'
 ```
 
 Matching auxiliary calls are sent with `stream=True` and the chunks (including tool-call deltas) are aggregated client-side — no behavior change for any other endpoint.
@@ -1476,16 +1488,16 @@ Matching auxiliary calls are sent with `stream=True` and the chunks (including t
 
 Every model slot in Minerva — auxiliary tasks, compression, fallback — uses the same three knobs:
 
-| Key | What it does | Default |
-|-----|-------------|---------|
-| `provider` | Which provider to use for auth and routing | `"auto"` |
-| `model` | Which model to request | provider's default |
-| `base_url` | Custom OpenAI-compatible endpoint (overrides provider) | not set |
+| Key        | What it does                                           | Default            |
+| ---------- | ------------------------------------------------------ | ------------------ |
+| `provider` | Which provider to use for auth and routing             | `"auto"`           |
+| `model`    | Which model to request                                 | provider's default |
+| `base_url` | Custom OpenAI-compatible endpoint (overrides provider) | not set            |
 
 Auxiliary task blocks additionally accept a `reasoning_effort` knob:
 
-| Key | What it does | Default |
-|-----|-------------|---------|
+| Key                | What it does                                                                                                  | Default                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | `reasoning_effort` | Thinking level for that task's LLM calls: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra` | not set (provider default) |
 
 This is the per-task counterpart of the global `agent.reasoning_effort`: run compression at `low` or vision at `none` to cut side-task latency and cost when your main model is an expensive reasoning model, without touching your main chat behavior. It applies to auxiliary-client tasks such as `vision`, `compression`, `title_generation`, and `curator`, across all three auxiliary wire formats (chat completions, Codex Responses, Anthropic Messages). An explicit `extra_body.reasoning` on the same task wins over the shorthand. A caller that turns thinking off for its own call (title generation does — a 64-token title has no room for reasoning) wins over both: the task-level effort is dropped for that request instead of being sent beside the provider's thinking-off field.
@@ -1501,9 +1513,9 @@ Some models cannot turn thinking off at all (`400 Reasoning is mandatory for thi
 ```yaml
 auxiliary:
   compression:
-    reasoning_effort: "low"    # summaries don't need deep thinking
+    reasoning_effort: 'low' # summaries don't need deep thinking
   vision:
-    reasoning_effort: "none"   # disable thinking for image description
+    reasoning_effort: 'none' # disable thinking for image description
 ```
 
 When `base_url` is set, Minerva ignores the provider and calls that endpoint directly (using `api_key` or `OPENAI_API_KEY` for auth). When only `provider` is set, Minerva uses that provider's built-in auth and base URL.
@@ -1534,37 +1546,38 @@ The `"main"` provider option means "use whatever provider my main agent uses" �
 auxiliary:
   # Image analysis (vision_analyze tool + browser screenshots)
   vision:
-    provider: "auto"           # "auto", "openrouter", "nous", "codex", "main", etc.
-    model: ""                  # e.g. "openai/gpt-4o", "google/gemini-2.5-flash"
-    base_url: ""               # Custom OpenAI-compatible endpoint (overrides provider)
-    api_key: ""                # API key for base_url (falls back to OPENAI_API_KEY)
-    timeout: 120               # seconds — LLM API call timeout; vision payloads need generous timeout
-    download_timeout: 30       # seconds — image HTTP download; increase for slow connections
-    max_concurrency: 8         # max concurrent image encode/resize bursts across the process
-                               # (default: host CPU core count, no ceiling) — bounds only the
-                               # CPU-bound encode step so a video-frame fan-out can't saturate
-                               # every core and starve the event loop; LLM calls stay fully
-                               # concurrent. Minimum 1; values < 1 are ignored.
+    provider: 'auto' # "auto", "openrouter", "nous", "codex", "main", etc.
+    model: '' # e.g. "openai/gpt-4o", "google/gemini-2.5-flash"
+    base_url: '' # Custom OpenAI-compatible endpoint (overrides provider)
+    api_key: '' # API key for base_url (falls back to OPENAI_API_KEY)
+    timeout: 120 # seconds — LLM API call timeout; vision payloads need generous timeout
+    download_timeout: 30 # seconds — image HTTP download; increase for slow connections
+    max_concurrency:
+      8 # max concurrent image encode/resize bursts across the process
+      # (default: host CPU core count, no ceiling) — bounds only the
+      # CPU-bound encode step so a video-frame fan-out can't saturate
+      # every core and starve the event loop; LLM calls stay fully
+      # concurrent. Minimum 1; values < 1 are ignored.
 
   # Dangerous command approval classifier
   approval:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
-    timeout: 30                # seconds
+    provider: 'auto'
+    model: ''
+    base_url: ''
+    api_key: ''
+    timeout: 30 # seconds
 
   # Gemini 3.1 TTS hidden audio-tag insertion
   tts_audio_tags:
-    provider: "auto"
-    model: ""                  # empty = main chat model
-    base_url: ""
-    api_key: ""
+    provider: 'auto'
+    model: '' # empty = main chat model
+    base_url: ''
+    api_key: ''
     timeout: 30
 
   # Context compression timeout (separate from compression.* config)
   compression:
-    timeout: 120               # seconds — compression summarizes long conversations, needs more time
+    timeout: 120 # seconds — compression summarizes long conversations, needs more time
     # no_progress_timeout: 60   # Responses-stream routes (openai-codex) only: seconds a summary stream
     #                           # may go without a substantive event before the attempt fails fast
     # fallback_chain:           # Optional — providers to try on rate-limit / connectivity failure
@@ -1575,42 +1588,42 @@ auxiliary:
     #     base_url: ""
     #     api_key: ""
     # max_concurrency: 2       # Optional: cap simultaneous compression LLM calls so
-                               # multiple sessions don't pile retries on a degraded provider
+    # multiple sessions don't pile retries on a degraded provider
 
   # Auto-generated session titles. Empty language follows the conversation;
   # set e.g. "English" or "Japanese" to pin titles to one language.
   title_generation:
-    enabled: true              # set false to disable auto-title generation
-    model_upgrade_enabled: true  # set false to keep the instant derived title, never call a model
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    enabled: true # set false to disable auto-title generation
+    model_upgrade_enabled: true # set false to keep the instant derived title, never call a model
+    provider: 'auto'
+    model: ''
+    base_url: ''
+    api_key: ''
     timeout: 30
-    language: ""
+    language: ''
 
   # Skills hub — skill matching and search
   skills_hub:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: 'auto'
+    model: ''
+    base_url: ''
+    api_key: ''
     timeout: 30
 
   # MCP tool dispatch
   mcp:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: 'auto'
+    model: ''
+    base_url: ''
+    api_key: ''
     timeout: 30
 
   # Auto-generated short session titles after the first exchange
   title_generation:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: 'auto'
+    model: ''
+    base_url: ''
+    api_key: ''
     timeout: 30
     # max_concurrency: 2       # Optional: cap simultaneous title-generation calls
 
@@ -1620,10 +1633,10 @@ auxiliary:
   # task to `todo`. Cheap fast models work well here; spec expansion
   # is short and doesn't need reasoning depth.
   triage_specifier:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: 'auto'
+    model: ''
+    base_url: ''
+    api_key: ''
     timeout: 120
 ```
 
@@ -1655,17 +1668,17 @@ When the primary auxiliary provider (`openrouter` / `openai/gpt-4o-mini`) return
 
 Each entry supports the same three knobs as any auxiliary task config:
 
-| Key | Description |
-|-----|-------------|
+| Key        | Description                                                               |
+| ---------- | ------------------------------------------------------------------------- |
 | `provider` | Provider name (`nous`, `openrouter`, `anthropic`, `gemini`, `main`, etc.) |
-| `model` | Model name for that provider |
-| `base_url` | (Optional) Custom OpenAI-compatible endpoint |
+| `model`    | Model name for that provider                                              |
+| `base_url` | (Optional) Custom OpenAI-compatible endpoint                              |
 
 `fallback_chain` is available on any auxiliary task — `compression`, `vision`, `approval`, `skills_hub`, `mcp`, etc.
 
 ### Native vision embed budgets (top-level `vision:`)
 
-Separate from `auxiliary.vision` (which picks the describer model): when the *main* model is vision-capable, `vision_analyze` and browser screenshots embed real pixels into tool results that are re-sent every later turn. `vision.embed_target_bytes` (default `262144`, clamped 64 KiB..4 MiB) sizes one embed; `vision.max_calls_per_image` caps how often the same image may be embedded per session (unset = 3 inside delegated subagents, unlimited for the main agent; `0` = unlimited). See [Vision → Native embeds ride the session](./features/vision.md#native-embeds-ride-the-session-visionembed_target_bytes-and-visionmax_calls_per_image).
+Separate from `auxiliary.vision` (which picks the describer model): when the _main_ model is vision-capable, `vision_analyze` and browser screenshots embed real pixels into tool results that are re-sent every later turn. `vision.embed_target_bytes` (default `262144`, clamped 64 KiB..4 MiB) sizes one embed; `vision.max_calls_per_image` caps how often the same image may be embedded per session (unset = 3 inside delegated subagents, unlimited for the main agent; `0` = unlimited). See [Vision → Native embeds ride the session](./features/vision.md#native-embeds-ride-the-session-visionembed_target_bytes-and-visionmax_calls_per_image).
 
 ### Limiting auxiliary concurrency
 
@@ -1694,16 +1707,16 @@ When an auxiliary task resolves to OpenRouter (either explicitly or via `provide
 auxiliary:
   compression:
     provider: openrouter
-    model: openrouter/pareto-code         # use the Pareto Code router for this task
+    model: openrouter/pareto-code # use the Pareto Code router for this task
     extra_body:
-      provider:                            # OpenRouter provider routing prefs
-        order: [anthropic, google]         # try these providers in order
-        sort: throughput                   # or "price" | "latency"
+      provider: # OpenRouter provider routing prefs
+        order: [anthropic, google] # try these providers in order
+        sort: throughput # or "price" | "latency"
         # only: [anthropic]                # restrict to a specific provider
         # ignore: [deepinfra]              # exclude specific providers
-      plugins:                             # OpenRouter Pareto Code router knob
+      plugins: # OpenRouter Pareto Code router knob
         - id: pareto-router
-          min_coding_score: 0.5            # 0.0–1.0; higher = stronger coders
+          min_coding_score: 0.5 # 0.0–1.0; higher = stronger coders
 ```
 
 The shape mirrors what OpenRouter accepts in the chat completions request body. Minerva forwards the entire `extra_body` verbatim, so any other OpenRouter request-body field documented at [openrouter.ai/docs](https://openrouter.ai/docs) works the same way.
@@ -1715,10 +1728,10 @@ To use GPT-4o instead of Gemini Flash for image analysis:
 ```yaml
 auxiliary:
   vision:
-    model: "openai/gpt-4o"
+    model: 'openai/gpt-4o'
 ```
 
-Or via environment variable (in `~/.hermes/.env`):
+Or via environment variable (in `~/.minerva/.env`):
 
 ```bash
 AUXILIARY_VISION_MODEL=openai/gpt-4o
@@ -1728,23 +1741,23 @@ AUXILIARY_VISION_MODEL=openai/gpt-4o
 
 These options apply to **auxiliary task configs** (`auxiliary:`, `compression:`) and primary fallback entries (`fallback_providers:` or legacy `fallback_model:`), not to your main `model.provider` setting.
 
-| Provider | Description | Requirements |
-|----------|-------------|-------------|
-| `"auto"` | Best available (default). Vision tries OpenRouter → Nous → Codex. | — |
-| `"openrouter"` | Force OpenRouter — routes to any model (Gemini, GPT-4o, Claude, etc.) | `OPENROUTER_API_KEY` |
-| `"nous"` | Force ABBBLE Portal | `minerva auth` |
-| `"codex"` | Force Codex OAuth (ChatGPT account). Set `model` explicitly (e.g. `gpt-5.4`). | `minerva model` → ChatGPT or Codex Subscription |
-| `"minimax-oauth"` | Force MiniMax OAuth (browser login, no API key). Uses MiniMax-M2.7-highspeed for auxiliary tasks. | `minerva model` → MiniMax (OAuth) |
-| `"xai-oauth"` | Force xAI Grok OAuth (browser login for SuperGrok or X Premium+ subscribers, no API key). Same OAuth token covers chat, TTS, image, video, and transcription. | `minerva model` → xAI Grok OAuth (SuperGrok / Premium+) |
-| `"main"` | Use your active custom/main endpoint. This can come from `OPENAI_BASE_URL` + `OPENAI_API_KEY` or from a custom endpoint saved via `minerva model` / `config.yaml`. Works with OpenAI, local models, or any OpenAI-compatible API. **Auxiliary tasks only — not valid for `model.provider`.** | Custom endpoint credentials + base URL |
+| Provider          | Description                                                                                                                                                                                                                                                                                  | Requirements                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `"auto"`          | Best available (default). Vision tries OpenRouter → Nous → Codex.                                                                                                                                                                                                                            | —                                                       |
+| `"openrouter"`    | Force OpenRouter — routes to any model (Gemini, GPT-4o, Claude, etc.)                                                                                                                                                                                                                        | `OPENROUTER_API_KEY`                                    |
+| `"nous"`          | Force ABBBLE Portal                                                                                                                                                                                                                                                                          | `minerva auth`                                          |
+| `"codex"`         | Force Codex OAuth (ChatGPT account). Set `model` explicitly (e.g. `gpt-5.4`).                                                                                                                                                                                                                | `minerva model` → ChatGPT or Codex Subscription         |
+| `"minimax-oauth"` | Force MiniMax OAuth (browser login, no API key). Uses MiniMax-M2.7-highspeed for auxiliary tasks.                                                                                                                                                                                            | `minerva model` → MiniMax (OAuth)                       |
+| `"xai-oauth"`     | Force xAI Grok OAuth (browser login for SuperGrok or X Premium+ subscribers, no API key). Same OAuth token covers chat, TTS, image, video, and transcription.                                                                                                                                | `minerva model` → xAI Grok OAuth (SuperGrok / Premium+) |
+| `"main"`          | Use your active custom/main endpoint. This can come from `OPENAI_BASE_URL` + `OPENAI_API_KEY` or from a custom endpoint saved via `minerva model` / `config.yaml`. Works with OpenAI, local models, or any OpenAI-compatible API. **Auxiliary tasks only — not valid for `model.provider`.** | Custom endpoint credentials + base URL                  |
 
 Direct API-key providers from the main provider catalog also work here when you want side tasks to bypass your default router. For example, `gmi` is valid once `GMI_API_KEY` is configured, and `fireworks` is valid once `FIREWORKS_API_KEY` is configured:
 
 ```yaml
 auxiliary:
   compression:
-    provider: "gmi"
-    model: "anthropic/claude-opus-4.6"
+    provider: 'gmi'
+    model: 'anthropic/claude-opus-4.6'
 ```
 
 For GMI auxiliary routing, use the exact model ID returned by GMI's `/v1/models` endpoint. Fireworks model IDs use the provider's native slash form, for example `accounts/fireworks/models/glm-5p2`.
@@ -1752,59 +1765,66 @@ For GMI auxiliary routing, use the exact model ID returned by GMI's `/v1/models`
 ### Common Setups
 
 **Using a direct custom endpoint** (clearer than `provider: "main"` for local/self-hosted APIs):
+
 ```yaml
 auxiliary:
   vision:
-    base_url: "http://localhost:1234/v1"
-    api_key: "local-key"
-    model: "qwen2.5-vl"
+    base_url: 'http://localhost:1234/v1'
+    api_key: 'local-key'
+    model: 'qwen2.5-vl'
 ```
 
 `base_url` takes precedence over `provider`, so this is the most explicit way to route an auxiliary task to a specific endpoint. For direct endpoint overrides, Minerva uses the configured `api_key` or falls back to `OPENAI_API_KEY`; it does not reuse `OPENROUTER_API_KEY` for that custom endpoint.
 
 **Using OpenAI API key for vision:**
+
 ```yaml
-# In ~/.hermes/.env:
+# In ~/.minerva/.env:
 # OPENAI_BASE_URL=https://api.openai.com/v1
 # OPENAI_API_KEY=sk-...
 
 auxiliary:
   vision:
-    provider: "main"
-    model: "gpt-4o"       # or "gpt-4o-mini" for cheaper
+    provider: 'main'
+    model: 'gpt-4o' # or "gpt-4o-mini" for cheaper
 ```
 
 **Using OpenRouter for vision** (route to any model):
+
 ```yaml
 auxiliary:
   vision:
-    provider: "openrouter"
-    model: "openai/gpt-4o"      # or "google/gemini-2.5-flash", etc.
+    provider: 'openrouter'
+    model: 'openai/gpt-4o' # or "google/gemini-2.5-flash", etc.
 ```
 
 **Using Codex OAuth** (ChatGPT Pro/Plus account — no API key needed):
+
 ```yaml
 auxiliary:
   vision:
-    provider: "codex"     # uses your ChatGPT OAuth token
-    model: "gpt-5.4"      # no implicit default on the Codex route
+    provider: 'codex' # uses your ChatGPT OAuth token
+    model: 'gpt-5.4' # no implicit default on the Codex route
 ```
 
 **Using MiniMax OAuth** (browser login, no API key needed):
+
 ```yaml
 model:
   default: MiniMax-M2.7
   provider: minimax-oauth
   base_url: https://api.minimax.io/anthropic
 ```
+
 Run `minerva model` and select **MiniMax (OAuth)** to log in and set this automatically. For the China region, the base URL will be `https://api.minimaxi.com/anthropic`. See the [MiniMax OAuth guide](../guides/minimax-oauth.md) for the full walkthrough.
 
 **Using a local/self-hosted model:**
+
 ```yaml
 auxiliary:
   vision:
-    provider: "main"      # uses your active custom endpoint
-    model: "my-local-model"
+    provider: 'main' # uses your active custom endpoint
+    model: 'my-local-model'
 ```
 
 `provider: "main"` uses whatever provider Minerva uses for normal chat — whether that's a named custom provider (e.g. `beans`), a built-in provider like `openrouter`, or a legacy `OPENAI_BASE_URL` endpoint.
@@ -1821,12 +1841,12 @@ If you use Codex OAuth as your main model provider, vision works automatically �
 
 Auxiliary models can also be configured via environment variables. However, `config.yaml` is the preferred method — it's easier to manage and supports all options including `base_url` and `api_key`.
 
-| Setting | Environment Variable |
-|---------|---------------------|
+| Setting         | Environment Variable        |
+| --------------- | --------------------------- |
 | Vision provider | `AUXILIARY_VISION_PROVIDER` |
-| Vision model | `AUXILIARY_VISION_MODEL` |
+| Vision model    | `AUXILIARY_VISION_MODEL`    |
 | Vision endpoint | `AUXILIARY_VISION_BASE_URL` |
-| Vision API key | `AUXILIARY_VISION_API_KEY` |
+| Vision API key  | `AUXILIARY_VISION_API_KEY`  |
 
 Compression and fallback model settings are config.yaml-only. (`AUXILIARY_WEB_EXTRACT_*` variables are obsolete — web extraction no longer uses an auxiliary LLM.)
 
@@ -1840,7 +1860,7 @@ Control how much "thinking" the model does before responding:
 
 ```yaml
 agent:
-  reasoning_effort: ""   # empty = medium. Options: none, minimal, low, medium, high, xhigh, max, ultra
+  reasoning_effort: '' # empty = medium. Options: none, minimal, low, medium, high, xhigh, max, ultra
 ```
 
 When unset (default), reasoning effort defaults to "medium" — a balanced level that works well for most tasks. Setting a value overrides it — higher reasoning effort gives better results on complex tasks at the cost of more tokens and latency.
@@ -1851,13 +1871,13 @@ Responses-API models (OpenAI GPT-5 family and later, direct OpenAI, ChatGPT Code
 
 ```yaml
 agent:
-  text_verbosity: ""   # empty = not sent (provider default). Options: low, medium, high
+  text_verbosity: '' # empty = not sent (provider default). Options: low, medium, high
 ```
 
 Minerva sends it as the top-level Responses `text: {verbosity: ...}` field only on Responses-family routes; it is never sent on `chat_completions`, Anthropic or xAI requests, and an empty or unknown value sends nothing. Structured-output (`text.format`) set through `request_overrides` is passed through unchanged.
 
 :::note Adaptive-thinking models (Claude 4.6+, Fable/Mythos-class) over OpenRouter
-These models use *adaptive* thinking and don't accept the usual `reasoning.effort`
+These models use _adaptive_ thinking and don't accept the usual `reasoning.effort`
 field — OpenRouter ignores it for them. Minerva transparently routes your
 `reasoning_effort` to OpenRouter's `verbosity` parameter instead (which maps to
 Anthropic's `output_config.effort`), so the same effort knob keeps working with
@@ -1905,14 +1925,15 @@ You can set different reasoning effort levels for different models. This is usef
 
 ```yaml
 agent:
-  reasoning_effort: "medium"       # global default
+  reasoning_effort: 'medium' # global default
   reasoning_overrides:
-    "openrouter/anthropic/claude-opus-4.5": "xhigh"
-    "openai/gpt-5": "low"
-    "claude-sonnet-4.6": "high"    # bare model name also works
+    'openrouter/anthropic/claude-opus-4.5': 'xhigh'
+    'openai/gpt-5': 'low'
+    'claude-sonnet-4.6': 'high' # bare model name also works
 ```
 
 The key matching is **spelling-tolerant** — any reasonable spelling will match:
+
 - `claude-opus-4.5`, `claude-opus-4-5`, `claude-opus.4.5` (dots and dashes are interchangeable)
 - `anthropic/claude-opus-4.5`, `openrouter/anthropic/claude-opus-4.5` (provider prefix optional)
 - A key prefixed with a named custom provider (`ollama-local/qwen3.6:27b-q4_k_m`) also applies when the request carries only the bare model id (`qwen3.6:27b-q4_k_m`), which is what fallback entries and `providers:` routes send
@@ -1926,9 +1947,9 @@ Some OpenAI-compatible endpoints expose thinking tiers outside the standard ladd
 agent:
   reasoning_effort:
     enabled: true
-    effort: thinking            # sent as-is
+    effort: thinking # sent as-is
   reasoning_overrides:
-    "my-relay/lumo-max":        # dict form works per model too
+    'my-relay/lumo-max': # dict form works per model too
       enabled: true
       effort: fast
 ```
@@ -1964,16 +1985,16 @@ Fast mode asks the provider for faster output at a premium price: OpenAI [Priori
 
 ```yaml
 agent:
-  service_tier: ""          # "" / normal | fast | priority | ultrafast | auto | cold
-  fast_auto_seconds: 60     # window for auto / cold
+  service_tier: '' # "" / normal | fast | priority | ultrafast | auto | cold
+  fast_auto_seconds: 60 # window for auto / cold
 ```
 
-| Mode | When fast params are sent | Use it for |
-|------|---------------------------|------------|
-| `normal` (default, `""`) | Never | Cheapest; standard latency |
-| `fast` | Every request | Long interactive sessions where you always want speed |
-| `auto` | Requests in the first `fast_auto_seconds` of **every** turn | Snappy first reply; long tool loops fall back to standard pricing |
-| `cold` | Same window, but only on the **first turn** of a session (no prior history) | Fast onboarding reply, standard pricing afterwards |
+| Mode                     | When fast params are sent                                                   | Use it for                                                        |
+| ------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `normal` (default, `""`) | Never                                                                       | Cheapest; standard latency                                        |
+| `fast`                   | Every request                                                               | Long interactive sessions where you always want speed             |
+| `auto`                   | Requests in the first `fast_auto_seconds` of **every** turn                 | Snappy first reply; long tool loops fall back to standard pricing |
+| `cold`                   | Same window, but only on the **first turn** of a session (no prior history) | Fast onboarding reply, standard pricing afterwards                |
 
 `/fast normal|fast|ultrafast|auto|cold` switches the mode for the session. Add `--global` to persist to `config.yaml`. `/fast` alone shows the current mode.
 
@@ -1996,7 +2017,7 @@ providers:
     key_env: MY_GATEWAY_KEY
     default_model: fast-lane-model
     extra_body:
-      service_tier: priority     # whatever tier value your gateway documents
+      service_tier: priority # whatever tier value your gateway documents
 ```
 
 Differences from `agent.service_tier`: the tier is always on for that provider (no `auto`/`cold` window), `/fast` does not toggle it, and Minerva does not validate the value — the gateway decides what it accepts and what it bills.
@@ -2007,15 +2028,15 @@ Some models occasionally describe intended actions as text instead of making too
 
 ```yaml
 agent:
-  tool_use_enforcement: "auto"   # "auto" | true | false | ["model-substring", ...]
+  tool_use_enforcement: 'auto' # "auto" | true | false | ["model-substring", ...]
 ```
 
-| Value | Behavior |
-|-------|----------|
-| `"auto"` (default) | Enabled for models matching: `gpt`, `codex`, `gemini`, `gemma`, `grok`, `glm`, `qwen`, `deepseek`, `muse`. Disabled for all others (e.g. Claude). |
-| `true` | Always enabled, regardless of model. Useful if you notice your current model describing actions instead of performing them. |
-| `false` | Always disabled, regardless of model. |
-| `["gpt", "codex", "qwen", "llama"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive). |
+| Value                               | Behavior                                                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"auto"` (default)                  | Enabled for models matching: `gpt`, `codex`, `gemini`, `gemma`, `grok`, `glm`, `qwen`, `deepseek`, `muse`. Disabled for all others (e.g. Claude). |
+| `true`                              | Always enabled, regardless of model. Useful if you notice your current model describing actions instead of performing them.                       |
+| `false`                             | Always disabled, regardless of model.                                                                                                             |
+| `["gpt", "codex", "qwen", "llama"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive).                                                        |
 
 ### What it injects
 
@@ -2029,11 +2050,11 @@ These are transparent to the user and only affect the system prompt. Models that
 
 ### When to turn it on
 
-If you're using a model not in the default auto list and notice it frequently describes what it *would* do instead of doing it, set `tool_use_enforcement: true` or add the model substring to the list:
+If you're using a model not in the default auto list and notice it frequently describes what it _would_ do instead of doing it, set `tool_use_enforcement: true` or add the model substring to the list:
 
 ```yaml
 agent:
-  tool_use_enforcement: ["gpt", "codex", "gemini", "grok", "my-custom-model"]
+  tool_use_enforcement: ['gpt', 'codex', 'gemini', 'grok', 'my-custom-model']
 ```
 
 ## Execution-Discipline Guidance
@@ -2042,19 +2063,19 @@ Separately from tool-use enforcement, Minerva injects an **execution-discipline*
 
 ```yaml
 agent:
-  execution_guidance: "auto"   # "auto" | true | false | ["model-substring", ...]
+  execution_guidance: 'auto' # "auto" | true | false | ["model-substring", ...]
 ```
 
-| Value | Behavior |
-|-------|----------|
-| `"auto"` (default) | Enabled for models matching: `gpt`, `codex`, `grok`, `deepseek`, `kimi`, `qwen`, `glm`, `minimax`, `mimo`, `mistral`, `muse`. |
-| `true` | Always enabled, regardless of model. |
-| `false` | Always disabled, regardless of model. |
-| `["deepseek", "my-custom-model"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive). |
+| Value                             | Behavior                                                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `"auto"` (default)                | Enabled for models matching: `gpt`, `codex`, `grok`, `deepseek`, `kimi`, `qwen`, `glm`, `minimax`, `mimo`, `mistral`, `muse`. |
+| `true`                            | Always enabled, regardless of model.                                                                                          |
+| `false`                           | Always disabled, regardless of model.                                                                                         |
+| `["deepseek", "my-custom-model"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive).                                    |
 
 The injected block covers:
 
-- **Tool persistence** — keep calling tools until the task is complete *and* verified; retry empty, partial, or suspiciously narrow lookup results with a broader or different query before concluding.
+- **Tool persistence** — keep calling tools until the task is complete _and_ verified; retry empty, partial, or suspiciously narrow lookup results with a broader or different query before concluding.
 - **Mandatory tool use** — arithmetic, hashes, dates, system state, and file facts always come from a tool, never from mental computation.
 - **External-write read-back** — after any state-changing write to an external system, read back the exact target before claiming success (internal file edits a tool already confirmed are not re-verified).
 - **Count reconciliation** — declared totals (`total`, `reply_count`, `has_more`) are hard assertions; on mismatch, re-fetch or parse programmatically.
@@ -2071,20 +2092,20 @@ The platform-aware default can be disabled for an unattended deployment, or hard
 
 ```yaml
 tool_loop_guardrails:
-  warnings_enabled: true       # inject warnings into tool results (default: true)
-  hard_stop_enabled: false     # also BLOCK the call past the hard-stop threshold (default: false)
-  non_interactive_hard_stop_enabled: true  # default hard stops for gateway/cron
+  warnings_enabled: true # inject warnings into tool results (default: true)
+  hard_stop_enabled: false # also BLOCK the call past the hard-stop threshold (default: false)
+  non_interactive_hard_stop_enabled: true # default hard stops for gateway/cron
   warn_after:
-    exact_failure: 2           # identical failing call repeated N times
-    same_tool_failure: 3       # same tool failing N times (different args)
-    idempotent_no_progress: 2  # same result, no progress, N times
+    exact_failure: 2 # identical failing call repeated N times
+    same_tool_failure: 3 # same tool failing N times (different args)
+    idempotent_no_progress: 2 # same result, no progress, N times
   hard_stop_after:
     exact_failure: 5
     same_tool_failure: 8
     idempotent_no_progress: 5
   loop_caps:
-    max_web_searches: 50       # max web_search calls per turn (0 = unlimited)
-    max_subagents: 50          # max subagents spawned per turn (0 = unlimited)
+    max_web_searches: 50 # max web_search calls per turn (0 = unlimited)
+    max_subagents: 50 # max subagents spawned per turn (0 = unlimited)
 ```
 
 `hard_stop_enabled` explicitly enables hard stops on every platform. When it remains `false`, `non_interactive_hard_stop_enabled` still enables them for unattended gateway/cron-style platforms while preserving warning-only behavior for CLI, TUI, Desktop, ACP, subagents, and `api_server` runs (supervised task loops with a live parent or client). Set `non_interactive_hard_stop_enabled: false` to opt an unattended deployment out. See also [Docker / unattended deployments](docker.md).
@@ -2105,14 +2126,14 @@ This mirrors Claude Code's per-session WebSearch and subagent caps (v2.1.212), w
 
 ### Runtime anti-stall guards
 
-Complementing the failure-based guardrails above, `agent.stall_guards` (default `true`) enables two conservative runtime guards against wasted turns. First, an **identical-call loop breaker**: when the same tool is called 3+ consecutive times with identical arguments *and* returns an identical result, a short one-line notice is appended to that tool result telling the model not to repeat the call — in warning-only sessions it never blocks the call, and legitimately-repeatable pollers (`process_manage`, `*_get_result`, `*_poll`) are exempt. When hard stops are active (explicit `hard_stop_enabled`, or an unattended gateway/cron platform), the same streak also becomes a hard stop once it reaches `hard_stop_after.idempotent_no_progress` consecutive identical calls — for **any** tool, not just the read-only ones the `idempotent_no_progress` guardrail tracks — so a model replaying the same successful `terminal` or `skill_view` call is halted instead of running out the iteration budget (`identical_call_streak_halt`). Second, a **continue-intent recovery**: when the model ends a turn with no tool calls but its short reply trails off announcing an action ("Let me now update the file…"), Minerva re-prompts it to act via the same bounded continuation mechanism used for intent-ack recovery (max 2 re-prompts per turn). Both are cache-safe (notices are added at result construction, never retroactively) and can be disabled together:
+Complementing the failure-based guardrails above, `agent.stall_guards` (default `true`) enables two conservative runtime guards against wasted turns. First, an **identical-call loop breaker**: when the same tool is called 3+ consecutive times with identical arguments _and_ returns an identical result, a short one-line notice is appended to that tool result telling the model not to repeat the call — in warning-only sessions it never blocks the call, and legitimately-repeatable pollers (`process_manage`, `*_get_result`, `*_poll`) are exempt. When hard stops are active (explicit `hard_stop_enabled`, or an unattended gateway/cron platform), the same streak also becomes a hard stop once it reaches `hard_stop_after.idempotent_no_progress` consecutive identical calls — for **any** tool, not just the read-only ones the `idempotent_no_progress` guardrail tracks — so a model replaying the same successful `terminal` or `skill_view` call is halted instead of running out the iteration budget (`identical_call_streak_halt`). Second, a **continue-intent recovery**: when the model ends a turn with no tool calls but its short reply trails off announcing an action ("Let me now update the file…"), Minerva re-prompts it to act via the same bounded continuation mechanism used for intent-ack recovery (max 2 re-prompts per turn). Both are cache-safe (notices are added at result construction, never retroactively) and can be disabled together:
 
 ```yaml
 agent:
   stall_guards: false
 ```
 
-The same gate also enables **result-reference stubbing**: when a re-issued identical tool call returns a byte-identical fresh result, the duplicate payload enters context as a short reference stub pointing at the earlier result (tool name, `tool_call_id`, an args summary, and — if the first result was persisted to disk — its spillover path) instead of repeating the full output. The tool still executes every time, so polling semantics are preserved: a changed result always flows through whole. Results under 512 characters, error results, and multimodal results are never stubbed, and pollers *are* stubbed (an unchanged poll is exactly the case where the duplicate payload carries no information).
+The same gate also enables **result-reference stubbing**: when a re-issued identical tool call returns a byte-identical fresh result, the duplicate payload enters context as a short reference stub pointing at the earlier result (tool name, `tool_call_id`, an args summary, and — if the first result was persisted to disk — its spillover path) instead of repeating the full output. The tool still executes every time, so polling semantics are preserved: a changed result always flows through whole. Results under 512 characters, error results, and multimodal results are never stubbed, and pollers _are_ stubbed (an unchanged poll is exactly the case where the duplicate payload carries no information).
 
 ### Turn liveness watchdog
 
@@ -2121,47 +2142,47 @@ The same gate also enables **result-reference stubbing**: when a re-issued ident
 ```yaml
 agent:
   turn_liveness:
-    timeout_s: 600.0   # idle bound; <= 0 disables the watchdog
-    poll_s: 15.0        # sampling interval (seconds)
+    timeout_s: 600.0 # idle bound; <= 0 disables the watchdog
+    poll_s: 15.0 # sampling interval (seconds)
 ```
 
-Legitimately slow work is not penalized: streaming responses, tool heartbeats (every 30s while a tool runs), and approval waits all keep touching the clock, so only a turn making *zero* progress for the full bound fires the watchdog. Invalid values (a typo, `NaN`, `Inf`, non-positive `poll_s`) log a warning and fall back to the defaults — they never crash startup or silently disable the watchdog. A fired abort reports the stall as it begins recovery, and publishes the definitive aborted/lease-stopped outcome only once the interrupt has actually committed.
+Legitimately slow work is not penalized: streaming responses, tool heartbeats (every 30s while a tool runs), and approval waits all keep touching the clock, so only a turn making _zero_ progress for the full bound fires the watchdog. Invalid values (a typo, `NaN`, `Inf`, non-positive `poll_s`) log a warning and fall back to the defaults — they never crash startup or silently disable the watchdog. A fired abort reports the stall as it begins recovery, and publishes the definitive aborted/lease-stopped outcome only once the interrupt has actually committed.
 
 ## TTS Configuration
 
 ```yaml
 tts:
-  provider: "edge"              # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts" | "kittentts" | "piper" | "deepinfra"
-  speed: 1.0                    # Global speed multiplier (fallback for all providers)
-  keep_warm_seconds: 60         # Keep a local engine loaded this long after the last speech toggle turns off (0 = unload at once)
+  provider: 'edge' # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts" | "kittentts" | "piper" | "deepinfra"
+  speed: 1.0 # Global speed multiplier (fallback for all providers)
+  keep_warm_seconds: 60 # Keep a local engine loaded this long after the last speech toggle turns off (0 = unload at once)
   edge:
-    voice: "en-US-AriaNeural"   # 322 voices, 74 languages
-    speed: 1.0                  # Speed multiplier (converted to rate percentage, e.g. 1.5 → +50%)
+    voice: 'en-US-AriaNeural' # 322 voices, 74 languages
+    speed: 1.0 # Speed multiplier (converted to rate percentage, e.g. 1.5 → +50%)
   elevenlabs:
-    voice_id: "pNInz6obpgDQGcFmaJgB"
-    model_id: "eleven_multilingual_v2"
+    voice_id: 'pNInz6obpgDQGcFmaJgB'
+    model_id: 'eleven_multilingual_v2'
   openai:
-    model: "gpt-4o-mini-tts"
-    voice: "alloy"              # alloy, echo, fable, onyx, nova, shimmer
-    speed: 1.0                  # Speed multiplier (clamped to 0.25–4.0 by the API)
-    base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
-    pcm_sample_rate: 24000      # Streaming PCM rate; overridden by the endpoint's X-Audio-Sample-Rate header
+    model: 'gpt-4o-mini-tts'
+    voice: 'alloy' # alloy, echo, fable, onyx, nova, shimmer
+    speed: 1.0 # Speed multiplier (clamped to 0.25–4.0 by the API)
+    base_url: 'https://api.openai.com/v1' # Override for OpenAI-compatible TTS endpoints
+    pcm_sample_rate: 24000 # Streaming PCM rate; overridden by the endpoint's X-Audio-Sample-Rate header
   minimax:
-    speed: 1.0                  # Speech speed multiplier
+    speed: 1.0 # Speech speed multiplier
     # base_url: ""              # Optional: override for OpenAI-compatible TTS endpoints
   mistral:
-    model: "voxtral-mini-tts-2603"
-    voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
+    model: 'voxtral-mini-tts-2603'
+    voice_id: 'c69964a6-ab8b-4f8a-9465-ec0925096ec8' # Paul - Neutral (default)
   gemini:
-    model: "gemini-2.5-flash-preview-tts"   # or gemini-3.1-flash-tts-preview
-    voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, etc.
-    audio_tags: false           # Hidden Gemini 3.1 TTS audio-tag insertion
-    persona_prompt_file: ""      # Optional Markdown/text file with Gemini voice direction
+    model: 'gemini-2.5-flash-preview-tts' # or gemini-3.1-flash-tts-preview
+    voice: 'Kore' # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, etc.
+    audio_tags: false # Hidden Gemini 3.1 TTS audio-tag insertion
+    persona_prompt_file: '' # Optional Markdown/text file with Gemini voice direction
   xai:
-    voice_id: "eve"             # xAI TTS voice
-    language: "en"              # ISO 639-1
+    voice_id: 'eve' # xAI TTS voice
+    language: 'en' # ISO 639-1
     sample_rate: 24000
-    bit_rate: 128000            # MP3 bitrate
+    bit_rate: 128000 # MP3 bitrate
     # base_url: "https://api.x.ai/v1"
   neutts:
     ref_audio: ''
@@ -2178,42 +2199,42 @@ This controls both the `text_to_speech` tool and spoken replies in voice mode (`
 
 ```yaml
 display:
-  tool_progress: all      # off | new | all | verbose
-  tool_progress_command: false  # Enable /verbose slash command in messaging gateway
-  focus_view: false       # CLI focus view (/focus) — reduced output, display-only
-  platforms: {}           # Per-platform display overrides (see below)
-  interim_assistant_messages: true  # Gateway: send natural mid-turn assistant updates as separate messages
-  suppress_warning_notifications: false  # Opt-in: hide automatic warning/diagnostic notices (see messaging guide)
-  show_commentary: true   # Codex models: deliver commentary-channel progress narration as visible mid-turn updates
-  skin: default           # Built-in or custom CLI skin (see user-guide/features/skins)
-  personality: ""         # Legacy cosmetic field still surfaced in some summaries
-  compact: false          # Compact output mode (less whitespace)
-  cli_multiline_shortcuts: true  # CLI: Ctrl+J, \ + Enter, and supported Shift+Enter insert newlines (false = legacy c-j submit fallback)
-  resume_display: full    # full (show previous messages on resume) | minimal (one-liner only)
+  tool_progress: all # off | new | all | verbose
+  tool_progress_command: false # Enable /verbose slash command in messaging gateway
+  focus_view: false # CLI focus view (/focus) — reduced output, display-only
+  platforms: {} # Per-platform display overrides (see below)
+  interim_assistant_messages: true # Gateway: send natural mid-turn assistant updates as separate messages
+  suppress_warning_notifications: false # Opt-in: hide automatic warning/diagnostic notices (see messaging guide)
+  show_commentary: true # Codex models: deliver commentary-channel progress narration as visible mid-turn updates
+  skin: default # Built-in or custom CLI skin (see user-guide/features/skins)
+  personality: '' # Legacy cosmetic field still surfaced in some summaries
+  compact: false # Compact output mode (less whitespace)
+  cli_multiline_shortcuts: true # CLI: Ctrl+J, \ + Enter, and supported Shift+Enter insert newlines (false = legacy c-j submit fallback)
+  resume_display: full # full (show previous messages on resume) | minimal (one-liner only)
   bell_on_complete: false # Play terminal bell when agent finishes (great for long tasks)
-  bell_on_prompt: false   # Play terminal bell when a blocking prompt opens (clarify, approval, sudo password, secret capture) — works over SSH
+  bell_on_prompt: false # Play terminal bell when a blocking prompt opens (clarify, approval, sudo password, secret capture) — works over SSH
   # Both bell flags also emit an OSC 9 desktop notification (Ghostty, iTerm2, Kitty, WezTerm raise an OS
   # notification; other terminals ignore it) and, inside Warp (TERM_PROGRAM=WarpTerminal with the CLI-agent
   # protocol advertised), a warp://cli-agent OSC 777 event (`stop` on completion, `permission_request` on
   # blocking prompts) so Warp's tab status and notification mailbox track Minerva. No extra keys needed.
-  show_reasoning: true    # Show model reasoning/thinking above each response (default: true; toggle with /reasoning show|hide)
-  streaming: false        # Stream tokens to terminal as they arrive (real-time output)
-  show_cost: false        # Show estimated $ cost in the CLI status bar
-  vim_mode: false         # CLI only: vi/vim keybindings in the input composer (Esc → NORMAL, i → INSERT). The live NORMAL/INSERT/REPLACE mode shows at the right of the status bar. Config-only, read at startup.
-  timestamps: false       # When true, prefixes user and assistant labels with timestamps in the CLI / TUI transcript
-  timestamp_format: "%H:%M"  # strftime format for those timestamps (e.g. "%b-%d %H:%M" for month-day)
-  tool_preview_length: 0  # Max chars for tool call previews (0 = no limit, show full paths/commands)
-  turn_summary: true      # CLI only: print a one-line post-turn accounting footer after each interactive turn
+  show_reasoning: true # Show model reasoning/thinking above each response (default: true; toggle with /reasoning show|hide)
+  streaming: false # Stream tokens to terminal as they arrive (real-time output)
+  show_cost: false # Show estimated $ cost in the CLI status bar
+  vim_mode: false # CLI only: vi/vim keybindings in the input composer (Esc → NORMAL, i → INSERT). The live NORMAL/INSERT/REPLACE mode shows at the right of the status bar. Config-only, read at startup.
+  timestamps: false # When true, prefixes user and assistant labels with timestamps in the CLI / TUI transcript
+  timestamp_format: '%H:%M' # strftime format for those timestamps (e.g. "%b-%d %H:%M" for month-day)
+  tool_preview_length: 0 # Max chars for tool call previews (0 = no limit, show full paths/commands)
+  turn_summary: true # CLI only: print a one-line post-turn accounting footer after each interactive turn
   spinner_token_flow: true # CLI only: append live cumulative turn tokens to the spinner timer
-  runtime_footer:         # Gateway: append a runtime-context footer to final replies
+  runtime_footer: # Gateway: append a runtime-context footer to final replies
     enabled: false
-    fields: ["model", "context_pct", "cwd"]
-  status_bar:             # CLI/TUI: choose which status-bar fields are visible
-    fields: []            # empty = show the default set; see below
-  file_mutation_verifier: true    # Append an advisory footer when write_file/patch calls failed this turn
-  credits_notices: true   # Nous credits status-bar notices (usage bands, grant-spent, depleted). false = silence them; /usage still works
-  cli_rebuild_scrollback_on_redraw: false  # Classic CLI: also wipe terminal scrollback (CSI 3J) on /redraw / Ctrl+L / width-change resize recovery. Enable when a terminal/tmux stack stamps stale prompt chrome into scrollback on maximize/restore.
-  language: en            # UI language for static messages (approval prompts, some gateway replies). en | zh | zh-hant | ja | de | es | fr | tr | uk | af | ko | it | ga | pt | ru | hu
+    fields: ['model', 'context_pct', 'cwd']
+  status_bar: # CLI/TUI: choose which status-bar fields are visible
+    fields: [] # empty = show the default set; see below
+  file_mutation_verifier: true # Append an advisory footer when write_file/patch calls failed this turn
+  credits_notices: true # Nous credits status-bar notices (usage bands, grant-spent, depleted). false = silence them; /usage still works
+  cli_rebuild_scrollback_on_redraw: false # Classic CLI: also wipe terminal scrollback (CSI 3J) on /redraw / Ctrl+L / width-change resize recovery. Enable when a terminal/tmux stack stamps stale prompt chrome into scrollback on maximize/restore.
+  language: en # UI language for static messages (approval prompts, some gateway replies). en | zh | zh-hant | ja | de | es | fr | tr | uk | af | ko | it | ga | pt | ru | hu
 ```
 
 ### Per-turn summary and spinner token flow
@@ -2268,11 +2289,11 @@ Example footer when writes are blocked:
 
 ```
 ⚠️ File-mutation verifier: 2 file edit(s) FAILED this turn despite any wording above that may suggest otherwise. Run `git status` or `read_file` to confirm what actually landed.
-  • ~/.hermes/cron/jobs.json — [patch] Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)
-  • ~/.hermes/scripts/monitor.py — [write_file] Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)
+  • ~/.minerva/cron/jobs.json — [patch] Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)
+  • ~/.minerva/scripts/monitor.py — [write_file] Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)
 ```
 
-If writes to Minerva state (cron jobs, skills, scripts under `~/.hermes/`) are failing, check whether `HERMES_WRITE_SAFE_ROOT` is set in your environment. For cron changes, use the `cronjob_manage` tool or `minerva cron edit` instead of patching `jobs.json` directly.
+If writes to Minerva state (cron jobs, skills, scripts under `~/.minerva/`) are failing, check whether `HERMES_WRITE_SAFE_ROOT` is set in your environment. For cron changes, use the `cronjob_manage` tool or `minerva cron edit` instead of patching `jobs.json` directly.
 
 ### UI language for static messages
 
@@ -2286,21 +2307,21 @@ You can also set this per-session with the `HERMES_LANGUAGE` env var, which over
 
 ```yaml
 display:
-  language: zh   # CLI approval prompts appear in Chinese
+  language: zh # CLI approval prompts appear in Chinese
 ```
 
-| Mode | What you see |
-|------|-------------|
-| `off` | Silent — just the final response |
-| `new` | Tool indicator only when the tool changes |
-| `all` | Every tool call with a short preview (default) |
-| `verbose` | Full args, results, and debug logs |
+| Mode      | What you see                                   |
+| --------- | ---------------------------------------------- |
+| `off`     | Silent — just the final response               |
+| `new`     | Tool indicator only when the tool changes      |
+| `all`     | Every tool call with a short preview (default) |
+| `verbose` | Full args, results, and debug logs             |
 
 In the CLI, cycle through these modes with `/verbose`. To use `/verbose` in messaging platforms (Telegram, Discord, Slack, etc.), set `tool_progress_command: true` in the `display` section above. The command will then cycle the mode and save to config.
 
 Tool progress requires a gateway adapter that can display progress updates safely. Platforms without message editing support, including Signal, suppress tool-progress bubbles even if `/verbose` saves a non-`off` mode.
 
-`off` hides tool-call *chrome* only. Application state that has its own surface in the Desktop app and TUI — the task list (`todo_list`), subagent progress, clarify questions, and MCP consent cards — keeps flowing regardless of this setting.
+`off` hides tool-call _chrome_ only. Application state that has its own surface in the Desktop app and TUI — the task list (`todo_list`), subagent progress, clarify questions, and MCP consent cards — keeps flowing regardless of this setting.
 
 ### Focus view (`/focus`, CLI + TUI)
 
@@ -2308,7 +2329,7 @@ Tool progress requires a gateway adapter that can display progress updates safel
 
 - turning it on pins `tool_progress` to `off` and stashes your previous mode in `display.focus_saved_tool_progress`;
 - `/focus off` restores that mode exactly, so a `/verbose verbose` setup survives a round trip;
-- each completed turn ends with a dim recovery line — `⋯ 7 tool lines hidden · /focus off to show` — counted against your *pre-focus* mode, so it never claims to have hidden lines you had already turned off;
+- each completed turn ends with a dim recovery line — `⋯ 7 tool lines hidden · /focus off to show` — counted against your _pre-focus_ mode, so it never claims to have hidden lines you had already turned off;
 - a persistent `◉ focus` badge sits in the status bar (both the prompt_toolkit CLI and the Ink TUI) so the reduced mode is never invisible;
 - cycling `/verbose` while focus is on hands the mode back to `/verbose` and clears the badge.
 
@@ -2321,7 +2342,7 @@ The interactive status bar at the bottom of the CLI/TUI shows the model, context
 ```yaml
 display:
   status_bar:
-    fields: ["model", "duration", "total_tokens"]   # visibility only; built-in order is preserved
+    fields: ['model', 'duration', 'total_tokens'] # visibility only; built-in order is preserved
 ```
 
 Supported fields: `model`, `context_detail` (used/total tokens), `context_pct` (percent + meter), `cache_hit` (prompt cache hit ratio — resets on model switch and compression), `latency` (rolling mean API latency, last 10 calls), `tps` (rolling output tokens/sec, last 10 calls), `compressions`, `bg_tasks`, `bg_processes`, `bg_subagents`, `goal`, `git_branch` (⎇ current git branch of the working directory — opt-in only, never shown by default; detached HEAD shows the abbreviated commit), `duration`, `prompt_elapsed`, `idle_since`, `focus`, `yolo`, `stash`, `battery`, `title` (right-aligned session badge), and `total_tokens` (session Σ — opt-in only, never shown by default).
@@ -2344,18 +2365,18 @@ When `display.runtime_footer.enabled: true`, Minerva appends a small runtime-con
 display:
   runtime_footer:
     enabled: true
-    fields: ["model", "context_pct", "cwd"]   # order shown; drop any to hide
+    fields: ['model', 'context_pct', 'cwd'] # order shown; drop any to hide
 ```
 
 Supported fields:
 
-| Field | Renders | Example |
-| --- | --- | --- |
-| `model` | Bare model id, vendor prefix dropped | `gpt-5.4` |
-| `context_pct` | Last-call context occupancy as a percent | `5%` |
-| `latency` | Wall-clock duration of the turn | `22s`, `1m05s` |
+| Field          | Renders                                                                                                                                                                                                                                                    | Example                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `model`        | Bare model id, vendor prefix dropped                                                                                                                                                                                                                       | `gpt-5.4`                           |
+| `context_pct`  | Last-call context occupancy as a percent                                                                                                                                                                                                                   | `5%`                                |
+| `latency`      | Wall-clock duration of the turn                                                                                                                                                                                                                            | `22s`, `1m05s`                      |
 | `served_model` | The model that actually answered, when it differs from the one you configured: the deployment a routing proxy reported in its `x-litellm-model-id` (or `x-litellm-model-api-base`) response header, or the fallback model Minerva switched to for the turn | `hermes-router → gpt-4o-2024-11-20` |
-| `cwd` | Home-relative working directory | `~` |
+| `cwd`          | Home-relative working directory                                                                                                                                                                                                                            | `~`                                 |
 
 The default field set is `["model", "context_pct", "cwd"]`. `latency` and `served_model` are opt-in — add them to `fields` to use them. `served_model` renders nothing when the served model is the configured one (or when the proxy sends no such header), so behind a routing proxy or an active fallback it is the field that makes the switch visible. Fields whose data is unavailable are skipped silently rather than rendering an empty slot.
 
@@ -2375,17 +2396,17 @@ Different platforms have different verbosity needs. Use `display.platforms` to s
 
 ```yaml
 display:
-  tool_progress: all          # global default
+  tool_progress: all # global default
   platforms:
     signal:
-      tool_progress: 'off'    # Signal cannot currently display tool-progress bubbles
+      tool_progress: 'off' # Signal cannot currently display tool-progress bubbles
     telegram:
-      tool_progress: verbose  # detailed progress on Telegram
+      tool_progress: verbose # detailed progress on Telegram
     slack:
-      tool_progress: 'off'    # quiet in shared Slack workspace
+      tool_progress: 'off' # quiet in shared Slack workspace
 ```
 
-From the CLI, use the canonical path — `minerva config set display.platforms.telegram.streaming false`. The shorthand `minerva config set platforms.telegram.streaming false` is accepted too: because per-platform *display* settings (`streaming`, `show_reasoning`, `tool_progress`, …) are only ever read from `display.platforms`, `config set`/`get`/`unset` redirect that shorthand to the canonical key and print a note. Connection keys under the top-level `platforms.<name>` block (`token`, `enabled`, `reply_to_mode`, `extra`) are not redirected. Writing them under the nested prefix (`minerva config set gateway.platforms.telegram.enabled true`) is redirected to the top-level `platforms.telegram.enabled` with a note: the gateway reads both blocks, but the top-level one wins on shared keys, so a nested write would be silently shadowed by an existing top-level value.
+From the CLI, use the canonical path — `minerva config set display.platforms.telegram.streaming false`. The shorthand `minerva config set platforms.telegram.streaming false` is accepted too: because per-platform _display_ settings (`streaming`, `show_reasoning`, `tool_progress`, …) are only ever read from `display.platforms`, `config set`/`get`/`unset` redirect that shorthand to the canonical key and print a note. Connection keys under the top-level `platforms.<name>` block (`token`, `enabled`, `reply_to_mode`, `extra`) are not redirected. Writing them under the nested prefix (`minerva config set gateway.platforms.telegram.enabled true`) is redirected to the top-level `platforms.telegram.enabled` with a note: the gateway reads both blocks, but the top-level one wins on shared keys, so a nested write would be silently shadowed by an existing top-level value.
 
 Platforms without an override fall back to the global `tool_progress` value. Valid platform keys: `telegram`, `discord`, `slack`, `signal`, `whatsapp`, `matrix`, `mattermost`, `email`, `sms`, `homeassistant`, `dingtalk`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`. The legacy `display.tool_progress_overrides` key still loads for backward compatibility but is deprecated and migrated into `display.platforms` on first load.
 
@@ -2399,18 +2420,18 @@ Signal is listed as a valid platform key because the setting can be saved per pl
 
 ```yaml
 privacy:
-  redact_pii: false  # Strip PII from LLM context (gateway only)
+  redact_pii: false # Strip PII from LLM context (gateway only)
 ```
 
 When `redact_pii` is `true`, the gateway redacts personally identifiable information from the system prompt before sending it to the LLM on supported platforms:
 
-| Field | Treatment |
-|-------|-----------|
-| Phone numbers (user ID on WhatsApp/Signal) | Hashed to `user_<12-char-sha256>` |
-| User IDs | Hashed to `user_<12-char-sha256>` |
-| Chat IDs | Numeric portion hashed, platform prefix preserved (`telegram:<hash>`) |
-| Home channel IDs | Numeric portion hashed |
-| User names / usernames | **Not affected** (user-chosen, publicly visible) |
+| Field                                      | Treatment                                                             |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| Phone numbers (user ID on WhatsApp/Signal) | Hashed to `user_<12-char-sha256>`                                     |
+| User IDs                                   | Hashed to `user_<12-char-sha256>`                                     |
+| Chat IDs                                   | Numeric portion hashed, platform prefix preserved (`telegram:<hash>`) |
+| Home channel IDs                           | Numeric portion hashed                                                |
+| User names / usernames                     | **Not affected** (user-chosen, publicly visible)                      |
 
 **Platform support:** Redaction applies to WhatsApp, Signal, and Telegram. Discord and Slack are excluded because their mention systems (`<@user_id>`) require the real ID in the LLM context.
 
@@ -2429,30 +2450,30 @@ Direct OpenAI API requests and custom proxy endpoints are unchanged.
 
 ```yaml
 stt:
-  enabled: true                # Auto-transcribe inbound voice messages (default: true)
-  echo_transcripts: true       # Post raw transcripts back to the chat as 🎙️ "..." (default: true)
-  provider: "local"            # "local" | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra" | ...
-  language: "en"               # GLOBAL language hint for every provider (per-provider language wins); set "" for auto-detect
-  cloud_trim_silence: true     # trim long pauses with ffmpeg before uploading to a cloud provider (default: true)
+  enabled: true # Auto-transcribe inbound voice messages (default: true)
+  echo_transcripts: true # Post raw transcripts back to the chat as 🎙️ "..." (default: true)
+  provider: 'local' # "local" | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra" | ...
+  language: 'en' # GLOBAL language hint for every provider (per-provider language wins); set "" for auto-detect
+  cloud_trim_silence: true # trim long pauses with ffmpeg before uploading to a cloud provider (default: true)
   cloud_trim_threshold_db: -40 # audio quieter than this counts as silence
-  cloud_trim_keep_ms: 300      # how much of each pause survives the trim (keeps natural pacing)
+  cloud_trim_keep_ms: 300 # how much of each pause survives the trim (keeps natural pacing)
   # prompt: "Hermes, Teknium, ABBBLE CO, kanban"   # Static vocabulary hint (see below)
   local:
-    model: "base"              # tiny, base, small, medium, large-v3
-    language: ""               # per-provider override of stt.language
-    initial_prompt: ""         # optional whisper prompt to bias vocabulary/script (e.g. Simplified Chinese)
-    vad: true                  # Silero VAD filter (default on) — silence never reaches whisper; false = raw behavior (music/ambient)
-    vad_min_silence_ms: 500    # min silence (ms) that splits speech chunks when vad is on
-    no_speech_prob_threshold: 0.6  # drop a segment only when no_speech_prob > this...
-    logprob_threshold: -1.0        # ...AND avg_logprob < this (both must hit — quiet real speech survives)
-    unload_after_idle_seconds: 0   # 0=never unload (default); e.g. 300 = release the model after 5min idle
+    model: 'base' # tiny, base, small, medium, large-v3
+    language: '' # per-provider override of stt.language
+    initial_prompt: '' # optional whisper prompt to bias vocabulary/script (e.g. Simplified Chinese)
+    vad: true # Silero VAD filter (default on) — silence never reaches whisper; false = raw behavior (music/ambient)
+    vad_min_silence_ms: 500 # min silence (ms) that splits speech chunks when vad is on
+    no_speech_prob_threshold: 0.6 # drop a segment only when no_speech_prob > this...
+    logprob_threshold: -1.0 # ...AND avg_logprob < this (both must hit — quiet real speech survives)
+    unload_after_idle_seconds: 0 # 0=never unload (default); e.g. 300 = release the model after 5min idle
   groq:
-    language: ""               # per-provider override of stt.language
+    language: '' # per-provider override of stt.language
   openai:
-    model: "whisper-1"         # whisper-1 | gpt-4o-mini-transcribe | gpt-4o-transcribe | gpt-transcribe
-    language: ""               # per-provider override of stt.language
-    timeout: 60                # seconds per transcription request; raise for self-hosted model cold starts
-    max_retries: 1             # SDK transport retries (connection errors, 408/409/429/5xx); 0 = single attempt
+    model: 'whisper-1' # whisper-1 | gpt-4o-mini-transcribe | gpt-4o-transcribe | gpt-transcribe
+    language: '' # per-provider override of stt.language
+    timeout: 60 # seconds per transcription request; raise for self-hosted model cold starts
+    max_retries: 1 # SDK transport retries (connection errors, 408/409/429/5xx); 0 = single attempt
   # model: "whisper-1"         # Legacy fallback key still respected
 ```
 
@@ -2464,7 +2485,7 @@ Set `stt.echo_transcripts: false` when the gateway should transcribe voice notes
 
 Provider behavior:
 
-- `local` uses `faster-whisper` running on your machine. Install it separately with `python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"`. Silence-hallucination hardening is on by default: a Silero VAD filter keeps silence/noise from ever reaching Whisper, cross-window conditioning is disabled, and segments the model itself flags as probably-not-speech *and* low-confidence are dropped. Set `stt.local.vad: false` to transcribe non-speech audio (music, ambient) with the raw behavior. The model stays loaded in memory between voice messages for low-latency transcription; set `stt.local.unload_after_idle_seconds` (e.g. `300` for 5 minutes) to automatically release the model when idle. This frees GPU memory on CUDA hosts (the main win when a local LLM shares the GPU); on CPU the memory becomes reusable by the process, though the OS-visible footprint may not shrink until the process needs the space for something else. The next voice message reloads the model transparently.
+- `local` uses `faster-whisper` running on your machine. Install it separately with `python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"`. Silence-hallucination hardening is on by default: a Silero VAD filter keeps silence/noise from ever reaching Whisper, cross-window conditioning is disabled, and segments the model itself flags as probably-not-speech _and_ low-confidence are dropped. Set `stt.local.vad: false` to transcribe non-speech audio (music, ambient) with the raw behavior. The model stays loaded in memory between voice messages for low-latency transcription; set `stt.local.unload_after_idle_seconds` (e.g. `300` for 5 minutes) to automatically release the model when idle. This frees GPU memory on CUDA hosts (the main win when a local LLM shares the GPU); on CPU the memory becomes reusable by the process, though the OS-visible footprint may not shrink until the process needs the space for something else. The next voice message reloads the model transparently.
 - `groq` uses Groq's Whisper-compatible endpoint and reads `GROQ_API_KEY`. Pass `stt.groq.language` (or the global `HERMES_LOCAL_STT_LANGUAGE` env var) to skip auto-detection and reduce latency.
 - `openai` uses the OpenAI speech API and reads `VOICE_TOOLS_OPENAI_KEY`.
 
@@ -2487,26 +2508,26 @@ STT_OPENAI_BASE_URL=https://api.openai.com/v1
 
 ```yaml
 stt:
-  provider: "local"
-  prompt: "Hermes, Teknium, ABBBLE CO, kanban, Ollama"
+  provider: 'local'
+  prompt: 'Hermes, Teknium, ABBBLE CO, kanban, Ollama'
 ```
 
 **Composition.** The config value is the base. Plugins that register the [`pre_transcription`](./features/hooks.md#pre_transcription) hook mutate on top of it, last-writer-wins per field. Multiple plugins' hints compose deterministically: plugin discovery loads plugins in sorted order by plugin id, and each plugin's callbacks run in its own registration order, so the same set of plugins always produces the same final prompt. A hook returning an empty string for `prompt` clears the config prompt for that request. Hooks may also override `language` and `model`; `file_path` is read-only and any attempt to change it is logged and dropped. With no hook registered and no `stt.prompt` set, the outgoing request is identical to previous releases.
 
 **Provider support.**
 
-| Provider | Prompt parameter | Behavior |
-|----------|-----------------|----------|
-| `local` (faster-whisper) | `initial_prompt` | Forwarded unchanged to the local model |
-| `openai` | `prompt` | Forwarded unchanged in the transcription request |
-| `groq` | `prompt` | Forwarded unchanged in the transcription request |
-| `mistral` | `prompt` | Forwarded unchanged in the transcription request |
-| `deepinfra` | `prompt` | OpenAI-compatible path, forwarded unchanged |
-| `xai` | not supported | Logged at DEBUG, the request proceeds without the prompt |
-| `elevenlabs` | not supported | Logged at DEBUG, the request proceeds without the prompt |
-| `local_command` | not supported | Logged at DEBUG, the request proceeds without the prompt |
-| `stt.providers.<name>` with `type: command` | not supported | Logged at DEBUG, the request proceeds without the prompt |
-| Plugin-registered providers | `prompt` in the `transcribe(**extra)` kwargs | Only sent when a prompt is set, so providers that predate this key see unchanged calls |
+| Provider                                    | Prompt parameter                             | Behavior                                                                               |
+| ------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `local` (faster-whisper)                    | `initial_prompt`                             | Forwarded unchanged to the local model                                                 |
+| `openai`                                    | `prompt`                                     | Forwarded unchanged in the transcription request                                       |
+| `groq`                                      | `prompt`                                     | Forwarded unchanged in the transcription request                                       |
+| `mistral`                                   | `prompt`                                     | Forwarded unchanged in the transcription request                                       |
+| `deepinfra`                                 | `prompt`                                     | OpenAI-compatible path, forwarded unchanged                                            |
+| `xai`                                       | not supported                                | Logged at DEBUG, the request proceeds without the prompt                               |
+| `elevenlabs`                                | not supported                                | Logged at DEBUG, the request proceeds without the prompt                               |
+| `local_command`                             | not supported                                | Logged at DEBUG, the request proceeds without the prompt                               |
+| `stt.providers.<name>` with `type: command` | not supported                                | Logged at DEBUG, the request proceeds without the prompt                               |
+| Plugin-registered providers                 | `prompt` in the `transcribe(**extra)` kwargs | Only sent when a prompt is set, so providers that predate this key see unchanged calls |
 
 **Length.** Whisper-family models only condition on the final ~224 prompt tokens. For the whisper-family backends (`local`, `openai`, `groq`, `deepinfra`) Minerva enforces that cap client-side: an over-long final prompt is truncated to its tail with a logged warning — the request never errors because of prompt length. Other backends (`mistral`, plugin providers) receive the prompt unchanged and own their own validation. Keep hints short and specific either way.
 
@@ -2518,13 +2539,13 @@ The final prompt is sent to the configured STT provider alongside the audio file
 
 ```yaml
 voice:
-  record_key: "ctrl+b"         # Push-to-talk key inside the CLI
-  max_recording_seconds: 120    # Hard stop for long recordings
-  auto_tts: false               # Enable spoken replies automatically when /voice on
-  beep_enabled: true            # Play record start/stop beeps in CLI voice mode
-  beep_volume: 0.3              # Beep amplitude (0.0-1.0); raise it on quiet systems / headphones
-  silence_threshold: 200        # RMS threshold for speech detection
-  silence_duration: 3.0         # Seconds of silence before auto-stop
+  record_key: 'ctrl+b' # Push-to-talk key inside the CLI
+  max_recording_seconds: 120 # Hard stop for long recordings
+  auto_tts: false # Enable spoken replies automatically when /voice on
+  beep_enabled: true # Play record start/stop beeps in CLI voice mode
+  beep_volume: 0.3 # Beep amplitude (0.0-1.0); raise it on quiet systems / headphones
+  silence_threshold: 200 # RMS threshold for speech detection
+  silence_duration: 3.0 # Seconds of silence before auto-stop
 ```
 
 Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. See [Voice Mode](./features/voice-mode.md) for end-to-end setup and platform-specific behavior.
@@ -2537,8 +2558,8 @@ Stream tokens to the terminal or messaging platforms as they arrive, instead of 
 
 ```yaml
 display:
-  streaming: true         # Stream tokens to terminal in real-time
-  show_reasoning: true    # Also stream reasoning/thinking tokens (optional)
+  streaming: true # Stream tokens to terminal in real-time
+  show_reasoning: true # Also stream reasoning/thinking tokens (optional)
 ```
 
 When enabled, responses appear token-by-token inside a streaming box. Tool calls are still captured silently. If the provider doesn't support streaming, it falls back to the normal display automatically.
@@ -2547,12 +2568,12 @@ When enabled, responses appear token-by-token inside a streaming box. Tool calls
 
 ```yaml
 streaming:
-  enabled: true           # Enable progressive message editing (default: false)
-  transport: auto         # "auto" (default) | "edit" (progressive message editing) | "off"
-  edit_interval: 0.8      # Seconds between message edits (default: 0.8)
-  buffer_threshold: 24    # Characters before forcing an edit flush (default: 24)
-  cursor: " ▉"            # Cursor shown during streaming
-  fresh_final_after_seconds: 0    # Opt in to fresh final (Telegram) when preview is this old
+  enabled: true # Enable progressive message editing (default: false)
+  transport: auto # "auto" (default) | "edit" (progressive message editing) | "off"
+  edit_interval: 0.8 # Seconds between message edits (default: 0.8)
+  buffer_threshold: 24 # Characters before forcing an edit flush (default: 24)
+  cursor: ' ▉' # Cursor shown during streaming
+  fresh_final_after_seconds: 0 # Opt in to fresh final (Telegram) when preview is this old
 ```
 
 When enabled, the bot sends a message on the first token, then progressively edits it as more tokens arrive. Platforms that don't support message editing (Signal, Email, Home Assistant) are auto-detected on the first attempt — streaming is gracefully disabled for that session with no flood of messages.
@@ -2564,7 +2585,7 @@ For separate natural mid-turn assistant updates without progressive token editin
 **Fresh final (Telegram):** Telegram's `editMessageText` preserves the original message timestamp, so a long-running streamed reply would keep the first-token timestamp even after completion. Set `fresh_final_after_seconds > 0` to opt in to delivering old previews as brand-new final messages with best-effort preview deletion. The default is `0`, which always finalizes streamed replies in place and avoids the brief duplicate-message/delete sequence on clients that show both operations.
 
 :::note Per-platform streaming defaults
-The master `streaming.enabled` switch is `false` by default — nothing streams until you flip it. Once enabled, streaming is decided **per platform**: Telegram ships with `display.platforms.telegram.streaming: true` (streams) and Discord with `display.platforms.discord.streaming: false` (does not). So after enabling streaming, Telegram streams out of the box and Discord stays on whole-message replies until you change its toggle. You can adjust these per-platform switches from the dashboard's **Channels** toggles or directly in `~/.hermes/config.yaml`.
+The master `streaming.enabled` switch is `false` by default — nothing streams until you flip it. Once enabled, streaming is decided **per platform**: Telegram ships with `display.platforms.telegram.streaming: true` (streams) and Discord with `display.platforms.discord.streaming: false` (does not). So after enabling streaming, Telegram streams out of the box and Discord stays on whole-message replies until you change its toggle. You can adjust these per-platform switches from the dashboard's **Channels** toggles or directly in `~/.minerva/config.yaml`.
 :::
 
 ## Group Chat Session Isolation
@@ -2573,7 +2594,7 @@ Limit how many chat sessions can actively be open across CLI, TUI/dashboard,
 and messaging gateway:
 
 ```yaml
-max_concurrent_sessions: null  # null/0 = unlimited; positive integer = active session cap
+max_concurrent_sessions: null # null/0 = unlimited; positive integer = active session cap
 ```
 
 A slot is taken when a session runs its **first turn**, not when a chat window
@@ -2605,7 +2626,7 @@ releasing a different session.
 Control whether shared chats keep one conversation per room or one conversation per participant:
 
 ```yaml
-group_sessions_per_user: true  # true = per-user isolation in groups/channels, false = one shared session per chat
+group_sessions_per_user: true # true = per-user isolation in groups/channels, false = one shared session per chat
 ```
 
 - `true` is the default and recommended setting. In Discord channels, Telegram groups, Slack channels, and similar shared contexts, each sender gets their own session when the platform provides a user ID.
@@ -2632,7 +2653,7 @@ whatsapp:
 
   ```yaml
   unauthorized_dm_behavior: decline
-  unauthorized_dm_decline_message: "Sorry, this assistant is private."
+  unauthorized_dm_decline_message: 'Sorry, this assistant is private.'
   ```
 
   `minerva gateway setup` offers this as "Politely decline unknown senders" when you leave the allowlist empty; it writes `platforms.<platform>.unauthorized_dm_behavior: decline`.
@@ -2679,9 +2700,9 @@ Simulate human-like response pacing in messaging platforms:
 
 ```yaml
 human_delay:
-  mode: "off"                  # off | natural | custom
-  min_ms: 800                  # Minimum delay (custom mode)
-  max_ms: 2500                 # Maximum delay (custom mode)
+  mode: 'off' # off | natural | custom
+  min_ms: 800 # Minimum delay (custom mode)
+  max_ms: 2500 # Maximum delay (custom mode)
 ```
 
 Each profile's own `config.yaml` is read, so multiplexed profiles keep independent pacing; there is no process-environment override. In `custom` mode a non-integer, negative or inverted `min_ms`/`max_ms` pair is rejected with a warning naming the key and the `natural` range (800–2500 ms) is used instead.
@@ -2692,9 +2713,9 @@ Configure the `execute_code` tool:
 
 ```yaml
 code_execution:
-  mode: project                # project (default) | strict
-  timeout: 300                 # Max execution time in seconds
-  max_tool_calls: 50           # Max tool calls within code execution
+  mode: project # project (default) | strict
+  timeout: 300 # Max execution time in seconds
+  max_tool_calls: 50 # Max tool calls within code execution
 ```
 
 **`mode`** controls the working directory and Python interpreter for scripts:
@@ -2710,11 +2731,11 @@ The `web_search` and `web_extract` tools support five backend providers. Configu
 
 ```yaml
 web:
-  backend: firecrawl    # firecrawl | searxng | parallel | tavily | perplexity | keenable | exa
+  backend: firecrawl # firecrawl | searxng | parallel | tavily | perplexity | keenable | exa
 
   # Or use per-capability keys to mix providers (e.g. free search + paid extract):
-  search_backend: "searxng"
-  extract_backend: "firecrawl"
+  search_backend: 'searxng'
+  extract_backend: 'firecrawl'
 
   # Keyless free-tier fallback (default: true). With no backend configured
   # and no API keys present, web tools rotate across the Exa/Parallel/
@@ -2734,14 +2755,14 @@ web:
     exa: paid
 ```
 
-| Backend | Env Var | Search | Extract |
-|---------|---------|--------|---------|
-| **Firecrawl** (default) | `FIRECRAWL_API_KEY` | ✔ | ✔ |
-| **SearXNG** | `SEARXNG_URL` | ✔ | — |
-| **Parallel** | `PARALLEL_API_KEY` (optional — keyless free tier) | ✔ | ✔ |
-| **Tavily** | `TAVILY_API_KEY` (optional — keyless when selected) | ✔ | ✔ |
-| **Perplexity** | `PERPLEXITY_API_KEY` | ✔ | ✔ (query-relevant snippets) |
-| **Exa** | `EXA_API_KEY` (optional — keyless free tier) | ✔ | ✔ |
+| Backend                 | Env Var                                             | Search | Extract                     |
+| ----------------------- | --------------------------------------------------- | ------ | --------------------------- |
+| **Firecrawl** (default) | `FIRECRAWL_API_KEY`                                 | ✔      | ✔                           |
+| **SearXNG**             | `SEARXNG_URL`                                       | ✔      | —                           |
+| **Parallel**            | `PARALLEL_API_KEY` (optional — keyless free tier)   | ✔      | ✔                           |
+| **Tavily**              | `TAVILY_API_KEY` (optional — keyless when selected) | ✔      | ✔                           |
+| **Perplexity**          | `PERPLEXITY_API_KEY`                                | ✔      | ✔ (query-relevant snippets) |
+| **Exa**                 | `EXA_API_KEY` (optional — keyless free tier)        | ✔      | ✔                           |
 
 **Backend selection:** The runtime always uses the stored `web.backend` selection (set via `minerva tools`; `nous` routes through the managed Tool Gateway). Only if no web backend has ever been selected is one auto-detected from available API keys: if only `SEARXNG_URL` is set, SearXNG is used; if only `EXA_API_KEY` is set, Exa; if only `TAVILY_API_KEY` is set, Tavily; if only `PERPLEXITY_API_KEY` is set, Perplexity; if only `PARALLEL_API_KEY` is set, Parallel; if only `KEENABLE_API_KEY` is set, Keenable. With **no selection and no credentials at all**, requests rotate round-robin across the keyless free-tier ring (Exa / Parallel / Firecrawl / Keenable) with automatic next-in-line failover on rate limits — see the [Web Search guide](./features/web-search.md) for details. Once a selection exists, adding a key to `.env` does not change the route. Selecting Tavily, Firecrawl, or Keenable in `minerva tools` also works without a key.
 
@@ -2751,7 +2772,7 @@ web:
 
 **Parallel search modes:** Set `PARALLEL_SEARCH_MODE` to control search behavior — `fast`, `one-shot`, or `agentic` (default: `agentic`).
 
-**Exa:** Set `EXA_API_KEY` in `~/.hermes/.env`. Supports `category` filtering (`company`, `research paper`, `news`, `people`, `personal site`, `pdf`) and domain/date filters.
+**Exa:** Set `EXA_API_KEY` in `~/.minerva/.env`. Supports `category` filtering (`company`, `research paper`, `news`, `people`, `personal site`, `pdf`) and domain/date filters.
 
 ## Browser
 
@@ -2759,22 +2780,22 @@ Configure browser automation behavior:
 
 ```yaml
 browser:
-  inactivity_timeout: 120        # Seconds before auto-closing idle sessions
-  command_timeout: 30             # Timeout in seconds for browser commands (screenshot, navigate, etc.)
-  record_sessions: false         # Auto-record browser sessions as WebM videos to ~/.hermes/browser_recordings/
+  inactivity_timeout: 120 # Seconds before auto-closing idle sessions
+  command_timeout: 30 # Timeout in seconds for browser commands (screenshot, navigate, etc.)
+  record_sessions: false # Auto-record browser sessions as WebM videos to ~/.minerva/browser_recordings/
   # Optional CDP override — when set, Minerva attaches directly to your own
   # Chromium-family browser (via /browser connect) rather than starting a headless browser.
-  cdp_url: ""
+  cdp_url: ''
   # Dialog supervisor — controls how native JS dialogs (alert / confirm / prompt)
   # are handled when a CDP backend is attached (Browserbase, local Chromium-family
   # browser via /browser connect). Ignored on Camofox and default local agent-browser mode.
-  dialog_policy: must_respond    # must_respond | auto_dismiss | auto_accept
-  dialog_timeout_s: 300          # Safety auto-dismiss under must_respond (seconds)
+  dialog_policy: must_respond # must_respond | auto_dismiss | auto_accept
+  dialog_timeout_s: 300 # Safety auto-dismiss under must_respond (seconds)
   camofox:
-    managed_persistence: false   # When true, Camofox sessions persist cookies/logins across restarts
-    user_id: ""                  # Optional externally managed Camofox userId
-    session_key: ""              # Optional session key sent when Minerva creates a tab
-    adopt_existing_tab: false    # Reuse an existing tab for this identity before creating one
+    managed_persistence: false # When true, Camofox sessions persist cookies/logins across restarts
+    user_id: '' # Optional externally managed Camofox userId
+    session_key: '' # Optional session key sent when Minerva creates a tab
+    adopt_existing_tab: false # Reuse an existing tab for this identity before creating one
 ```
 
 **Dialog policies:**
@@ -2789,10 +2810,10 @@ The browser toolset supports multiple providers. See the [Browser feature page](
 
 ## Timezone
 
-Override the server-local timezone with an IANA timezone string. Affects cron scheduling and the time injected into the system prompt. It does not change log files: every line in `~/.hermes/logs/` is stamped in the machine's local time, which is what `minerva logs --since` compares against.
+Override the server-local timezone with an IANA timezone string. Affects cron scheduling and the time injected into the system prompt. It does not change log files: every line in `~/.minerva/logs/` is stamped in the machine's local time, which is what `minerva logs --since` compares against.
 
 ```yaml
-timezone: "America/New_York"   # IANA timezone (default: "" = server-local time)
+timezone: 'America/New_York' # IANA timezone (default: "" = server-local time)
 ```
 
 Supported values: any IANA timezone identifier (e.g. `America/New_York`, `Europe/London`, `Asia/Kolkata`, `UTC`). Leave empty or omit for server-local time.
@@ -2807,10 +2828,10 @@ Configure Discord-specific behavior for the messaging gateway:
 
 ```yaml
 discord:
-  require_mention: true          # Require @mention to respond in server channels
-  free_response_channels: ""     # Comma-separated channel IDs where bot responds without @mention
-  auto_thread: true              # Auto-create threads on @mention in channels
-  free_response_auto_thread: false  # Free-response channels also auto-thread (default: reply inline)
+  require_mention: true # Require @mention to respond in server channels
+  free_response_channels: '' # Comma-separated channel IDs where bot responds without @mention
+  auto_thread: true # Auto-create threads on @mention in channels
+  free_response_auto_thread: false # Free-response channels also auto-thread (default: reply inline)
 ```
 
 - `require_mention` — when `true` (default), the bot only responds in server channels when mentioned with `@BotName`. DMs always work without mention.
@@ -2824,12 +2845,12 @@ Pre-execution security scanning and secret redaction:
 
 ```yaml
 security:
-  redact_secrets: true           # Redact API key patterns in tool output and logs (on by default)
-  tirith_enabled: true           # Enable Tirith security scanning for terminal commands
-  tirith_path: "tirith"          # Path to tirith binary (default: "tirith" in $PATH)
-  tirith_timeout: 5              # Seconds to wait for tirith scan before timing out
-  tirith_fail_open: true         # Allow command execution if tirith is unavailable
-  website_blocklist:             # See Website Blocklist section below
+  redact_secrets: true # Redact API key patterns in tool output and logs (on by default)
+  tirith_enabled: true # Enable Tirith security scanning for terminal commands
+  tirith_path: 'tirith' # Path to tirith binary (default: "tirith" in $PATH)
+  tirith_timeout: 5 # Seconds to wait for tirith scan before timing out
+  tirith_fail_open: true # Allow command execution if tirith is unavailable
+  website_blocklist: # See Website Blocklist section below
     enabled: false
     domains: []
     shared_files: []
@@ -2848,18 +2869,19 @@ Block specific domains from being accessed by the agent's web and browser tools:
 ```yaml
 security:
   website_blocklist:
-    enabled: false               # Enable URL blocking (default: false)
-    domains:                     # List of blocked domain patterns
-      - "*.internal.company.com"
-      - "admin.example.com"
-      - "*.local"
-    shared_files:                # Load additional rules from external files
-      - "/etc/hermes/blocked-sites.txt"
+    enabled: false # Enable URL blocking (default: false)
+    domains: # List of blocked domain patterns
+      - '*.internal.company.com'
+      - 'admin.example.com'
+      - '*.local'
+    shared_files: # Load additional rules from external files
+      - '/etc/minerva/blocked-sites.txt'
 ```
 
 When enabled, any URL matching a blocked domain pattern is rejected before the web or browser tool executes. This applies to `web_search`, `web_extract`, `browser_navigate`, and any tool that accesses URLs.
 
 Domain rules support:
+
 - Exact domains: `admin.example.com`
 - Wildcard subdomains: `*.internal.company.com` (blocks all subdomains)
 - TLD wildcards: `*.local`
@@ -2874,14 +2896,14 @@ Control how Minerva handles potentially dangerous commands:
 
 ```yaml
 approvals:
-  mode: smart   # smart | manual | off
+  mode: smart # smart | manual | off
 ```
 
-| Mode | Behavior |
-|------|----------|
+| Mode              | Behavior                                                                                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `smart` (default) | Use an auxiliary LLM to assess whether a flagged command is actually dangerous. Low-risk commands are auto-approved for that command only. Genuinely risky commands are denied; uncertain decisions escalate to the user. |
-| `manual` | Prompt the user before executing any flagged command. In the CLI, shows an interactive approval dialog. In messaging, queues a pending approval request. |
-| `off` | Skip all approval checks. Equivalent to `HERMES_YOLO_MODE=true`. **Use with caution.** |
+| `manual`          | Prompt the user before executing any flagged command. In the CLI, shows an interactive approval dialog. In messaging, queues a pending approval request.                                                                  |
+| `off`             | Skip all approval checks. Equivalent to `HERMES_YOLO_MODE=true`. **Use with caution.**                                                                                                                                    |
 
 Smart mode is particularly useful for reducing approval fatigue — it lets the agent work more autonomously on safe operations while still catching genuinely destructive commands.
 
@@ -2895,7 +2917,7 @@ Setting `approvals.mode: off` disables all safety checks for terminal commands. 
 
 ```yaml
 approvals:
-  denial_breaker_threshold: 3   # 0 disables the breaker
+  denial_breaker_threshold: 3 # 0 disables the breaker
 ```
 
 ### Deny rules
@@ -2905,8 +2927,8 @@ approvals:
 ```yaml
 approvals:
   deny:
-    - "git push --force*"
-    - "*curl*|*sh*"
+    - 'git push --force*'
+    - '*curl*|*sh*'
 ```
 
 Patterns are case-insensitive fnmatch globs and must be quoted in YAML (a bare leading `*` is a parse error). See [Security — User-Defined Deny Rules](./security.md#user-defined-deny-rules-approvalsdeny) for details.
@@ -2922,17 +2944,15 @@ approvals:
     APPROVE docker compose restarts in ~/deploys — they are routine here.
 ```
 
-
 ## Checkpoints
 
 Automatic filesystem snapshots before destructive file operations. See the [Checkpoints & Rollback](./checkpoints-and-rollback.md) for details.
 
 ```yaml
 checkpoints:
-  enabled: false                 # Enable automatic checkpoints (also: minerva chat --checkpoints). Default: false (opt-in).
-  max_snapshots: 20              # Max checkpoints to keep per directory (default: 20)
+  enabled: false # Enable automatic checkpoints (also: minerva chat --checkpoints). Default: false (opt-in).
+  max_snapshots: 20 # Max checkpoints to keep per directory (default: 20)
 ```
-
 
 ## Delegation
 
@@ -2945,16 +2965,16 @@ delegation:
   # base_url: "http://localhost:1234/v1"    # Direct OpenAI-compatible endpoint (takes precedence over provider)
   # api_key: "local-key"                    # API key for base_url (falls back to OPENAI_API_KEY)
   # api_mode: ""                            # Wire protocol for base_url: "chat_completions", "codex_responses", or "anthropic_messages". Empty = auto-detect from URL (e.g. /anthropic suffix → anthropic_messages). Set explicitly for non-standard endpoints the heuristic can't detect.
-  compression_threshold_tokens: 0          # Optional absolute cap on a subagent's compaction trigger (>= 16000); 0 = off, children use the ratio threshold
+  compression_threshold_tokens: 0 # Optional absolute cap on a subagent's compaction trigger (>= 16000); 0 = off, children use the ratio threshold
   # request_overrides:                      # Per-child request settings sent on every subagent API call (all resolution branches).
   #   extra_body:                           # Merged into the request's extra_body — e.g. OpenRouter routing hints:
   #     provider:
   #       sort: throughput
-  max_concurrent_children: 3                # Parallel children per batch (floor 1, no ceiling). Also via DELEGATION_MAX_CONCURRENT_CHILDREN env var.
-  worktree_isolation: false                 # Give each child its own git worktree branched from HEAD (local backend + git repos only; inspired by Muse Code). See Subagent Delegation → Worktree Isolation.
-  max_spawn_depth: 1                        # Delegation tree depth cap (1-3, clamped). 1 = flat (default): parent spawns leaves that cannot delegate. 2 = orchestrator children can spawn leaf grandchildren. 3 = three levels.
-  orchestrator_enabled: true                # Global kill switch. When false, role="orchestrator" is ignored and every child is forced to leaf regardless of max_spawn_depth.
-  oneshot_max_children: 2                   # Total subagents a one-shot run (hermes chat -q / --oneshot) may spawn; 0 = unlimited. Interactive and gateway sessions are never capped by this.
+  max_concurrent_children: 3 # Parallel children per batch (floor 1, no ceiling). Also via DELEGATION_MAX_CONCURRENT_CHILDREN env var.
+  worktree_isolation: false # Give each child its own git worktree branched from HEAD (local backend + git repos only; inspired by Muse Code). See Subagent Delegation → Worktree Isolation.
+  max_spawn_depth: 1 # Delegation tree depth cap (1-3, clamped). 1 = flat (default): parent spawns leaves that cannot delegate. 2 = orchestrator children can spawn leaf grandchildren. 3 = three levels.
+  orchestrator_enabled: true # Global kill switch. When false, role="orchestrator" is ignored and every child is forced to leaf regardless of max_spawn_depth.
+  oneshot_max_children: 2 # Total subagents a one-shot run (hermes chat -q / --oneshot) may spawn; 0 = unlimited. Interactive and gateway sessions are never capped by this.
 ```
 
 **Subagent provider:model override:** By default, subagents inherit the parent agent's provider and model. Set `delegation.provider` and `delegation.model` to route subagents to a different provider:model pair — e.g., use a cheap/fast model for narrowly-scoped subtasks while your primary agent runs an expensive reasoning model.
@@ -2967,14 +2987,15 @@ delegation:
 
 ```yaml
 delegation:
-  model: "deepseek/deepseek-v4-flash-0731"
-  base_url: "https://openrouter.ai/api/v1"
-  api_key: "sk-or-..."
+  model: 'deepseek/deepseek-v4-flash-0731'
+  base_url: 'https://openrouter.ai/api/v1'
+  api_key: 'sk-or-...'
   request_overrides:
     extra_body:
       provider:
-        sort: throughput   # route children to the fastest OpenRouter provider
+        sort: throughput # route children to the fastest OpenRouter provider
 ```
+
 **Wire protocol (`api_mode`):** Minerva auto-detects the wire protocol from `delegation.base_url` (e.g. paths ending in `/anthropic` → `anthropic_messages`; Codex / native Anthropic / Kimi-coding hostnames keep their existing detection). For endpoints the heuristic can't classify — for example Azure AI Foundry, MiniMax, Zhipu GLM, or LiteLLM proxies fronting an Anthropic-shaped backend — set `delegation.api_mode` explicitly to one of `chat_completions`, `codex_responses`, or `anthropic_messages`. Leave it empty (the default) to keep auto-detection.
 
 The delegation provider uses the same credential resolution as CLI/gateway startup. All configured providers are supported: `openrouter`, `nous`, `copilot`, `zai`, `kimi-coding`, `minimax`, `minimax-cn`. When a provider is set, the system automatically resolves the correct base URL, API key, and API mode — no manual credential wiring needed.
@@ -2993,7 +3014,7 @@ Configure how long Minerva waits for a response to a clarifying question. One va
 
 ```yaml
 agent:
-  clarify_timeout: 3600        # Seconds to wait for user clarification response (0 or less = unlimited)
+  clarify_timeout: 3600 # Seconds to wait for user clarification response (0 or less = unlimited)
 ```
 
 When the timeout expires, the agent unblocks with `"outcome": "timed_out"` (answers the user already locked are kept) and continues on its own. A clarify prompt is never cut by the generic per-tool deadline (`timeouts.tools.sequential_call`); only `agent.clarify_timeout` bounds the wait.
@@ -3002,42 +3023,44 @@ When the timeout expires, the agent unblocks with `"outcome": "timed_out"` (answ
 
 Minerva uses two different context scopes:
 
-| File | Purpose | Scope |
-|------|---------|-------|
-| `SOUL.md` | **Primary agent identity** — defines who the agent is (slot #1 in the system prompt) | `~/.hermes/SOUL.md` or `$HERMES_HOME/SOUL.md` |
-| `.hermes.md` / `HERMES.md` | Project-specific instructions (highest priority) | Walks to git root |
-| `AGENTS.md` | Project-specific instructions, coding conventions | Recursive directory walk |
-| `CLAUDE.md` | Claude Code context files (also detected) | Working directory only |
-| `.cursorrules` | Cursor IDE rules (also detected) | Working directory only |
-| `.cursor/rules/*.mdc` | Cursor rule files (also detected) | Working directory only |
+| File                        | Purpose                                                                              | Scope                                          |
+| --------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `SOUL.md`                   | **Primary agent identity** — defines who the agent is (slot #1 in the system prompt) | `~/.minerva/SOUL.md` or `$HERMES_HOME/SOUL.md` |
+| `.minerva.md` / `HERMES.md` | Project-specific instructions (highest priority)                                     | Walks to git root                              |
+| `AGENTS.md`                 | Project-specific instructions, coding conventions                                    | Recursive directory walk                       |
+| `CLAUDE.md`                 | Claude Code context files (also detected)                                            | Working directory only                         |
+| `.cursorrules`              | Cursor IDE rules (also detected)                                                     | Working directory only                         |
+| `.cursor/rules/*.mdc`       | Cursor rule files (also detected)                                                    | Working directory only                         |
 
 - **SOUL.md** is the agent's primary identity. It occupies slot #1 in the system prompt, completely replacing the built-in default identity. Edit it to fully customize who the agent is.
 - If SOUL.md is missing, empty, or cannot be loaded, Minerva falls back to a built-in default identity.
-- **Project context files use a priority system** — only ONE type is loaded (first match wins): `.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`. SOUL.md is always loaded independently.
+- **Project context files use a priority system** — only ONE type is loaded (first match wins): `.minerva.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`. SOUL.md is always loaded independently.
 - **AGENTS.md** is hierarchical: if subdirectories also have AGENTS.md, all are combined.
 - Minerva automatically seeds a default `SOUL.md` if one does not already exist.
 - All loaded context files are capped at `context_file_max_chars` characters (default 20,000) with smart truncation.
 
 See also:
+
 - [Personality & SOUL.md](./features/personality.md)
 - [Context Files](./features/context-files.md)
 
 ## Working Directory
 
-| Context | Default |
-|---------|---------|
-| **CLI (`hermes`)** | Current directory where you run the command |
-| **Messaging gateway** | `terminal.cwd` from `~/.hermes/config.yaml`; if unset, home directory `~` |
-| **Docker / Singularity / Modal / SSH** | User's home directory inside the container or remote machine |
+| Context                                | Default                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| **CLI (`hermes`)**                     | Current directory where you run the command                                |
+| **Messaging gateway**                  | `terminal.cwd` from `~/.minerva/config.yaml`; if unset, home directory `~` |
+| **Docker / Singularity / Modal / SSH** | User's home directory inside the container or remote machine               |
 
 Override the working directory:
+
 ```yaml
-# In ~/.hermes/config.yaml:
+# In ~/.minerva/config.yaml:
 terminal:
   cwd: /home/myuser/projects
 ```
 
-`MESSAGING_CWD` and direct `TERMINAL_CWD` entries in `~/.hermes/.env` are legacy compatibility fallbacks. New configurations should use `terminal.cwd`.
+`MESSAGING_CWD` and direct `TERMINAL_CWD` entries in `~/.minerva/.env` are legacy compatibility fallbacks. New configurations should use `terminal.cwd`.
 
 ## Network
 
@@ -3045,7 +3068,7 @@ Connectivity workarounds for outbound HTTP:
 
 ```yaml
 network:
-  force_ipv4: false   # Force IPv4 for outbound connections (default: false)
+  force_ipv4: false # Force IPv4 for outbound connections (default: false)
 ```
 
 `force_ipv4` — on servers with broken or unreachable IPv6, Python resolves AAAA records first and can hang for the full TCP timeout before falling back to IPv4. Minerva already races IPv6 and IPv4 for every outbound connection it makes (Happy Eyeballs, RFC 8305: the IPv4 attempt starts 250 ms after IPv6 and whichever connects first wins), so an advertised-but-blackholed IPv6 route costs about a quarter second per connection instead of the full timeout. This covers the gateway's WebSocket dials (relay connector, platform adapters) as well as HTTP. Set this to `true` only when you want to skip IPv6 entirely and connect over IPv4 directly. `minerva doctor` runs an `IPv6 route` check that detects a dead IPv6 path and points at this setting.
@@ -3056,8 +3079,8 @@ First-touch onboarding hints and the structured profile-build offer:
 
 ```yaml
 onboarding:
-  profile_build: "ask"   # "ask" (default) | "off"
-  seen: {}               # internal latch — leave empty
+  profile_build: 'ask' # "ask" (default) | "off"
+  seen: {} # internal latch — leave empty
 ```
 
 - `profile_build` — controls the profile-build path offered on a profile's first direct message through the gateway (never in a group chat). `"ask"` (default) offers to build a user profile; the offer is **opt-in and consent-gated** — the agent asks before any lookup and never reads connected accounts silently. `"off"` shows a plain intro only. The offer fires at most once per profile.
@@ -3069,28 +3092,28 @@ Configuration for the [web dashboard](./features/web-dashboard.md) — visual th
 
 ```yaml
 dashboard:
-  theme: "default"            # "default" | "midnight" | "ember" | "mono" | "cyberpunk" | "rose"
+  theme: 'default' # "default" | "midnight" | "ember" | "mono" | "cyberpunk" | "rose"
   show_token_analytics: false # Re-enable the (local-estimate-only) token/cost analytics surfaces
-  public_url: ""              # Full public authority for OAuth redirect_uri (env: HERMES_DASHBOARD_PUBLIC_URL)
-  trusted_proxies: []         # Proxy IPs/CIDRs allowed to supply X-Forwarded-* headers
-  oauth:                      # Portal OAuth gate (engaged with --host and not --insecure)
-    client_id: ""             # agent:{instance_id} — Portal provisions this
-    portal_url: ""            # blank → plugin default (production Portal)
-  basic_auth:                 # Self-hosted username/password gate (dashboard_auth/basic plugin)
-    username: ""              # blank → plugin no-op
-    password_hash: ""         # scrypt$... (preferred — no plaintext at rest)
-    password: ""              # plaintext fallback (hashed in-memory at load)
-    secret: ""                # token-signing key; blank → random per-process
-    session_ttl_seconds: 0    # 0 → plugin default (12h)
-  drain_auth:                 # Drain-control service-credential gate (dashboard_auth/drain plugin)
-    scope: "drain"            # capability label on the verified principal
-    min_secret_chars: 43      # entropy bar (url-safe-b64 chars; 43 ≈ 256 bits)
-  ws_ping_interval: 20.0      # Non-loopback WebSocket keepalive ping interval (seconds)
-  ws_ping_timeout: 20.0       # Non-loopback WebSocket keepalive pong timeout (seconds)
+  public_url: '' # Full public authority for OAuth redirect_uri (env: HERMES_DASHBOARD_PUBLIC_URL)
+  trusted_proxies: [] # Proxy IPs/CIDRs allowed to supply X-Forwarded-* headers
+  oauth: # Portal OAuth gate (engaged with --host and not --insecure)
+    client_id: '' # agent:{instance_id} — Portal provisions this
+    portal_url: '' # blank → plugin default (production Portal)
+  basic_auth: # Self-hosted username/password gate (dashboard_auth/basic plugin)
+    username: '' # blank → plugin no-op
+    password_hash: '' # scrypt$... (preferred — no plaintext at rest)
+    password: '' # plaintext fallback (hashed in-memory at load)
+    secret: '' # token-signing key; blank → random per-process
+    session_ttl_seconds: 0 # 0 → plugin default (12h)
+  drain_auth: # Drain-control service-credential gate (dashboard_auth/drain plugin)
+    scope: 'drain' # capability label on the verified principal
+    min_secret_chars: 43 # entropy bar (url-safe-b64 chars; 43 ≈ 256 bits)
+  ws_ping_interval: 20.0 # Non-loopback WebSocket keepalive ping interval (seconds)
+  ws_ping_timeout: 20.0 # Non-loopback WebSocket keepalive pong timeout (seconds)
   ws_orphan_reap_grace_s: 20.0 # Grace before a WS-detached session is reaped (seconds)
   ssh_isolated_idle_grace_s: 900.0 # Desktop-over-SSH backend exits after this long with no client and no running turn
   ws_orphan_activity_stale_s: 600.0 # Activity idle bound before a detached RUNNING turn is interrupted (seconds)
-  startup_orphan_sweep: true  # Close session rows orphaned by a dead gateway process at boot
+  startup_orphan_sweep: true # Close session rows orphaned by a dead gateway process at boot
 ```
 
 - `theme` — dashboard visual theme.

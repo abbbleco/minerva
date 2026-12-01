@@ -45,7 +45,7 @@ hermes update --backup
 或将其设为每次运行的默认行为：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 updates:
   pre_update_backup: full
 ```
@@ -58,16 +58,16 @@ updates:
 
 旧版布尔值仍然有效：`true` 等同于 `full`，`false` 等同于 `off`。
 
-### Windows：另一个 `hermes.exe` 正在运行
+### Windows：另一个 `minerva.exe` 正在运行
 
-在 Windows 上，如果 `minerva update` 检测到另一个 `hermes.exe` 进程持有 venv 入口点可执行文件的句柄，它将拒绝运行 — 最常见的情况是 Minerva Desktop 应用启动的后端进程、另一个终端中打开的 `hermes` REPL，或正在运行的 gateway：
+在 Windows 上，如果 `minerva update` 检测到另一个 `minerva.exe` 进程持有 venv 入口点可执行文件的句柄，它将拒绝运行 — 最常见的情况是 Minerva Desktop 应用启动的后端进程、另一个终端中打开的 `hermes` REPL，或正在运行的 gateway：
 
 ```
 $ minerva update
-✗ Another hermes.exe is running:
-    PID 12345  hermes.exe
+✗ Another minerva.exe is running:
+    PID 12345  minerva.exe
 
-  Updating now would fail to overwrite ...\venv\Scripts\hermes.exe because
+  Updating now would fail to overwrite ...\venv\Scripts\minerva.exe because
   Windows blocks REPLACE on a running executable.
 
   Close Minerva Desktop, exit any open `hermes` REPLs, and
@@ -113,10 +113,10 @@ Already up to date.  (or: Updating abc1234..def5678)
 `minerva update` 针对意外终端断开进行了保护：
 
 - 更新会忽略 `SIGHUP`，因此关闭 SSH 会话或终端窗口不再会在安装中途终止它。`pip` 和 `git` 子进程继承此保护，因此 Python 环境不会因连接断开而处于半安装状态。
-- 更新运行期间，所有输出会同步镜像到 `~/.hermes/logs/update.log`。如果终端消失，重新连接后检查日志，确认更新是否完成以及 gateway 重启是否成功：
+- 更新运行期间，所有输出会同步镜像到 `~/.minerva/logs/update.log`。如果终端消失，重新连接后检查日志，确认更新是否完成以及 gateway 重启是否成功：
 
 ```bash
-tail -f ~/.hermes/logs/update.log
+tail -f ~/.minerva/logs/update.log
 ```
 
 - `Ctrl-C`（SIGINT）和系统关机（SIGTERM）仍会被响应 — 这些是主动取消操作，而非意外中断。
@@ -217,14 +217,14 @@ nix profile rollback
 hermes uninstall
 ```
 
-卸载程序会提供选项，让你保留配置文件（`~/.hermes/`）以便将来重新安装。
+卸载程序会提供选项，让你保留配置文件（`~/.minerva/`）以便将来重新安装。
 
 ### 手动卸载
 
 ```bash
 rm -f ~/.local/bin/hermes
 rm -rf /path/to/hermes-agent
-rm -rf ~/.hermes            # 可选 — 如计划重新安装则保留
+rm -rf ~/.minerva            # 可选 — 如计划重新安装则保留
 ```
 
 :::info
@@ -232,6 +232,6 @@ rm -rf ~/.hermes            # 可选 — 如计划重新安装则保留
 ```bash
 hermes gateway stop
 # Linux: systemctl --user disable hermes-gateway
-# macOS: launchctl remove ai.hermes.gateway
+# macOS: launchctl remove ai.minerva.gateway
 ```
 :::

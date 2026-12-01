@@ -131,7 +131,7 @@ const client = createPoolRetirementClient(async (url, token, options) => {
 })
 
 async function spawnResident(key: string, release: () => void): Promise<Resident> {
-  const home = join(root, key, '.hermes')
+  const home = join(root, key, '.minerva')
   mkdirSync(home, { recursive: true })
   writeFileSync(join(home, 'config.yaml'), 'cron:\n  script_timeout: 160\n')
   const token = randomUUID()

@@ -12,7 +12,7 @@ from hermes_cli.active_sessions import try_acquire_active_session
 from hermes_state import SessionDB
 
 
-@pytest.mark.parametrize("error", [None, subprocess.TimeoutExpired("hermes", 1)])
+@pytest.mark.parametrize("error", [None, subprocess.TimeoutExpired("minerva", 1)])
 def test_cli_owner_deferral_and_attempt_fence(tmp_path, monkeypatch, error):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     db = SessionDB(db_path=tmp_path / "state.db")

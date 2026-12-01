@@ -41,9 +41,9 @@ def _run_handoff(tmp_path: Path, extra_args: list[str]) -> list[str]:
     """Run the real hand-off end to end; return the argv of each minerva call."""
     install_root = tmp_path / "hermes-agent"
     (install_root / "venv" / "bin").mkdir(parents=True)
-    minerva = install_root / "venv" / "bin" / "hermes"
-    hermes.write_text(FAKE_HERMES)
-    hermes.chmod(0o755)
+    minerva = install_root / "venv" / "bin" / "minerva"
+    minerva.write_text(FAKE_HERMES)
+    minerva.chmod(0o755)
 
     argv_log = tmp_path / "argv.jsonl"
     # posix.sh honours an ambient HERMES_HOME; the result file must land where this test looks.

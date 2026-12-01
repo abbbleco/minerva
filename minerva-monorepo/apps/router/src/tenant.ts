@@ -38,6 +38,17 @@ export type TenantResult =
   | { ok: true; tenant: RouterTenant }
   | { ok: false; status: 401 | 403 | 402; code: string; message: string };
 
+/**
+ * A device key bills to its `attributed_user_id` (the member using the machine),
+ * falling back to `created_by` for keys minted before migration 048. It stops working
+ * the moment that member is suspended, removed or demoted to viewer — role/status live
+ * in the portal, so the router must re-check them instead of trusting the key forever.
+ * Keys without attribution (guests, legacy) are agency-pool credentials and stay valid.
+ */
+export function keyMembershipAllowed(row: { role: string; status: string } | null): boolean {
+  return Boolean(row && row.status === 'active' && row.role !== 'viewer');
+}
+
 function bearer(authorization: string | undefined): string | null {
   if (!authorization) return null;
   const m = /^Bearer\s+(.+)$/i.exec(authorization.trim());
@@ -52,6 +63,7 @@ interface KeyRow {
   status: string;
   expires_at: string | null;
   created_by: string | null;
+  attributed_user_id: string | null;
 }
 
 interface AgencyRow {
@@ -95,7 +107,7 @@ export async function resolveTenant(authorization: string | undefined): Promise<
     // owned by the upstream APIs (owner decision 2026-09-30) — the router's job is to surface
     // their 429 faithfully, not to impose a second, diverging limit. The web app's intake route
     // still enforces this column for form submissions, which upstream never sees.
-    .select("id, agency_id, name, purpose, status, expires_at, created_by")
+    .select("id, agency_id, name, purpose, status, expires_at, created_by, attributed_user_id")
     .eq("key_hash", hashApiKey(token))
     .maybeSingle();
 
@@ -128,6 +140,37 @@ export async function resolveTenant(authorization: string | undefined): Promise<
   }
   if (agencyRow.status === "suspended") {
     return { ok: false, status: 403, code: "suspended", message: "agency is suspended" };
+  }
+
+  // ---- Attributed member (strict) ----------------------------------------
+  // The member USING the machine — not necessarily the one who minted the key —
+  // must still have access. Auth is the one place where failing closed is always
+  // correct: we cannot attribute spend to a suspended/removed member.
+  const attributedMember = keyRow.attributed_user_id ?? keyRow.created_by;
+  if (attributedMember) {
+    const { data: membership, error: membershipError } = await client
+      .from("agency_memberships")
+      .select("role, status")
+      .eq("agency_id", keyRow.agency_id)
+      .eq("user_id", attributedMember)
+      .maybeSingle();
+    if (membershipError) {
+      return {
+        ok: false,
+        status: 401,
+        code: "membership_lookup_failed",
+        message: "unable to verify membership for this key",
+      };
+    }
+    const m = membership as { role: string; status: string } | null;
+    if (!keyMembershipAllowed(m)) {
+      return {
+        ok: false,
+        status: 403,
+        code: "membership_inactive",
+        message: "the member who owns this key is no longer active on this agency",
+      };
+    }
   }
 
   // ---- Subscription state ------------------------------------------------
@@ -200,8 +243,8 @@ export async function resolveTenant(authorization: string | undefined): Promise<
       // the router's binding limit is the credit balance. Left null so the gate is skipped
       // rather than double-counting a metric the router does not own.
       quota: null,
-      memberUserId:
-        typeof keyRow.created_by === "string" && keyRow.created_by ? keyRow.created_by : null,
+      // Spend, caps and "who spends most" all follow the attributed member.
+      memberUserId: attributedMember && typeof attributedMember === "string" ? attributedMember : null,
       keyId: keyRow.id,
       keyName: keyRow.name,
     },

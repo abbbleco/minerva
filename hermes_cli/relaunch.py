@@ -99,7 +99,7 @@ def resolve_hermes_bin() -> Optional[str]:
         stem = stem[:-4]
     # Same-family binary first so a `minerva` invocation relaunches as `minerva`;
     # either family runs the same entry point, so cross-fallback is always correct.
-    candidates = ("minerva", "hermes") if stem == "minerva" else ("hermes", "minerva")
+    candidates = ("minerva", "minerva") if stem == "minerva" else ("minerva", "minerva")
     for name in candidates:
         path_bin = shutil.which(name)
         if path_bin and not _is_unsafe_python_launcher(path_bin):

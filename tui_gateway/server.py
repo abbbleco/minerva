@@ -525,9 +525,9 @@ def _canonical_profile_request(name: str) -> str:
     installation details — unless a real named profile of that name exists (``hermes`` is a legal
     id), in which case it wins; other unknown names keep failing closed in ``_profile_home``.
     """
-    if name.casefold() in {".hermes", "hermes"}:
+    if name.casefold() in {".minerva", "minerva"}:
         from hermes_cli import profiles as profiles_mod
-        # Check the profiles root directly: get_profile_dir rejects "hermes" as a
+        # Check the profiles root directly: get_profile_dir rejects "minerva" as a
         # reserved name, but a pre-reserved-list install may still carry that dir.
         if not (profiles_mod._get_profiles_root() / profiles_mod.normalize_profile_name(name)).is_dir():
             return "default"

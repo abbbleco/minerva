@@ -18,7 +18,7 @@ set -u
 REPO=$1; REF=$2; LABEL=$3
 PY=${4:-$REPO/venv/bin/python}
 U=$(mktemp -d -t "hermes-interrupted-pull-ab-$LABEL.XXXXXX")
-export HOME=$U/fakehome HERMES_HOME=$U/fakehome/.hermes
+export HOME=$U/fakehome HERMES_HOME=$U/fakehome/.minerva
 unset PYTEST_CURRENT_TEST
 cat > "$U/pull.py" <<'PYEOF'
 # `minerva update` after its fetch: the REAL autostash + _pull_updates, imported from the install's tree.

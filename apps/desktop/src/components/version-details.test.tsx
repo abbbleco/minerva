@@ -38,8 +38,8 @@ describe('VersionDetails', () => {
       visible: ['Runtime', 'Embedded runtime']
     },
     {
-      version: { hermesRuntime: { type: 'external', source: { type: 'git', root: '/home/u/.hermes/hermes-agent' } } },
-      visible: ['Runtime', 'git (/home/u/.hermes/hermes-agent)'],
+      version: { hermesRuntime: { type: 'external', source: { type: 'git', root: '/home/u/.minerva/hermes-agent' } } },
+      visible: ['Runtime', 'git (/home/u/.minerva/hermes-agent)'],
       absent: ['External (uses the machine runtime)']
     },
     { version: { hermesRuntime: { type: 'external' } }, visible: ['Runtime', 'External (uses the machine runtime)'] },

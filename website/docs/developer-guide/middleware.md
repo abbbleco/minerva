@@ -1,6 +1,6 @@
 ---
-title: "Middleware"
-description: "Behavior-changing plugin middleware for LLM and tool calls: contract, execution order, examples"
+title: 'Middleware'
+description: 'Behavior-changing plugin middleware for LLM and tool calls: contract, execution order, examples'
 ---
 
 # Minerva Middleware
@@ -47,12 +47,12 @@ Every middleware callback receives:
 
 Supported middleware kinds:
 
-| Kind | Payload | Return shape | Purpose |
-| --- | --- | --- | --- |
-| `llm_request` | `request`, `original_request` | `{"request": {...}}` | Replace effective provider kwargs before provider execution. |
-| `tool_request` | `tool_name`, `args`, `original_args` | `{"args": {...}}` | Replace effective tool args before hooks, guardrails, approvals, and execution. |
-| `llm_execution` | `request`, `original_request`, `next_call` | Any provider response | Wrap or replace the actual provider call. |
-| `tool_execution` | `tool_name`, `args`, `original_args`, `next_call` | Any tool result | Wrap or replace the actual tool call. |
+| Kind             | Payload                                           | Return shape          | Purpose                                                                         |
+| ---------------- | ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------- |
+| `llm_request`    | `request`, `original_request`                     | `{"request": {...}}`  | Replace effective provider kwargs before provider execution.                    |
+| `tool_request`   | `tool_name`, `args`, `original_args`              | `{"args": {...}}`     | Replace effective tool args before hooks, guardrails, approvals, and execution. |
+| `llm_execution`  | `request`, `original_request`, `next_call`        | Any provider response | Wrap or replace the actual provider call.                                       |
+| `tool_execution` | `tool_name`, `args`, `original_args`, `next_call` | Any tool result       | Wrap or replace the actual tool call.                                           |
 
 Request middleware can return optional trace fields:
 
@@ -131,7 +131,7 @@ For isolated local testing, use one `HERMES_HOME` for plugin enablement and the
 agent run:
 
 ```bash
-export HERMES_HOME=$HOME/.hermes/cache/scratch/hermes-middleware-test
+export HERMES_HOME=$HOME/.minerva/cache/scratch/hermes-middleware-test
 mkdir -p "$HERMES_HOME"
 hermes plugins enable <plugin-name>
 hermes chat --query 'Reply exactly ok'
@@ -194,7 +194,7 @@ def normalize_terminal_workdir(**kwargs):
     if kwargs.get("tool_name") != "terminal":
         return None
     args = dict(kwargs["args"])
-    args.setdefault("workdir", str(Path.home() / ".hermes" / "cache" / "scratch" / "hermes-middleware-demo"))
+    args.setdefault("workdir", str(Path.home() / ".minerva" / "cache" / "scratch" / "hermes-middleware-demo"))
     return {
         "args": args,
         "source": "middleware-demo",

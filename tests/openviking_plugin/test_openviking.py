@@ -125,7 +125,7 @@ def make_prefetch_provider(monkeypatch, responses, **env):
     provider._endpoint = "http://openviking.test"
     provider._account = "default"
     provider._user = "default"
-    provider._agent = "hermes"
+    provider._agent = "minerva"
     provider._session_id = "session-test"
     return provider
 
@@ -136,10 +136,10 @@ def wait_prefetch(provider, query="What should we recall?", session_id="session-
 
 class TestOpenVikingSummaryUriNormalization:
     def test_normalize_summary_uri_maps_pseudo_files_to_parent_directory(self):
-        assert OpenVikingMemoryProvider._normalize_summary_uri("viking://user/hermes/.overview.md") == "viking://user/hermes"
+        assert OpenVikingMemoryProvider._normalize_summary_uri("viking://user/minerva/.overview.md") == "viking://user/hermes"
         assert OpenVikingMemoryProvider._normalize_summary_uri("viking://resources/.abstract.md") == "viking://resources"
         assert OpenVikingMemoryProvider._normalize_summary_uri("viking://") == "viking://"
-        assert OpenVikingMemoryProvider._normalize_summary_uri("viking://user/hermes/memories/profile.md") == "viking://user/hermes/memories/profile.md"
+        assert OpenVikingMemoryProvider._normalize_summary_uri("viking://user/minerva/memories/profile.md") == "viking://user/minerva/memories/profile.md"
 
 class TestOpenVikingSkillQuerySafety:
     def test_derive_returns_empty_string_for_non_string_input(self):
@@ -196,7 +196,7 @@ class TestOpenVikingSkillQuerySafety:
         provider._api_key = ""
         provider._account = "default"
         provider._user = "default"
-        provider._agent = "hermes"
+        provider._agent = "minerva"
         skill_message = (
             '[IMPORTANT: The user has invoked the "skill-creator" skill, indicating they want '
             "you to follow its instructions. The full skill content is loaded below.]\n\n"
@@ -230,7 +230,7 @@ class TestOpenVikingSkillQuerySafety:
         provider._api_key = ""
         provider._account = "default"
         provider._user = "default"
-        provider._agent = "hermes"
+        provider._agent = "minerva"
         provider._session_id = "session-1"
         skill_message = (
             '[IMPORTANT: The user has invoked the "skill-creator" skill, indicating they want '
@@ -258,7 +258,7 @@ class TestOpenVikingSkillQuerySafety:
                         {
                             "role": "assistant",
                             "parts": [{"type": "text", "text": "Done."}],
-                            "peer_id": "hermes",
+                            "peer_id": "minerva",
                         },
                     ]
                 },
@@ -528,9 +528,9 @@ class TestOpenVikingRead:
             }
         )
 
-        result = json.loads(provider._tool_read({"uri": "viking://user/hermes/.overview.md", "level": "overview"}))
+        result = json.loads(provider._tool_read({"uri": "viking://user/minerva/.overview.md", "level": "overview"}))
 
-        assert result["uri"] == "viking://user/hermes/.overview.md"
+        assert result["uri"] == "viking://user/minerva/.overview.md"
         assert result["resolved_uri"] == "viking://user/hermes"
         assert result["level"] == "overview"
         assert result["content"] == "overview text"
@@ -543,10 +543,10 @@ class TestOpenVikingRead:
     def test_read_accepts_uri_batch_and_caps_batch_full_content(self):
         provider = OpenVikingMemoryProvider()
         uris = [
-            "viking://user/hermes/memories/a.md",
-            "viking://user/hermes/memories/b.md",
-            "viking://user/hermes/memories/c.md",
-            "viking://user/hermes/memories/d.md",
+            "viking://user/minerva/memories/a.md",
+            "viking://user/minerva/memories/b.md",
+            "viking://user/minerva/memories/c.md",
+            "viking://user/minerva/memories/d.md",
         ]
         provider._client = FakeVikingClient(
             {
@@ -594,7 +594,7 @@ class TestOpenVikingRead:
         )
 
         try:
-            provider._tool_read({"uri": "viking://user/hermes/.overview.md", "level": "overview"})
+            provider._tool_read({"uri": "viking://user/minerva/.overview.md", "level": "overview"})
             assert False, "Expected summary endpoint error to be raised"
         except RuntimeError:
             pass
@@ -605,7 +605,7 @@ class TestOpenVikingRead:
 
 
 class TestOpenVikingAutoRecallPrefetch:
-    @pytest.mark.parametrize("peer", ["", "hermes"])
+    @pytest.mark.parametrize("peer", ["", "minerva"])
     def test_prefetch_e2e_sends_limit_and_reads_l2_content(self, monkeypatch, peer):
         records = {"searches": [], "reads": [], "listings": [], "headers": []}
 
@@ -681,7 +681,7 @@ class TestOpenVikingAutoRecallPrefetch:
                             "result": {
                                 "memories": [
                                     {
-                                        "uri": "viking://user/user/peers/hermes/memories/e2e-full.md",
+                                        "uri": "viking://user/user/peers/minerva/memories/e2e-full.md",
                                         "score": 0.9,
                                         "level": 2,
                                         "category": "events",
@@ -732,7 +732,7 @@ class TestOpenVikingAutoRecallPrefetch:
         assert "people/ada.md — Ada is the project owner." in block
         assert "E2E full L2 memory content." in block
         assert "E2E abstract should not be injected." not in block
-        assert records["reads"] == ["viking://user/user/peers/hermes/memories/e2e-full.md"]
+        assert records["reads"] == ["viking://user/user/peers/minerva/memories/e2e-full.md"]
         assert [listing["uri"] for listing in records["listings"]] == [
             "viking://user/user/memories/preferences",
             "viking://user/user/memories/entities",
@@ -773,8 +773,8 @@ class TestOpenVikingBrowse:
                 ): {
                     "result": {
                         "entries": [
-                            {"name": "memories", "uri": "viking://user/hermes/memories", "type": "dir"},
-                            {"rel_path": "profile.md", "uri": "viking://user/hermes/memories/profile.md", "isDir": False, "abstract": "Profile"},
+                            {"name": "memories", "uri": "viking://user/minerva/memories", "type": "dir"},
+                            {"rel_path": "profile.md", "uri": "viking://user/minerva/memories/profile.md", "isDir": False, "abstract": "Profile"},
                         ]
                     }
                 },
@@ -785,8 +785,8 @@ class TestOpenVikingBrowse:
 
         assert result["path"] == "viking://user/hermes"
         assert result["entries"] == [
-            {"name": "memories", "uri": "viking://user/hermes/memories", "type": "dir", "abstract": ""},
-            {"name": "profile.md", "uri": "viking://user/hermes/memories/profile.md", "type": "file", "abstract": "Profile"},
+            {"name": "memories", "uri": "viking://user/minerva/memories", "type": "dir", "abstract": ""},
+            {"name": "profile.md", "uri": "viking://user/minerva/memories/profile.md", "type": "file", "abstract": "Profile"},
         ]
         assert provider._client.calls == [(
             "/api/v1/fs/ls",
@@ -827,7 +827,7 @@ class TestEnsureClientReloadsEnv:
         constructions = []
 
         class _StubClient:
-            def __init__(self, endpoint, api_key, account="", user="", agent="hermes"):
+            def __init__(self, endpoint, api_key, account="", user="", agent="minerva"):
                 constructions.append({"endpoint": endpoint, "api_key": api_key,
                                       "account": account, "user": user, "agent": agent})
                 self.endpoint, self.api_key = endpoint, api_key
@@ -861,7 +861,7 @@ class TestEnsureClientReloadsEnv:
 
     def test_rebuilt_client_resolves_its_own_user_space(self, monkeypatch):
         class _StubClient:
-            def __init__(self, endpoint, api_key="", account="", user="", agent="hermes"):
+            def __init__(self, endpoint, api_key="", account="", user="", agent="minerva"):
                 self.endpoint = endpoint
                 self.api_key = api_key
                 self.account = account
@@ -879,7 +879,7 @@ class TestEnsureClientReloadsEnv:
         monkeypatch.setenv("OPENVIKING_ENDPOINT", "http://srv:31933")
         monkeypatch.setenv("OPENVIKING_API_KEY", "")
         monkeypatch.setenv("OPENVIKING_USER", "alice")
-        monkeypatch.setenv("OPENVIKING_AGENT", "hermes")
+        monkeypatch.setenv("OPENVIKING_AGENT", "minerva")
 
         provider = OpenVikingMemoryProvider()
         provider._env_refresh_enabled = True
@@ -891,8 +891,8 @@ class TestEnsureClientReloadsEnv:
         bob_uri = provider._build_memory_uri("preferences")
 
         assert bob_client is not alice_client
-        assert alice_uri.startswith("viking://user/alice/peers/hermes/")
-        assert bob_uri.startswith("viking://user/bob/peers/hermes/")
+        assert alice_uri.startswith("viking://user/alice/peers/minerva/")
+        assert bob_uri.startswith("viking://user/bob/peers/minerva/")
 
 
     def test_handle_tool_call_reconnects_after_startup_health_failure(self, monkeypatch):
@@ -927,7 +927,7 @@ class TestEnsureClientReloadsEnv:
         monkeypatch.setattr("plugins.memory.openviking._VikingClient", _StubClient)
         monkeypatch.setenv("OPENVIKING_ENDPOINT", "https://openviking.example")
         monkeypatch.setenv("OPENVIKING_API_KEY", "sk-test")
-        monkeypatch.setenv("OPENVIKING_AGENT", "hermes")
+        monkeypatch.setenv("OPENVIKING_AGENT", "minerva")
 
         provider = OpenVikingMemoryProvider()
         provider.initialize("session-1")
@@ -974,7 +974,7 @@ class TestEnsureClientReloadsEnv:
 
         provider = OpenVikingMemoryProvider()
         provider._client = _StubClient()
-        provider._agent = "hermes"
+        provider._agent = "minerva"
         monkeypatch.setattr(provider, "_ensure_client", lambda: provider._client)
 
         out = json.loads(provider._tool_remember({
@@ -1098,7 +1098,7 @@ class TestEnsureClientReloadsEnv:
         provider._api_key = stale_client.api_key
         provider._account = ""
         provider._user = ""
-        provider._agent = "hermes"
+        provider._agent = "minerva"
         provider._client = stale_client
         provider._env_refresh_enabled = True
 
@@ -1282,7 +1282,7 @@ class TestUnavailableRecovery:
                 probes.append(self.endpoint)
                 return len(probes) > 1  # down at startup, up on the next access
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".minerva"))
         monkeypatch.setenv("OPENVIKING_ENDPOINT", "https://remote.example")
         monkeypatch.setattr(openviking_plugin, "_VikingClient", _FlakyClient)
         provider = OpenVikingMemoryProvider()

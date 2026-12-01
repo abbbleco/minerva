@@ -602,14 +602,14 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
     toolset_names = [str(ts) for ts in toolset_names]
 
     # Expand legacy toolset aliases.  Older Minerva versions and clients used
-    # bare ``"hermes"`` as a composite toolset covering both the CLI and the
+    # bare ``"minerva"`` as a composite toolset covering both the CLI and the
     # API-server surface.  Modern code expects ``"hermes-cli"`` (and
     # ``"hermes-api-server"`` for the HTTP endpoint), so configs persisted
     # by those older versions still carry the legacy name; without expansion
-    # ``resolve_toolset("hermes")`` returns ``[]`` — all tools silently
+    # ``resolve_toolset("minerva")`` returns ``[]`` — all tools silently
     # disappear.
     _LEGACY_TOOLSET_ALIASES: dict = {
-        "hermes": ("hermes-cli", "hermes-api-server"),
+        "minerva": ("hermes-cli", "hermes-api-server"),
     }
     expanded: list = []
     for name in toolset_names:
@@ -1137,5 +1137,5 @@ def tools_command(args=None, first_install: bool = False, config: dict = None):
     print()
     from hermes_constants import display_hermes_home
     print(color(f"  Tool configuration saved to {display_hermes_home()}/config.yaml", Colors.DIM))
-    print(color("  Changes take effect on next 'hermes' or gateway restart.", Colors.DIM))
+    print(color("  Changes take effect on next 'minerva' or gateway restart.", Colors.DIM))
     print()

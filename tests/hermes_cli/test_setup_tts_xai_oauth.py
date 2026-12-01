@@ -17,7 +17,7 @@ def test_run_xai_oauth_login_from_setup_does_not_hijack_active_provider(
     `active_provider`), so `minerva setup tts` OAuth login hijacked the main
     chat provider.
     """
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 

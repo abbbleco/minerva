@@ -82,17 +82,17 @@ def installation_command(repo_root: Path, args=(), *, module: str = "hermes_cli.
     if resolve_store_python(root) is None:
         return runtime_command(root, args, module=module, python=python, home=home)
     prefix = [] if module == "hermes_cli.main" else ["--run-module", module]
-    return [str(root / ".hermes" / "bin" / "minerva"), *prefix, *args]
+    return [str(root / ".minerva" / "bin" / "minerva"), *prefix, *args]
 
 #: Launcher command names — keep in lockstep with scripts/install.ps1
 #: Publish-UserCommand and hermes_cli/_install_repair.py. `minerva*` are the
 #: rebrand aliases; both families are minted so either binary works.
-WINDOWS_BIN_LAUNCHERS = ("hermes", "minerva", "hermes-acp", "minerva-acp")
+WINDOWS_BIN_LAUNCHERS = ("minerva", "minerva", "hermes-acp", "minerva-acp")
 
 #: command name -> (entry module, callable) — mirrors pyproject.toml
 #: [project.scripts].
 ENTRY_POINTS = {
-    "hermes": ("hermes_cli.main", "main"),
+    "minerva": ("hermes_cli.main", "main"),
     "minerva": ("hermes_cli.main", "main"),
     "hermes-agent": ("agent.legacy_cli", "main"),
     "minerva-agent": ("agent.legacy_cli", "main"),
@@ -159,7 +159,7 @@ def exe_is_venv_bound(exe: Path, venv_dir: Path | None) -> bool:
         venv_dir / "Scripts" / "minerva-acp.exe",
         venv_dir / "Scripts" / "python.exe",
         venv_dir / "bin" / "python3",
-        venv_dir / "bin" / "hermes",
+        venv_dir / "bin" / "minerva",
         venv_dir / "bin" / "minerva",
         venv_dir / "bin" / "hermes-acp",
         venv_dir / "bin" / "minerva-acp",
@@ -303,7 +303,7 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         "import hermes_bootstrap\n"
         "if sys.argv[1:2] == ['--run-module']:\n"
         "    import runpy\n"
-        "    if len(sys.argv) < 3: sys.exit('hermes: --run-module needs a module')\n"
+        "    if len(sys.argv) < 3: sys.exit('minerva: --run-module needs a module')\n"
         "    module = sys.argv.pop(2)\n"
         "    del sys.argv[1]\n"
         "    runpy.run_module(module, run_name='__main__', alter_sys=True)\n"
@@ -343,7 +343,7 @@ def _owns_launcher(target: Path, root: Path) -> bool:
     except (OSError, UnicodeError, ValueError):
         return False
     paths = {str(root / p) for p in (
-        "hermes", "minerva", "run_agent.py", "venv/bin/python", "venv/bin/python3",
+        "minerva", "minerva", "run_agent.py", "venv/bin/python", "venv/bin/python3",
         "venv/bin/hermes", "venv/bin/minerva",
         ".hermes/bin/hermes", ".hermes/bin/minerva",
         ".hermes/bin/hermes-acp", ".hermes/bin/minerva-acp",
@@ -355,14 +355,14 @@ def _owns_launcher(target: Path, root: Path) -> bool:
     # The historical updater wrote ACP as a sibling-hermes forwarder. Adopt
     # it only when that sibling demonstrably belongs to this installation.
     if target.name in ("hermes-acp", "minerva-acp"):
-        sibling = target.with_name("minerva" if target.name == "minerva-acp" else "hermes")
+        sibling = target.with_name("minerva" if target.name == "minerva-acp" else "minerva")
         return (tokens == ["exec", str(sibling), "acp", "$@"]
                 and _owns_launcher(sibling, root))
     return False
 
 
 #: legacy-agent convenience -> local launcher it forwards through.
-_RUN_MODULE_AGENTS = {"hermes-agent": "hermes", "minerva-agent": "minerva"}
+_RUN_MODULE_AGENTS = {"hermes-agent": "minerva", "minerva-agent": "minerva"}
 
 
 def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = True) -> dict[Path, bool]:
@@ -378,9 +378,9 @@ def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = Tr
             continue
         before = target.lstat().st_mtime_ns if target.exists() or target.is_symlink() else None
         if name in _RUN_MODULE_AGENTS:
-            command = [str(root / ".hermes/bin" / _RUN_MODULE_AGENTS[name]), "--run-module", "run_agent"]
+            command = [str(root / ".minerva/bin" / _RUN_MODULE_AGENTS[name]), "--run-module", "run_agent"]
         else:
-            command = [str(root / ".hermes/bin" / name)]
+            command = [str(root / ".minerva/bin" / name)]
         if _write_shell(target, command) is None:
             raise OSError(f"could not publish launcher {target}")
         published[target] = before != target.lstat().st_mtime_ns
@@ -407,7 +407,7 @@ def stage_launcher(name: str, repo_root: Path, out_dir: Path) -> Path | None:
 def ensure_install_launchers(repo_root: Path, out_dir: Path) -> list[str]:
     """Publish exact-install commands; conveniences follow them across Python repins."""
     root = Path(repo_root).resolve()
-    local = root / ".hermes" / "bin"
+    local = root / ".minerva" / "bin"
     local.mkdir(parents=True, exist_ok=True)
     written = [str(path) for name in WINDOWS_BIN_LAUNCHERS
                if (path := stage_launcher(name, root, local)) is not None]
@@ -463,7 +463,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
     if resolve_store_python(root) is None:
         return {"ok": True, "skipped": "no-store-python"}
     try:
-        local = root / ".hermes" / "bin"
+        local = root / ".minerva" / "bin"
         if len(ensure_install_launchers(root, local)) != len(WINDOWS_BIN_LAUNCHERS):
             return {"ok": False, "error": "source launcher publication failed"}
         dirs = [Path.home() / ".local" / "bin"]
@@ -471,7 +471,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
         # entries or reclaim a convenience that was repointed to another root.
         from hermes_constants import get_default_hermes_root
         for directory in (get_default_hermes_root() / "bin", Path("/usr/local/bin")):
-            if directory not in dirs and (not create or _owns_launcher(directory / "hermes", root)):
+            if directory not in dirs and (not create or _owns_launcher(directory / "minerva", root)):
                 dirs.append(directory)
         written = []
         for directory in dirs:
@@ -589,7 +589,7 @@ def _symlink_sealed_launchers(payload_bin) -> dict:
     written: list[str] = []
     try:
         link_dir.mkdir(parents=True, exist_ok=True)
-        for name in ("hermes", "minerva", "hermes-agent", "minerva-agent", "hermes-acp", "minerva-acp"):
+        for name in ("minerva", "minerva", "hermes-agent", "minerva-agent", "hermes-acp", "minerva-acp"):
             source = payload_bin / name
             if not source.is_file():
                 continue

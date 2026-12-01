@@ -1,6 +1,6 @@
 ---
-title: "Operate the Teams Meeting Pipeline"
-description: "Runbook, go-live checklist, and operator worksheet for the Microsoft Teams meeting pipeline"
+title: 'Operate the Teams Meeting Pipeline'
+description: 'Runbook, go-live checklist, and operator worksheet for the Microsoft Teams meeting pipeline'
 ---
 
 # Operate the Teams Meeting Pipeline
@@ -8,6 +8,7 @@ description: "Runbook, go-live checklist, and operator worksheet for the Microso
 Use this guide after you have already enabled the feature from [Teams Meetings](../user-guide/messaging/teams-meetings.md).
 
 This page covers:
+
 - operator CLI flows
 - routine subscription maintenance
 - failure triage
@@ -54,15 +55,15 @@ You MUST run `maintain-subscriptions` on a schedule. Pick one of these three opt
 
 #### Option 1: Minerva cron (recommended if you already run the Minerva gateway)
 
-Minerva ships a built-in cron scheduler. The `--no-agent` mode runs a script as the job (rather than using an LLM), and `--script` must point at a file under `~/.hermes/scripts/`. First create the script:
+Minerva ships a built-in cron scheduler. The `--no-agent` mode runs a script as the job (rather than using an LLM), and `--script` must point at a file under `~/.minerva/scripts/`. First create the script:
 
 ```bash
-mkdir -p ~/.hermes/scripts
-cat > ~/.hermes/scripts/maintain-teams-subscriptions.sh <<'EOF'
+mkdir -p ~/.minerva/scripts
+cat > ~/.minerva/scripts/maintain-teams-subscriptions.sh <<'EOF'
 #!/usr/bin/env bash
 exec minerva teams-pipeline maintain-subscriptions
 EOF
-chmod +x ~/.hermes/scripts/maintain-teams-subscriptions.sh
+chmod +x ~/.minerva/scripts/maintain-teams-subscriptions.sh
 ```
 
 Then register a script-only cron job that runs every 12 hours (gives 6x headroom against the 72h expiry window):
@@ -94,7 +95,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 User=hermes
-EnvironmentFile=/etc/hermes/env
+EnvironmentFile=/etc/minerva/env
 ExecStart=/usr/local/bin/hermes teams-pipeline maintain-subscriptions
 ```
 
@@ -124,10 +125,10 @@ systemctl list-timers hermes-teams-pipeline-maintain.timer
 #### Option 3: Plain crontab
 
 ```cron
-0 */12 * * * /usr/local/bin/hermes teams-pipeline maintain-subscriptions >> /var/log/hermes/teams-pipeline-maintain.log 2>&1
+0 */12 * * * /usr/local/bin/hermes teams-pipeline maintain-subscriptions >> /var/log/minerva/teams-pipeline-maintain.log 2>&1
 ```
 
-Make sure the cron environment has the `MSGRAPH_*` credentials. Simplest fix: source `~/.hermes/.env` at the top of a wrapper script that crontab calls.
+Make sure the cron environment has the `MSGRAPH_*` credentials. Simplest fix: source `~/.minerva/.env` at the top of a wrapper script that crontab calls.
 
 #### Verifying renewal is working
 
@@ -205,6 +206,7 @@ hermes teams-pipeline show <job-id>
 ### No jobs are being created
 
 Check:
+
 - `msgraph_webhook` is enabled
 - the public notification URL points to `/msgraph/webhook`
 - the client state in the subscription matches `MSGRAPH_WEBHOOK_CLIENT_STATE`
@@ -213,6 +215,7 @@ Check:
 ### Jobs stay in retry or fail before summarization
 
 Check:
+
 - transcript permissions and availability
 - recording permissions and artifact availability
 - `ffmpeg` availability if recording fallback is enabled
@@ -221,6 +224,7 @@ Check:
 ### Summaries are produced but not delivered to Teams
 
 Check:
+
 - `platforms.teams.enabled: true`
 - `delivery_mode`
 - `incoming_webhook_url` for webhook mode
@@ -230,6 +234,7 @@ Check:
 ### Duplicate or unexpected replays
 
 Check:
+
 - whether you manually replayed a job with `minerva teams-pipeline run`
 - whether the sink record already exists for that meeting
 - whether you intentionally enabled a resend path in your local config
@@ -252,42 +257,42 @@ Check:
 
 ## Delivery-Mode Decision Guide
 
-| Mode | Use when | Tradeoff |
-|------|----------|----------|
-| `incoming_webhook` | you only need simple posting into Teams | simplest setup, less control |
-| `graph` | you need channel or chat posting through Graph | more control, more auth and target config |
+| Mode               | Use when                                       | Tradeoff                                  |
+| ------------------ | ---------------------------------------------- | ----------------------------------------- |
+| `incoming_webhook` | you only need simple posting into Teams        | simplest setup, less control              |
+| `graph`            | you need channel or chat posting through Graph | more control, more auth and target config |
 
 ## Operator Worksheet
 
 Fill this out before rollout:
 
-| Item | Value |
-|------|-------|
-| Public notification URL | |
-| Graph tenant ID | |
-| Graph client ID | |
-| Webhook client state | |
-| Transcript resource subscription | |
-| Recording resource subscription | |
-| Teams delivery mode | |
-| Teams chat ID or team/channel | |
-| Notion database ID | |
-| Linear team ID | |
-| Store path override, if any | |
-| Owner for daily checks | |
+| Item                             | Value |
+| -------------------------------- | ----- |
+| Public notification URL          |       |
+| Graph tenant ID                  |       |
+| Graph client ID                  |       |
+| Webhook client state             |       |
+| Transcript resource subscription |       |
+| Recording resource subscription  |       |
+| Teams delivery mode              |       |
+| Teams chat ID or team/channel    |       |
+| Notion database ID               |       |
+| Linear team ID                   |       |
+| Store path override, if any      |       |
+| Owner for daily checks           |       |
 
 ## Change Review Worksheet
 
 Use this before changing the deployment:
 
-| Question | Answer |
-|----------|--------|
-| Are we changing the public webhook URL? | |
-| Are we rotating Graph credentials? | |
-| Are we changing Teams delivery mode? | |
-| Are we moving to a new Teams chat or channel? | |
-| Do subscriptions need to be recreated or renewed? | |
-| Do we need a fresh end-to-end verification run? | |
+| Question                                          | Answer |
+| ------------------------------------------------- | ------ |
+| Are we changing the public webhook URL?           |        |
+| Are we rotating Graph credentials?                |        |
+| Are we changing Teams delivery mode?              |        |
+| Are we moving to a new Teams chat or channel?     |        |
+| Do subscriptions need to be recreated or renewed? |        |
+| Do we need a fresh end-to-end verification run?   |        |
 
 ## Related Docs
 

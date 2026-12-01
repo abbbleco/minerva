@@ -63,7 +63,7 @@ describe('mergePluginPackages', () => {
           name: 'Minerva Talk',
           description: 'GPT-Live subscription or explicit API voice, with Minerva task delegation.',
           packageName: 'hermes-talk',
-          file: '/Users/me/.hermes/desktop-plugins/hermes-talk/plugin.js'
+          file: '/Users/me/.minerva/desktop-plugins/hermes-talk/plugin.js'
         })
       ],
       [agent({ name: 'hermes-talk', has_desktop_half: true, version: '0.21.0' })]
@@ -87,7 +87,7 @@ describe('mergePluginPackages', () => {
         desktop({
           id: 'hermes-talk',
           name: 'Minerva Talk',
-          file: '/Users/me/.hermes/desktop-plugins/hermes-talk/plugin.js'
+          file: '/Users/me/.minerva/desktop-plugins/hermes-talk/plugin.js'
         })
       ],
       [agent({ name: 'hermes-talk', has_desktop_half: true })]
@@ -101,7 +101,7 @@ describe('mergePluginPackages', () => {
 
   it('leaves a same-named standalone desktop plugin alone when the agent package has no desktop half', () => {
     const rows = mergePluginPackages(
-      [desktop({ id: 'clock', name: 'Clock', file: '/Users/me/.hermes/desktop-plugins/clock/plugin.js' })],
+      [desktop({ id: 'clock', name: 'Clock', file: '/Users/me/.minerva/desktop-plugins/clock/plugin.js' })],
       [agent({ name: 'clock' })]
     )
 

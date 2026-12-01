@@ -170,13 +170,13 @@ ok "serve.git main = $OLD_SHA ($INSTALL_REF), update target $TARGET_SHA ($TARGET
 arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
 
 # Isolated HOME: the runner's real one may carry a preinstalled minerva or a
-# developer config, and old installer scripts hardcode $HOME/.hermes (the
+# developer config, and old installer scripts hardcode $HOME/.minerva (the
 # HERMES_HOME env override is newer than tags we sample). GIT_CONFIG_GLOBAL
 # above keeps working -- an explicit path wins over $HOME/.gitconfig.
 export HOME="$WORK_ROOT/home"
 mkdir -p "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
-export HERMES_HOME="$HOME/.hermes"
+export HERMES_HOME="$HOME/.minerva"
 export HERMES_DESKTOP_USER_DATA_DIR="$WORK_ROOT/electron-user-data"
 mkdir -p "$HERMES_HOME"
 
@@ -412,7 +412,7 @@ collect_install_side_logs() {
   mkdir -p "$ildest"
   cp -R "$HERMES_HOME/logs" "$ildest/hermes-logs" 2>/dev/null || true
   if [ -n "${XDG_DATA_HOME:-}" ]; then
-    cp -R "$XDG_DATA_HOME/hermes/logs" "$ildest/desktop-userdata-logs" 2>/dev/null || true
+    cp -R "$XDG_DATA_HOME/minerva/logs" "$ildest/desktop-userdata-logs" 2>/dev/null || true
   fi
   cp "$HERMES_HOME/.hermes-update-result.json" "$ildest" 2>/dev/null || true
   ls -la "$HERMES_HOME" > "$ildest/hermes-home-ls.txt" 2>/dev/null || true
@@ -473,7 +473,7 @@ case "$UPDATE_METHOD" in
 
     step "capturing the minerva desktop launch spec (build runs for real)"
     rc=0
-    if [ "$HERMES" = "$INSTALL_DIR/.hermes/bin/hermes" ]; then
+    if [ "$HERMES" = "$INSTALL_DIR/.minerva/bin/hermes" ]; then
       # The PM launcher uses -I: PYTHONPATH/sitecustomize cannot reach it.
       # Ask the installed launcher for its own isolated command, then inject
       # the driver hook into that command without changing product code.

@@ -11,10 +11,11 @@ import {
   type MemberRole,
 } from "@/app/lib/members";
 import {
-  monthSpendByUser,
+  memberUsageRollup,
   requireAgencyMember,
   sendInviteEmail,
   serviceClient,
+  type MemberUsage,
 } from "@/app/lib/members-server";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ function shape(row: {
   email?: string | null;
   monthly_spend_cap_usd?: number | string | null;
   month_spend_usd?: number | null;
+  usage?: MemberUsage | null;
 }) {
   const cap =
     row.monthly_spend_cap_usd === null || row.monthly_spend_cap_usd === undefined
@@ -42,7 +44,10 @@ function shape(row: {
     status: row.status,
     createdAt: row.created_at ?? null,
     monthlySpendCapUsd: Number.isFinite(cap) ? cap : null,
-    monthSpendUsd: typeof row.month_spend_usd === "number" ? row.month_spend_usd : null,
+    monthSpendUsd: row.usage?.spendUsd ?? (typeof row.month_spend_usd === "number" ? row.month_spend_usd : null),
+    requests: row.usage?.requests ?? null,
+    promptTokens: row.usage?.promptTokens ?? null,
+    completionTokens: row.usage?.completionTokens ?? null,
   };
 }
 
@@ -72,11 +77,7 @@ export async function GET() {
       created_at: string | null;
       monthly_spend_cap_usd: number | string | null;
     }>);
-    const spend = await monthSpendByUser(
-      admin,
-      auth.ctx.agency.id,
-      rows.map((r) => r.user_id).filter((u): u is string => u !== null)
-    );
+    const usage = await memberUsageRollup(admin, auth.ctx.agency.id);
     const out = [];
     for (const row of rows) {
       let email: string | null = null;
@@ -89,12 +90,20 @@ export async function GET() {
           email = null;
         }
       }
-      out.push(shape({ ...row, email, month_spend_usd: row.user_id ? (spend.get(row.user_id) ?? null) : null }));
+      const memberUsage = row.user_id
+        ? usage.byUser.get(row.user_id) ?? (usage.readable ? { spendUsd: 0, requests: 0, promptTokens: 0, completionTokens: 0 } : null)
+        : null;
+      out.push(shape({ ...row, email, usage: memberUsage }));
     }
     return NextResponse.json({
       agency: auth.ctx.agency,
       role: auth.ctx.membership.role,
       members: out,
+      usage: {
+        readable: usage.readable,
+        total: usage.total,
+        unattributed: usage.unattributed,
+      },
     });
   } catch (err) {
     return NextResponse.json(

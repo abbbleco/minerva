@@ -80,7 +80,7 @@ def install(root: Path) -> None:
         "home": str(sb.home),
         "hermesHome": str(sb.hermes_home),
         "checkout": str(sb.checkout),
-        "hermes": sb.hermes,
+        "minerva": sb.minerva,
         "origin": str(origin),
         "env": sb.env,
         "headSha": head,

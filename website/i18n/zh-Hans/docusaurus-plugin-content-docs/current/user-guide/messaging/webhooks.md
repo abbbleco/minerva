@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
-title: "Webhooks"
-description: "接收来自 GitHub、GitLab 等服务的事件以触发 Minerva agent 运行"
+title: 'Webhooks'
+description: '接收来自 GitHub、GitLab 等服务的事件以触发 Minerva agent 运行'
 ---
 
 # Webhooks
@@ -46,7 +46,7 @@ hermes gateway setup
 
 ### 通过环境变量
 
-添加到 `~/.hermes/.env`：
+添加到 `~/.minerva/.env`：
 
 ```bash
 WEBHOOK_ENABLED=true
@@ -65,7 +65,7 @@ curl http://localhost:8644/health
 预期响应：
 
 ```json
-{"status": "ok", "platform": "webhook"}
+{ "status": "ok", "platform": "webhook" }
 ```
 
 ---
@@ -76,18 +76,18 @@ curl http://localhost:8644/health
 
 ### 路由属性
 
-| 属性 | 是否必填 | 描述 |
-|----------|----------|-------------|
-| `events` | 否 | 要接受的事件类型列表（例如 `["pull_request"]`）。若为空，则接受所有事件。事件类型从 `X-GitHub-Event`、`X-GitLab-Event` 或 payload 中的 `event_type` 读取。 |
-| `secret` | **是** | 用于签名验证的 HMAC secret。若路由未设置，则回退到全局 `secret`。仅用于测试时可设为 `"INSECURE_NO_AUTH"`（跳过验证）。 |
-| `prompt` | 否 | 使用点号表示法访问 payload 字段的模板字符串（例如 `{pull_request.title}`）。若省略，则将完整 JSON payload 转储到 prompt 中。 |
-| `filters` | 否 | 声明式 payload 过滤器，在认证/请求体/事件过滤之后、agent 或直接投递之前求值。不匹配时返回 `{"status":"ignored","reason":"filter"}`（HTTP 200）。 |
-| `script` | 否 | 位于 `~/.hermes/scripts/` 下的过滤/转换脚本。webhook payload 以 JSON 形式通过 stdin 传入。stdout 为 JSON 对象时会在模板渲染前替换 payload；文本 stdout 以 `script_output` 形式暴露；空 stdout、`[SILENT]` 或非零退出码会忽略该 webhook。 |
-| `skills` | 否 | agent 运行时加载的 skill 名称列表。 |
-| `deliver` | 否 | 响应发送目标：`github_comment`、`telegram`、`discord`、`slack`、`signal`、`sms`、`whatsapp`、`matrix`、`mattermost`、`homeassistant`、`email`、`dingtalk`、`feishu`、`wecom`、`weixin`、`bluebubbles`、`qqbot`，或 `log`（默认）。 |
-| `deliver_extra` | 否 | 额外的投递配置——键取决于 `deliver` 类型（例如 `repo`、`pr_number`、`chat_id`）。值支持与 `prompt` 相同的 `{dot.notation}` 模板语法。 |
-| `deliver_only` | 否 | 若为 `true`，完全跳过 agent——渲染后的 `prompt` 模板直接作为消息体投递。零 LLM token 消耗，亚秒级投递。参见[直接投递模式](#direct-delivery-mode)了解使用场景。要求 `deliver` 为真实目标（非 `log`）。 |
-| `cron_job` | 否 | 每次事件触发一个已有的 cron 任务（按 ID 或名称），而不是启动新的 webhook agent 会话。渲染后的 `prompt` 作为单次运行的临时上下文；以任务自身的 prompt、skills、模型和投递设置为准。与 `deliver_only` 互斥。参见[事件触发的 Cron 任务](#event-triggered-cron-jobs)。 |
+| 属性            | 是否必填 | 描述                                                                                                                                                                                                                                                               |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `events`        | 否       | 要接受的事件类型列表（例如 `["pull_request"]`）。若为空，则接受所有事件。事件类型从 `X-GitHub-Event`、`X-GitLab-Event` 或 payload 中的 `event_type` 读取。                                                                                                         |
+| `secret`        | **是**   | 用于签名验证的 HMAC secret。若路由未设置，则回退到全局 `secret`。仅用于测试时可设为 `"INSECURE_NO_AUTH"`（跳过验证）。                                                                                                                                             |
+| `prompt`        | 否       | 使用点号表示法访问 payload 字段的模板字符串（例如 `{pull_request.title}`）。若省略，则将完整 JSON payload 转储到 prompt 中。                                                                                                                                       |
+| `filters`       | 否       | 声明式 payload 过滤器，在认证/请求体/事件过滤之后、agent 或直接投递之前求值。不匹配时返回 `{"status":"ignored","reason":"filter"}`（HTTP 200）。                                                                                                                   |
+| `script`        | 否       | 位于 `~/.minerva/scripts/` 下的过滤/转换脚本。webhook payload 以 JSON 形式通过 stdin 传入。stdout 为 JSON 对象时会在模板渲染前替换 payload；文本 stdout 以 `script_output` 形式暴露；空 stdout、`[SILENT]` 或非零退出码会忽略该 webhook。                           |
+| `skills`        | 否       | agent 运行时加载的 skill 名称列表。                                                                                                                                                                                                                                |
+| `deliver`       | 否       | 响应发送目标：`github_comment`、`telegram`、`discord`、`slack`、`signal`、`sms`、`whatsapp`、`matrix`、`mattermost`、`homeassistant`、`email`、`dingtalk`、`feishu`、`wecom`、`weixin`、`bluebubbles`、`qqbot`，或 `log`（默认）。                                 |
+| `deliver_extra` | 否       | 额外的投递配置——键取决于 `deliver` 类型（例如 `repo`、`pr_number`、`chat_id`）。值支持与 `prompt` 相同的 `{dot.notation}` 模板语法。                                                                                                                               |
+| `deliver_only`  | 否       | 若为 `true`，完全跳过 agent——渲染后的 `prompt` 模板直接作为消息体投递。零 LLM token 消耗，亚秒级投递。参见[直接投递模式](#direct-delivery-mode)了解使用场景。要求 `deliver` 为真实目标（非 `log`）。                                                               |
+| `cron_job`      | 否       | 每次事件触发一个已有的 cron 任务（按 ID 或名称），而不是启动新的 webhook agent 会话。渲染后的 `prompt` 作为单次运行的临时上下文；以任务自身的 prompt、skills、模型和投递设置为准。与 `deliver_only` 互斥。参见[事件触发的 Cron 任务](#event-triggered-cron-jobs)。 |
 
 ### 完整示例
 
@@ -97,11 +97,11 @@ platforms:
     enabled: true
     extra:
       port: 8644
-      secret: "global-fallback-secret"
+      secret: 'global-fallback-secret'
       routes:
         github-pr:
-          events: ["pull_request"]
-          secret: "github-webhook-secret"
+          events: ['pull_request']
+          secret: 'github-webhook-secret'
           prompt: |
             Review this pull request:
             Repository: {repository.full_name}
@@ -110,19 +110,19 @@ platforms:
             URL: {pull_request.html_url}
             Diff URL: {pull_request.diff_url}
             Action: {action}
-          skills: ["github-code-review"]
-          deliver: "github_comment"
+          skills: ['github-code-review']
+          deliver: 'github_comment'
           deliver_extra:
-            repo: "{repository.full_name}"
-            pr_number: "{number}"
+            repo: '{repository.full_name}'
+            pr_number: '{number}'
         deploy-notify:
-          events: ["push"]
-          secret: "deploy-secret"
-          prompt: "New push to {repository.full_name} branch {ref}: {head_commit.message}"
+          events: ['push']
+          secret: 'deploy-secret'
+          prompt: 'New push to {repository.full_name} branch {ref}: {head_commit.message}'
           filters:
-            - field: "ref"
-              equals: "refs/heads/main"
-          deliver: "telegram"
+            - field: 'ref'
+              equals: 'refs/heads/main'
+          deliver: 'telegram'
 ```
 
 ### Payload 过滤器 {#payload-filters}
@@ -135,17 +135,17 @@ platforms:
     extra:
       routes:
         todoist:
-          events: ["item:updated"]
-          secret: "todoist-secret"
+          events: ['item:updated']
+          secret: 'todoist-secret'
           filters:
-            - field: "payload.labels"
-              contains: "hermes"
+            - field: 'payload.labels'
+              contains: 'minerva'
             - any:
-                - field: "payload.priority"
+                - field: 'payload.priority'
                   equals: 4
-                - field: "payload.project_id"
-                  in_file: "~/.hermes/data/todoist/watchlist.json"
-          prompt: "Todoist task changed: {payload.content}"
+                - field: 'payload.project_id'
+                  in_file: '~/.minerva/data/todoist/watchlist.json'
+          prompt: 'Todoist task changed: {payload.content}'
 ```
 
 支持的操作符：
@@ -163,18 +163,18 @@ platforms:
 
 ### 脚本过滤与转换 {#script-filters-and-transforms}
 
-当声明式过滤器不够用时，使用 `script`。脚本必须位于当前 profile 的 `~/.hermes/scripts/` 目录下；相对路径在该目录内解析，且禁止路径穿越到目录之外。`.sh` 和 `.bash` 脚本用 bash 运行，其他扩展名用当前 Python 解释器运行。
+当声明式过滤器不够用时，使用 `script`。脚本必须位于当前 profile 的 `~/.minerva/scripts/` 目录下；相对路径在该目录内解析，且禁止路径穿越到目录之外。`.sh` 和 `.bash` 脚本用 bash 运行，其他扩展名用当前 Python 解释器运行。
 
 路由 payload 以 JSON 形式发送到 stdin：
 
 ```python
-# ~/.hermes/scripts/todoist-hermes-label.py
+# ~/.minerva/scripts/todoist-hermes-label.py
 import json
 import sys
 
 payload = json.load(sys.stdin)
 labels = payload.get("payload", {}).get("labels", [])
-if "hermes" not in labels:
+if "minerva" not in labels:
     print("[SILENT]")
     raise SystemExit(0)
 
@@ -201,7 +201,7 @@ Prompt 使用点号表示法访问 webhook payload 中的嵌套字段：
 可以将 `{__raw__}` 与常规模板变量混合使用：
 
 ```yaml
-prompt: "PR #{pull_request.number} by {pull_request.user.login}: {__raw__}"
+prompt: 'PR #{pull_request.number} by {pull_request.user.login}: {__raw__}'
 ```
 
 若路由未配置 `prompt` 模板，则将整个 payload 以缩进 JSON 格式转储（截断至 4000 个字符）。
@@ -216,12 +216,12 @@ prompt: "PR #{pull_request.number} by {pull_request.user.login}: {__raw__}"
 webhooks:
   routes:
     alerts:
-      events: ["alert"]
-      prompt: "Alert: {__raw__}"
-      deliver: "telegram"
+      events: ['alert']
+      prompt: 'Alert: {__raw__}'
+      deliver: 'telegram'
       deliver_extra:
-        chat_id: "-1001234567890"
-        message_thread_id: "42"
+        chat_id: '-1001234567890'
+        message_thread_id: '42'
 ```
 
 若 `deliver_extra` 中未提供 `chat_id`，则回退到目标平台配置的主频道。
@@ -243,7 +243,7 @@ webhooks:
 
 ### 2. 添加路由配置
 
-按照上方示例，将 `github-pr` 路由添加到 `~/.hermes/config.yaml`。
+按照上方示例，将 `github-pr` 路由添加到 `~/.minerva/config.yaml`。
 
 ### 3. 确保 `gh` CLI 已认证
 
@@ -280,8 +280,8 @@ platforms:
     extra:
       routes:
         gitlab-mr:
-          events: ["merge_request"]
-          secret: "your-gitlab-secret-token"
+          events: ['merge_request']
+          secret: 'your-gitlab-secret-token'
           prompt: |
             Review this merge request:
             Project: {project.path_with_namespace}
@@ -289,7 +289,7 @@ platforms:
             Author: {object_attributes.last_commit.author.name}
             URL: {object_attributes.url}
             Action: {object_attributes.action}
-          deliver: "log"
+          deliver: 'log'
 ```
 
 ---
@@ -298,25 +298,25 @@ platforms:
 
 `deliver` 字段控制 agent 处理 webhook 事件后响应的发送目标。
 
-| 投递类型 | 描述 |
-|-------------|-------------|
-| `log` | 将响应记录到 gateway 日志输出。这是默认值，适合测试使用。 |
+| 投递类型         | 描述                                                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `log`            | 将响应记录到 gateway 日志输出。这是默认值，适合测试使用。                                                                                                             |
 | `github_comment` | 通过 `gh` CLI 将响应作为 PR/issue 评论发布。需要 `deliver_extra.repo` 和 `deliver_extra.pr_number`。`gh` CLI 必须安装并在 gateway 主机上完成认证（`gh auth login`）。 |
-| `telegram` | 将响应路由到 Telegram。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `discord` | 将响应路由到 Discord。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `slack` | 将响应路由到 Slack。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `signal` | 将响应路由到 Signal。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `sms` | 通过 Twilio 将响应路由到 SMS。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `whatsapp` | 将响应路由到 WhatsApp。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `matrix` | 将响应路由到 Matrix。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `mattermost` | 将响应路由到 Mattermost。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `homeassistant` | 将响应路由到 Home Assistant。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `email` | 将响应路由到 Email。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `dingtalk` | 将响应路由到 DingTalk。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `feishu` | 将响应路由到 Feishu/Lark。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `wecom` | 将响应路由到 WeCom。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `weixin` | 将响应路由到 Weixin（微信）。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
-| `bluebubbles` | 将响应路由到 BlueBubbles（iMessage）。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。 |
+| `telegram`       | 将响应路由到 Telegram。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                            |
+| `discord`        | 将响应路由到 Discord。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                             |
+| `slack`          | 将响应路由到 Slack。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                               |
+| `signal`         | 将响应路由到 Signal。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                              |
+| `sms`            | 通过 Twilio 将响应路由到 SMS。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                     |
+| `whatsapp`       | 将响应路由到 WhatsApp。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                            |
+| `matrix`         | 将响应路由到 Matrix。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                              |
+| `mattermost`     | 将响应路由到 Mattermost。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                          |
+| `homeassistant`  | 将响应路由到 Home Assistant。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                      |
+| `email`          | 将响应路由到 Email。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                               |
+| `dingtalk`       | 将响应路由到 DingTalk。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                            |
+| `feishu`         | 将响应路由到 Feishu/Lark。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                         |
+| `wecom`          | 将响应路由到 WeCom。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                               |
+| `weixin`         | 将响应路由到 Weixin（微信）。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                                      |
+| `bluebubbles`    | 将响应路由到 BlueBubbles（iMessage）。使用主频道，或在 `deliver_extra` 中指定 `chat_id`。                                                                             |
 
 跨平台投递时，目标平台也必须在 gateway 中启用并连接。若 `deliver_extra` 中未提供 `chat_id`，响应将发送到该平台配置的主频道。
 
@@ -350,15 +350,15 @@ platforms:
     enabled: true
     extra:
       port: 8644
-      secret: "global-secret"
+      secret: 'global-secret'
       routes:
         antenna-matches:
-          secret: "antenna-webhook-secret"
-          deliver: "telegram"
+          secret: 'antenna-webhook-secret'
+          deliver: 'telegram'
           deliver_only: true
-          prompt: "🎉 New match: {match.user_name} matched with you!"
+          prompt: '🎉 New match: {match.user_name} matched with you!'
           deliver_extra:
-            chat_id: "{match.telegram_chat_id}"
+            chat_id: '{match.telegram_chat_id}'
 ```
 
 你的 Supabase edge function 使用 HMAC-SHA256 对 payload 签名并 POST 到 `https://your-server:8644/webhooks/antenna-matches`。webhook 适配器验证签名、从 payload 渲染模板、投递到 Telegram，并返回 `200 OK`。
@@ -376,16 +376,16 @@ hermes webhook subscribe antenna-matches \
 
 ### 响应状态码
 
-| 状态码 | 含义 |
-|--------|---------|
-| `200 OK` | 投递成功。响应体：`{"status": "delivered", "route": "...", "target": "...", "delivery_id": "..."}` |
-| `200 OK`（status=duplicate） | 在幂等性 TTL（1 小时）内重复的 `X-GitHub-Delivery` ID。不重复投递。 |
-| `401 Unauthorized` | HMAC 签名无效或缺失。 |
-| `400 Bad Request` | JSON 请求体格式错误。 |
-| `404 Not Found` | 未知路由名称。 |
-| `413 Payload Too Large` | 请求体超过 `max_body_bytes`。 |
-| `429 Too Many Requests` | 路由速率限制已超出。 |
-| `502 Bad Gateway` | 目标适配器拒绝消息或抛出异常。错误记录在服务端日志中；响应体为通用的 `Delivery failed`，避免泄露适配器内部信息。 |
+| 状态码                       | 含义                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `200 OK`                     | 投递成功。响应体：`{"status": "delivered", "route": "...", "target": "...", "delivery_id": "..."}`               |
+| `200 OK`（status=duplicate） | 在幂等性 TTL（1 小时）内重复的 `X-GitHub-Delivery` ID。不重复投递。                                              |
+| `401 Unauthorized`           | HMAC 签名无效或缺失。                                                                                            |
+| `400 Bad Request`            | JSON 请求体格式错误。                                                                                            |
+| `404 Not Found`              | 未知路由名称。                                                                                                   |
+| `413 Payload Too Large`      | 请求体超过 `max_body_bytes`。                                                                                    |
+| `429 Too Many Requests`      | 路由速率限制已超出。                                                                                             |
+| `502 Bad Gateway`            | 目标适配器拒绝消息或抛出异常。错误记录在服务端日志中；响应体为通用的 `Delivery failed`，避免泄露适配器内部信息。 |
 
 ### 配置注意事项
 
@@ -399,7 +399,6 @@ hermes webhook subscribe antenna-matches \
 ## 事件触发的 Cron 任务 {#event-triggered-cron-jobs}
 
 在路由上设置 `cron_job`，即可在事件到达时触发一个**已有的 cron 任务**——无需按固定周期轮询，也不会启动新的 webhook agent 会话。这让任何定时任务都能变成事件驱动的任务：把原有的定时计划保留为兜底扫描（或设为低频），让 webhook 在事情真正发生的那一刻立即触发它。
-
 
 工作原理：
 
@@ -416,9 +415,9 @@ platforms:
     extra:
       routes:
         pr-feedback:
-          events: ["pull_request_review"]
-          secret: "github-webhook-secret"
-          cron_job: "pr-review-sweeper"        # 已有任务的 ID 或名称
+          events: ['pull_request_review']
+          secret: 'github-webhook-secret'
+          cron_job: 'pr-review-sweeper' # 已有任务的 ID 或名称
           prompt: |
             {repository.full_name} 的 PR #{number} 收到了来自
             {review.user.login} 的新审查反馈：{review.body}
@@ -482,7 +481,7 @@ hermes webhook test github-issues --payload '{"issue": {"number": 42, "title": "
 
 ### 动态订阅的工作原理
 
-- 订阅存储在 `~/.hermes/webhook_subscriptions.json`
+- 订阅存储在 `~/.minerva/webhook_subscriptions.json`
 - webhook 适配器在每次收到请求时热重载该文件（基于 mtime 检测，开销可忽略不计）
 - `config.yaml` 中的静态路由始终优先于同名的动态订阅
 - 动态订阅与静态路由使用相同的格式和功能（events、prompt 模板、skills、delivery）
@@ -522,7 +521,7 @@ webhook 适配器包含多层安全机制：
 platforms:
   webhook:
     extra:
-      rate_limit: 60  # requests per minute
+      rate_limit: 60 # requests per minute
 ```
 
 超出限制的请求收到 `429 Too Many Requests` 响应。
@@ -539,7 +538,7 @@ platforms:
 platforms:
   webhook:
     extra:
-      max_body_bytes: 2097152  # 2 MB
+      max_body_bytes: 2097152 # 2 MB
 ```
 
 ### Prompt 注入风险
@@ -594,8 +593,8 @@ Webhook payload 包含攻击者可控的数据——PR 标题、commit 消息、
 
 ## 环境变量 {#environment-variables}
 
-| 变量 | 描述 | 默认值 |
-|----------|-------------|---------|
-| `WEBHOOK_ENABLED` | 启用 webhook 平台适配器 | `false` |
-| `WEBHOOK_PORT` | 接收 webhook 的 HTTP 服务器端口 | `8644` |
-| `WEBHOOK_SECRET` | 全局 HMAC secret（路由未指定自身 secret 时作为回退） | _（无）_ |
+| 变量              | 描述                                                 | 默认值   |
+| ----------------- | ---------------------------------------------------- | -------- |
+| `WEBHOOK_ENABLED` | 启用 webhook 平台适配器                              | `false`  |
+| `WEBHOOK_PORT`    | 接收 webhook 的 HTTP 服务器端口                      | `8644`   |
+| `WEBHOOK_SECRET`  | 全局 HMAC secret（路由未指定自身 secret 时作为回退） | _（无）_ |

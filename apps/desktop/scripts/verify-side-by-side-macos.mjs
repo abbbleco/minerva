@@ -40,7 +40,7 @@ const env = {
   HOME: home,
   CFFIXED_USER_HOME: home,
   TMPDIR: root,
-  HERMES_HOME: path.join(home, '.hermes'),
+  HERMES_HOME: path.join(home, '.minerva'),
   HERMES_RUNTIME_DIR: path.join(root, 'runtime')
 }
 for (const key of Object.keys(env)) {

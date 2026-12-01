@@ -33,7 +33,7 @@ The following is the complete skill definition that Minerva loads when this skil
 
 > **Catalog stub.** This entry is maintained upstream at
 > [pbakaus/impeccable](https://github.com/pbakaus/impeccable): the project
-> ships and verifies a Minerva-native skill bundle under `.hermes/skills/`.
+> ships and verifies a Minerva-native skill bundle under `.minerva/skills/`.
 > `minerva skills install impeccable` pulls the current bundle live from that
 > repo (quarantined and scanned like any hub install) — this directory holds
 > only the catalog metadata, so the vendored copy can never go stale.

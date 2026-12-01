@@ -175,7 +175,7 @@ def ep_sigterm_graceful_close(ch, ep, rng):
 
 
 def ep_lock_cancellation(ch, ep, rng):
-    """Plugins, tool reads of ~/.hermes and header probes open+close state.db inside the writer process,
+    """Plugins, tool reads of ~/.minerva and header probes open+close state.db inside the writer process,
     which cancels its POSIX locks; a sibling's last close must still not end the writer's WAL generation.
     Field topology: the gateway (+ a TUI) are the only long-lived holders — no dashboard reader pinning the
     file — so a short-lived CLI's close is the last close SQLite can see."""

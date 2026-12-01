@@ -114,7 +114,7 @@ arm_redirect() {
   arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
   export HOME="$HOME_SANDBOX"
   export PATH="$HOME/.local/bin:$PATH"
-  export HERMES_HOME="$HOME/.hermes"
+  export HERMES_HOME="$HOME/.minerva"
   export INSTALL_DIR="$HERMES_HOME/hermes-agent"
   export HERMES_DESKTOP_USER_DATA_DIR="$WORK_ROOT/electron-user-data"
 }
@@ -365,7 +365,7 @@ PYEOF
       hermes="$(source_hermes "$INSTALL_DIR")" || fail "no installed desktop command"
       local spec="$WORK_ROOT/launch-spec.json"
       local rc=0
-      if [ "$hermes" = "$INSTALL_DIR/.hermes/bin/hermes" ]; then
+      if [ "$hermes" = "$INSTALL_DIR/.minerva/bin/hermes" ]; then
         # PM launchers use -I, which ignores PYTHONPATH/sitecustomize. Inject
         # the capture hook into the installed launcher's isolated command.
         (cd "$INSTALL_DIR" && source_build_env python3 -I "$ASSETS/launch-capture/pm-launch.py" \
@@ -397,8 +397,8 @@ PYEOF
   # evidence must already be on disk when it does.
   local ildest="$LOG_DIR/install-logs"
   mkdir -p "$ildest"
-  cp -R "$HOME_SANDBOX/.hermes/logs" "$ildest/hermes-logs" 2>/dev/null || true
-  local ud="$HOME_SANDBOX/Library/Application Support/Hermes"
+  cp -R "$HOME_SANDBOX/.minerva/logs" "$ildest/hermes-logs" 2>/dev/null || true
+  local ud="$HOME_SANDBOX/Library/Application Support/Minerva"
   [ -d "$ud" ] && cp -R "$ud" "$ildest/desktop-userdata" 2>/dev/null || true
   cp "$HERMES_HOME/.hermes-update-result.json" "$ildest" 2>/dev/null || true
   ls -la "$HERMES_HOME" > "$ildest/hermes-home-ls.txt" 2>/dev/null || true

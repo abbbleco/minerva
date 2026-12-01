@@ -21,7 +21,7 @@ from tests.gateway.test_telegram_documents import _make_document, _make_message,
 async def test_inbound_cache_failure_keeps_owner_policy_and_context(
         tmp_path, monkeypatch, caplog, ambient, setting, kind):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".minerva"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))

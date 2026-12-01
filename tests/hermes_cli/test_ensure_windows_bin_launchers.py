@@ -42,7 +42,7 @@ from hermes_cli._install_repair import (
 def _make_managed(tmp_path, monkeypatch):
     """Fake managed layout: HERMES_HOME/hermes-agent/venv (+ a fake venv
     python whose path legacy trampolines would embed)."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     root = home / "hermes-agent"
     (root / "venv" / "Scripts").mkdir(parents=True)
     (root / "venv" / "Scripts" / "python.exe").write_bytes(b"MZ fake venv python")
@@ -161,7 +161,7 @@ def test_healthy_store_launcher_is_a_noop(tmp_path, monkeypatch):
     store, _entry = _make_store(tmp_path, monkeypatch)
     bin_dir = home / "bin"
     bin_dir.mkdir()
-    local = root / ".hermes" / "bin"
+    local = root / ".minerva" / "bin"
     local.mkdir(parents=True)
     for name in _WINDOWS_BIN_LAUNCHERS:
         # A launcher that does NOT embed the venv interpreter counts as
@@ -242,7 +242,7 @@ def test_profile_session_still_heals_the_shared_bin(tmp_path, monkeypatch):
     """Under ``minerva -p <name>`` HERMES_HOME points inside profiles/<name>;
     the launcher dir is per-machine, so the heal must anchor on the default
     root and fire anyway — a habitual profile user gets the same repair."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     root = home / "hermes-agent"
     (root / "venv" / "Scripts").mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(home / "profiles" / "work"))
@@ -349,7 +349,7 @@ def test_migration_is_idempotent(managed_install):
 
 def test_migration_refuses_empty_store_without_changing_path(tmp_path, monkeypatch):
     """Never point PATH at commands that cannot start."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     root = home / "hermes-agent"
     (root / "venv" / "Scripts").mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -388,8 +388,8 @@ def test_migration_noop_on_posix(managed_install):
 
 def test_normalize_windows_path_equivalences():
     assert (
-        _normalize_windows_path(r"C:\Users\Me\AppData\Local\hermes\bin")
-        == _normalize_windows_path("c:/users/me/appdata/local/HERMES/BIN/")
+        _normalize_windows_path(r"C:\Users\Me\AppData\Local\minerva\bin")
+        == _normalize_windows_path("c:/users/me/appdata/local/MINERVA/BIN/")
     )
 
 

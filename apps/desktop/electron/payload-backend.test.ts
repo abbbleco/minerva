@@ -51,7 +51,7 @@ test('bundled launch paths come from build metadata without filesystem access', 
       assert.ok(result)
       assert.equal(result.storePython, path.join(resources, 'agent-payload', runtime.storePython))
       assert.equal(result.sitePackages, path.join(resources, 'agent-payload', runtime.sitePackages))
-      assert.equal(result.shim, result.commands.hermes)
+      assert.equal(result.shim, result.commands.minerva)
       assert.equal(result.commands.custom, path.join(resources, 'agent-payload', runtime.commands.custom))
     }
 
@@ -69,10 +69,10 @@ test('bundled launch paths come from build metadata without filesystem access', 
 // ─── update channel helpers ─────────────────────────────────────────
 
 test('installIdForRoot matches the Python install id (sha16 of the canonical path)', () => {
-  // sha256('/home/u/.hermes/hermes-agent')[:16] — recomputed independently.
+  // sha256('/home/u/.minerva/hermes-agent')[:16] — recomputed independently.
   assert.equal(
-    installIdForRoot('/home/u/.hermes/hermes-agent'),
-    createHash('sha256').update('/home/u/.hermes/hermes-agent', 'utf8').digest('hex').slice(0, 16)
+    installIdForRoot('/home/u/.minerva/hermes-agent'),
+    createHash('sha256').update('/home/u/.minerva/hermes-agent', 'utf8').digest('hex').slice(0, 16)
   )
   // The canonicalizer output is what gets hashed (symlinked homes).
   assert.equal(

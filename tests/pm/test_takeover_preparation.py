@@ -31,7 +31,7 @@ def test_fresh_takeover_prepares_generation_and_runs_selected_python(tmp_path):
     (root / "pyproject.toml").write_text(
         '[project]\nname="takeover-fixture"\nversion="1"\nrequires-python=">=3.14"\n'
         'dependencies=["takeover-dep==1.0"]\n[project.optional-dependencies]\nall=[]\nmatrix=[]\n'
-        '[tool.hermes.extras-platforms]\nmatrix="sys_platform == \'no-such-platform\'"\n'
+        '[tool.minerva.extras-platforms]\nmatrix="sys_platform == \'no-such-platform\'"\n'
         '[tool.uv]\npackage=false\nno-index=true\n'
         f'find-links=[{json.dumps(wheels.as_posix())}]\n', encoding="utf-8")
     (root / ".git").mkdir()
@@ -85,7 +85,7 @@ def test_fresh_takeover_prepares_generation_and_runs_selected_python(tmp_path):
     output = json.loads(result.read_text())
     assert Path(output['python']).is_relative_to(store)
     assert Path(output['dep']).is_relative_to(home / "installs")
-    assert (root / ".hermes/bin/hermes").is_file()
+    assert (root / ".minerva/bin/hermes").is_file()
     assert not (root / "venv").exists()
     assert Facts(store / "facts.json").get("dmgbuild") is None
     venv_fact = json.loads(next((home / "installs").glob("*/facts.json")).read_text())["packages"]["venv"]

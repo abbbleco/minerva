@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
-title: "Security"
-description: "Security model, dangerous command approval, user authorization, container isolation, and production deployment best practices"
+title: 'Security'
+description: 'Security model, dangerous command approval, user authorization, container isolation, and production deployment best practices'
 ---
 
 # Security
@@ -27,36 +27,36 @@ Before executing any command, Minerva checks it against a curated list of danger
 
 ### Approval Modes
 
-The approval system supports three modes, configured via `approvals.mode` in `~/.hermes/config.yaml`:
+The approval system supports three modes, configured via `approvals.mode` in `~/.minerva/config.yaml`:
 
 ```yaml
 approvals:
-  mode: smart                     # smart | manual | off
-  timeout: 300                    # seconds to wait for user response (default: 300)
-  cron_mode: deny                 # deny | approve — what cron jobs do when they hit a dangerous command
-  single_query_mode: deny         # deny | approve — what single-query (-q) sessions do on a dangerous command
-  unattended_mode: deny           # deny | approve — what webhook/API sessions do on a dangerous command
-  mcp_reload_confirm: true        # /reload-mcp asks before invalidating the MCP tool cache
+  mode: smart # smart | manual | off
+  timeout: 300 # seconds to wait for user response (default: 300)
+  cron_mode: deny # deny | approve — what cron jobs do when they hit a dangerous command
+  single_query_mode: deny # deny | approve — what single-query (-q) sessions do on a dangerous command
+  unattended_mode: deny # deny | approve — what webhook/API sessions do on a dangerous command
+  mcp_reload_confirm: true # /reload-mcp asks before invalidating the MCP tool cache
   destructive_slash_confirm: true # /clear, /new, /reset, /undo prompt before discarding state
 ```
 
 The full set of keys:
 
-| Key | Default | What it controls |
-|---|---|---|
-| `mode` | `smart` | Approval policy for dangerous shell commands — see the table below. |
-| `timeout` | `300` | Seconds Minerva waits for an approval reply before timing out. |
-| `cron_mode` | `deny` | How [cron jobs](./features/cron.md) behave headlessly when they trigger a dangerous-command prompt. `deny` blocks the command (the agent must find another path); `approve` auto-approves everything in cron context. |
-| `single_query_mode` | `deny` | How one-shot [`minerva chat -q`](./cli.md) sessions behave when they trigger a dangerous-command prompt. A `-q` session runs a single turn and exits with no user waiting to answer prompts; `deny` blocks the command (the agent must find another path), `approve` auto-approves everything in single-query context. Mirrors `cron_mode`. |
-| `unattended_mode` | `deny` | How sessions on unattended programmatic platforms (webhook, msgraph_webhook, api_server) behave when they trigger a dangerous-command prompt. These surfaces have no human who can answer `/approve`, so instead of blocking for the full approval timeout, `deny` blocks the command instantly (the agent must find another path) and `approve` auto-approves everything in unattended context. Mirrors `cron_mode`. |
-| `mcp_reload_confirm` | `true` | When true, `/reload-mcp` asks before rebuilding the MCP tool set. Rebuilding invalidates the provider prompt cache (tool schemas live in the system prompt), so the next message re-sends full input tokens. Users who click **Always Approve** flip this key to `false`. |
-| `destructive_slash_confirm` | `true` | When true, destructive session slash commands (`/clear`, `/new`, `/reset`, `/undo`) prompt before discarding conversation state. Three-option dialog (Approve Once / Always Approve / Cancel) routed through native yes/no buttons on Telegram, Discord, and Slack; text fallback elsewhere. Users who click **Always Approve** flip this key to `false`. The TUI also honors this setting for its `/clear`, `/new`, and `/reset` modal; `HERMES_TUI_NO_CONFIRM=1` force-skips that modal regardless of the configured value. |
+| Key                         | Default | What it controls                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                      | `smart` | Approval policy for dangerous shell commands — see the table below.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `timeout`                   | `300`   | Seconds Minerva waits for an approval reply before timing out.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `cron_mode`                 | `deny`  | How [cron jobs](./features/cron.md) behave headlessly when they trigger a dangerous-command prompt. `deny` blocks the command (the agent must find another path); `approve` auto-approves everything in cron context.                                                                                                                                                                                                                                                                                                         |
+| `single_query_mode`         | `deny`  | How one-shot [`minerva chat -q`](./cli.md) sessions behave when they trigger a dangerous-command prompt. A `-q` session runs a single turn and exits with no user waiting to answer prompts; `deny` blocks the command (the agent must find another path), `approve` auto-approves everything in single-query context. Mirrors `cron_mode`.                                                                                                                                                                                   |
+| `unattended_mode`           | `deny`  | How sessions on unattended programmatic platforms (webhook, msgraph_webhook, api_server) behave when they trigger a dangerous-command prompt. These surfaces have no human who can answer `/approve`, so instead of blocking for the full approval timeout, `deny` blocks the command instantly (the agent must find another path) and `approve` auto-approves everything in unattended context. Mirrors `cron_mode`.                                                                                                         |
+| `mcp_reload_confirm`        | `true`  | When true, `/reload-mcp` asks before rebuilding the MCP tool set. Rebuilding invalidates the provider prompt cache (tool schemas live in the system prompt), so the next message re-sends full input tokens. Users who click **Always Approve** flip this key to `false`.                                                                                                                                                                                                                                                     |
+| `destructive_slash_confirm` | `true`  | When true, destructive session slash commands (`/clear`, `/new`, `/reset`, `/undo`) prompt before discarding conversation state. Three-option dialog (Approve Once / Always Approve / Cancel) routed through native yes/no buttons on Telegram, Discord, and Slack; text fallback elsewhere. Users who click **Always Approve** flip this key to `false`. The TUI also honors this setting for its `/clear`, `/new`, and `/reset` modal; `HERMES_TUI_NO_CONFIRM=1` force-skips that modal regardless of the configured value. |
 
-| Mode | Behavior |
-|------|----------|
+| Mode                | Behavior                                                                                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **smart** (default) | Use an auxiliary LLM to assess risk. Low-risk commands (e.g., `python -c "print('hello')"`) are auto-approved for that command only. Genuinely dangerous commands are auto-denied. Uncertain cases escalate to a manual prompt. |
-| **manual** | Always prompt the user for approval on dangerous commands. |
-| **off** | Disable all approval checks — equivalent to running with `--yolo`. All commands execute without prompts. |
+| **manual**          | Always prompt the user for approval on dangerous commands.                                                                                                                                                                      |
+| **off**             | Disable all approval checks — equivalent to running with `--yolo`. All commands execute without prompts.                                                                                                                        |
 
 :::warning
 Setting `approvals.mode: off` disables all safety prompts. Use only in trusted environments (CI/CD, containers, etc.).
@@ -141,13 +141,13 @@ Some commands are so catastrophic — irreversible filesystem wipes, fork bombs,
 
 The blocklist is the floor below `--yolo`. It trips **before** the approval layer even sees the command, and there's no override flag. Patterns currently covered (not exhaustive; kept in sync with `tools/approval.py::UNRECOVERABLE_BLOCKLIST`):
 
-| Pattern | Why it's hardline |
-|---|---|
-| `rm -rf /` and obvious variants | Wipes the filesystem root |
-| `rm -rf --no-preserve-root /` | The explicit "yes I mean root" variant |
-| `:(){ :\|:& };:` (bash fork bomb) | Pegs the host until reboot |
-| `mkfs.*` on a mounted root device | Formats the live system |
-| `dd if=/dev/zero of=/dev/sd*` | Zeroes a physical disk |
+| Pattern                                               | Why it's hardline                                        |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| `rm -rf /` and obvious variants                       | Wipes the filesystem root                                |
+| `rm -rf --no-preserve-root /`                         | The explicit "yes I mean root" variant                   |
+| `:(){ :\|:& };:` (bash fork bomb)                     | Pegs the host until reboot                               |
+| `mkfs.*` on a mounted root device                     | Formats the live system                                  |
+| `dd if=/dev/zero of=/dev/sd*`                         | Zeroes a physical disk                                   |
 | Piping untrusted URLs to `sh` at the rootfs top level | Remote-code-execution attack vector too broad to approve |
 
 If you hit the blocklist, the tool call returns an explanatory error to the agent and nothing runs. If a legitimate workflow needs one of these commands (you're the operator of a wipe-and-reinstall pipeline, for example), run it outside the agent.
@@ -161,9 +161,9 @@ The hardline blocklist is fixed and code-shipped. `approvals.deny` is its user-e
 ```yaml
 approvals:
   deny:
-    - "git push --force*"
-    - "*curl*|*sh*"
-    - "dd if=* of=/dev/*"
+    - 'git push --force*'
+    - '*curl*|*sh*'
+    - 'dd if=* of=/dev/*'
 ```
 
 Details:
@@ -189,51 +189,51 @@ When a dangerous command prompt appears, the user has a configurable amount of t
 
 An expired prompt cannot be reopened: the pending entry is discarded and the agent is told not to retry on its own within that turn. To run the operation after all, send a new message asking for it (for example "go ahead and run that now") — the agent issues a fresh tool call, which raises a fresh approval card, and a "once" approval applies only to that call. A timeout is not counted as a denial, so asking again is never penalized.
 
-Configure the timeout in `~/.hermes/config.yaml`:
+Configure the timeout in `~/.minerva/config.yaml`:
 
 ```yaml
 approvals:
-  timeout: 300  # seconds (default: 300)
+  timeout: 300 # seconds (default: 300)
 ```
 
 ### What Triggers Approval
 
 The following patterns trigger approval prompts (defined in `tools/approval.py`):
 
-| Pattern | Description |
-|---------|-------------|
-| `rm -r` / `rm --recursive` | Recursive delete |
-| `rm ... /` | Delete in root path |
-| `chmod 777/666` / `o+w` / `a+w` | World/other-writable permissions |
-| `chmod --recursive` with unsafe perms | Recursive world/other-writable (long flag) |
-| `chown -R root` / `chown --recursive root` | Recursive chown to root |
-| `mkfs` | Format filesystem |
-| `dd if=` | Disk copy |
-| `> /dev/sd` | Write to block device |
-| `DROP TABLE/DATABASE` | SQL DROP |
-| `DELETE FROM` (without WHERE) | SQL DELETE without WHERE |
-| `TRUNCATE TABLE` | SQL TRUNCATE |
-| `> /etc/` | Overwrite system config |
-| `systemctl stop/restart/disable/mask` | Stop/restart/disable system services |
-| `kill -9 -1` | Kill all processes |
-| `pkill -9` | Force kill processes |
-| Fork bomb patterns | Fork bombs |
-| `bash -c` / `sh -c` / `zsh -c` / `ksh -c` | Shell command execution via `-c` flag (including combined flags like `-lc`) |
-| `python -e` / `perl -e` / `ruby -e` / `node -c` | Script execution via `-e`/`-c` flag |
-| `curl ... \| sh` / `wget ... \| sh` | Pipe remote content to shell |
-| `bash <(curl ...)` / `sh <(wget ...)` | Execute remote script via process substitution |
-| `tee` to `/etc/`, `~/.ssh/`, `~/.hermes/.env` | Overwrite sensitive file via tee |
-| `>` / `>>` to `/etc/`, `~/.ssh/`, `~/.hermes/.env` | Overwrite sensitive file via redirection |
-| `xargs rm` | xargs with rm |
-| `find -exec rm` / `find -delete` | Find with destructive actions |
-| `cp`/`mv`/`install` to `/etc/` | Copy/move file into system config |
-| `sed -i` / `sed --in-place` on `/etc/` | In-place edit of system config |
-| `pkill`/`killall` hermes/gateway | Self-termination prevention |
-| `gateway run` with `&`/`disown`/`nohup`/`setsid` | Prevents starting gateway outside service manager |
-| `docker stop/kill/restart`, `docker compose down/stop/kill/restart` | Container lifecycle (also catches global flags and `docker-compose`) |
-| `docker -H`/`--host`/`--context`, `DOCKER_HOST=`/`DOCKER_CONTEXT=` | Docker daemon redirect — the command targets a different (often remote) daemon |
-| `docker context use` | Switches the default daemon for all future docker commands |
-| `podman --remote`/`-r`/`--url`/`--connection`/`--identity`, `CONTAINER_HOST=` | Podman remote daemon redirect |
+| Pattern                                                                       | Description                                                                    |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `rm -r` / `rm --recursive`                                                    | Recursive delete                                                               |
+| `rm ... /`                                                                    | Delete in root path                                                            |
+| `chmod 777/666` / `o+w` / `a+w`                                               | World/other-writable permissions                                               |
+| `chmod --recursive` with unsafe perms                                         | Recursive world/other-writable (long flag)                                     |
+| `chown -R root` / `chown --recursive root`                                    | Recursive chown to root                                                        |
+| `mkfs`                                                                        | Format filesystem                                                              |
+| `dd if=`                                                                      | Disk copy                                                                      |
+| `> /dev/sd`                                                                   | Write to block device                                                          |
+| `DROP TABLE/DATABASE`                                                         | SQL DROP                                                                       |
+| `DELETE FROM` (without WHERE)                                                 | SQL DELETE without WHERE                                                       |
+| `TRUNCATE TABLE`                                                              | SQL TRUNCATE                                                                   |
+| `> /etc/`                                                                     | Overwrite system config                                                        |
+| `systemctl stop/restart/disable/mask`                                         | Stop/restart/disable system services                                           |
+| `kill -9 -1`                                                                  | Kill all processes                                                             |
+| `pkill -9`                                                                    | Force kill processes                                                           |
+| Fork bomb patterns                                                            | Fork bombs                                                                     |
+| `bash -c` / `sh -c` / `zsh -c` / `ksh -c`                                     | Shell command execution via `-c` flag (including combined flags like `-lc`)    |
+| `python -e` / `perl -e` / `ruby -e` / `node -c`                               | Script execution via `-e`/`-c` flag                                            |
+| `curl ... \| sh` / `wget ... \| sh`                                           | Pipe remote content to shell                                                   |
+| `bash <(curl ...)` / `sh <(wget ...)`                                         | Execute remote script via process substitution                                 |
+| `tee` to `/etc/`, `~/.ssh/`, `~/.minerva/.env`                                | Overwrite sensitive file via tee                                               |
+| `>` / `>>` to `/etc/`, `~/.ssh/`, `~/.minerva/.env`                           | Overwrite sensitive file via redirection                                       |
+| `xargs rm`                                                                    | xargs with rm                                                                  |
+| `find -exec rm` / `find -delete`                                              | Find with destructive actions                                                  |
+| `cp`/`mv`/`install` to `/etc/`                                                | Copy/move file into system config                                              |
+| `sed -i` / `sed --in-place` on `/etc/`                                        | In-place edit of system config                                                 |
+| `pkill`/`killall` hermes/gateway                                              | Self-termination prevention                                                    |
+| `gateway run` with `&`/`disown`/`nohup`/`setsid`                              | Prevents starting gateway outside service manager                              |
+| `docker stop/kill/restart`, `docker compose down/stop/kill/restart`           | Container lifecycle (also catches global flags and `docker-compose`)           |
+| `docker -H`/`--host`/`--context`, `DOCKER_HOST=`/`DOCKER_CONTEXT=`            | Docker daemon redirect — the command targets a different (often remote) daemon |
+| `docker context use`                                                          | Switches the default daemon for all future docker commands                     |
+| `podman --remote`/`-r`/`--url`/`--connection`/`--identity`, `CONTAINER_HOST=` | Podman remote daemon redirect                                                  |
 
 :::info
 **Container bypass**: When running in `docker`, `singularity`, `modal`, `daytona`, or `vercel_sandbox` backends, dangerous command checks are **skipped** because the container itself is the security boundary. Destructive commands inside a container can't harm the host.
@@ -270,7 +270,7 @@ The `HERMES_EXEC_ASK=1` environment variable is automatically set when running t
 
 ### Permanent Allowlist
 
-Commands approved with "always" are saved to `~/.hermes/config.yaml`:
+Commands approved with "always" are saved to `~/.minerva/config.yaml`:
 
 ```yaml
 # Permanently allowed dangerous command patterns
@@ -317,7 +317,7 @@ hermes approvals suggest --apply 1,3  # merge picks into command_allowlist
 hermes approvals suggest --json     # machine-readable output
 ```
 
-The command scans the session database (`~/.hermes/state.db`) for
+The command scans the session database (`~/.minerva/state.db`) for
 dangerous-classified commands that actually executed — i.e. commands you
 approved — aggregates them into patterns (`git push *`, or the dangerous-class
 key for compound commands), and ranks them by approval frequency:
@@ -358,22 +358,22 @@ Before `write_file` or `patch` touches disk, Minerva checks the target path agai
 
 These categories are always denied, even when `HERMES_WRITE_SAFE_ROOT` is unset:
 
-| Category | Examples |
-|----------|----------|
-| OS credential stores | `~/.ssh/` (keys, `authorized_keys`), `~/.aws/`, `~/.kube/`, `/etc/sudoers`, `~/.netrc` |
-| Minerva secret stores | `.env`, `.anthropic_oauth.json`, `auth/google_oauth.json`, Bitwarden cache (`cache/bws_cache.json`, `cache/bws_cache.enc.json`), `vault/`, `browser-profile/`, `mcp-tokens/`, `pairing/` under HERMES_HOME (active profile and global root). Control files (`auth.json`, `config.yaml`, `webhook_subscriptions.json`) are read-denied but stay writable. |
-| Windows NT/device-namespace paths | `\??\...`, `\\.\...`, `\\?\UNC\...`, `\\?\GLOBALROOT...` — rejected for both reads and writes on every platform. On Windows, merely *resolving* such a path (e.g. `\??\UNC\host\share`) triggers outbound SMB authentication and can leak the user's NTLM hash; the prefixes also bypass normal path normalization. Ordinary extended-length local paths (`\\?\C:\...`) and plain UNC shares (`\\server\share`) are unaffected. |
+| Category                          | Examples                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OS credential stores              | `~/.ssh/` (keys, `authorized_keys`), `~/.aws/`, `~/.kube/`, `/etc/sudoers`, `~/.netrc`                                                                                                                                                                                                                                                                                                                                          |
+| Minerva secret stores             | `.env`, `.anthropic_oauth.json`, `auth/google_oauth.json`, Bitwarden cache (`cache/bws_cache.json`, `cache/bws_cache.enc.json`), `vault/`, `browser-profile/`, `mcp-tokens/`, `pairing/` under HERMES_HOME (active profile and global root). Control files (`auth.json`, `config.yaml`, `webhook_subscriptions.json`) are read-denied but stay writable.                                                                        |
+| Windows NT/device-namespace paths | `\??\...`, `\\.\...`, `\\?\UNC\...`, `\\?\GLOBALROOT...` — rejected for both reads and writes on every platform. On Windows, merely _resolving_ such a path (e.g. `\??\UNC\host\share`) triggers outbound SMB authentication and can leak the user's NTLM hash; the prefixes also bypass normal path normalization. Ordinary extended-length local paths (`\\?\C:\...`) and plain UNC shares (`\\server\share`) are unaffected. |
 
 Project-local `.env`, `.env.local`, `.env.production` and `.envrc` files are **read-denied** anywhere on disk (the file tools refuse to read them) but remain writable: the agent can create or edit them for you, it just cannot read the values back.
 
 Sensitive paths inside the safe root are still blocked — pointing `HERMES_WRITE_SAFE_ROOT` at `$HOME` does not allow writing `~/.ssh/id_rsa`.
 
-The `~` in the OS-credential rows means *every* home a write can land in, not just the process `HOME`: the OS user's real home, the profile home (`{HERMES_HOME}/home` under `TERMINAL_HOME_MODE=profile`, containers and spawned workers, where the process `HOME` is pinned), and named accounts (`~root/.ssh/authorized_keys`). An absolute path to the real home's `~/.aws/credentials` is denied even when the agent process runs with `HOME` pointed elsewhere.
+The `~` in the OS-credential rows means _every_ home a write can land in, not just the process `HOME`: the OS user's real home, the profile home (`{HERMES_HOME}/home` under `TERMINAL_HOME_MODE=profile`, containers and spawned workers, where the process `HOME` is pinned), and named accounts (`~root/.ssh/authorized_keys`). An absolute path to the real home's `~/.aws/credentials` is denied even when the agent process runs with `HOME` pointed elsewhere.
 
 Safe-root violations return `Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (…)`. Credential-path blocks use `Write denied: '…' is a protected system/credential file.`
 
 **Exception — `~/.ssh/config` is approval-gated, not hard-blocked.** The SSH
-*client config* holds no private-key material and editing it (host aliases,
+_client config_ holds no private-key material and editing it (host aliases,
 `ProxyJump`, VS Code Remote-SSH targets) is a routine task, so `write_file` /
 `patch` route it through the same approve-once/session/always prompt the
 terminal tool already uses for `~/.ssh` writes — instead of the flat refusal
@@ -388,19 +388,19 @@ When set, `write_file` and `patch` may only target paths inside the listed direc
 
 - Set automatically in the [official Docker image](https://github.com/abbbleco/minerva) (`HERMES_WRITE_SAFE_ROOT=/opt/data`)
 - Supports multiple roots separated by `:` on Unix or `;` on Windows
-- **Do not add to `~/.hermes/.env` casually.** If you set it to a project directory, the agent cannot write to `~/.hermes/cron/jobs.json`, profile skills, or other Minerva state outside that prefix
+- **Do not add to `~/.minerva/.env` casually.** If you set it to a project directory, the agent cannot write to `~/.minerva/cron/jobs.json`, profile skills, or other Minerva state outside that prefix
 
 To allow both a workspace and Minerva home:
 
 ```bash
-export HERMES_WRITE_SAFE_ROOT=/path/to/project:/home/you/.hermes
+export HERMES_WRITE_SAFE_ROOT=/path/to/project:/home/you/.minerva
 ```
 
 Unset the variable to restore unrestricted writes (subject to the protected-path denylist). Full reference: [HERMES_WRITE_SAFE_ROOT](../reference/environment-variables.md#hermes_write_safe_root).
 
 ### Cron and other Minerva state
 
-Do not ask the agent to `patch` `~/.hermes/cron/jobs.json` directly. Use the `cronjob_manage` tool, [`minerva cron`](./features/cron.md), or `/cron` — they update the job store through the supported API. The same applies to other Minerva control files when write safety blocks direct edits.
+Do not ask the agent to `patch` `~/.minerva/cron/jobs.json` directly. Use the `cronjob_manage` tool, [`minerva cron`](./features/cron.md), or `/cron` — they update the job store through the supported API. The same applies to other Minerva control files when write safety blocks direct edits.
 
 :::note Defense-in-depth, not a hard boundary
 Write guards apply to `write_file` and `patch` only, with one exception: the Windows NT/device-namespace row is also enforced on reads — `read_file`, `search_files`, `@file:`/`@folder:` context references and the ACP file bridge all refuse those paths on the raw string, before anything resolves them. The `terminal` tool runs as the same OS user and can still `cat` or overwrite denied paths via shell commands. The denylist reduces accidental damage and gives models a clear stop signal; it does not sandbox a hostile or compromised agent.
@@ -423,7 +423,7 @@ The `_is_user_authorized()` method checks in this order:
 
 ### Platform Allowlists
 
-Set allowed user IDs as comma-separated values in `~/.hermes/.env`:
+Set allowed user IDs as comma-separated values in `~/.minerva/.env`:
 
 ```bash
 # Platform-specific allowlists
@@ -449,9 +449,10 @@ If **no allowlists are configured** and `GATEWAY_ALLOW_ALL_USERS` is not set, **
 
 ```
 No user allowlists configured. All unauthorized users will be denied.
-Set GATEWAY_ALLOW_ALL_USERS=true in ~/.hermes/.env to allow open access,
+Set GATEWAY_ALLOW_ALL_USERS=true in ~/.minerva/.env to allow open access,
 or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id).
 ```
+
 :::
 
 ### DM Pairing System
@@ -465,7 +466,7 @@ For more flexible authorization, Minerva includes a code-based pairing system. I
 3. The bot owner runs `minerva pairing approve <platform> <code>` on the CLI
 4. The user is permanently approved for that platform
 
-Control how unauthorized direct messages are handled in `~/.hermes/config.yaml`:
+Control how unauthorized direct messages are handled in `~/.minerva/config.yaml`:
 
 ```yaml
 unauthorized_dm_behavior: pair
@@ -482,16 +483,16 @@ whatsapp:
 
 **Security features** (based on OWASP + NIST SP 800-63-4 guidance):
 
-| Feature | Details |
-|---------|---------|
-| Code format | 8-char from 32-char unambiguous alphabet (no 0/O/1/I) |
-| Randomness | Cryptographic (`secrets.choice()`) |
-| Code TTL | 1 hour expiry |
-| Rate limiting | 1 request per user per 10 minutes |
-| Pending limit | Max 3 pending codes per platform |
-| Lockout | 5 failed approval attempts → 1-hour lockout |
-| File security | `chmod 0600` on all pairing data files |
-| Logging | Codes are never logged to stdout |
+| Feature       | Details                                               |
+| ------------- | ----------------------------------------------------- |
+| Code format   | 8-char from 32-char unambiguous alphabet (no 0/O/1/I) |
+| Randomness    | Cryptographic (`secrets.choice()`)                    |
+| Code TTL      | 1 hour expiry                                         |
+| Rate limiting | 1 request per user per 10 minutes                     |
+| Pending limit | Max 3 pending codes per platform                      |
+| Lockout       | 5 failed approval attempts → 1-hour lockout           |
+| File security | `chmod 0600` on all pairing data files                |
+| Logging       | Codes are never logged to stdout                      |
 
 **Pairing CLI commands:**
 
@@ -525,9 +526,11 @@ If you already ran the command as root and the user is still unauthorized,
 restart the container — the entrypoint will fix ownership on the next start.
 
 [i10270]: https://github.com/abbbleco/minerva/issues/10270
+
 :::
 
-**Storage:** Pairing data is stored in `~/.hermes/pairing/` with per-platform JSON files:
+**Storage:** Pairing data is stored in `~/.minerva/pairing/` with per-platform JSON files:
+
 - `{platform}-pending.json` — pending pairing requests
 - `{platform}-approved.json` — approved users
 - `_rate_limits.json` — rate limit and lockout tracking
@@ -558,22 +561,22 @@ _BASE_SECURITY_ARGS = [
 
 ### Resource Limits
 
-Container resources are configurable in `~/.hermes/config.yaml`:
+Container resources are configurable in `~/.minerva/config.yaml`:
 
 ```yaml
 terminal:
   backend: docker
-  docker_image: "nousresearch/hermes-sandbox:desktop"
-  docker_forward_env: []  # Explicit allowlist only; empty keeps secrets out of the container
-  container_cpu: 1        # CPU cores
-  container_memory: 5120  # MB (default 5GB)
-  container_disk: 51200   # MB (default 50GB, requires overlay2 on XFS)
-  container_persistent: true  # Persist filesystem across sessions
+  docker_image: 'nousresearch/hermes-sandbox:desktop'
+  docker_forward_env: [] # Explicit allowlist only; empty keeps secrets out of the container
+  container_cpu: 1 # CPU cores
+  container_memory: 5120 # MB (default 5GB)
+  container_disk: 51200 # MB (default 50GB, requires overlay2 on XFS)
+  container_persistent: true # Persist filesystem across sessions
 ```
 
 ### Filesystem Persistence
 
-- **Persistent mode** (`container_persistent: true`): Bind-mounts `/workspace` and `/root` from `~/.hermes/sandboxes/docker/<task_id>/`
+- **Persistent mode** (`container_persistent: true`): Bind-mounts `/workspace` and `/root` from `~/.minerva/sandboxes/docker/<task_id>/`
 - **Ephemeral mode** (`container_persistent: false`): Uses tmpfs for workspace — everything is lost on cleanup
 
 :::tip
@@ -586,15 +589,15 @@ If you add names to `terminal.docker_forward_env`, those variables are intention
 
 ## Terminal Backend Security Comparison
 
-| Backend | Isolation | Dangerous Cmd Check | Best For |
-|---------|-----------|-------------------|----------|
-| **local** | None — runs on host | ✅ Yes | Development, trusted users |
-| **ssh** | Remote machine | ✅ Yes | Running on a separate server |
-| **docker** | Container | ❌ Skipped (container is boundary) | Production gateway |
-| **singularity** | Container | ❌ Skipped | HPC environments |
-| **modal** | Cloud sandbox | ❌ Skipped | Scalable cloud isolation |
-| **daytona** | Cloud sandbox | ❌ Skipped | Persistent cloud workspaces |
-| **vercel_sandbox** | Cloud microVM | ❌ Skipped | Cloud execution with snapshot persistence |
+| Backend            | Isolation           | Dangerous Cmd Check                | Best For                                  |
+| ------------------ | ------------------- | ---------------------------------- | ----------------------------------------- |
+| **local**          | None — runs on host | ✅ Yes                             | Development, trusted users                |
+| **ssh**            | Remote machine      | ✅ Yes                             | Running on a separate server              |
+| **docker**         | Container           | ❌ Skipped (container is boundary) | Production gateway                        |
+| **singularity**    | Container           | ❌ Skipped                         | HPC environments                          |
+| **modal**          | Cloud sandbox       | ❌ Skipped                         | Scalable cloud isolation                  |
+| **daytona**        | Cloud sandbox       | ❌ Skipped                         | Persistent cloud workspaces               |
+| **vercel_sandbox** | Cloud microVM       | ❌ Skipped                         | Cloud execution with snapshot persistence |
 
 ## Environment Variable Passthrough {#environment-variable-passthrough}
 
@@ -664,7 +667,7 @@ terminal:
     - my_custom_oauth_token.json
 ```
 
-Paths are relative to `~/.hermes/`. Files are mounted to `/root/.hermes/` inside the container. This list is read by `tools/credential_files.py` (`terminal.credential_files`) — it lives under the `terminal:` block but is loaded by the credential-files module, not the core terminal backend, so it isn't part of the bundled `DEFAULT_CONFIG` snapshot.
+Paths are relative to `~/.minerva/`. Files are mounted to `/root/.minerva/` inside the container. This list is read by `tools/credential_files.py` (`terminal.credential_files`) — it lives under the `terminal:` block but is loaded by the credential-files module, not the core terminal backend, so it isn't part of the bundled `DEFAULT_CONFIG` snapshot.
 
 ### Borrowed CLI logins (Codex CLI, Claude Code) {#borrowed-cli-logins}
 
@@ -672,21 +675,21 @@ When Minerva has no usable login of its own for `openai-codex` or `anthropic`, i
 
 ```yaml
 auth:
-  adopt_external_logins: false   # default: true
+  adopt_external_logins: false # default: true
 ```
 
 With the switch off Minerva never reads or refreshes those files: the `claude_code` credential-pool row disappears, `minerva auth list` prints one line saying so, and the log carries one INFO line per process. Only automatic adoption is affected — `minerva auth add openai-codex` still asks before importing an existing Codex CLI login. Automatic recovery also only repairs the credential Minerva already holds: a Codex CLI/Desktop login into a different ChatGPT workspace is refused with a warning (re-authenticate with `minerva auth add openai-codex`), and a login you complete while recovery is running is never overwritten. Add your own logins with `minerva auth add anthropic` / `minerva auth add openai-codex`.
 
 ### What Each Sandbox Filters
 
-| Sandbox | Default Filter | Passthrough Override |
-|---------|---------------|---------------------|
-| **execute_code** | Blocks vars containing `KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `CREDENTIAL`, `PASSWD`, `AUTH` in name; only allows safe-prefix vars through | ✅ Passthrough vars bypass both checks |
-| **terminal** (local) | Blocks explicit Minerva infrastructure vars (provider keys, gateway tokens, tool API keys) | ✅ Passthrough vars bypass the blocklist |
-| **terminal** (Docker) | No host env vars by default | ✅ Passthrough vars + `docker_forward_env` forwarded via `-e` |
-| **terminal** (SSH) | No host env vars by default | ✅ Passthrough vars forwarded via `SendEnv`; the remote `sshd_config` needs a matching `AcceptEnv` (see [SSH backend](configuration.md#ssh-backend)) |
-| **terminal** (Modal) | No host env/files by default | ✅ Credential files mounted; env passthrough via sync |
-| **MCP** | Blocks everything except safe system vars + explicitly configured `env` | ❌ Not affected by passthrough (use MCP `env` config instead) |
+| Sandbox               | Default Filter                                                                                                                            | Passthrough Override                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **execute_code**      | Blocks vars containing `KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `CREDENTIAL`, `PASSWD`, `AUTH` in name; only allows safe-prefix vars through | ✅ Passthrough vars bypass both checks                                                                                                               |
+| **terminal** (local)  | Blocks explicit Minerva infrastructure vars (provider keys, gateway tokens, tool API keys)                                                | ✅ Passthrough vars bypass the blocklist                                                                                                             |
+| **terminal** (Docker) | No host env vars by default                                                                                                               | ✅ Passthrough vars + `docker_forward_env` forwarded via `-e`                                                                                        |
+| **terminal** (SSH)    | No host env vars by default                                                                                                               | ✅ Passthrough vars forwarded via `SendEnv`; the remote `sshd_config` needs a matching `AcceptEnv` (see [SSH backend](configuration.md#ssh-backend)) |
+| **terminal** (Modal)  | No host env/files by default                                                                                                              | ✅ Credential files mounted; env passthrough via sync                                                                                                |
+| **MCP**               | Blocks everything except safe system vars + explicitly configured `env`                                                                   | ❌ Not affected by passthrough (use MCP `env` config instead)                                                                                        |
 
 ### Security Considerations
 
@@ -715,10 +718,10 @@ Variables explicitly defined in the MCP server's `env` config are passed through
 ```yaml
 mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: 'npx'
+    args: ['-y', '@modelcontextprotocol/server-github']
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_..."  # Only this is passed
+      GITHUB_PERSONAL_ACCESS_TOKEN: 'ghp_...' # Only this is passed
 ```
 
 ### Credential Redaction
@@ -735,15 +738,15 @@ Error messages from MCP tools are sanitized before being returned to the LLM. Th
 You can restrict which websites the agent can access through its web and browser tools. This is useful for preventing the agent from accessing internal services, admin panels, or other sensitive URLs.
 
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.minerva/config.yaml
 security:
   website_blocklist:
     enabled: true
     domains:
-      - "*.internal.company.com"
-      - "admin.example.com"
+      - '*.internal.company.com'
+      - 'admin.example.com'
     shared_files:
-      - "/etc/hermes/blocked-sites.txt"
+      - '/etc/minerva/blocked-sites.txt'
 ```
 
 When a blocked URL is requested, the tool returns an error explaining the domain is blocked by policy. The blocklist is enforced across `web_search`, `web_extract`, `browser_navigate`, and all URL-capable tools.
@@ -763,7 +766,7 @@ All URL-capable tools (web search, web extract, vision, browser) validate URLs b
 
 SSRF protection is always active for internet-facing use and DNS failures are treated as blocked (fail-closed). Redirect chains are re-validated at each hop to prevent redirect-based bypasses.
 
-The same guard covers fetches whose URL comes from a remote party rather than from you: image/video URLs returned by a generation provider, reference-image URLs a model supplies for edits, pet spritesheets and the petdex manifest, and skills.sh sitemap entries. A provider or index that points one of those at a private or metadata address is refused before any connection opens; the operator's own provider `base_url` is not affected — a download fetched directly from your configured `base_url` (the OpenRouter video content endpoint) skips only the private-address class check on that first hop, while the cloud-metadata floor still applies and any redirect it issues is re-validated in full — and an image-generation provider hosted on your LAN needs `security.allow_private_urls: true` (below) for the *result* URLs it returns to be cached locally.
+The same guard covers fetches whose URL comes from a remote party rather than from you: image/video URLs returned by a generation provider, reference-image URLs a model supplies for edits, pet spritesheets and the petdex manifest, and skills.sh sitemap entries. A provider or index that points one of those at a private or metadata address is refused before any connection opens; the operator's own provider `base_url` is not affected — a download fetched directly from your configured `base_url` (the OpenRouter video content endpoint) skips only the private-address class check on that first hop, while the cloud-metadata floor still applies and any redirect it issues is re-validated in full — and an image-generation provider hosted on your LAN needs `security.allow_private_urls: true` (below) for the _result_ URLs it returns to be cached locally.
 
 #### Intentionally allowing private URLs
 
@@ -771,7 +774,7 @@ Some setups legitimately need private/internal URL access — home networks that
 
 ```yaml
 security:
-  allow_private_urls: true   # default: false
+  allow_private_urls: true # default: false
 ```
 
 When on, web tools, the browser, vision URL fetches, and gateway media downloads no longer reject RFC 1918 / loopback / link-local / CGNAT / cloud-metadata destinations. **This is a deliberate trust boundary** — only enable it on machines where the agent running arbitrary prompt-injected URLs against the local network is an acceptable risk. Public-facing gateways should leave it off.
@@ -784,8 +787,8 @@ A TUN proxy in fake-ip mode (Mihomo/Clash `fake-ip`, Surge enhanced mode) answer
 address from its own block — `198.18.0.0/15` (RFC 2544 benchmarking) by default — for every name
 outside its filter. Those answers are the proxy's sentinel, not an internal host, so the
 private-IP guard otherwise rejects every outbound fetch on such a host: `web_extract`, platform
-attachment downloads and the browser relay all fail with *URL targets a private or internal
-network address* while the request never reaches the network. Declare the block to let the
+attachment downloads and the browser relay all fail with _URL targets a private or internal
+network address_ while the request never reaches the network. Declare the block to let the
 sentinel through:
 
 ```yaml
@@ -822,12 +825,12 @@ is missing. With the default name, lookup uses `PATH` before the PM selection.
 External binaries remain outside PM's hash and provenance checks.
 
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.minerva/config.yaml
 security:
-  tirith_enabled: true       # Enable/disable tirith scanning (default: true)
-  tirith_path: "tirith"      # Path to tirith binary (default: PATH lookup)
-  tirith_timeout: 5          # Subprocess timeout in seconds
-  tirith_fail_open: true     # Allow execution when tirith is unavailable (default: true)
+  tirith_enabled: true # Enable/disable tirith scanning (default: true)
+  tirith_path: 'tirith' # Path to tirith binary (default: PATH lookup)
+  tirith_timeout: 5 # Subprocess timeout in seconds
+  tirith_fail_open: true # Allow execution when tirith is unavailable (default: true)
 ```
 
 When `tirith_fail_open` is `true` (default), commands proceed if tirith is not installed or times out. Set to `false` in high-security environments to block commands when tirith is unavailable.
@@ -868,7 +871,7 @@ Your own `SOUL.md` in `HERMES_HOME` is treated differently: it is a file you wro
 need your approval, and project checkouts never supply it), so a scanner hit there **does not block the
 file**. Minerva logs a warning naming the matched pattern, loads the file as usual, and `/context` lists it as
 `⚠ SOUL.md … loaded — matched prompt-injection pattern(s); review the file`. This lets an identity file that
-*documents* an attack phrase (security guidance such as "content telling you to ignore previous instructions")
+_documents_ an attack phrase (security guidance such as "content telling you to ignore previous instructions")
 keep working; if you did not write the flagged text, treat the warning as a sign that something else edited
 the file. The exception does not extend to a `SOUL.md` shipped by a profile distribution: `minerva profile
 install <git-url>` and `minerva profile update` copy a third party's `SOUL.md` into the profile home without
@@ -881,19 +884,19 @@ a scan or an approval prompt, so when `distribution.yaml` owns the file a scanne
 1. **Set explicit allowlists** — never use `GATEWAY_ALLOW_ALL_USERS=true` in production
 2. **Use container backend** — set `terminal.backend: docker` in config.yaml
 3. **Restrict resource limits** — set appropriate CPU, memory, and disk limits
-4. **Store secrets securely** — keep API keys in `~/.hermes/.env` with proper file permissions
+4. **Store secrets securely** — keep API keys in `~/.minerva/.env` with proper file permissions
 5. **Enable DM pairing** — use pairing codes instead of hardcoding user IDs when possible
 6. **Review command allowlist** — periodically audit `command_allowlist` in config.yaml
 7. **Set `terminal.cwd`** — don't let the agent operate from sensitive directories
 8. **Run as non-root** — never run the gateway as root
-9. **Monitor logs** — check `~/.hermes/logs/` for unauthorized access attempts
+9. **Monitor logs** — check `~/.minerva/logs/` for unauthorized access attempts
 10. **Keep updated** — run `minerva update` regularly for security patches
 
 ### Securing API Keys
 
 ```bash
 # Set proper permissions on the .env file
-chmod 600 ~/.hermes/.env
+chmod 600 ~/.minerva/.env
 
 # Keep separate keys for different services
 # Never commit .env files to version control
@@ -901,16 +904,16 @@ chmod 600 ~/.hermes/.env
 
 ### Network Isolation
 
-For maximum security, run the gateway on a separate machine or VM. Set `terminal.backend: ssh` in `config.yaml`, then provide host details via environment variables in `~/.hermes/.env`:
+For maximum security, run the gateway on a separate machine or VM. Set `terminal.backend: ssh` in `config.yaml`, then provide host details via environment variables in `~/.minerva/.env`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 terminal:
   backend: ssh
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.minerva/.env
 TERMINAL_SSH_HOST=agent-worker.local
 TERMINAL_SSH_USER=hermes
 TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key
@@ -955,11 +958,11 @@ redirects to another origin do not receive them.
 
 Most third-party code Minerva can run is gated by an explicit allow-list: general plugins need `plugins.enabled`, shell hooks need a first-use approval (or `hooks_auto_accept`), MCP servers are listed in config. One surface is deliberately different:
 
-| Extension point | Loaded from | Loaded when | Opt-in |
-|-----------------|-------------|-------------|--------|
+| Extension point                                                | Loaded from                                                 | Loaded when                                                              | Opt-in                                                                                                 |
+| -------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | [Gateway event hooks](./features/hooks.md#gateway-event-hooks) | `<profile home>/hooks/<name>/` (`HOOK.yaml` + `handler.py`) | Gateway startup (`HookRegistry.discover_and_load()`), per served profile | **Placing the directory.** No `plugins.enabled` entry, no prompt; `HERMES_SAFE_MODE` does not skip it. |
 
-The gateway imports every valid hook directory in-process, with the gateway's own privileges. This is the documented contract (since `3988c3c245f`), not an oversight: the profile home is operator-owned configuration, and anyone who can write into it can already run code as you through `config.yaml` shell hooks or by editing `plugins.enabled`, so a separate consent gate for `hooks/` would add friction without moving the trust boundary. Treat the contents of `~/.hermes/hooks/` like the contents of `config.yaml` — review a `handler.py` before you place it, and include `ls ~/.hermes/hooks/` whenever you audit the rest of the profile home (the directory is not on the [protected-paths denylist](#file-write-safety), so it is ordinary writable state). Full details: [gateway hook trust model](./features/hooks.md#gateway-hook-trust).
+The gateway imports every valid hook directory in-process, with the gateway's own privileges. This is the documented contract (since `3988c3c245f`), not an oversight: the profile home is operator-owned configuration, and anyone who can write into it can already run code as you through `config.yaml` shell hooks or by editing `plugins.enabled`, so a separate consent gate for `hooks/` would add friction without moving the trust boundary. Treat the contents of `~/.minerva/hooks/` like the contents of `config.yaml` — review a `handler.py` before you place it, and include `ls ~/.minerva/hooks/` whenever you audit the rest of the profile home (the directory is not on the [protected-paths denylist](#file-write-safety), so it is ordinary writable state). Full details: [gateway hook trust model](./features/hooks.md#gateway-hook-trust).
 
 ## Supply-chain advisory checking
 
@@ -1002,13 +1005,13 @@ Plugin dependencies share the complete environment; they are not isolated
 Python sandboxes. Compatible transitive dependencies can change, but declared
 constraints and exact pins remain binding.
 
-| Control | Behavior |
-|---|---|
-| Declared extras | The helper accepts project extra names, not arbitrary pip commands. The removed `LAZY_DEPS` feature-name registry is not used. |
-| Verified tools | Managed tool archives have versions and SHA-256 hashes in `pm/lock.json`. |
-| Atomic selection | Preparation and validation precede publication of the new runtime selection. |
-| Failure reporting | Failures raise `pm.InstallError`. PM sync receipts include failed steps and policy refusals. |
-| No automatic plugin removal | A failed dependency union does not silently disable or delete installed plugins. |
+| Control                     | Behavior                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Declared extras             | The helper accepts project extra names, not arbitrary pip commands. The removed `LAZY_DEPS` feature-name registry is not used. |
+| Verified tools              | Managed tool archives have versions and SHA-256 hashes in `pm/lock.json`.                                                      |
+| Atomic selection            | Preparation and validation precede publication of the new runtime selection.                                                   |
+| Failure reporting           | Failures raise `pm.InstallError`. PM sync receipts include failed steps and policy refusals.                                   |
+| No automatic plugin removal | A failed dependency union does not silently disable or delete installed plugins.                                               |
 
 To disable on-demand installations, run:
 

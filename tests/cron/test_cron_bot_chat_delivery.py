@@ -194,7 +194,7 @@ def test_deliver_failure_persisted_stdout_tail_is_short_and_redacted():
 def test_deliver_timeout_returns_error_string():
     with mock.patch.object(
         sched_delivery, "_run_bot_chat_turn",
-        side_effect=subprocess.TimeoutExpired(cmd="hermes", timeout=600),
+        side_effect=subprocess.TimeoutExpired(cmd="minerva", timeout=600),
     ), mock.patch.object(sched_delivery.shutil, "which", return_value="/usr/bin/hermes"):
         err = _deliver_to_bot_chat({"id": "j1", "name": "n"}, "out", "")
     assert err is not None

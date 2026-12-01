@@ -421,8 +421,8 @@ test('Windows managed launcher starts a hidden child and leaves exit 75 to the e
     {
       ssh: { exec: async () => '' },
       platform: 'Windows',
-      hermesPath: 'C:\\Hermes\\hermes.exe',
-      hermesHome: 'C:\\Users\\alice\\.hermes',
+      hermesPath: 'C:\\Hermes\\minerva.exe',
+      hermesHome: 'C:\\Users\\alice\\.minerva',
       pythonPath: 'C:\\Hermes\\python.exe'
     },
     CORRELATION
@@ -487,7 +487,7 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          hermesPath: '/opt/hermes/hermes',
+          hermesPath: '/opt/minerva/hermes',
           hermesHome: home
         },
         CORRELATION
@@ -521,7 +521,7 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          hermesPath: '/opt/hermes/hermes',
+          hermesPath: '/opt/minerva/hermes',
           hermesHome: profileHome
         },
         CORRELATION
@@ -562,8 +562,8 @@ test('Windows coordinator handoff is pending until its marker clears and correla
 
   const target = {
     platform: 'Windows' as const,
-    hermesPath: 'C:\\Hermes\\hermes.exe',
-    hermesHome: 'C:\\Users\\alice\\.hermes',
+    hermesPath: 'C:\\Hermes\\minerva.exe',
+    hermesHome: 'C:\\Users\\alice\\.minerva',
     pythonPath: 'C:\\Hermes\\python.exe',
     ssh: {
       exec: async () => {
@@ -591,7 +591,7 @@ test('terminal status without its durable receipt fails instead of claiming succ
   const target = {
     platform: 'Linux' as const,
     hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesHome: '~/.minerva',
     ssh: { exec: async () => observation({ marker: 'absent', exitCode: 0 }) }
   }
 
@@ -614,7 +614,7 @@ test('live or malformed remote markers fail actionably at bounded update and rec
     const target = {
       platform: 'Linux' as const,
       hermesPath: '~/.local/bin/hermes',
-      hermesHome: '~/.hermes',
+      hermesHome: '~/.minerva',
       ssh: { exec: async () => observation({ marker, ...(marker === 'live' ? { markerPid: 44 } : {}) }) }
     }
 
@@ -639,7 +639,7 @@ test('a journaled launch requires correlated terminal proof or an observed live-
   const target = {
     platform: 'Linux' as const,
     hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesHome: '~/.minerva',
     ssh: { exec: async () => observation({ marker: 'absent' }) }
   }
 
@@ -673,7 +673,7 @@ test('remote launch intent fences crash recovery even before the local journal r
   const target = {
     platform: 'Linux' as const,
     hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesHome: '~/.minerva',
     ssh: { exec: async () => observation({ marker: 'absent', launchIntent: 'present' }) }
   }
 

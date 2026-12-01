@@ -137,7 +137,7 @@ describe('probePluginRepo', () => {
     const repo = mkdtemp('hermes-plugin-monorepo-')
     roots.push(repo)
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
-    const plugin = path.join(repo, 'integrations', 'hermes')
+    const plugin = path.join(repo, 'integrations', 'minerva')
     fs.mkdirSync(plugin, { recursive: true })
     fs.writeFileSync(path.join(plugin, 'plugin.yaml'), 'name: nested-agent\n')
     fs.writeFileSync(path.join(plugin, '__init__.py'), 'def register(ctx): pass\n')

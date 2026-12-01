@@ -1,7 +1,7 @@
 ---
 sidebar_position: 15
-title: "Minerva Web Dashboard"
-description: "Browser-based administration panel for managing configuration, API keys, MCP servers, messaging pairing, webhooks, the gateway, memory, credentials, sessions, logs, analytics, cron jobs, and skills"
+title: 'Minerva Web Dashboard'
+description: 'Browser-based administration panel for managing configuration, API keys, MCP servers, messaging pairing, webhooks, the gateway, memory, credentials, sessions, logs, analytics, cron jobs, and skills'
 ---
 
 # Minerva Web Dashboard
@@ -22,13 +22,13 @@ This starts a local web server and opens `http://127.0.0.1:9119` in your browser
 
 ### Options
 
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--port` | `9119` | Port to run the web server on |
-| `--host` | `127.0.0.1` | Bind address |
-| `--no-open` | — | Don't auto-open the browser |
-| `--insecure` | off | **Deprecated / no-op.** Formerly bypassed auth on a non-loopback bind; it no longer disables authentication — a public bind always requires an auth provider (password or OAuth) |
-| `--isolated` | off | When launched from a named profile (`worker dashboard`), run a dedicated per-profile server instead of routing to the machine dashboard |
+| Flag         | Default     | Description                                                                                                                                                                      |
+| ------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--port`     | `9119`      | Port to run the web server on                                                                                                                                                    |
+| `--host`     | `127.0.0.1` | Bind address                                                                                                                                                                     |
+| `--no-open`  | —           | Don't auto-open the browser                                                                                                                                                      |
+| `--insecure` | off         | **Deprecated / no-op.** Formerly bypassed auth on a non-loopback bind; it no longer disables authentication — a public bind always requires an auth provider (password or OAuth) |
+| `--isolated` | off         | When launched from a named profile (`worker dashboard`), run a dedicated per-profile server instead of routing to the machine dashboard                                          |
 
 ```bash
 # Custom port
@@ -84,7 +84,7 @@ run with the target profile's own secret scope — its `.env` and configured
 secret sources — not the dashboard process's environment; this includes
 actions targeting the `default` profile from the machine dashboard.
 
-What stays per-profile and is *not* absorbed by the switcher: gateway
+What stays per-profile and is _not_ absorbed by the switcher: gateway
 processes (manage them via `minerva -p <name> gateway …`), each profile's
 session database, and cron schedulers (the Cron page already aggregates
 across profiles with its own filter).
@@ -123,13 +123,13 @@ When the host is running low on memory or disk, a banner appears at the top of
 the dashboard (fed by the same status poll — no extra requests):
 
 - **"Your agent is almost out of memory and may restart"** — system available
-  memory has dropped to *elevated* (< 128 MiB or < 15%) or *critical*
+  memory has dropped to _elevated_ (< 128 MiB or < 15%) or _critical_
   (< 64 MiB or < 5%) levels, as sampled by the gateway's 30-second heartbeat.
 - **"Your agent restarted unexpectedly, most likely because it ran out of
   memory"** — the lifecycle ledger recorded an unclean exit under memory
   pressure on the previous boot (a suspected OOM kill).
-- **Disk warnings** — the volume holding `~/.hermes` is nearly full
-  (*elevated* below 512 MB free, *critical* below 256 MB free).
+- **Disk warnings** — the volume holding `~/.minerva` is nearly full
+  (_elevated_ below 512 MB free, _critical_ below 256 MB free).
 
 Only the most severe active warning shows at a time (disk critical > memory
 critical > OOM restart > disk elevated > memory elevated). Dismissals are
@@ -160,7 +160,7 @@ The **Chat** tab embeds the full Minerva TUI (the same interface you get from `m
 
 - Node.js (same requirement as `minerva --tui`; the TUI bundle is built on first launch)
 - `ptyprocess` — a core dependency on POSIX
-- POSIX kernel (Linux, macOS, or WSL2).  The `/chat` terminal pane specifically needs a POSIX PTY — native Windows Python has no equivalent, so on a native Windows install the rest of the dashboard (sessions, jobs, metrics, config editor) works but the `/chat` tab will show a banner telling you to use WSL2 for that feature.
+- POSIX kernel (Linux, macOS, or WSL2). The `/chat` terminal pane specifically needs a POSIX PTY — native Windows Python has no equivalent, so on a native Windows install the rest of the dashboard (sessions, jobs, metrics, config editor) works but the `/chat` tab will show a banner telling you to use WSL2 for that feature.
 
 Close the browser tab and the PTY is reaped cleanly on the server. Re-opening spawns a fresh session.
 
@@ -171,10 +171,10 @@ To point [Minerva Desktop](#connecting-hermes-desktop-to-a-remote-backend) at a 
 Minerva Desktop normally launches its own local backend, but it can also attach to a dashboard running on a remote machine (a VM, a homelab box, etc.) via **Settings → Gateways → Remote gateway**. This is the most common source of "Desktop says the backend is ready but chat never works" reports, because Desktop's readiness check verifies less than the live chat connection actually needs.
 
 :::info Prerequisite: a `minerva dashboard` must be running on the remote host
-The "remote backend" Desktop connects to **is** a `minerva dashboard` process running on the remote machine — the same server this page documents. It has to be up and reachable before any of the steps below matter; Desktop attaches to it, it doesn't start it for you. Keep it running under `systemd`/`tmux`/etc. so it survives logout and reboots. The **gateway** (Telegram/Discord/Slack/etc.) is a *separate* long-running process — start it independently if you rely on messaging channels; it is not the thing the desktop app connects to.
+The "remote backend" Desktop connects to **is** a `minerva dashboard` process running on the remote machine — the same server this page documents. It has to be up and reachable before any of the steps below matter; Desktop attaches to it, it doesn't start it for you. Keep it running under `systemd`/`tmux`/etc. so it survives logout and reboots. The **gateway** (Telegram/Discord/Slack/etc.) is a _separate_ long-running process — start it independently if you rely on messaging channels; it is not the thing the desktop app connects to.
 :::
 
-Desktop's "remote backend is ready" probe only hits `GET /api/status`, which is a public endpoint — it answers as soon as *any* dashboard is running on the host. The live chat connection is a **separate** WebSocket to `/api/ws` (and `/api/pty`), and that socket is gated by two more checks the status probe never touches:
+Desktop's "remote backend is ready" probe only hits `GET /api/status`, which is a public endpoint — it answers as soon as _any_ dashboard is running on the host. The live chat connection is a **separate** WebSocket to `/api/ws` (and `/api/pty`), and that socket is gated by two more checks the status probe never touches:
 
 1. **You must be authenticated.** When the dashboard is bound to a non-loopback address it engages its auth gate. Protect it with a username and password (the bundled [username/password provider](#usernamepassword-provider-no-oauth-idp)); Desktop signs in once and reuses the resulting session for the WebSocket via a single-use ticket. Without a configured provider, a non-loopback dashboard **fails closed at startup**.
 2. **The bind host must allow the client and match the Host header.** A loopback bind (`127.0.0.1`) only accepts loopback clients, so a remote machine is rejected at the socket layer regardless of credentials. Bind to a non-loopback address (`--host 0.0.0.0`) so the peer-IP guard lets the remote client through. The remote URL you enter in Desktop must reach the dashboard by the same host it bound to — the DNS-rebinding guard requires the Host header to match.
@@ -185,7 +185,7 @@ Set a username and password, then run the dashboard bound to a reachable address
 
 ```ini
 [Service]
-EnvironmentFile=%h/.hermes/.env
+EnvironmentFile=%h/.minerva/.env
 ExecStart=/path/to/venv/bin/python -m hermes_cli.main dashboard \
     --host 0.0.0.0 --port 9119 --no-open
 Restart=always
@@ -200,7 +200,7 @@ serve your typed `--host`/`--port` with, it refuses with exit 78 and names the o
 backend, or give the service its own dedicated server with `--isolated`. The Desktop app's own
 loopback backends never claim host ownership, so the two can coexist without either flag.
 
-with `~/.hermes/.env` containing:
+with `~/.minerva/.env` containing:
 
 ```bash
 HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
@@ -222,16 +222,15 @@ curl -s http://VM_IP:9119/api/status | jq '.auth_required, .auth_providers'
 - `auth_required: true` and `"basic"` in the providers list → Desktop's **Sign in** flow will work.
 - `auth_required: false` → the bind is loopback, or the gate didn't engage. Bind to a non-loopback address.
 - `auth_required: true` but no `"basic"` provider → the username/password env vars aren't loaded. Fix those first.
-:::
+  :::
 
-If `/api/status` shows the gate is on with the `"basic"` provider and Desktop *still* fails to connect after signing in, the issue is past basic setup — grab a fresh `desktop.log` (Settings → Gateways → Open logs) plus the dashboard's logs from the same retry window and look for the `/api/ws` close code (4403 = chat WS rejected by the request guard, e.g. Host/peer mismatch; 4401 = the WS ticket didn't authenticate).
+If `/api/status` shows the gate is on with the `"basic"` provider and Desktop _still_ fails to connect after signing in, the issue is past basic setup — grab a fresh `desktop.log` (Settings → Gateways → Open logs) plus the dashboard's logs from the same retry window and look for the `/api/ws` close code (4403 = chat WS rejected by the request guard, e.g. Host/peer mismatch; 4401 = the WS ticket didn't authenticate).
 
 ### Config
 
 A form-based editor for `config.yaml`. All 150+ configuration fields are auto-discovered from `DEFAULT_CONFIG` and organized into tabbed categories:
 
 ![Config admin page — section filters on the left, auto-discovered fields on the right](/img/dashboard/admin-config.png)
-
 
 - **model** — default model, provider, base URL, reasoning settings
 - **terminal** — backend (local/docker/ssh/modal), timeout, shell preferences
@@ -265,6 +264,7 @@ Manage the `.env` file where API keys and credentials are stored. Keys are group
 - **Agent Settings** — non-secret env vars like `API_SERVER_ENABLED`
 
 Each key shows:
+
 - Whether it's currently set (with a redacted preview of the value)
 - A description of what it's for
 - A link to the provider's signup/key page
@@ -277,7 +277,7 @@ Advanced/rarely-used keys are hidden by default behind a toggle.
 
 Browse and inspect all agent sessions. Each row shows the session title, source platform icon (CLI, Telegram, Discord, Slack, cron), model name, message count, tool call count, and how long ago it was active. Live sessions are marked with a pulsing badge.
 
-- **Filter** — **Chats / Automation / All** tabs scope the list: *Chats* (the default) shows human conversations and hides automation noise (cron, tool, API, ACP sessions); *Automation* shows only those; *All* shows everything. An exact-source dropdown narrows further to a single channel (e.g. only Telegram). Search respects the active filter.
+- **Filter** — **Chats / Automation / All** tabs scope the list: _Chats_ (the default) shows human conversations and hides automation noise (cron, tool, API, ACP sessions); _Automation_ shows only those; _All_ shows everything. An exact-source dropdown narrows further to a single channel (e.g. only Telegram). Search respects the active filter.
 - **Search** — full-text search across all message content using FTS5. Results show highlighted snippets and auto-scroll to the first matching message when expanded.
 - **Stats** — a summary bar shows total sessions, how many are active in the store, archived count, total messages, and a per-source breakdown.
 - **Expand** — click a session to load its full message history. Messages are color-coded by role (user, assistant, system, tool) and rendered as Markdown with syntax highlighting.
@@ -327,13 +327,13 @@ Create and manage [profiles](../profiles.md) — isolated Minerva instances with
 - **Profile cards** — each shows its model/provider, skill count, gateway state, description, and badges (active, default, alias)
 - **Create** — name + optional clone-from-default / clone-everything / no-bundled-skills, description, and model; the dedicated Profile Builder page (`/profiles/new`) offers the full flow (model, MCPs, skills)
 - **Manage skills & tools** — jumps to the Skills page scoped to that profile (sets the sidebar profile switcher)
-- **Set as active** — flips the sticky default that **future CLI/gateway runs** pick up (same as `minerva profile use`). This does *not* change what the dashboard manages — that's the profile switcher's job
+- **Set as active** — flips the sticky default that **future CLI/gateway runs** pick up (same as `minerva profile use`). This does _not_ change what the dashboard manages — that's the profile switcher's job
 - **Edit model / description / SOUL** — inline editors writing into that profile
 - **Rename / Delete** — named profiles only
 
 ### Skills
 
-Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.hermes/skills/` and grouped by category.
+Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.minerva/skills/` and grouped by category.
 
 - **Search** — filter installed skills and toolsets by name, description, or category
 - **Category filter** — click category pills to narrow the list (e.g. MLOps, MCP, Red Teaming, AI)
@@ -399,7 +399,7 @@ the API server and webhook endpoints) with its live connection status.
 - **Configure** — open a per-platform form with exactly the fields that channel needs (bot token, app token, server URL, allowlist, etc.). Secrets render as password inputs and are stored redacted; leaving a field blank keeps the existing value. Required fields are marked and validated. A "Setup guide" link points to the platform's credential docs.
 - **Enable / disable** — toggle a channel on or off. The credential stays on disk; only the active state changes.
 - **Test** — check whether the channel is configured, enabled, and reporting a live connection from the gateway.
-- **Restart gateway** — credentials are written to `~/.hermes/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`minerva gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
+- **Restart gateway** — credentials are written to `~/.minerva/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`minerva gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
 
 ![Channels admin page — every messaging platform with status, enable toggles, and per-platform setup forms](/img/dashboard/admin-channels.png)
 
@@ -440,7 +440,7 @@ You → /reload
   Reloaded .env (3 var(s) updated)
 ```
 
-This re-reads `~/.hermes/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
+This re-reads `~/.minerva/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
 
 ## REST API
 
@@ -477,7 +477,7 @@ The response also carries two advisory resource blocks (they never affect the
   numbers but degrade `pressure` to `unknown`, so a dead gateway's last
   sample can't masquerade as a live reading.
 - **`disk`** — a live `shutil.disk_usage()` sample of the volume holding
-  `~/.hermes`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
+  `~/.minerva`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
   `sampled_at`. Pressure is `elevated` below 512 MB free (or ≥85% used with
   under 4 GB headroom) and `critical` below 256 MB free (or ≥95% used with
   under 1 GB headroom).
@@ -587,49 +587,49 @@ Returns all toolsets with their label, description, tools list, and active/confi
 These power the MCP, Channels, Webhooks, Pairing, and System pages. All sit behind the
 same auth gate as the rest of `/api/`.
 
-| Method & path | Purpose |
-|---------------|---------|
-| `GET /api/mcp/servers` | List configured MCP servers (env values redacted) |
-| `POST /api/mcp/servers` | Add a server. Body: `{name, url?, command?, args?, env?, auth?}` |
-| `POST /api/mcp/servers/{name}/test` | Connect, list tools, disconnect |
-| `PUT /api/mcp/servers/{name}/enabled` | Enable / disable a server |
-| `DELETE /api/mcp/servers/{name}` | Remove a server |
-| `GET /api/mcp/catalog` | Browse the Nous-approved MCP catalog |
-| `POST /api/mcp/catalog/install` | Install a catalog entry (with required env) |
-| `GET /api/messaging/platforms` | List every messaging channel with status + per-platform setup fields |
-| `PUT /api/messaging/platforms/{id}` | Configure a channel. Body: `{enabled?, env?, clear_env?}` (env writes to `.env`, enabled to `config.yaml`) |
-| `POST /api/messaging/platforms/{id}/test` | Report whether a channel is configured, enabled, and connected |
-| `GET /api/pairing` | List pending + approved messaging users |
-| `POST /api/pairing/approve` | Approve a code. Body: `{platform, code}` |
-| `POST /api/pairing/revoke` | Revoke a user. Body: `{platform, user_id}` |
-| `POST /api/pairing/clear-pending` | Drop all pending codes |
-| `GET /api/webhooks` | List subscriptions + platform-enabled status |
-| `POST /api/webhooks` | Create a subscription (returns one-time secret) |
-| `DELETE /api/webhooks/{name}` | Remove a subscription |
-| `GET /api/credentials/pool` | List pooled rotation keys (redacted) |
-| `POST /api/credentials/pool` | Add a key. Body: `{provider, api_key, label?}` |
-| `DELETE /api/credentials/pool/{provider}/{index}` | Remove a key (1-based index) |
-| `GET /api/memory` | Active provider + available providers + built-in file sizes |
-| `PUT /api/memory/provider` | Select a provider (empty = built-in only) |
-| `POST /api/memory/reset` | Reset built-in memory. Body: `{target: all\|memory\|user}` |
-| `POST /api/gateway/start` · `/stop` · `/restart` | Gateway lifecycle (backgrounded) |
-| `POST /api/ops/doctor` · `/security-audit` · `/backup` · `/import` | Diagnostics & maintenance (backgrounded; tail via `/api/actions/{name}/status`) |
-| `GET /api/ops/hooks` | Configured shell hooks + allowlist status |
-| `GET /api/ops/checkpoints` · `POST .../prune` | Inspect / prune the `/rollback` store |
-| `POST /api/ops/hooks` · `DELETE /api/ops/hooks` | Create / remove a shell hook (consent-gated) |
-| `GET /api/system/stats` | Host stats — OS, CPU, memory, disk, uptime |
-| `GET /api/hermes/update/check` | Report update availability (commits behind, install method) without applying. For git installs that are behind, also returns a `commits` list (`sha`, `summary`, `author`, `at`) of what's changed. `?force=1` busts the 24h cache (the check goes through the GitHub API, never `git fetch`) |
-| `GET /api/curator` · `PUT .../paused` · `POST .../run` | Skill-curator status + pause/resume + run |
-| `GET /api/portal` | ABBBLE Portal auth + Tool Gateway routing (read-only) |
-| `POST /api/ops/prompt-size` · `/dump` · `/config-migrate` | Diagnostics (backgrounded) |
-| `PUT /api/webhooks/{name}/enabled` | Enable / disable a webhook route |
-| `POST /api/skills/hub/install` · `/uninstall` · `/update` | Skills hub actions (backgrounded) |
-| `GET /api/skills/hub/search` | Search the skill hub across all sources |
-| `GET /api/sessions/stats` | Session-store statistics |
-| `PATCH /api/sessions/{id}` | Rename / archive a session |
-| `GET /api/sessions/{id}/export` | Export a session (metadata + messages) as JSON |
-| `POST /api/sessions/prune` | Delete ended sessions older than N days |
-| `PUT /api/cron/jobs/{id}` | Edit a cron job's prompt / schedule / name / deliver |
+| Method & path                                                      | Purpose                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/mcp/servers`                                             | List configured MCP servers (env values redacted)                                                                                                                                                                                                                                             |
+| `POST /api/mcp/servers`                                            | Add a server. Body: `{name, url?, command?, args?, env?, auth?}`                                                                                                                                                                                                                              |
+| `POST /api/mcp/servers/{name}/test`                                | Connect, list tools, disconnect                                                                                                                                                                                                                                                               |
+| `PUT /api/mcp/servers/{name}/enabled`                              | Enable / disable a server                                                                                                                                                                                                                                                                     |
+| `DELETE /api/mcp/servers/{name}`                                   | Remove a server                                                                                                                                                                                                                                                                               |
+| `GET /api/mcp/catalog`                                             | Browse the Nous-approved MCP catalog                                                                                                                                                                                                                                                          |
+| `POST /api/mcp/catalog/install`                                    | Install a catalog entry (with required env)                                                                                                                                                                                                                                                   |
+| `GET /api/messaging/platforms`                                     | List every messaging channel with status + per-platform setup fields                                                                                                                                                                                                                          |
+| `PUT /api/messaging/platforms/{id}`                                | Configure a channel. Body: `{enabled?, env?, clear_env?}` (env writes to `.env`, enabled to `config.yaml`)                                                                                                                                                                                    |
+| `POST /api/messaging/platforms/{id}/test`                          | Report whether a channel is configured, enabled, and connected                                                                                                                                                                                                                                |
+| `GET /api/pairing`                                                 | List pending + approved messaging users                                                                                                                                                                                                                                                       |
+| `POST /api/pairing/approve`                                        | Approve a code. Body: `{platform, code}`                                                                                                                                                                                                                                                      |
+| `POST /api/pairing/revoke`                                         | Revoke a user. Body: `{platform, user_id}`                                                                                                                                                                                                                                                    |
+| `POST /api/pairing/clear-pending`                                  | Drop all pending codes                                                                                                                                                                                                                                                                        |
+| `GET /api/webhooks`                                                | List subscriptions + platform-enabled status                                                                                                                                                                                                                                                  |
+| `POST /api/webhooks`                                               | Create a subscription (returns one-time secret)                                                                                                                                                                                                                                               |
+| `DELETE /api/webhooks/{name}`                                      | Remove a subscription                                                                                                                                                                                                                                                                         |
+| `GET /api/credentials/pool`                                        | List pooled rotation keys (redacted)                                                                                                                                                                                                                                                          |
+| `POST /api/credentials/pool`                                       | Add a key. Body: `{provider, api_key, label?}`                                                                                                                                                                                                                                                |
+| `DELETE /api/credentials/pool/{provider}/{index}`                  | Remove a key (1-based index)                                                                                                                                                                                                                                                                  |
+| `GET /api/memory`                                                  | Active provider + available providers + built-in file sizes                                                                                                                                                                                                                                   |
+| `PUT /api/memory/provider`                                         | Select a provider (empty = built-in only)                                                                                                                                                                                                                                                     |
+| `POST /api/memory/reset`                                           | Reset built-in memory. Body: `{target: all\|memory\|user}`                                                                                                                                                                                                                                    |
+| `POST /api/gateway/start` · `/stop` · `/restart`                   | Gateway lifecycle (backgrounded)                                                                                                                                                                                                                                                              |
+| `POST /api/ops/doctor` · `/security-audit` · `/backup` · `/import` | Diagnostics & maintenance (backgrounded; tail via `/api/actions/{name}/status`)                                                                                                                                                                                                               |
+| `GET /api/ops/hooks`                                               | Configured shell hooks + allowlist status                                                                                                                                                                                                                                                     |
+| `GET /api/ops/checkpoints` · `POST .../prune`                      | Inspect / prune the `/rollback` store                                                                                                                                                                                                                                                         |
+| `POST /api/ops/hooks` · `DELETE /api/ops/hooks`                    | Create / remove a shell hook (consent-gated)                                                                                                                                                                                                                                                  |
+| `GET /api/system/stats`                                            | Host stats — OS, CPU, memory, disk, uptime                                                                                                                                                                                                                                                    |
+| `GET /api/minerva/update/check`                                    | Report update availability (commits behind, install method) without applying. For git installs that are behind, also returns a `commits` list (`sha`, `summary`, `author`, `at`) of what's changed. `?force=1` busts the 24h cache (the check goes through the GitHub API, never `git fetch`) |
+| `GET /api/curator` · `PUT .../paused` · `POST .../run`             | Skill-curator status + pause/resume + run                                                                                                                                                                                                                                                     |
+| `GET /api/portal`                                                  | ABBBLE Portal auth + Tool Gateway routing (read-only)                                                                                                                                                                                                                                         |
+| `POST /api/ops/prompt-size` · `/dump` · `/config-migrate`          | Diagnostics (backgrounded)                                                                                                                                                                                                                                                                    |
+| `PUT /api/webhooks/{name}/enabled`                                 | Enable / disable a webhook route                                                                                                                                                                                                                                                              |
+| `POST /api/skills/hub/install` · `/uninstall` · `/update`          | Skills hub actions (backgrounded)                                                                                                                                                                                                                                                             |
+| `GET /api/skills/hub/search`                                       | Search the skill hub across all sources                                                                                                                                                                                                                                                       |
+| `GET /api/sessions/stats`                                          | Session-store statistics                                                                                                                                                                                                                                                                      |
+| `PATCH /api/sessions/{id}`                                         | Rename / archive a session                                                                                                                                                                                                                                                                    |
+| `GET /api/sessions/{id}/export`                                    | Export a session (metadata + messages) as JSON                                                                                                                                                                                                                                                |
+| `POST /api/sessions/prune`                                         | Delete ended sessions older than N days                                                                                                                                                                                                                                                       |
+| `PUT /api/cron/jobs/{id}`                                          | Edit a cron job's prompt / schedule / name / deliver                                                                                                                                                                                                                                          |
 
 ## Authentication (gated mode)
 
@@ -643,10 +643,10 @@ Operator-owned dashboards bound to loopback are unaffected — no auth, no login
 
 ### When the gate engages
 
-| Flags | Auth gate | Use case |
-|-------|-----------|----------|
-| `minerva dashboard` (default — binds to `127.0.0.1`) | OFF | Local development |
-| `minerva dashboard --host 0.0.0.0` | **ON** | Remote / production — protect with the username/password provider or OAuth |
+| Flags                                                | Auth gate | Use case                                                                   |
+| ---------------------------------------------------- | --------- | -------------------------------------------------------------------------- |
+| `minerva dashboard` (default — binds to `127.0.0.1`) | OFF       | Local development                                                          |
+| `minerva dashboard --host 0.0.0.0`                   | **ON**    | Remote / production — protect with the username/password provider or OAuth |
 
 The gate is on if and only if the bind host is not `127.0.0.1`, `::1`, or `localhost`. Binding to `0.0.0.0` (or any RFC1918 / LAN address) engages the gate. The legacy `--insecure` flag **no longer disables it** — it's accepted for backward compatibility but ignored, with a warning.
 
@@ -670,12 +670,12 @@ Because every login is verified against ABBBLE Portal and protected by your Nous
 
 To use the Nous provider you need an OAuth client ID (shape `agent:{id}`). There are two ways to get one:
 
-- **CLI — `minerva dashboard register`.** Run it on the host where the dashboard lives. It resolves your existing Nous login (run `minerva setup` first if you're not logged in), registers a self-hosted OAuth client with the Portal, and writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` into `~/.hermes/.env` for you. Optional flags: `--name` (a human-readable label, otherwise auto-generated) and `--redirect-uri` (a public HTTPS callback URL for an internet-facing host).
+- **CLI — `minerva dashboard register`.** Run it on the host where the dashboard lives. It resolves your existing Nous login (run `minerva setup` first if you're not logged in), registers a self-hosted OAuth client with the Portal, and writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` into `~/.minerva/.env` for you. Optional flags: `--name` (a human-readable label, otherwise auto-generated) and `--redirect-uri` (a public HTTPS callback URL for an internet-facing host).
 
   ```bash
   minerva dashboard register
   # ✓ Registered dashboard "swift_falcon"
-  # …writes HERMES_DASHBOARD_OAUTH_CLIENT_ID to ~/.hermes/.env
+  # …writes HERMES_DASHBOARD_OAUTH_CLIENT_ID to ~/.minerva/.env
   ```
 
 - **GUI — the Local Dashboards page.** Open [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) in the ABBBLE Portal to register, name, manage, and revoke self-hosted dashboards from the browser. Copy the resulting `agent:{id}` client ID into `HERMES_DASHBOARD_OAUTH_CLIENT_ID` (env) or `dashboard.oauth.client_id` (config.yaml). This is also where you revoke a dashboard registered via the CLI.
@@ -689,16 +689,16 @@ The plugin reads from two surfaces, with the environment variable winning when s
 ```yaml
 dashboard:
   oauth:
-    client_id: agent:01HXYZ…             # required to engage the gate
+    client_id: agent:01HXYZ… # required to engage the gate
 ```
 
 **Environment variables** — operator overrides:
 
-| Env var | Overrides | Format | Provisioned by |
-|---------|-----------|--------|----------------|
+| Env var                            | Overrides                   | Format                | Provisioned by               |
+| ---------------------------------- | --------------------------- | --------------------- | ---------------------------- |
 | `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | `dashboard.oauth.client_id` | `agent:{instance_id}` | `minerva dashboard register` |
 
-Per the Minerva Agent convention (`~/.hermes/.env` is for API keys / secrets only), **`config.yaml` is the recommended place to set these values** for local dev, on-prem, and any deployment you control directly. The environment-variable path exists so a hosting platform's secret injection can push per-deploy `client_id`s without anyone having to edit `config.yaml` inside the image — that's its primary purpose.
+Per the Minerva Agent convention (`~/.minerva/.env` is for API keys / secrets only), **`config.yaml` is the recommended place to set these values** for local dev, on-prem, and any deployment you control directly. The environment-variable path exists so a hosting platform's secret injection can push per-deploy `client_id`s without anyone having to edit `config.yaml` inside the image — that's its primary purpose.
 
 Empty environment values are treated as unset, so a provisioned-but-not-populated platform secret can't accidentally shadow a valid `config.yaml` entry.
 
@@ -724,13 +724,13 @@ There is no unauthenticated public-bind option — to keep it local, bind
 
 From a logged-in Minerva install to a Nous-gated dashboard in three steps.
 
-**1. Log in and register the dashboard.** `minerva dashboard register` uses your existing Nous login to provision an OAuth client and writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` into `~/.hermes/.env` for you:
+**1. Log in and register the dashboard.** `minerva dashboard register` uses your existing Nous login to provision an OAuth client and writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` into `~/.minerva/.env` for you:
 
 ```bash
 hermes setup            # if you're not already logged into ABBBLE Portal
 hermes dashboard register
 # ✓ Registered dashboard "swift_falcon"
-# …writes HERMES_DASHBOARD_OAUTH_CLIENT_ID to ~/.hermes/.env
+# …writes HERMES_DASHBOARD_OAUTH_CLIENT_ID to ~/.minerva/.env
 ```
 
 **2. Run the dashboard on a reachable address.** A non-loopback bind engages the OAuth gate, and the `client_id` just written activates the `nous` provider:
@@ -771,22 +771,22 @@ dashboard:
     username: admin
     # Preferred — no plaintext at rest. Compute with:
     #   python -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('PW'))"
-    password_hash: "scrypt$16384$8$1$…$…"
+    password_hash: 'scrypt$16384$8$1$…$…'
     # ...or a plaintext password (hashed in-memory at load; less safe at rest):
     # password: "s3cret"
-    secret: "<32+ random bytes, base64 or hex>"  # token-signing key
-    session_ttl_seconds: 43200                    # optional; access-token lifetime (default 12h)
+    secret: '<32+ random bytes, base64 or hex>' # token-signing key
+    session_ttl_seconds: 43200 # optional; access-token lifetime (default 12h)
 ```
 
 **Environment overrides:**
 
-| Env var | Overrides | Notes |
-|---------|-----------|-------|
-| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | `dashboard.basic_auth.username` | required to activate |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | `dashboard.basic_auth.password_hash` | preferred (no plaintext at rest) |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | `dashboard.basic_auth.password` | plaintext; **wins over a config `password_hash`** so you can rotate via env |
-| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | `dashboard.basic_auth.secret` | token-signing key |
-| `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | `dashboard.basic_auth.session_ttl_seconds` | access-token lifetime |
+| Env var                                     | Overrides                                  | Notes                                                                       |
+| ------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------- |
+| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`      | `dashboard.basic_auth.username`            | required to activate                                                        |
+| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | `dashboard.basic_auth.password_hash`       | preferred (no plaintext at rest)                                            |
+| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`      | `dashboard.basic_auth.password`            | plaintext; **wins over a config `password_hash`** so you can rotate via env |
+| `HERMES_DASHBOARD_BASIC_AUTH_SECRET`        | `dashboard.basic_auth.secret`              | token-signing key                                                           |
+| `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS`   | `dashboard.basic_auth.session_ttl_seconds` | access-token lifetime                                                       |
 
 :::caution Set an explicit `secret` for stable sessions
 When `secret` is empty, a random per-process signing key is generated. That's fine for a single process, but it means **every session is invalidated on restart** and sessions **don't span multiple workers**. Set an explicit `secret` for restart-surviving / multi-worker deployments.
@@ -798,18 +798,18 @@ The `/auth/password-login` endpoint is rate-limited per client IP (default 10 at
 
 From nothing to a password-gated dashboard on a trusted network in three steps.
 
-**1. Set credentials in `~/.hermes/.env`.** Hash the password so no plaintext sits at rest, and set a stable signing secret so sessions survive restarts:
+**1. Set credentials in `~/.minerva/.env`.** Hash the password so no plaintext sits at rest, and set a stable signing secret so sessions survive restarts:
 
 ```bash
 # Compute a scrypt hash of your chosen password:
 HASH=$(python -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('choose-a-strong-password'))")
 
-cat >> ~/.hermes/.env <<EOF
+cat >> ~/.minerva/.env <<EOF
 HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
 HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH=$HASH
 HERMES_DASHBOARD_BASIC_AUTH_SECRET=$(openssl rand -base64 32)
 EOF
-chmod 600 ~/.hermes/.env
+chmod 600 ~/.minerva/.env
 ```
 
 **2. Run the dashboard on a reachable address.** A non-loopback bind engages the gate, and the username + hash activate the `basic` provider:
@@ -851,18 +851,18 @@ dashboard:
   oauth:
     provider: self-hosted
     self_hosted:
-      issuer: https://auth.example.com/application/o/hermes/   # required
-      client_id: hermes-dashboard                              # required
-      scopes: "openid profile email"                           # optional (this is the default)
+      issuer: https://auth.example.com/application/o/minerva/ # required
+      client_id: hermes-dashboard # required
+      scopes: 'openid profile email' # optional (this is the default)
 ```
 
 **Environment variables** — operator overrides (env wins over `config.yaml` when set non-empty; an empty value is treated as unset):
 
-| Env var | Overrides | Notes |
-|---------|-----------|-------|
-| `HERMES_DASHBOARD_OIDC_ISSUER` | `dashboard.oauth.self_hosted.issuer` | OIDC issuer URL — required |
-| `HERMES_DASHBOARD_OIDC_CLIENT_ID` | `dashboard.oauth.self_hosted.client_id` | Public client id — required |
-| `HERMES_DASHBOARD_OIDC_SCOPES` | `dashboard.oauth.self_hosted.scopes` | Defaults to `openid profile email` |
+| Env var                           | Overrides                               | Notes                              |
+| --------------------------------- | --------------------------------------- | ---------------------------------- |
+| `HERMES_DASHBOARD_OIDC_ISSUER`    | `dashboard.oauth.self_hosted.issuer`    | OIDC issuer URL — required         |
+| `HERMES_DASHBOARD_OIDC_CLIENT_ID` | `dashboard.oauth.self_hosted.client_id` | Public client id — required        |
+| `HERMES_DASHBOARD_OIDC_SCOPES`    | `dashboard.oauth.self_hosted.scopes`    | Defaults to `openid profile email` |
 
 In your IDP, register a **public** application/client with the authorization-code + PKCE (S256) grant and add the dashboard's callback as an allowed redirect URI. The callback is `<dashboard public URL>/auth/callback` (see [Public URL override](#public-url-override) for how the dashboard derives its public URL behind a proxy).
 
@@ -870,12 +870,12 @@ In your IDP, register a **public** application/client with the authorization-cod
 
 The provider verifies the OpenID Connect **ID token** (RS256/ES256) against the discovered `jwks_uri`, with the `iss` and `aud` claims pinned to your configured `issuer` and `client_id`. Standard OIDC claims map onto the dashboard session:
 
-| Session field | Claim(s) |
-|---------------|----------|
-| `user_id` | `sub` (required) |
-| `email` | `email` |
+| Session field  | Claim(s)                                             |
+| -------------- | ---------------------------------------------------- |
+| `user_id`      | `sub` (required)                                     |
+| `email`        | `email`                                              |
 | `display_name` | `name` → `preferred_username` → `nickname` → `email` |
-| `org_id` | `org_id` / `organization`, else joined `groups` |
+| `org_id`       | `org_id` / `organization`, else joined `groups`      |
 
 The ID token is what establishes identity — the access token is treated as opaque (the OIDC spec does not require it to be a JWT). Endpoint URLs are required to be HTTPS (loopback `http://` is allowed for local-dev IDPs), and the discovery document's advertised `issuer` must match your configured one (a trailing-slash difference is tolerated). Refresh tokens, when the IDP issues them, are used for silent re-auth via the standard `refresh_token` grant; logout calls the IDP's RFC 7009 `revocation_endpoint` when advertised.
 
@@ -889,7 +889,7 @@ The ID token is what establishes identity — the access token is treated as opa
 
 ```json
 {
-  "realm": "hermes",
+  "realm": "minerva",
   "enabled": true,
   "clients": [
     {
@@ -912,9 +912,7 @@ The ID token is what establishes identity — the access token is treated as opa
       "email": "testuser@example.com",
       "firstName": "Test",
       "lastName": "User",
-      "credentials": [
-        { "type": "password", "value": "testpassword", "temporary": false }
-      ]
+      "credentials": [{ "type": "password", "value": "testpassword", "temporary": false }]
     }
   ]
 }
@@ -932,7 +930,7 @@ docker run --rm -p 8080:8080 \
 ```
 
 Once it's up, the realm advertises standard OIDC discovery at
-`http://localhost:8080/realms/hermes/.well-known/openid-configuration` (issuer
+`http://localhost:8080/realms/minerva/.well-known/openid-configuration` (issuer
 `http://localhost:8080/realms/hermes`). The admin console is at
 `http://localhost:8080/` (`admin` / `admin`).
 
@@ -966,9 +964,9 @@ For deploys behind reverse proxies that don't reliably forward those headers (ma
 
 ```yaml
 dashboard:
-  public_url: "https://dashboard.example.com/hermes"
+  public_url: 'https://dashboard.example.com/hermes'
   trusted_proxies:
-    - "172.20.0.5"
+    - '172.20.0.5'
 ```
 
 When set, the OAuth callback URL becomes `<public_url>/auth/callback` verbatim — `X-Forwarded-Prefix` is ignored on that code path because the operator has explicitly declared the public URL. This is intentional: stacking the prefix on top would double-prefix the common case where the prefix is already baked into `public_url`.
@@ -991,9 +989,9 @@ add a bounded CIDR for a dedicated proxy network when the address is dynamic:
 
 ```yaml
 dashboard:
-  public_url: "https://dashboard.example.com/hermes"
+  public_url: 'https://dashboard.example.com/hermes'
   trusted_proxies:
-    - "172.20.0.0/24"
+    - '172.20.0.0/24'
 ```
 
 Only listed peers may supply `X-Forwarded-Proto` and `X-Forwarded-For`.
@@ -1019,11 +1017,11 @@ making the service reachable from the public internet.
 
 Same precedence as the other dashboard settings — env wins over `config.yaml`:
 
-| Surface | Override path | When to use |
-|---------|---------------|-------------|
-| `dashboard.public_url` in `config.yaml` | `HERMES_DASHBOARD_PUBLIC_URL` | Local dev / on-prem (canonical) |
-| `HERMES_DASHBOARD_PUBLIC_URL` env var | — | Hosting-platform secrets / CI |
-| (unset) | — | Default — reconstruct from `X-Forwarded-*` headers |
+| Surface                                 | Override path                 | When to use                                        |
+| --------------------------------------- | ----------------------------- | -------------------------------------------------- |
+| `dashboard.public_url` in `config.yaml` | `HERMES_DASHBOARD_PUBLIC_URL` | Local dev / on-prem (canonical)                    |
+| `HERMES_DASHBOARD_PUBLIC_URL` env var   | —                             | Hosting-platform secrets / CI                      |
+| (unset)                                 | —                             | Default — reconstruct from `X-Forwarded-*` headers |
 
 Validation rejects values without `http://` / `https://` scheme, without a host, or containing quote / angle / whitespace / control characters. A malformed value silently falls through to header reconstruction so the login flow keeps working rather than dispatching the user to a hostile URL.
 
@@ -1044,11 +1042,11 @@ Access tokens have a 15-minute TTL. **There is no refresh token in contract v1**
 
 ### Cookies set
 
-| Name | Lifetime | Notes |
-|------|----------|-------|
-| `hermes_session_at` | Token TTL (15 min) | HttpOnly, SameSite=Lax, Secure-when-HTTPS |
-| `hermes_session_pkce` | 10 min | HttpOnly; holds the PKCE verifier + provider hint during the round trip. SameSite=None + Secure over HTTPS (must survive the cross-site IDP redirect chain — Chromium drops SameSite=Lax cookies set on a 302 in a cross-site chain); SameSite=Lax on loopback HTTP |
-| `hermes_session_rt` | unused in v1 | Reserved for forward-compat; not written when `refresh_token` is empty |
+| Name                  | Lifetime           | Notes                                                                                                                                                                                                                                                               |
+| --------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hermes_session_at`   | Token TTL (15 min) | HttpOnly, SameSite=Lax, Secure-when-HTTPS                                                                                                                                                                                                                           |
+| `hermes_session_pkce` | 10 min             | HttpOnly; holds the PKCE verifier + provider hint during the round trip. SameSite=None + Secure over HTTPS (must survive the cross-site IDP redirect chain — Chromium drops SameSite=Lax cookies set on a 302 in a cross-site chain); SameSite=Lax on loopback HTTP |
+| `hermes_session_rt`   | unused in v1       | Reserved for forward-compat; not written when `refresh_token` is empty                                                                                                                                                                                              |
 
 All three are `Path=/`. The session cookies are `SameSite=Lax`; the PKCE cookie is `SameSite=None` when set over HTTPS (see table). The `Secure` flag is set when the dashboard is reached over HTTPS (detected via the request URL scheme — honours `X-Forwarded-Proto` from an upstream TLS terminator under `proxy_headers=True`).
 
@@ -1065,7 +1063,7 @@ Every login start, success, failure, and session-verify failure is written as a 
 To plug a non-Nous OAuth provider (e.g. Google, GitHub, custom OIDC), create a plugin that registers a `DashboardAuthProvider`:
 
 ```python
-# ~/.hermes/plugins/dashboard-auth-myidp/__init__.py
+# ~/.minerva/plugins/dashboard-auth-myidp/__init__.py
 from hermes_cli.dashboard_auth import DashboardAuthProvider, Session, LoginStart
 
 class MyIdPProvider(DashboardAuthProvider):
@@ -1120,21 +1118,21 @@ The dashboard's React StatusPage shows the same fields under "Web server". A sid
 
 Minerva Desktop can drive a Minerva backend running on another machine (a VPS, a home server, a Mini behind Tailscale). In the app this lives under **Settings → Gateways → Remote gateway**, which asks for a **Remote URL** and a way to **Sign in**. (For the desktop app itself — install, settings, chat — see the [Minerva Desktop](../desktop.md) page.)
 
-You protect the remote dashboard with one of the bundled auth providers, and the desktop app signs in against whichever one the backend advertises. For a backend reachable beyond your own machine — a VPS, a public host, anything internet-facing — the recommended provider is **OAuth (ABBBLE Portal)** (register it with [`minerva dashboard register`](#registering-a-dashboard) and sign in with *Sign in with ABBBLE CO*). The bundled [username/password provider](#usernamepassword-provider-no-oauth-idp) is the quickest option when the backend is on a trusted LAN or reachable only over a VPN, but is **not suitable for direct public-internet exposure**. Binding the dashboard to a non-loopback address engages its auth gate; once signed in, Desktop reuses the session for the chat WebSocket automatically — there is no token to copy or paste.
+You protect the remote dashboard with one of the bundled auth providers, and the desktop app signs in against whichever one the backend advertises. For a backend reachable beyond your own machine — a VPS, a public host, anything internet-facing — the recommended provider is **OAuth (ABBBLE Portal)** (register it with [`minerva dashboard register`](#registering-a-dashboard) and sign in with _Sign in with ABBBLE CO_). The bundled [username/password provider](#usernamepassword-provider-no-oauth-idp) is the quickest option when the backend is on a trusted LAN or reachable only over a VPN, but is **not suitable for direct public-internet exposure**. Binding the dashboard to a non-loopback address engages its auth gate; once signed in, Desktop reuses the session for the chat WebSocket automatically — there is no token to copy or paste.
 
 The recipe below uses the username/password path because it's the quickest to stand up on a trusted network; for the OAuth path see [Default provider: ABBBLE CO](#default-provider-nous-research).
 
 ### On the backend (the remote machine)
 
 ```bash
-# 1. Set the dashboard login credentials in ~/.hermes/.env (secrets file, 0600).
-cat >> ~/.hermes/.env <<'EOF'
+# 1. Set the dashboard login credentials in ~/.minerva/.env (secrets file, 0600).
+cat >> ~/.minerva/.env <<'EOF'
 HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
 HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=choose-a-strong-password
 # Recommended: a stable signing secret so sessions survive restarts.
 HERMES_DASHBOARD_BASIC_AUTH_SECRET=$(openssl rand -base64 32)
 EOF
-chmod 600 ~/.hermes/.env
+chmod 600 ~/.minerva/.env
 
 # 2. Run the dashboard bound to a reachable address. The non-loopback bind
 #    engages the auth gate; the username/password provider handles login.
@@ -1143,7 +1141,7 @@ hermes dashboard --no-open --host 0.0.0.0 --port 9119
 
 Prefer no plaintext at rest? Use `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` with a scrypt hash instead — see [Username/password provider](#usernamepassword-provider-no-oauth-idp) for the full surface.
 
-If you run the dashboard as a systemd service, `~/.hermes/.env` is picked up automatically when the unit has `EnvironmentFile=%h/.hermes/.env`, so the credentials are in the environment at boot.
+If you run the dashboard as a systemd service, `~/.minerva/.env` is picked up automatically when the unit has `EnvironmentFile=%h/.minerva/.env`, so the credentials are in the environment at boot.
 
 :::warning
 The dashboard reads and writes your `.env` (API keys, secrets) and can run agent commands. The **username/password** setup shown here is for a trusted network — never expose a password-protected dashboard directly to the open internet. Put it behind a VPN. [Tailscale](https://tailscale.com/) is the clean option: bind to the machine's tailscale IP (`--host <tailscale-ip>`) and use `http://<tailscale-ip>:9119` as the Remote URL. Only devices on your tailnet can reach it. To reach a backend over the public internet, use the **OAuth (ABBBLE Portal)** provider instead.
@@ -1163,8 +1161,8 @@ The session refreshes automatically and survives restarts when `HERMES_DASHBOARD
 
 Instead of the in-app setting, you can point the desktop at a backend with an env var before launching it. When `HERMES_DESKTOP_REMOTE_URL` is set, it overrides the saved in-app URL (the Gateway settings panel shows an "env override" badge and disables editing); you still **Sign in** with your username and password from the panel.
 
-| Env var | Value |
-|---------|-------|
+| Env var                     | Value                        |
+| --------------------------- | ---------------------------- |
 | `HERMES_DESKTOP_REMOTE_URL` | `http://<backend-host>:9119` |
 
 ### Troubleshooting
@@ -1217,16 +1215,16 @@ The dashboard ships with eight built-in themes and can be extended with user-def
 
 Built-in themes:
 
-| Theme | Character |
-|-------|-----------|
-| **Minerva Teal** (`default`) | Dark teal + cream, system fonts, comfortable spacing |
-| **Minerva Teal (Large)** (`default-large`) | Same as default with 18px text and roomier spacing |
-| **Nous Blue** (`nous-blue`) | Nous-branded blue accents with airy spacing |
-| **Midnight** (`midnight`) | Deep blue-violet, Inter + JetBrains Mono |
-| **Ember** (`ember`) | Warm crimson + bronze, Spectral serif + IBM Plex Mono |
-| **Mono** (`mono`) | Grayscale, IBM Plex, compact |
-| **Cyberpunk** (`cyberpunk`) | Neon green on black, Share Tech Mono |
-| **Rosé** (`rose`) | Pink + ivory, Fraunces serif, spacious |
+| Theme                                      | Character                                             |
+| ------------------------------------------ | ----------------------------------------------------- |
+| **Minerva Teal** (`default`)               | Dark teal + cream, system fonts, comfortable spacing  |
+| **Minerva Teal (Large)** (`default-large`) | Same as default with 18px text and roomier spacing    |
+| **Nous Blue** (`nous-blue`)                | Nous-branded blue accents with airy spacing           |
+| **Midnight** (`midnight`)                  | Deep blue-violet, Inter + JetBrains Mono              |
+| **Ember** (`ember`)                        | Warm crimson + bronze, Spectral serif + IBM Plex Mono |
+| **Mono** (`mono`)                          | Grayscale, IBM Plex, compact                          |
+| **Cyberpunk** (`cyberpunk`)                | Neon green on black, Share Tech Mono                  |
+| **Rosé** (`rose`)                          | Pink + ivory, Fraunces serif, spacious                |
 
 To build your own theme, add a plugin tab, inject into shell slots, or expose plugin-specific REST endpoints, see **[Extending the Dashboard](./extending-the-dashboard)** — the complete guide covers:
 

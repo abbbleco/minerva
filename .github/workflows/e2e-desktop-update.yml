@@ -108,7 +108,7 @@ jobs:
         if: failure() || cancelled()
         run: |
           mkdir -p apps/desktop/test-results/update/install-logs
-          cp -r "${{ runner.temp }}/hdu/sb/home/.hermes/logs" apps/desktop/test-results/update/install-logs/ 2>/dev/null || true
+          cp -r "${{ runner.temp }}/hdu/sb/home/.minerva/logs" apps/desktop/test-results/update/install-logs/ 2>/dev/null || true
           cp "${{ runner.temp }}/hdu/sb/terminal-update.log" apps/desktop/test-results/update/install-logs/ 2>/dev/null || true
 
       - name: Upload failure artifacts

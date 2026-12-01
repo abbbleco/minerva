@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
-title: "ACP 宿主集成"
-description: "在兼容 ACP 的编辑器和协作平台中使用 Minerva Agent"
+title: 'ACP 宿主集成'
+description: '在兼容 ACP 的编辑器和协作平台中使用 Minerva Agent'
 ---
 
 # ACP 宿主集成
@@ -39,7 +39,7 @@ Minerva 使用专为编辑器工作流设计的精选 `hermes-acp` 工具集运�
 正常安装 Minerva 后，从安装检出目录添加 ACP 扩展：
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 这将安装 `agent-client-protocol` 依赖并启用：
@@ -86,7 +86,7 @@ hermes acp --setup-browser --yes     # 非交互式接受下载
 
 具体操作：
 
-- 若缺少 Node.js 22 LTS，将其安装到 `~/.hermes/node/`
+- 若缺少 Node.js 22 LTS，将其安装到 `~/.minerva/node/`
 - 将 `npm install -g agent-browser @askjo/camofox-browser` 安装到该前缀（无需 sudo — `npm` 的 `--prefix` 指向用户可写的 Minerva 管理 Node）
 - 安装 Playwright Chromium，或在检测到系统 Chrome/Chromium 时使用已有版本
 
@@ -107,7 +107,7 @@ Buzz relay <-- WebSocket --> buzz-acp <-- ACP over stdio --> Minerva Agent
 与 `hermes` 相同的配置、凭据、记忆、技能和状态。
 
 （这与 [Buzz Desktop 的托管运行时](#buzz-desktop)不同——后者在本地将 Minerva 作为
-预设 harness 启动。中继桥接用于以 agent 身份加入 Buzz *频道*，通常部署在服务器上。）
+预设 harness 启动。中继桥接用于以 agent 身份加入 Buzz _频道_，通常部署在服务器上。）
 
 前置条件：
 
@@ -125,7 +125,7 @@ Buzz relay <-- WebSocket --> buzz-acp <-- ACP over stdio --> Minerva Agent
 export BUZZ_RELAY_URL="wss://community.example.com"
 export BUZZ_PRIVATE_KEY="..."
 export BUZZ_API_TOKEN="..."
-export BUZZ_ACP_AGENT_COMMAND="hermes"
+export BUZZ_ACP_AGENT_COMMAND="minerva"
 export BUZZ_ACP_AGENT_ARGS="acp"
 
 buzz-acp
@@ -175,7 +175,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 {
   "acp.agents": {
     "Minerva Agent": {
-      "command": "hermes",
+      "command": "minerva",
       "args": ["acp"]
     }
   }
@@ -194,7 +194,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
   "agent_servers": {
     "hermes-agent": {
       "type": "custom",
-      "command": "hermes",
+      "command": "minerva",
       "args": ["acp"]
     }
   }
@@ -205,7 +205,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 
 前提条件：
 
-- 先通过 `minerva model` 配置 Minerva provider 凭据，或在 `~/.hermes/.env` / `~/.hermes/config.yaml` 中设置。
+- 先通过 `minerva model` 配置 Minerva provider 凭据，或在 `~/.minerva/.env` / `~/.minerva/config.yaml` 中设置。
 
 ### JetBrains
 
@@ -252,10 +252,10 @@ Buzz 在你选择该选项时不会给出任何警告。
 
 ACP 模式使用与 CLI 相同的 Minerva 配置：
 
-- `~/.hermes/.env`
-- `~/.hermes/config.yaml`
-- `~/.hermes/skills/`
-- `~/.hermes/state.db`
+- `~/.minerva/.env`
+- `~/.minerva/config.yaml`
+- `~/.minerva/skills/`
+- `~/.minerva/state.db`
 
 Provider 解析使用 Minerva 的正常运行时解析器，因此 ACP 继承当前配置的 provider 和凭据。Minerva 还为首次运行的 ACP 客户端提供终端认证方法（`--setup`）；这将打开 Minerva 的交互式模型/provider 设置。
 
@@ -295,12 +295,12 @@ ACP 会话将编辑器的 cwd 绑定到 Minerva 任务 ID，使文件和终端�
 
 ACP 在*允许一次*和*始终允许*之间提供第三层：**允许本次会话**。在编辑器的权限提示中选择此选项，会将审批记录在当前 ACP 会话内——该会话中所有后续匹配命令无需提示即可通过，但新的 ACP 会话（或重启编辑器）会重置状态，并在第一次时重新提示。
 
-| 选项 | 编辑器标签 | 范围 | 重启后是否持久化 |
-|---|---|---|---|
-| `allow_once` | 允许一次 | 本次工具调用 | 否 |
-| `allow_session` | 允许本次会话 | 本 ACP 会话中所有匹配调用 | 否——会话结束时清除 |
-| `allow_always` | 始终允许 | 所有未来会话 | 是（写入 Minerva 永久允许列表） |
-| `deny` | 拒绝 | 本次工具调用 | 否 |
+| 选项            | 编辑器标签   | 范围                      | 重启后是否持久化                |
+| --------------- | ------------ | ------------------------- | ------------------------------- |
+| `allow_once`    | 允许一次     | 本次工具调用              | 否                              |
+| `allow_session` | 允许本次会话 | 本 ACP 会话中所有匹配调用 | 否——会话结束时清除              |
+| `allow_always`  | 始终允许     | 所有未来会话              | 是（写入 Minerva 永久允许列表） |
+| `deny`          | 拒绝         | 本次工具调用              | 否                              |
 
 `allow_session` 是编辑器工作流的正确默认选项——你在任务期间信任 agent，但不想授予长期允许列表条目。安全权衡很直接：范围越广，编辑器打断你的次数越少，行为异常的 agent（或 prompt 注入）在被发现前能造成的损害也越大。对不熟悉的命令从 `allow_once` 开始；在看到 agent 多次正确运行相同模式后升级为 `allow_session`；将 `allow_always` 保留给你永远信任的真正幂等命令（例如 `git status`）。
 
@@ -314,7 +314,7 @@ ACP 桥接将这些选项映射到 Minerva 的内部审批语义——`allow_alw
 
 - 对于手动/本地开发，验证自定义 `agent_servers` 命令是否指向 `minerva acp`。
 - Minerva 已安装且在 PATH 中。
-- ACP 扩展已安装（`cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
+- ACP 扩展已安装（`cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
 
 ### ACP 启动后立即报错
 
@@ -335,7 +335,7 @@ ACP 模式使用 Minerva 现有的 provider 设置。通过以下方式配置凭
 hermes model
 ```
 
-或编辑 `~/.hermes/.env`。终端认证流程（`minerva acp --setup`）也可以触发交互式 provider/模型设置。
+或编辑 `~/.minerva/.env`。终端认证流程（`minerva acp --setup`）也可以触发交互式 provider/模型设置。
 
 ## 另请参阅
 

@@ -14,7 +14,7 @@
 #   installer-script+desktop    the same one-liner with -IncludeDesktop:
 #                               builds Minerva.exe AND registers Start Menu /
 #                               Desktop shortcuts.
-#   hermes-update               venv hermes.exe update.
+#   hermes-update               venv minerva.exe update.
 #   open-app-update             the app's own Update button, app launched
 #                               from the installed exe under Playwright's
 #                               Electron driver (Settings -> About ->

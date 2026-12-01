@@ -101,8 +101,10 @@ function bundleFile() {
   return path.join(releaseDir, `${name}-${version}-win.msixbundle`)
 }
 
-const signing = Boolean(process.env.AZURE_SIGN_ENDPOINT && process.env.AZURE_SIGN_ACCOUNT && process.env.AZURE_SIGN_PROFILE)
-const { makeappx, signtool, dlib, dotnetRoot } = await ensureWindowsBundleTools({ signing })
+const azureSigning = Boolean(process.env.AZURE_SIGN_ENDPOINT && process.env.AZURE_SIGN_ACCOUNT && process.env.AZURE_SIGN_PROFILE)
+const selfSigned = Boolean(process.env.SELF_SIGNED_PFX_PATH && process.env.SELF_SIGNED_PFX_PASSWORD)
+const signing = azureSigning || selfSigned
+const { makeappx, signtool, dlib, dotnetRoot } = await ensureWindowsBundleTools({ signing: azureSigning })
 
 // ── 1. bundle ──────────────────────────────────────────────────────────────
 const x64 = msixFile('x64')
@@ -127,9 +129,9 @@ if (fs.existsSync(bundle)) fs.rmSync(bundle, { force: true })
 execFileSync(makeappx, ['bundle', '/o', '/bv', version, '/d', bundleStaging, '/p', bundle], { stdio: 'inherit' })
 
 // Signtool signs the bundle and refreshes its inner package signatures.
-// The source .msix files stay unchanged. Without Azure configuration this
-// remains an unsigned local build, as on the build legs.
-if (signing) {
+// The source .msix files stay unchanged. Both credential paths timestamp
+// the bundle: MSIX/appx packages silently fail verification without /tr.
+if (azureSigning) {
   const metaPath = path.join(releaseDir, 'msixbundle-sign.json')
   fs.writeFileSync(metaPath, JSON.stringify({
     Endpoint: process.env.AZURE_SIGN_ENDPOINT,
@@ -138,16 +140,6 @@ if (signing) {
   }))
   const signEnv = { ...process.env }
   if (dotnetRoot) signEnv.DOTNET_ROOT = dotnetRoot
-  // MSIX/appx packages REQUIRE a timestamp — signtool silently exits 3 on
-  // a .msixbundle sign without /tr (untimestamped appx is invalid). And
-  // the /tr URL must be one the ATS dlib can speak: the dlib handles the
-  // RFC3161 exchange itself (@url: form) and cannot parse a third-party
-  // server's response ("no content extracted" with digicert). The only
-  // known-working timestamp server for the dlib is Microsoft's own
-  // timestamp.acs.microsoft.com (electron-builder's default, and what the
-  // build legs' .msix sign uses). acs is intermittently flaky, so retry
-  // the whole sign — a retried sign beats a failed bundle, and signtool
-  // replaces the signature on re-sign so a retry is safe.
   const sign = () =>
     execFileSync(signtool, [
       'sign', '/fd', 'SHA256', '/td', 'SHA256', '/tr', 'http://timestamp.acs.microsoft.com',
@@ -164,10 +156,17 @@ if (signing) {
       console.warn(`[stage-msixbundle] sign attempt ${attempt} failed, retrying…`)
     }
   }
-  execFileSync(signtool, ['verify', '/pa', bundle], { stdio: 'inherit' })
+} else if (selfSigned) {
+  // The self-signed PFX is not trusted by Windows; the bundle still gets a
+  // valid Authenticode structure and timestamp. Users must pre-trust the cert.
+  execFileSync(signtool, [
+    'sign', '/fd', 'SHA256', '/td', 'SHA256', '/tr', 'http://timestamp.acs.microsoft.com',
+    '/f', process.env.SELF_SIGNED_PFX_PATH, '/p', process.env.SELF_SIGNED_PFX_PASSWORD, bundle
+  ], { stdio: 'inherit' })
 } else {
-  console.warn('[stage-msixbundle] AZURE_SIGN_* not set — bundle will be UNSIGNED')
+  console.warn('[stage-msixbundle] no signing credentials — bundle will be UNSIGNED')
 }
+if (signing) execFileSync(signtool, ['verify', '/pa', bundle], { stdio: 'inherit' })
 
 // Local assembly may be unsigned. CI's native smoke requires a valid signature
 // on the receipt-bound download before any release publication can proceed.

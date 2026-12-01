@@ -16,7 +16,7 @@ import pytest
 
 def test_argv_arguments_are_not_treated_as_executables(tmp_path):
     """A file argument whose basename is a killer name must not trip the
-    guard (the path contains "hermes" via the pytest tmp root)."""
+    guard (the path contains "minerva" via the pytest tmp root)."""
     target = tmp_path / "skill"
     target.write_text("just a filename\n")
     result = subprocess.run(["cat", str(target)], capture_output=True, text=True)
@@ -55,7 +55,7 @@ def test_gateway_start_inside_a_container_exec_is_not_blocked():
         fh.write("#!/bin/sh\nexit 0\n")
     os.chmod(stub, os.stat(stub).st_mode | stat.S_IXUSR)
     result = subprocess.run(
-        [stub, "exec", "-u", "hermes", "ctr", "sh", "-c", "minerva -p prof gateway start"],
+        [stub, "exec", "-u", "minerva", "ctr", "sh", "-c", "minerva -p prof gateway start"],
         capture_output=True,
         text=True,
     )
@@ -81,9 +81,9 @@ def test_custom_home_tmpdir_is_relocated_before_pytest_uses_it(tmp_path):
 
 
 def test_default_home_unmarked_tmpdir_is_relocated_before_pytest_uses_it(tmp_path):
-    # Model the operator's default root with a disposable HOME, not ~/.hermes.
+    # Model the operator's default root with a disposable HOME, not ~/.minerva.
     operator_home = tmp_path / "operator"
-    scratch = operator_home / ".hermes" / "cache" / "scratch"
+    scratch = operator_home / ".minerva" / "cache" / "scratch"
     scratch.mkdir(parents=True)
     env = dict(os.environ, HOME=str(operator_home), TMPDIR=str(scratch))
     env.pop("HERMES_HOME", None)
@@ -92,4 +92,4 @@ def test_default_home_unmarked_tmpdir_is_relocated_before_pytest_uses_it(tmp_pat
         [sys.executable, "-c", "import tempfile, tests.conftest; print(tempfile.gettempdir())"],
         env=env, capture_output=True, text=True, check=True,
     )
-    assert not result.stdout.strip().startswith(str(operator_home / ".hermes"))
+    assert not result.stdout.strip().startswith(str(operator_home / ".minerva"))

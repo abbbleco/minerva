@@ -18,8 +18,8 @@ def _packaged_exe_rel() -> Path:
     if sys.platform == "darwin":
         return Path("mac-arm64") / "Minerva.app" / "Contents" / "MacOS" / "Hermes"
     if sys.platform == "win32":
-        return Path("win-unpacked") / "Hermes.exe"
-    return Path("linux-unpacked") / "hermes"
+        return Path("win-unpacked") / "Minerva.exe"
+    return Path("linux-unpacked") / "minerva"
 
 
 def _staged_over_live(tmp_path: Path, monkeypatch):

@@ -109,15 +109,15 @@ def catalog_cap(finding: Finding) -> Optional[str]:
 
 
 # A README "Uninstall" section removing the plugin's OWN install directory
-# (``rm -rf "$HOME/.hermes/plugins/<name>"``, ``rm -rf ~/.hermes/plugins/<name>`` before a reinstall
+# (``rm -rf "$HOME/.minerva/plugins/<name>"``, ``rm -rf ~/.minerva/plugins/<name>`` before a reinstall
 # ``cp``) is the one destructive shape that is harmless by construction: one ``rm``, one argument
-# rooted at ``$HOME``/``${HOME}``/``~`` + ``/.hermes/plugins/`` or ``skills/``
+# rooted at ``$HOME``/``${HOME}``/``~`` + ``/.minerva/plugins/`` or ``skills/``
 # with a plain leaf — no glob, no ``..``, nothing chained. It lands at medium (a note). Any
-# wider target (``$HOME``, ``$HOME/.hermes``, ``$HOME/.hermes/plugins/*``) only gets the
+# wider target (``$HOME``, ``$HOME/.minerva``, ``$HOME/.minerva/plugins/*``) only gets the
 # generic prose step (high, caution) and the same line in a ``.sh`` stays critical (#115353).
 _SELF_UNINSTALL_RM = re.compile(
     r'^(?:\$\s*)?rm\s+(?:-[a-zA-Z]+\s+)*'
-    r'(?P<q>["\']?)(?:\$HOME|\$\{HOME\}|~)/\.hermes/(?:plugins|skills)/[A-Za-z0-9][A-Za-z0-9._-]*/?(?P=q)'
+    r'(?P<q>["\']?)(?:\$HOME|\$\{HOME\}|~)/\.minerva/(?:plugins|skills)/[A-Za-z0-9][A-Za-z0-9._-]*/?(?P=q)'
     r'\s*(?:#.*)?$'
 )
 

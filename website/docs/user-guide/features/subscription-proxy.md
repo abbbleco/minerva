@@ -33,7 +33,7 @@ hermes portal
 ```
 
 This opens your browser for the ABBBLE Portal OAuth flow. Minerva stores
-the refresh token in `~/.hermes/auth.json` — the same place all Minerva
+the refresh token in `~/.minerva/auth.json` — the same place all Minerva
 provider logins live.
 
 ### 2. Start the proxy

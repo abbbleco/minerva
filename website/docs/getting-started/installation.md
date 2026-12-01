@@ -97,11 +97,11 @@ directory; a failed step prints its last lines and the log path. CI (`CI` or
 
 | Method | Code | CLI entry point | Default user data |
 |---|---|---|---|
-| POSIX source script | `~/.hermes/hermes-agent/` | `~/.local/bin/hermes` wrapper | `~/.hermes/` |
-| Windows source script | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
+| POSIX source script | `~/.minerva/hermes-agent/` | `~/.local/bin/hermes` wrapper | `~/.minerva/` |
+| Windows source script | `%LOCALAPPDATA%\minerva\hermes-agent\` | `%LOCALAPPDATA%\minerva\bin\` | `%LOCALAPPDATA%\minerva\` |
 | Desktop bundle | Inside the installed app package | Packaged launchers; Windows execution aliases | Platform default Minerva data directory |
-| Docker | `/opt/hermes/` | Image entrypoint and `hermes` shim | Mounted `/opt/data/` |
-| Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.hermes/` |
+| Docker | `/opt/minerva/` | Image entrypoint and `hermes` shim | Mounted `/opt/data/` |
+| Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.minerva/` |
 
 `HERMES_HOME` selects user data. The POSIX script's `--dir` selects its source
 checkout independently. Windows provides `-HermesHome` and `-InstallDir`.

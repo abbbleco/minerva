@@ -39,7 +39,7 @@ compiling shaders.
 Common collisions: local dev servers, Jupyter, other MCP hosts. Symptom: the
 server fails to bind (Output Log) or Minerva' probe times out. Fix: change
 Server Port Number in Editor Preferences > Model Context Protocol AND the
-`url` in `~/.hermes/config.yaml` (`mcp_servers.unreal-engine`), then restart
+`url` in `~/.minerva/config.yaml` (`mcp_servers.unreal-engine`), then restart
 both sides. Verify: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/mcp`
 (non-000 means something is listening; whether it's Unreal is a different
 question — check the Output Log).
@@ -55,7 +55,7 @@ if tools were lost).
 
 `ModelContextProtocol.GenerateClientConfig` writes config files for Claude
 Code/Cursor/VSCode/Gemini/Codex into the project root. Minerva' connection
-lives in `~/.hermes/config.yaml` via `minerva mcp install unreal-engine`.
+lives in `~/.minerva/config.yaml` via `minerva mcp install unreal-engine`.
 Running GenerateClientConfig neither helps nor harms Minerva — just don't
 mistake it for the Minerva setup step.
 

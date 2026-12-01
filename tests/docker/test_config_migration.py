@@ -33,7 +33,7 @@ def test_config_migration_runs_on_boot(
         'stat -c "%U" /opt/data/config.yaml',
         timeout=10,
     )
-    assert r.stdout.strip() == "hermes", (
+    assert r.stdout.strip() == "minerva", (
         f"config.yaml not owned by minerva (migration may have run as root): "
         f"{r.stdout.strip()}"
     )

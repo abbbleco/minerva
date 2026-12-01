@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
-title: "Managed Scope"
-description: "Administrator-pinned, user-immutable config and secrets via a system-level managed directory"
+title: 'Managed Scope'
+description: 'Administrator-pinned, user-immutable config and secrets via a system-level managed directory'
 ---
 
 # Managed Scope
@@ -13,13 +13,13 @@ shared API base URL, or `security.redact_secrets: true` across every user on a
 machine.
 
 When a managed scope is present, the values it specifies win over the user's
-`~/.hermes/config.yaml`, `~/.hermes/.env`, and even the shell environment — for
+`~/.minerva/config.yaml`, `~/.minerva/.env`, and even the shell environment — for
 exactly the keys it pins. Everything else stays fully user-controlled.
 
 :::note Different from a package-manager–locked install
-A package-manager–managed install (declarative-distro / formula) blocks *all*
+A package-manager–managed install (declarative-distro / formula) blocks _all_
 config mutation and tells you to use your package manager. Managed scope is a
-separate mechanism: it injects *specific immutable values* on a per-key basis
+separate mechanism: it injects _specific immutable values_ on a per-key basis
 rather than locking the whole config. The two are independent and can coexist.
 :::
 
@@ -28,9 +28,9 @@ rather than locking the whole config. The two are independent and can coexist.
 Managed scope is read from a system-level directory, default `/etc/hermes`:
 
 ```text
-/etc/hermes/
-├── config.yaml     # managed config layer (wins over ~/.hermes/config.yaml)
-└── .env            # managed env layer (wins over ~/.hermes/.env + shell)
+/etc/minerva/
+├── config.yaml     # managed config layer (wins over ~/.minerva/config.yaml)
+└── .env            # managed env layer (wins over ~/.minerva/.env + shell)
 ```
 
 The directory and files are owned by `root` (directory mode `0755`, files
@@ -58,7 +58,7 @@ export HERMES_MANAGED_DIR=/opt/org/hermes-policy
 A user who can set `HERMES_MANAGED_DIR` can repoint managed scope at a directory
 they control, defeating it. In a real deployment this variable should be fixed
 by the administrator (e.g. baked into the service unit / container image), not
-left user-settable. `minerva doctor` reports the *resolved* managed directory so
+left user-settable. `minerva doctor` reports the _resolved_ managed directory so
 a redirect is visible.
 :::
 
@@ -66,11 +66,11 @@ a redirect is visible.
 
 For the keys a managed layer specifies, the order is (highest wins):
 
-| Tier | config.yaml | .env |
-|---|---|---|
-| 1 | `/etc/hermes/config.yaml` (managed) | `/etc/hermes/.env` (managed) |
-| 2 | `~/.hermes/config.yaml` (user) | `~/.hermes/.env` (user) |
-| 3 | built-in defaults | pre-existing shell environment |
+| Tier | config.yaml                          | .env                           |
+| ---- | ------------------------------------ | ------------------------------ |
+| 1    | `/etc/minerva/config.yaml` (managed) | `/etc/minerva/.env` (managed)  |
+| 2    | `~/.minerva/config.yaml` (user)      | `~/.minerva/.env` (user)       |
+| 3    | built-in defaults                    | pre-existing shell environment |
 
 Merging is **leaf-level**: pinning `model.default` does not freeze the rest of
 `model.*`. A managed `config.yaml` of:
@@ -102,7 +102,7 @@ If you try to change a managed value, Minerva refuses and names the source:
 ```bash
 $ minerva config set model.default my/model
 Cannot set 'model.default': it is managed by your administrator
-(/etc/hermes/config.yaml) and cannot be changed.
+(/etc/minerva/config.yaml) and cannot be changed.
 ```
 
 The same applies to managed secrets — `minerva config set` / setup will not write
@@ -114,7 +114,7 @@ a user value for an env key pinned by the managed `.env`.
 sudo mkdir -p /etc/hermes
 
 # Pin some config values for every user on this machine
-sudo tee /etc/hermes/config.yaml >/dev/null <<'YAML'
+sudo tee /etc/minerva/config.yaml >/dev/null <<'YAML'
 model:
   provider: nous
 security:
@@ -122,12 +122,12 @@ security:
 YAML
 
 # Optionally pin a shared, non-sensitive env value
-sudo tee /etc/hermes/.env >/dev/null <<'ENV'
+sudo tee /etc/minerva/.env >/dev/null <<'ENV'
 OPENAI_API_BASE=https://inference.example.com/v1
 ENV
 
 sudo chmod 0755 /etc/hermes
-sudo chmod 0644 /etc/hermes/config.yaml /etc/hermes/.env
+sudo chmod 0644 /etc/minerva/config.yaml /etc/minerva/.env
 ```
 
 Changes take effect on the next Minerva start (a malformed managed file is logged
@@ -141,7 +141,7 @@ loudly and ignored — it never blocks startup, but the admin should check
 - **The managed `.env` is world-readable** (`0644`), so any local user can read
   secrets pushed through it. Use it for shared, non-sensitive values (an org API
   base URL, feature defaults) rather than high-sensitivity secrets.
-- **The agent's own tools are not hard-blocked from a managed *env* value.** A
+- **The agent's own tools are not hard-blocked from a managed _env_ value.** A
   managed environment variable is applied at startup, but nothing stops the
   agent from setting a different value inside its own subprocess shell. v1 is a
   management-convenience boundary against a normal user, not an un-escapable

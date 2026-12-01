@@ -145,7 +145,7 @@ def test_resolve_nous_runtime_credentials_prefers_invoke_jwt_and_mirrors(
 ):
     import hermes_cli.auth as auth_mod
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     token = _invoke_jwt(seconds=3600)
     _setup_nous_auth(
         hermes_home,
@@ -179,7 +179,7 @@ def test_resolve_nous_runtime_credentials_invoke_jwt_is_idempotent(
     import hermes_cli.auth as auth_mod
     import hermes_cli.auth_nous as auth_nous
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     exp = int(time.time() + 3600)
     expires_at = datetime.fromtimestamp(exp, tz=timezone.utc).isoformat()
@@ -257,7 +257,7 @@ def test_resolve_nous_runtime_credentials_reauths_when_invoke_scope_missing(
 ):
     import hermes_cli.auth as auth_mod
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     token = _jwt_with_claims({
         "sub": "test-user",
         "scope": "inference:mint_agent_key",
@@ -292,7 +292,7 @@ def test_nous_inference_auth_logs_do_not_include_secret_values(
     import hermes_cli.auth as auth_mod
     import hermes_cli.auth_nous as auth_nous
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     token = _invoke_jwt(seconds=3600)
     refreshed_token = _invoke_jwt(seconds=7200)
     refresh_token = "refresh-secret-token"
@@ -343,7 +343,7 @@ def test_get_nous_auth_status_checks_credential_pool(tmp_path, monkeypatch):
     """
     from hermes_cli.auth import get_nous_auth_status
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     # Empty auth store — no Nous provider entry
     (hermes_home / "auth.json").write_text(json.dumps({
@@ -381,7 +381,7 @@ def test_get_nous_auth_status_empty_returns_not_logged_in(tmp_path, monkeypatch)
     """
     from hermes_cli.auth import get_nous_auth_status
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1, "providers": {},
@@ -409,7 +409,7 @@ class TestLoginNousSkipKeepsCurrent:
 
     def _setup_home_with_openrouter(self, tmp_path, monkeypatch):
         import hermes_yaml as yaml
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir(parents=True, exist_ok=True)
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -536,7 +536,7 @@ class TestLoginNousSkipKeepsCurrent:
         import hermes_yaml as yaml
         from hermes_cli.auth import PROVIDER_REGISTRY, _login_nous
 
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         hermes_home.mkdir(parents=True, exist_ok=True)
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
@@ -602,7 +602,7 @@ def test_persist_nous_credentials_idempotent_no_duplicate_pool_entries(tmp_path,
     """
     from hermes_cli.auth import persist_nous_credentials, NOUS_DEVICE_CODE_SOURCE
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1, "providers": {},
@@ -756,7 +756,7 @@ def test_runtime_refresh_503_preserves_nous_oauth_credentials(
     import hermes_cli.auth as auth_mod
     import hermes_cli.auth_nous as auth_nous
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     access_token = _invoke_jwt(seconds=3600)
     refresh_token = "refresh-still-valid"
     _setup_nous_auth(
@@ -865,7 +865,7 @@ def test_shared_store_seat_belt_refuses_real_home_under_pytest(monkeypatch):
 
     Mirrors the existing ``_auth_file_path`` seat belt: forgetting to
     redirect this store in a test must fail loudly instead of silently
-    writing to the user's real ``~/.hermes/shared/`` across CI runs.
+    writing to the user's real ``~/.minerva/shared/`` across CI runs.
     """
     from hermes_cli.auth import _nous_shared_store_path
 
@@ -917,7 +917,7 @@ def test_persist_nous_credentials_mirrors_to_shared_store(
         persist_nous_credentials,
     )
 
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(
         json.dumps({"version": 1, "providers": {}})
@@ -1004,7 +1004,7 @@ class TestStalePortalBaseUrlMigration:
         from hermes_cli import auth as auth_mod
         import hermes_cli.auth_nous as auth_nous
 
-        hermes_home = tmp_path / "hermes"
+        hermes_home = tmp_path / "minerva"
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         _setup_nous_auth(
             hermes_home,

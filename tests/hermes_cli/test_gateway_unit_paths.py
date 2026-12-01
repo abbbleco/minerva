@@ -30,7 +30,7 @@ def test_user_unit_dir_follows_the_account_home_not_a_profile_pinned_process_hom
 def test_bare_user_unit_pinning_this_custom_home_is_adopted_by_lifecycle_commands(tmp_path, monkeypatch):
     # A pre-#106611 install of a custom root left ``hermes-gateway.service`` (bare) pinning that root;
     # the recomputed ``hermes-gateway-<hash>`` name made it invisible and ``restart`` ran foreground.
-    custom_root = tmp_path / "hermes"
+    custom_root = tmp_path / "minerva"
     custom_root.mkdir()
     unit_dir = tmp_path / "xdg" / "systemd" / "user"
     unit_dir.mkdir(parents=True)

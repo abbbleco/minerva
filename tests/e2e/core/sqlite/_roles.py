@@ -95,7 +95,7 @@ def _fd_count() -> int:
 
 
 def _stray_close(db_path: Path) -> None:
-    """What a plugin, a tool read of ~/.hermes or a header probe does: open + close the live files in THIS
+    """What a plugin, a tool read of ~/.minerva or a header probe does: open + close the live files in THIS
     process. POSIX drops every lock this process holds on the inode (sqlite.org/howtocorrupt.html §2.2)."""
     for suffix in ("", "-shm", "-wal"):
         try:
@@ -358,7 +358,7 @@ def role_cli(a: dict, out: Out) -> int:
     """``minerva <argv>``: ``hermes_cli.main`` run as ``__main__``, i.e. ``python -m hermes_cli.main <argv>``."""
     import runpy
 
-    sys.argv = ["hermes", *a["argv"]]
+    sys.argv = ["minerva", *a["argv"]]
     try:
         runpy.run_module("hermes_cli.main", run_name="__main__", alter_sys=True)
     except SystemExit as exc:

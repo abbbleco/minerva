@@ -652,7 +652,7 @@ def _refresh_access_token(
             "ABBBLE Portal detected refresh-token reuse and revoked this session.\n"
             "This usually means an external process (monitoring script, "
             "custom self-heal hook, or another Minerva install sharing "
-            "~/.hermes/auth.json) called POST /api/oauth/token with Minerva's "
+            "~/.minerva/auth.json) called POST /api/oauth/token with Minerva's "
             "refresh token without persisting the rotated token back.\n"
             "Nous refresh tokens are single-use — only Minerva may call the "
             "refresh endpoint. For health checks, use `minerva auth status` "
@@ -751,7 +751,7 @@ def fetch_nous_models(
     for item in data:
         model_id = item.get("id") if isinstance(item, dict) else None
         # Minerva models aren't reliable for agentic tool-calling
-        if _nonempty_str(model_id) and "hermes" not in model_id.lower():
+        if _nonempty_str(model_id) and "minerva" not in model_id.lower():
             model_ids.append(model_id.strip())
     model_ids.sort(key=_model_priority)
     return list(dict.fromkeys(model_ids))

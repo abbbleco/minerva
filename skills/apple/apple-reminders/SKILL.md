@@ -6,7 +6,7 @@ author: Minerva Agent
 license: MIT
 platforms: [macos]
 metadata:
-  hermes:
+  minerva:
     tags: [Reminders, tasks, todo, macOS, Apple]
 prerequisites:
   commands: [remindctl]

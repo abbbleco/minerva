@@ -16,8 +16,8 @@
 #   scripts/dev-sandbox.sh --persistent -- npm run dev
 #
 # Seed the sandbox HERMES_HOME from an existing directory (e.g. your main
-# ~/.hermes) so config, sessions, skills, etc. are pre-populated:
-#   scripts/dev-sandbox.sh --from ~/.hermes minerva desktop
+# ~/.minerva) so config, sessions, skills, etc. are pre-populated:
+#   scripts/dev-sandbox.sh --from ~/.minerva minerva desktop
 #
 # Override the app name (default: HermesSandbox):
 #   HERMES_DEV_SANDBOX_NAME=Staging scripts/dev-sandbox.sh minerva desktop
@@ -64,7 +64,7 @@ Environment:
 Examples:
   $ENTRYPOINT minerva desktop
   $ENTRYPOINT --persistent minerva desktop
-  $ENTRYPOINT --from ~/.hermes minerva desktop
+  $ENTRYPOINT --from ~/.minerva minerva desktop
   $ENTRYPOINT -- npm run dev
 EOF
 }

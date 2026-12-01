@@ -51,8 +51,8 @@ def partials_root() -> Path:
     store. The store can live inside a read-only sealed payload
     (WindowsApps/agent-payload), and partials are mutable state the
     downloader writes continuously, so they must land somewhere writable
-    on every install kind: ``%LOCALAPPDATA%\\hermes\\cache\\partials`` on
-    Windows, ``~/.hermes/cache/partials`` on POSIX.
+    on every install kind: ``%LOCALAPPDATA%\\minerva\\cache\\partials`` on
+    Windows, ``~/.minerva/cache/partials`` on POSIX.
     """
     from hermes_constants import get_default_hermes_root
 

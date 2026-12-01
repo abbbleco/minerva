@@ -3,7 +3,7 @@
 Rules: test files delete at task end (age >= 0); temp after 7 days; cron-output
 after 14 days; empty dirs under HERMES_HOME always. Prompt-only: research
 (keep 10 newest, > 30 days), chrome-profile > 14 days, any file > 500 MB.
-Scope: strictly HERMES_HOME and /tmp/hermes-*; never ~/.hermes/logs/ or system dirs.
+Scope: strictly HERMES_HOME and /tmp/hermes-*; never ~/.minerva/logs/ or system dirs.
 """
 
 from __future__ import annotations
@@ -371,7 +371,7 @@ def _git_tracks(path: Path) -> bool:
     names, so one ``ls-files --error-unmatch`` is cheap, needs no cache that could outlive
     the index (a file committed after first classification is seen immediately), and covers
     both a HERMES_HOME that IS a checkout and one nested in an enclosing repo (a ``~/.git``
-    dotfiles repo tracking ``~/.hermes/scripts/test_x.py``). Unlike a bare ``.git`` probe
+    dotfiles repo tracking ``~/.minerva/scripts/test_x.py``). Unlike a bare ``.git`` probe
     above HERMES_HOME, an exact tracked check cannot make untracked scratch look Git-owned.
     ``:(literal)`` stops git globbing the name (``test_[1].py`` must not match ``test_1.py``).
     Git missing / not a repo / file untracked all mean "not tracked".

@@ -213,7 +213,7 @@ class TestReclaim:
         assert probe.returncode != 0, "branch should be gone with its tree"
 
     def test_untracked_files_archived_under_the_active_profile_home(self, repo, tmp_path, monkeypatch):
-        """The archive follows the active Minerva home (a named profile here), never ~/.hermes."""
+        """The archive follows the active Minerva home (a named profile here), never ~/.minerva."""
         native_home = tmp_path / "native"
         profile_home = tmp_path / "root" / "profiles" / "work"
         profile_home.mkdir(parents=True)
@@ -227,7 +227,7 @@ class TestReclaim:
         archived = list((profile_home / "archive" / "worktree-prune").rglob("NOTES.md"))
         assert archived, "untracked file must be archived under the profile home, not destroyed"
         assert archived[0].read_text() == "important scribbles\n"
-        assert not (native_home / ".hermes").exists()
+        assert not (native_home / ".minerva").exists()
 
     def test_dry_run_changes_nothing(self, repo):
         tree, _ = _add_worktree(repo, "hermes-clean")

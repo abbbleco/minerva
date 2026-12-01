@@ -13,7 +13,7 @@ MEMBERS = [{"kind": "bot", "id": "planner"}]
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    path = tmp_path / ".hermes"
+    path = tmp_path / ".minerva"
     path.mkdir()
     (path / "profiles" / "ops").mkdir(parents=True)
     (path / "profiles" / "ops" / "config.yaml").write_text("{}\n")  # identity marker: local roster
@@ -125,7 +125,7 @@ def test_demote_fences_local_room_against_newer_epoch(home):
                     {
                         "member_id": "default",
                         "profile": "default",
-                        "handle": "hermes",
+                        "handle": "minerva",
                     },
                     {"member_id": "ops", "profile": "ops", "handle": "ops"},
                 ],

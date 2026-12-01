@@ -71,7 +71,7 @@ def configure(sb: I.Sandbox, provider: FakeLLMServer) -> None:
 def turn(sb: I.Sandbox, provider: FakeLLMServer, marker: str, *, env: dict | None = None) -> subprocess.CompletedProcess:
     """One ``minerva -z`` turn that must reach the provider exactly once and print its reply."""
     n = len(provider.main_requests())
-    cp = H.run([sb.hermes, "-z", marker], env=env or sb.env, cwd=sb.root, writable=[sb.root], timeout=900)
+    cp = H.run([sb.minerva, "-z", marker], env=env or sb.env, cwd=sb.root, writable=[sb.root], timeout=900)
     assert cp.returncode == 0 and I.TRACEBACK not in cp.stdout + cp.stderr, I.describe(cp)
     assert provider.default_text in cp.stdout, "the reply never reached stdout:\n" + I.describe(cp)
     new = provider.main_requests()[n:]
@@ -120,7 +120,7 @@ class Gateway:
     def start(self, timeout: float = 180) -> dict:
         fh = open(self.log, "w", encoding="utf-8")  # noqa: SIM115 - handed to the child
         self.proc = subprocess.Popen(
-            H.sandbox_argv([self.sb.hermes, "gateway", "run"], writable=[self.sb.root]),
+            H.sandbox_argv([self.sb.minerva, "gateway", "run"], writable=[self.sb.root]),
             env=self.sb.env, cwd=str(self.sb.root), stdin=subprocess.DEVNULL, stdout=fh,
             stderr=subprocess.STDOUT, start_new_session=True)
         fh.close()

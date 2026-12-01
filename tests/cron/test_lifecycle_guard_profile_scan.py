@@ -41,7 +41,7 @@ def test_nonmatching_flag_runs_finish():
 from cron import lifecycle_guard as guard
 
 for command in (
-    "rclone lsf $HOME/.hermes --recursive --files-only " + "--exclude " * 58,
+    "rclone lsf $HOME/.minerva --recursive --files-only " + "--exclude " * 58,
     "minerva " + "--quiet " * 1000,
     "minerva -p default " + "--quiet " * 1000 + "gateway status",
     "minerva " + ("--option" + " " * 100 + "value " ) * 58,

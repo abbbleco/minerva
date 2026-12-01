@@ -23,7 +23,7 @@
     {
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
-          (pkgs.runCommand "hermes" { } ''
+          (pkgs.runCommand "minerva" { } ''
             mkdir -p $out/bin
             install -Dm755 ${../hermes} $out/bin/hermes
           '')
@@ -57,7 +57,7 @@
           export VIRTUAL_ENV="$(dirname "$(dirname "$(readlink -f "$(command -v python)")")")"
 
           echo "Minerva Agent dev shell in $HERMES_PYTHON_SRC_ROOT"
-          echo "Ready. Run 'hermes' or 'sandbox hermes' to start."
+          echo "Ready. Run 'minerva' or 'sandbox hermes' to start."
         '';
       };
     };

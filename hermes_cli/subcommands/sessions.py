@@ -40,7 +40,7 @@ def build_sessions_parser(subparsers, *, cmd_sessions: Callable) -> None:
         ("--min-messages", dict(type=int, help="Only match sessions with >= N messages")),
         ("--max-messages", dict(type=int, help="Only match sessions with <= N messages")),
         ("--model", dict(help="Only match sessions whose model name contains this substring "
-            "(e.g. 'sonnet', 'gpt-5', 'hermes')")),
+            "(e.g. 'sonnet', 'gpt-5', 'minerva')")),
         ("--provider", dict(help="Only match sessions billed through this provider "
             "(e.g. openrouter, anthropic, nous)")),
         ("--user", dict(help="Only match sessions from this user ID")),

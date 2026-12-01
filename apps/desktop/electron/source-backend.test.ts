@@ -81,7 +81,7 @@ test.skipIf(process.platform === 'win32')(
     Object.assign(env, {
       HOME: home,
       USERPROFILE: home,
-      HERMES_HOME: path.join(home, '.hermes'),
+      HERMES_HOME: path.join(home, '.minerva'),
       HERMES_RUNTIME_DIR: path.join(temp, 'tools'),
       HERMES_DISABLE_LAZY_INSTALLS: '1',
       XDG_CONFIG_HOME: path.join(temp, 'config'),
@@ -190,7 +190,7 @@ test.skipIf(process.platform === 'win32')(
               encoding: 'utf8',
               timeout: 15_000
             }),
-            /Hermes/
+            /minerva/
           )
           assert.equal(fs.existsSync(poison), false)
         }

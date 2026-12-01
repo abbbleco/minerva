@@ -118,7 +118,7 @@ try {
   })
   await page.exposeFunction('nativeOAuth', async (action, id) => {
     nativeCalls.push({ action, id })
-    return handlers.get('hermes:mcp-oauth:' + action)({}, id)
+    return handlers.get('minerva:mcp-oauth:' + action)({}, id)
   })
   await page.exposeFunction('fixtureConnection', async scope => {
     nativeCalls.push({ action: 'connection', scope })

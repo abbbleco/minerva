@@ -326,7 +326,7 @@ def test_donor_must_share_the_orphans_profile(tmp_path, monkeypatch):
     from a stale report. A legacy NULL-stamped row still reads as this store's own."""
     import hermes_state
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
     monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", hermes_state._IMPORT_DEFAULT_DB_PATH)

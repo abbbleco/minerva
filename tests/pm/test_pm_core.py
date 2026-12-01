@@ -65,7 +65,7 @@ def pm_env(tmp_path, served, monkeypatch):
     docroot, base_url = served
     runtime = tmp_path / "runtime"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".minerva"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(runtime))
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     # Policy is pinned open here; the disabled-path tests pin it closed.
@@ -648,8 +648,8 @@ def test_python_package_stably_signs_macos_runtime(tmp_path):
     shutil.copy2(Path(sys._base_executable).resolve(), binary)
     subprocess.run(
         ["codesign", "--force", "--sign", "-", "--timestamp=none",
-         "--identifier", "test.hermes.downloaded", "--requirements",
-         '=designated => identifier "test.hermes.downloaded"', str(binary)],
+         "--identifier", "test.minerva.downloaded", "--requirements",
+         '=designated => identifier "test.minerva.downloaded"', str(binary)],
         check=True, capture_output=True, timeout=30,
     )
     python.stage(Store(tmp_path / "store"), staged, "fixture", current_target())
@@ -658,7 +658,7 @@ def test_python_package_stably_signs_macos_runtime(tmp_path):
                    check=True, capture_output=True, timeout=30)
     identity = subprocess.run(["codesign", "-d", "-r-", str(binary)],
                               check=True, capture_output=True, text=True, timeout=30)
-    assert 'designated => identifier "com.nousresearch.hermes.managed-python"' in identity.stdout + identity.stderr
+    assert 'designated => identifier "com.nousresearch.minerva.managed-python"' in identity.stdout + identity.stderr
 
 
 @pytest.mark.platforms("not macos")

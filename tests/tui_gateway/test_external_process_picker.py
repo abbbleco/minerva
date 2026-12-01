@@ -31,7 +31,7 @@ class _FakeProcessProfile(ProviderProfile):
 def picker_env(monkeypatch, tmp_path):
     # Real registries/config/runtime resolution, isolated from the user's home.
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     profile = _FakeProcessProfile(

@@ -15,7 +15,7 @@ VALID_RUNTIMES = ("auto", "codex_app_server")
 # Human-friendly synonyms accepted by parse_args.
 _ARG_SYNONYMS = {
     "on": "codex_app_server", "codex": "codex_app_server", "enable": "codex_app_server",
-    "off": "auto", "default": "auto", "disable": "auto", "hermes": "auto"}
+    "off": "auto", "default": "auto", "disable": "auto", "minerva": "auto"}
 
 _HERMES_TOOLS_CALLBACK_NOTE = (
     "Minerva tool callback registered: codex can now use "

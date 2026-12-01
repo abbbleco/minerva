@@ -29,11 +29,11 @@ class TestGetDefaultHermesRoot:
 
     @pytest.mark.platforms("linux")
     def test_no_hermes_home_returns_native(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is not set, returns ~/.hermes."""
+        """When HERMES_HOME is not set, returns ~/.minerva."""
         monkeypatch.delenv("HERMES_HOME", raising=False)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-        assert get_default_hermes_root() == tmp_path / ".hermes"
+        assert get_default_hermes_root() == tmp_path / ".minerva"
 
 
 
@@ -62,13 +62,13 @@ class TestGetDefaultHermesRoot:
 
     @pytest.mark.platforms("windows")
     def test_no_hermes_home_returns_localappdata_root_on_windows(self, tmp_path, monkeypatch):
-        """Native Windows falls back to %LOCALAPPDATA%\\hermes, not ~/.hermes."""
+        """Native Windows falls back to %LOCALAPPDATA%\\minerva, not ~/.minerva."""
         local_appdata = tmp_path / "LocalAppData"
         monkeypatch.delenv("HERMES_HOME", raising=False)
         monkeypatch.setenv("LOCALAPPDATA", str(local_appdata))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
 
-        assert get_default_hermes_root() == local_appdata / "hermes"
+        assert get_default_hermes_root() == local_appdata / "minerva"
 
 
 
@@ -90,14 +90,14 @@ class TestGetHermesHome:
 
     @pytest.mark.platforms("windows")
     def test_windows_fallback_uses_localappdata(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is unset on Windows, use %LOCALAPPDATA%\\hermes."""
+        """When HERMES_HOME is unset on Windows, use %LOCALAPPDATA%\\minerva."""
         local_appdata = tmp_path / "LocalAppData"
         monkeypatch.delenv("HERMES_HOME", raising=False)
         monkeypatch.setenv("LOCALAPPDATA", str(local_appdata))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
         monkeypatch.setattr(hermes_constants, "_profile_fallback_warned", False)
 
-        assert get_hermes_home() == local_appdata / "hermes"
+        assert get_hermes_home() == local_appdata / "minerva"
 
 
 class TestGetProcessHermesHome:
@@ -378,7 +378,7 @@ class TestSecureParentDir:
 
     def test_safe_path_calls_chmod(self, tmp_path, monkeypatch):
         """Normal nested path (depth >= 3) should call os.chmod."""
-        safe_dir = tmp_path / "home" / "user" / ".hermes"
+        safe_dir = tmp_path / "home" / "user" / ".minerva"
         safe_dir.mkdir(parents=True)
         target = safe_dir / "auth.json"
         target.touch()
@@ -402,13 +402,13 @@ class TestSecureParentDir:
     def test_install_tree_skipped(self, monkeypatch):
         """Parent dir equal to (or inside) the install tree must NOT be chmod'd.
 
-        Regression test for #93050: secure_parent_dir() chmod'd /opt/hermes to
+        Regression test for #93050: secure_parent_dir() chmod'd /opt/minerva to
         0700 because it has 3 path parts and passed the ``< 3`` guard, locking
         out UID 10000 (hermes user) from traversing the install dir.
         """
         install_root = Path(hermes_constants.__file__).resolve().parent
 
-        # Directly under the install root (e.g. /opt/hermes/auth.json)
+        # Directly under the install root (e.g. /opt/minerva/auth.json)
         target = install_root / "auth.json"
         called_with = []
         monkeypatch.setattr(os, "chmod", lambda p, m: called_with.append((str(p), m)))
@@ -434,7 +434,7 @@ class TestSecureParentDir:
         """
         install_root = Path(hermes_constants.__file__).resolve().parent
 
-        # Prefix-named sibling of the install root (/opt/hermes-data/...).
+        # Prefix-named sibling of the install root (/opt/minerva-data/...).
         prefix_sibling = Path(str(install_root) + "-data")
         called_with = []
         monkeypatch.setattr(os, "chmod", lambda p, m: called_with.append((str(p), m)))
@@ -631,7 +631,7 @@ class TestProjectVenvDirOutOfTree:
     def test_out_of_tree_install_resolves_the_running_interpreter_venv(self, monkeypatch, tmp_path):
         checkout = tmp_path / "hermes-agent"
         checkout.mkdir()
-        venv = tmp_path / "venvs" / "hermes"
+        venv = tmp_path / "venvs" / "minerva"
         self._venv_installed_from(venv, checkout)
         self._running_from(monkeypatch, checkout, venv)
 
@@ -655,7 +655,7 @@ class TestProjectVenvDirOutOfTree:
         """A temp dir / another clone never claims the running venv; an in-tree venv still wins."""
         checkout = tmp_path / "hermes-agent"
         checkout.mkdir()
-        venv = tmp_path / "venvs" / "hermes"
+        venv = tmp_path / "venvs" / "minerva"
         self._venv_installed_from(venv, checkout)
         self._running_from(monkeypatch, checkout, venv)
         other = tmp_path / "not-our-checkout"

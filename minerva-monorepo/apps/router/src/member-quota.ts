@@ -8,72 +8,74 @@
  * (`agency_credits_ledger.user_id`, migration 043; pre-migration rows are
  * unattributed and excluded, never guessed).
  *
- * Fail-open throughout (gates philosophy): any unreadable state returns
- * `null` and the quota gate is skipped. A false 402 locks a seat out; a
- * missed enforcement is a finance ticket.
+ * STRICT (owner decision 2026-12-01): any unreadable state is reported as an
+ * error and the caller denies the request. There is no per-agency opt-out —
+ * billing enforcement is mandatory for every agency. Callers must distinguish
+ * "no cap applies" from "cap state could not be verified".
  */
 
 import { createServerClient } from "@minerva/database";
+import type { QuotaReading } from './gates.js';
 
-export interface MemberQuota {
-  used: number;
-  limit: number;
-}
+export type MemberQuotaResult =
+  | { state: 'uncapped' }
+  | { state: 'ok'; quota: QuotaReading }
+  | { state: 'error'; reason: string };
 
 function monthStartIso(now = new Date()): string {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
 }
 
 /**
- * `{used, limit}` for a member's allowance, or `null` when no cap applies
- * (no member, no cap set) or anything is unreadable. A $0 cap is meaningful
- * (seat paused) and is returned, not treated as absent.
+ * `{ used, limit }` for a member's allowance, or `uncapped` when no cap applies.
+ * A $0 cap is meaningful (seat paused) and is returned, not treated as absent.
  */
 export async function readMemberQuota(
   agencyId: string,
-  memberUserId: string | null | undefined
-): Promise<MemberQuota | null> {
-  if (!agencyId || !memberUserId) return null;
+  memberUserId: string | null | undefined,
+  now = new Date(),
+): Promise<MemberQuotaResult> {
+  // Agency-pool keys (guests, legacy) have no member attribution: no cap applies.
+  if (!agencyId || !memberUserId) return { state: 'uncapped' };
+
   try {
-    const admin = createServerClient();
-    const { data: membership, error: mErr } = await admin
+    const client = createServerClient();
+    const { data: membership, error: mErr } = await client
       .from("agency_memberships")
       .select("monthly_spend_cap_usd")
       .eq("agency_id", agencyId)
       .eq("user_id", memberUserId)
       .eq("status", "active")
       .maybeSingle();
-    if (mErr) return null;
-    const rawCap = (membership as { monthly_spend_cap_usd?: number | string | null } | null)
-      ?.monthly_spend_cap_usd;
-    if (rawCap === null || rawCap === undefined) return null;
-    const limit = Number(rawCap);
-    if (!Number.isFinite(limit) || limit < 0) return null;
+    if (mErr) return { state: 'error', reason: mErr.message };
 
-    let used = 0;
-    try {
-      const { data: rows, error: lErr } = await admin
-        .from("agency_credits_ledger")
-        .select("amount_usd")
-        .eq("agency_id", agencyId)
-        .eq("user_id", memberUserId)
-        .eq("kind", "inference")
-        .gte("created_at", monthStartIso());
-      if (!lErr) {
-        used = Math.abs(
-          ((rows ?? []) as Array<{ amount_usd: number | string }>).reduce(
-            (sum, r) => sum + Number(r.amount_usd),
-            0
-          )
-        );
-      }
-      // A failed spend read understates usage (fail-open): the gate may pass
-      // a capped member once, rather than 402ing the whole seat on a DB blip.
-    } catch {
-      // Same fail-open as above.
+    const row = membership as { monthly_spend_cap_usd?: number | string | null } | null;
+    if (!row) return { state: 'error', reason: 'membership not found' };
+    if (row.monthly_spend_cap_usd === null || row.monthly_spend_cap_usd === undefined) {
+      return { state: 'uncapped' };
     }
-    return { used, limit };
-  } catch {
-    return null;
+    const limit = Number(row.monthly_spend_cap_usd);
+    if (!Number.isFinite(limit) || limit < 0) {
+      return { state: 'error', reason: 'invalid allowance' };
+    }
+
+    const { data: rows, error: lErr } = await client
+      .from("agency_credits_ledger")
+      .select("amount_usd")
+      .eq("agency_id", agencyId)
+      .eq("user_id", memberUserId)
+      .eq("kind", "inference")
+      .gte("created_at", monthStartIso(now));
+    if (lErr) return { state: 'error', reason: lErr.message };
+
+    const used = Math.abs(
+      ((rows ?? []) as Array<{ amount_usd: number | string }>).reduce(
+        (sum, r) => sum + Number(r.amount_usd),
+        0,
+      ),
+    );
+    return { state: 'ok', quota: { used, limit } };
+  } catch (err) {
+    return { state: 'error', reason: err instanceof Error ? err.message : String(err) };
   }
 }

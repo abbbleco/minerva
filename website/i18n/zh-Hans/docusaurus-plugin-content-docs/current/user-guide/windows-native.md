@@ -12,7 +12,7 @@ Minerva 可在 Windows 10 和 Windows 11 上原生运行——无需 WSL、Cygwi
 如果你只是想安装，[首页](../index.mdx) 或[安装页面](../getting-started/installation#windows原生powershell)上的一行命令就够了。遇到意外情况时再回来查阅本页。
 
 :::tip 想用 WSL？
-如果你更倾向于真正的 POSIX 环境（用于 dashboard 内嵌终端、`fork` 语义、Linux 风格文件监视器等），请参阅 **[Windows（WSL2）指南](./windows-wsl-quickstart.md)**。两者可以干净共存：原生数据存放在 `%LOCALAPPDATA%\hermes`，WSL 数据存放在 `~/.hermes`。
+如果你更倾向于真正的 POSIX 环境（用于 dashboard 内嵌终端、`fork` 语义、Linux 风格文件监视器等），请参阅 **[Windows（WSL2）指南](./windows-wsl-quickstart.md)**。两者可以干净共存：原生数据存放在 `%LOCALAPPDATA%\minerva`，WSL 数据存放在 `~/.minerva`。
 :::
 
 ## 快速安装
@@ -23,7 +23,7 @@ Minerva 可在 Windows 10 和 Windows 11 上原生运行——无需 WSL、Cygwi
 iex (irm https://hermes-agent.nousresearch.com/install.ps1)
 ```
 
-无需管理员权限。安装程序会写入 `%LOCALAPPDATA%\hermes\`，并将 `hermes` 添加到你的**用户 PATH**——安装完成后打开新终端即可使用。
+无需管理员权限。安装程序会写入 `%LOCALAPPDATA%\minerva\`，并将 `hermes` 添加到你的**用户 PATH**——安装完成后打开新终端即可使用。
 
 **安装程序选项：**
 
@@ -194,14 +194,14 @@ hermes gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid
 
 | 路径 | 内容 |
 |---|---|
-| `%LOCALAPPDATA%\hermes\hermes-agent\` | 源码安装的 checkout；纯 MSIX 安装没有此目录。 |
-| `%LOCALAPPDATA%\hermes\tools\` | 可写工具存储；MSIX 基础工具保留在包内。 |
-| `%LOCALAPPDATA%\hermes\installs\` | 每个安装的环境选择、事务日志和 Python 代际。 |
-| `%LOCALAPPDATA%\hermes\bin\` | 源码安装启动器；MSIX 使用执行别名。 |
-| `%LOCALAPPDATA%\hermes\` | 用户配置、密钥、会话、插件、技能和日志。 |
+| `%LOCALAPPDATA%\minerva\hermes-agent\` | 源码安装的 checkout；纯 MSIX 安装没有此目录。 |
+| `%LOCALAPPDATA%\minerva\tools\` | 可写工具存储；MSIX 基础工具保留在包内。 |
+| `%LOCALAPPDATA%\minerva\installs\` | 每个安装的环境选择、事务日志和 Python 代际。 |
+| `%LOCALAPPDATA%\minerva\bin\` | 源码安装启动器；MSIX 使用执行别名。 |
+| `%LOCALAPPDATA%\minerva\` | 用户配置、密钥、会话、插件、技能和日志。 |
 
 这些是默认路径，`HERMES_HOME` 可以更改数据位置。
-不要删除整个 `%LOCALAPPDATA%\hermes` 来修复应用，否则会丢失共享数据。
+不要删除整个 `%LOCALAPPDATA%\minerva` 来修复应用，否则会丢失共享数据。
 
 ## 浏览器工具
 
@@ -214,18 +214,18 @@ ARM64 Windows 上的 Chromium/agent-browser 可以使用 x64 模拟，这与原�
 
 ### 安装后的 PATH
 
-安装程序通过 `[Environment]::SetEnvironmentVariable` 将 `%LOCALAPPDATA%\hermes\bin` 添加到你的**用户 PATH**。已打开的终端不会获取此更新——安装完成后请打开新的 PowerShell 窗口（或 Windows Terminal 标签页）。关闭并重新打开，不要手动执行 `$env:PATH += …`，除非你清楚自己在做什么。
+安装程序通过 `[Environment]::SetEnvironmentVariable` 将 `%LOCALAPPDATA%\minerva\bin` 添加到你的**用户 PATH**。已打开的终端不会获取此更新——安装完成后请打开新的 PowerShell 窗口（或 Windows Terminal 标签页）。关闭并重新打开，不要手动执行 `$env:PATH += …`，除非你清楚自己在做什么。
 
 验证：
 
 ```powershell
-Get-Command minerva        # 应输出 C:\Users\<you>\AppData\Local\hermes\bin\hermes.exe
+Get-Command minerva        # 应输出 C:\Users\<you>\AppData\Local\minerva\bin\minerva.exe
 hermes --version
 ```
 
 ### 环境变量
 
-Minerva 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `HERMES_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\hermes\.env`）——与 Linux 相同：
+Minerva 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `HERMES_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\minerva\.env`）——与 Linux 相同：
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -275,7 +275,7 @@ hermes uninstall
 ## 常见问题
 
 **安装后立即出现 `hermes: command not found`。**
-打开新的 PowerShell 窗口。安装程序已将 `%LOCALAPPDATA%\hermes\bin` 添加到用户 PATH，但现有 shell 需要重启才能获取更新。在此期间可以运行 `& "$env:LOCALAPPDATA\hermes\bin\hermes.exe"`。
+打开新的 PowerShell 窗口。安装程序已将 `%LOCALAPPDATA%\minerva\bin` 添加到用户 PATH，但现有 shell 需要重启才能获取更新。在此期间可以运行 `& "$env:LOCALAPPDATA\minerva\bin\minerva.exe"`。
 
 **运行工具时出现 `WinError 193: %1 is not a valid Win32 application`。**
 你触发了绕过 `.cmd` 垫片的 shebang 脚本调用。Minerva 通过 `shutil.which(cmd, path=local_bin)` 解析命令，使 PATHEXT 能识别 `.CMD`——如果你通过硬编码路径调用工具，请切换到 `.cmd` 变体（例如使用 `npx.cmd` 而非 `npx`）。

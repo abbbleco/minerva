@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
-title: "Memory Providers"
-description: "External memory provider plugins — Honcho, OpenViking, Mem0, Hindsight, Holographic, RetainDB, ByteRover, Supermemory"
+title: 'Memory Providers'
+description: 'External memory provider plugins — Honcho, OpenViking, Mem0, Hindsight, Holographic, RetainDB, ByteRover, Supermemory'
 ---
 
 # Memory Providers
@@ -18,13 +18,14 @@ hermes memory off        # disable external provider
 
 You can also select the active memory provider via `minerva plugins` → Provider Plugins → Memory Provider.
 
-Or set manually in `~/.hermes/config.yaml`:
+Or set manually in `~/.minerva/config.yaml`:
 
 ```yaml
 memory:
-  provider: openviking   # or mem0, holographic, retaindb, byterover,
-                         # or honcho / hindsight / supermemory (plugin catalog — run
-                         # `minerva plugins install <name>` first)
+  provider:
+    openviking # or mem0, holographic, retaindb, byterover,
+    # or honcho / hindsight / supermemory (plugin catalog — run
+    # `minerva plugins install <name>` first)
 ```
 
 ## How It Works
@@ -50,12 +51,12 @@ Honcho is maintained by [Plastic Labs](https://github.com/plastic-labs/honcho/tr
 
 AI-native cross-session user modeling with dialectic reasoning, session-scoped context injection, semantic search, and persistent conclusions. Base context now includes the session summary alongside user representation and peer cards, giving the agent awareness of what has already been discussed.
 
-| | |
-|---|---|
-| **Best for** | Multi-agent systems with cross-session context, user-agent alignment |
-| **Requires** | `minerva plugins install honcho` (installs the `honcho-ai` SDK with it); [API key](https://app.honcho.dev) or self-hosted instance |
-| **Data storage** | Honcho Cloud or self-hosted |
-| **Cost** | Honcho pricing (cloud) / free (self-hosted) |
+|                  |                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Best for**     | Multi-agent systems with cross-session context, user-agent alignment                                                               |
+| **Requires**     | `minerva plugins install honcho` (installs the `honcho-ai` SDK with it); [API key](https://app.honcho.dev) or self-hosted instance |
+| **Data storage** | Honcho Cloud or self-hosted                                                                                                        |
+| **Cost**         | Honcho pricing (cloud) / free (self-hosted)                                                                                        |
 
 **Tools (5):** `honcho_profile` (read/update peer card), `honcho_search` (semantic search), `honcho_context` (session context — summary, representation, card, messages), `honcho_reasoning` (LLM-synthesized), `honcho_conclude` (create/delete conclusions)
 
@@ -70,6 +71,7 @@ AI-native cross-session user modeling with dialectic reasoning, session-scoped c
 The auto-injected dialectic also scales its reasoning level by query length (longer query → deeper reasoning, capped at `reasoningLevelCap`); see [Query-Adaptive Reasoning Level](./honcho.md#query-adaptive-reasoning-level).
 
 **Setup Wizard:**
+
 ```bash
 hermes plugins install honcho   # from the plugin catalog
 hermes memory setup             # select "honcho" — runs the Honcho-specific post-setup
@@ -79,36 +81,36 @@ The legacy `minerva honcho setup` command still works (it now redirects to `mine
 
 **Headless / remote machines:** for cloud auth on a box without a browser (SSH, remote VM), pick **device** at the wizard's auth-method prompt. The CLI prints a short code and a verification link; open the link in a browser on any other machine, approve, and setup completes — no API key copy-paste. The wizard defaults to this option automatically when it detects no usable local browser.
 
-**Config:** `$HERMES_HOME/honcho.json` (profile-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
+**Config:** `$HERMES_HOME/honcho.json` (profile-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.minerva/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
 
 <details>
 <summary>Full config reference</summary>
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `apiKey` | -- | API key from [app.honcho.dev](https://app.honcho.dev) |
-| `baseUrl` | -- | Base URL for self-hosted Honcho |
-| `peerName` | -- | User peer identity |
-| `aiPeer` | host key | AI peer identity (one per profile) |
-| `workspace` | host key | Shared workspace ID |
-| `contextTokens` | `null` (uncapped) | Token budget for auto-injected context per turn. Truncates at word boundaries |
-| `contextCadence` | `1` | Minimum turns between `context()` API calls (base layer refresh) |
-| `dialecticCadence` | `2` | Minimum turns between `peer.chat()` LLM calls. Recommended 1–5. Only applies to `hybrid`/`context` modes |
-| `dialecticDepth` | `1` | Number of `.chat()` passes per dialectic invocation. Clamped 1–3. Pass 0: cold/warm prompt, pass 1: self-audit, pass 2: reconciliation |
-| `dialecticDepthLevels` | `null` | Optional array of reasoning levels per pass, e.g. `["minimal", "low", "medium"]`. Overrides proportional defaults |
-| `dialecticReasoningLevel` | `'low'` | Base reasoning level: `minimal`, `low`, `medium`, `high`, `max` |
-| `dialecticDynamic` | `true` | When `true`, model can override reasoning level per-call via tool param |
-| `dialecticMaxChars` | `600` | Max chars of dialectic result injected into system prompt |
-| `recallMode` | `'hybrid'` | `hybrid` (auto-inject + tools), `context` (inject only), `tools` (tools only) |
-| `writeFrequency` | `'async'` | When to flush messages: `async` (background thread), `turn` (sync), `session` (batch on end), or integer N |
-| `saveMessages` | `true` | Whether to persist messages to Honcho API |
-| `observationMode` | `'directional'` | `directional` (all on) or `unified` (shared pool). Override with `observation` object |
-| `messageMaxChars` | `25000` | Max chars per message (chunked if exceeded) |
-| `dialecticMaxInputChars` | `10000` | Max chars for dialectic query input to `peer.chat()` |
-| `sessionStrategy` | `'per-directory'` | `per-directory`, `per-repo`, `per-session`, `global` |
-| `pinUserPeer` | `false` | Gateway only. When `true`, every non-agent gateway user collapses to `peerName`; the pin overrides all aliases |
-| `userPeerAliases` | `{}` | Gateway only. Maps runtime IDs to peers (`{"7654321": "alice"}`). Many-to-one |
-| `runtimePeerPrefix` | `""` | Gateway only. Namespaces unknown runtime IDs (`telegram_7654321`) when no alias matches |
+| Key                       | Default           | Description                                                                                                                            |
+| ------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiKey`                  | --                | API key from [app.honcho.dev](https://app.honcho.dev)                                                                                  |
+| `baseUrl`                 | --                | Base URL for self-hosted Honcho                                                                                                        |
+| `peerName`                | --                | User peer identity                                                                                                                     |
+| `aiPeer`                  | host key          | AI peer identity (one per profile)                                                                                                     |
+| `workspace`               | host key          | Shared workspace ID                                                                                                                    |
+| `contextTokens`           | `null` (uncapped) | Token budget for auto-injected context per turn. Truncates at word boundaries                                                          |
+| `contextCadence`          | `1`               | Minimum turns between `context()` API calls (base layer refresh)                                                                       |
+| `dialecticCadence`        | `2`               | Minimum turns between `peer.chat()` LLM calls. Recommended 1–5. Only applies to `hybrid`/`context` modes                               |
+| `dialecticDepth`          | `1`               | Number of `.chat()` passes per dialectic invocation. Clamped 1–3. Pass 0: cold/warm prompt, pass 1: self-audit, pass 2: reconciliation |
+| `dialecticDepthLevels`    | `null`            | Optional array of reasoning levels per pass, e.g. `["minimal", "low", "medium"]`. Overrides proportional defaults                      |
+| `dialecticReasoningLevel` | `'low'`           | Base reasoning level: `minimal`, `low`, `medium`, `high`, `max`                                                                        |
+| `dialecticDynamic`        | `true`            | When `true`, model can override reasoning level per-call via tool param                                                                |
+| `dialecticMaxChars`       | `600`             | Max chars of dialectic result injected into system prompt                                                                              |
+| `recallMode`              | `'hybrid'`        | `hybrid` (auto-inject + tools), `context` (inject only), `tools` (tools only)                                                          |
+| `writeFrequency`          | `'async'`         | When to flush messages: `async` (background thread), `turn` (sync), `session` (batch on end), or integer N                             |
+| `saveMessages`            | `true`            | Whether to persist messages to Honcho API                                                                                              |
+| `observationMode`         | `'directional'`   | `directional` (all on) or `unified` (shared pool). Override with `observation` object                                                  |
+| `messageMaxChars`         | `25000`           | Max chars per message (chunked if exceeded)                                                                                            |
+| `dialecticMaxInputChars`  | `10000`           | Max chars for dialectic query input to `peer.chat()`                                                                                   |
+| `sessionStrategy`         | `'per-directory'` | `per-directory`, `per-repo`, `per-session`, `global`                                                                                   |
+| `pinUserPeer`             | `false`           | Gateway only. When `true`, every non-agent gateway user collapses to `peerName`; the pin overrides all aliases                         |
+| `userPeerAliases`         | `{}`              | Gateway only. Maps runtime IDs to peers (`{"7654321": "alice"}`). Many-to-one                                                          |
+| `runtimePeerPrefix`       | `""`              | Gateway only. Namespaces unknown runtime IDs (`telegram_7654321`) when no alias matches                                                |
 
 </details>
 
@@ -119,11 +121,11 @@ The legacy `minerva honcho setup` command still works (it now redirects to `mine
 {
   "apiKey": "your-key-from-app.honcho.dev",
   "hosts": {
-    "hermes": {
+    "minerva": {
       "enabled": true,
-      "aiPeer": "hermes",
+      "aiPeer": "minerva",
       "peerName": "your-name",
-      "workspace": "hermes"
+      "workspace": "minerva"
     }
   }
 }
@@ -138,11 +140,11 @@ The legacy `minerva honcho setup` command still works (it now redirects to `mine
 {
   "baseUrl": "http://localhost:8000",
   "hosts": {
-    "hermes": {
+    "minerva": {
       "enabled": true,
-      "aiPeer": "hermes",
+      "aiPeer": "minerva",
       "peerName": "your-name",
-      "workspace": "hermes"
+      "workspace": "minerva"
     }
   }
 }
@@ -160,12 +162,12 @@ Honcho models conversations as peers exchanging messages — one user peer plus 
 
 The mapping:
 
-| Concept | What it is |
-|---------|-----------|
-| **Workspace** | Shared environment. All Minerva profiles under one workspace see the same user identity. |
-| **User peer** (`peerName`) | The human. Shared across profiles in the workspace. |
-| **AI peer** (`aiPeer`) | One per Minerva profile. Host key `hermes` → default; `hermes.<profile>` for others. |
-| **Observation** | Per-peer toggles controlling what Honcho models from whose messages. `directional` (default, all four on) or `unified` (single-observer pool). |
+| Concept                    | What it is                                                                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Workspace**              | Shared environment. All Minerva profiles under one workspace see the same user identity.                                                       |
+| **User peer** (`peerName`) | The human. Shared across profiles in the workspace.                                                                                            |
+| **AI peer** (`aiPeer`)     | One per Minerva profile. Host key `hermes` → default; `hermes.<profile>` for others.                                                           |
+| **Observation**            | Per-peer toggles controlling what Honcho models from whose messages. `directional` (default, all four on) or `unified` (single-observer pool). |
 
 ### New profile, fresh Honcho peer
 
@@ -199,9 +201,9 @@ Each host block can override the observation config independently. Example: a co
 
 **Observation toggles (one set per peer):**
 
-| Toggle | Effect |
-|--------|--------|
-| `observeMe` | Honcho builds a representation of this peer from its own messages |
+| Toggle          | Effect                                                                    |
+| --------------- | ------------------------------------------------------------------------- |
+| `observeMe`     | Honcho builds a representation of this peer from its own messages         |
 | `observeOthers` | This peer observes the other peer's messages (feeds cross-peer reasoning) |
 
 Presets via `observationMode`:
@@ -217,11 +219,11 @@ See the [Honcho page](./honcho.md#observation-directional-vs-unified) for the fu
 
 The peer model above covers CLI, TUI, and desktop sessions, where every conversation resolves to `peerName`. The [gateway](../../developer-guide/gateway-internals.md) adds a second axis: users arrive with platform-native runtime IDs (Telegram UID, Discord snowflake, Slack user), and three keys decide which peer each ID resolves to.
 
-| Key | Effect |
-|-----|--------|
+| Key                 | Effect                                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pinUserPeer: true` | Every non-agent gateway user collapses to `peerName`. The pin is checked first, so it overrides all aliases — pick it only when no user-side identity needs its own peer |
-| `userPeerAliases` | Maps specific runtime IDs to peers (`{"7654321": "alice"}`). The home for routing distinct identities — including agents that each carry their own peer |
-| `runtimePeerPrefix` | Namespaces any unmapped runtime ID (`telegram_7654321`) so platforms with same-shaped IDs don't collide |
+| `userPeerAliases`   | Maps specific runtime IDs to peers (`{"7654321": "alice"}`). The home for routing distinct identities — including agents that each carry their own peer                  |
+| `runtimePeerPrefix` | Namespaces any unmapped runtime ID (`telegram_7654321`) so platforms with same-shaped IDs don't collide                                                                  |
 
 Off-gateway these keys do nothing. `minerva memory setup` only prompts for them when it detects a connected gateway platform. See the [Honcho page](./honcho.md#gateway-identity-mapping) for the resolver ladder and the setup flow.
 
@@ -231,13 +233,13 @@ Off-gateway these keys do nothing. `minerva memory setup` only prompts for them 
 ```json
 {
   "apiKey": "your-key",
-  "workspace": "hermes",
+  "workspace": "minerva",
   "peerName": "eri",
   "hosts": {
-    "hermes": {
+    "minerva": {
       "enabled": true,
-      "aiPeer": "hermes",
-      "workspace": "hermes",
+      "aiPeer": "minerva",
+      "workspace": "minerva",
       "peerName": "eri",
       "recallMode": "hybrid",
       "writeFrequency": "async",
@@ -258,7 +260,7 @@ Off-gateway these keys do nothing. `minerva memory setup` only prompts for them 
     "hermes.coder": {
       "enabled": true,
       "aiPeer": "coder",
-      "workspace": "hermes",
+      "workspace": "minerva",
       "peerName": "eri",
       "recallMode": "tools",
       "observation": {
@@ -269,7 +271,7 @@ Off-gateway these keys do nothing. `minerva memory setup` only prompts for them 
     "hermes.writer": {
       "enabled": true,
       "aiPeer": "writer",
-      "workspace": "hermes",
+      "workspace": "minerva",
       "peerName": "eri"
     }
   },
@@ -287,23 +289,23 @@ See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-
 
 Earlier Minerva releases shipped Honcho in-tree. If a profile still has `memory.provider: honcho`, Minerva installs the catalog plugin automatically the next time it starts or runs `minerva update` — your `~/.honcho/config.json` (or `$HERMES_HOME/honcho.json`), host blocks, peers and session mappings are read exactly as before, so no memory is lost. To do it by hand, or on a machine without network access at startup, run `minerva plugins install honcho`.
 
-
 ---
 
 ### OpenViking
 
 Context database by Volcengine (ByteDance) with filesystem-style knowledge hierarchy, tiered retrieval, and automatic memory extraction into 6 categories.
 
-| | |
-|---|---|
-| **Best for** | Self-hosted knowledge management with structured browsing |
-| **Requires** | OpenViking initialized, validated, and running |
-| **Data storage** | Self-hosted (local or cloud) |
-| **Cost** | Free (open-source, AGPL-3.0) |
+|                  |                                                           |
+| ---------------- | --------------------------------------------------------- |
+| **Best for**     | Self-hosted knowledge management with structured browsing |
+| **Requires**     | OpenViking initialized, validated, and running            |
+| **Data storage** | Self-hosted (local or cloud)                              |
+| **Cost**         | Free (open-source, AGPL-3.0)                              |
 
 **Tools (6):** `viking_search` (semantic search), `viking_read` (tiered: abstract/overview/full), `viking_browse` (filesystem navigation), `viking_remember` (store facts), `viking_forget` (delete a memory file by exact `viking://` URI), `viking_add_resource` (ingest URLs/docs)
 
 **Setup:**
+
 ```bash
 # Prepare OpenViking first
 openviking-server init
@@ -318,8 +320,8 @@ hermes config set memory.provider openviking
 
 `minerva memory setup` can reuse or copy connection values from
 `~/.openviking/ovcli.conf`. Manual setup uses the active profile's `.env` file;
-for the default profile that is `~/.hermes/.env`, and for named profiles use
-`~/.hermes/profiles/<profile>/.env`.
+for the default profile that is `~/.minerva/.env`, and for named profiles use
+`~/.minerva/profiles/<profile>/.env`.
 
 ```text
 OPENVIKING_ENDPOINT=http://127.0.0.1:1933
@@ -340,6 +342,7 @@ keys (for its embedding and VLM models), your `HOME` and
 Hermes's `PYTHONPATH`. Put anything else the server needs in `ov.conf`.
 
 **Key features:**
+
 - Tiered context loading: L0 (~100 tokens) → L1 (~2k) → L2 (full)
 - Automatic memory extraction on session commit (profile, preferences, entities, events, cases, patterns)
 - `viking://` URI scheme for hierarchical knowledge browsing
@@ -370,12 +373,12 @@ does not add a separate request.
 
 Server-side LLM fact extraction with semantic search, reranking, and automatic deduplication. Three connection modes: **Platform** (Mem0 Cloud), **self-hosted dashboard** (a Mem0 server you run via Docker), and **OSS** (Mem0 in-process with your own LLM + vector store).
 
-| | |
-|---|---|
-| **Best for** | Hands-off memory management — Mem0 handles extraction automatically |
-| **Requires** | `minerva memory setup` prepares the Mem0 SDK through PM; API key (platform), a running Mem0 server (self-hosted dashboard), or an LLM + vector store (OSS) |
-| **Data storage** | Mem0 Cloud (platform), your own Mem0 server (self-hosted dashboard), or in-process (OSS) |
-| **Cost** | Mem0 pricing (platform) / free (self-hosted or OSS) |
+|                  |                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Best for**     | Hands-off memory management — Mem0 handles extraction automatically                                                                                        |
+| **Requires**     | `minerva memory setup` prepares the Mem0 SDK through PM; API key (platform), a running Mem0 server (self-hosted dashboard), or an LLM + vector store (OSS) |
+| **Data storage** | Mem0 Cloud (platform), your own Mem0 server (self-hosted dashboard), or in-process (OSS)                                                                   |
+| **Cost**         | Mem0 pricing (platform) / free (self-hosted or OSS)                                                                                                        |
 
 The `mem0` SDK extra is excluded on native Windows ARM64. An external Mem0
 server over HTTP is a separate mode; a remote service does not imply that the
@@ -384,14 +387,16 @@ in-process SDK runs on that target.
 **Tools (4):** `mem0_search` (semantic search; optional reranking in platform mode, off by default), `mem0_add` (store verbatim facts), `mem0_update` (update by ID), `mem0_delete` (delete by ID)
 
 **Setup (Platform):**
+
 ```bash
 hermes memory setup    # select "mem0" → "Platform"
 # Or manually:
 hermes config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
+echo "MEM0_API_KEY=your-key" >> ~/.minerva/.env
 ```
 
 **Setup (OSS):**
+
 ```bash
 hermes memory setup    # select "mem0" → "Open Source (self-hosted)"
 # Or via flags:
@@ -399,6 +404,7 @@ hermes memory setup mem0 --mode oss --oss-llm openai --oss-llm-key sk-... --oss-
 ```
 
 Preview without writing files:
+
 ```bash
 hermes memory setup mem0 --mode oss --oss-llm-key sk-... --dry-run
 ```
@@ -414,8 +420,8 @@ hermes memory setup mem0 --mode selfhosted --host http://localhost:8888 --api-ke
 Or configure manually — either as env vars:
 
 ```bash
-echo "MEM0_HOST=http://localhost:8888" >> ~/.hermes/.env
-echo "MEM0_API_KEY=your-admin-api-key" >> ~/.hermes/.env
+echo "MEM0_HOST=http://localhost:8888" >> ~/.minerva/.env
+echo "MEM0_API_KEY=your-admin-api-key" >> ~/.minerva/.env
 ```
 
 or in `mem0.json`:
@@ -426,23 +432,23 @@ or in `mem0.json`:
 
 The plugin authenticates with `X-API-Key` and uses the server's `/search` / `/memories` routes. `api_key` is optional (omit only for `AUTH_DISABLED` servers). Don't set `mode: oss` — it takes precedence over `host`.
 
-**Config:** `$HERMES_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.hermes/.env`.
+**Config:** `$HERMES_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.minerva/.env`.
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `mode` | `platform` | `platform` (Mem0 Cloud) or `oss` (self-managed, in-process) |
-| `host` | — | Self-hosted Mem0 server URL (Docker dashboard). Routes over HTTP with `X-API-Key`; don't combine with `mode: oss` |
-| `user_id` | `hermes-user` | User identifier |
-| `agent_id` | `hermes` | Agent identifier |
-| `rerank` | `false` | Rerank search results for relevance (platform mode only) |
-| `sync_max_chars` | `450` | Per-message character cap applied before each turn is sent for fact extraction, cut at the last sentence boundary. The default fits 512-token embedders (Ollama `bge-small-zh-v1.5`, `all-minilm`); raise it (e.g. `6000`) for 8k-token embedders such as `text-embedding-3-small`, `jina-embeddings-v3` or `bge-m3` |
+| Key              | Default       | Description                                                                                                                                                                                                                                                                                                          |
+| ---------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`           | `platform`    | `platform` (Mem0 Cloud) or `oss` (self-managed, in-process)                                                                                                                                                                                                                                                          |
+| `host`           | —             | Self-hosted Mem0 server URL (Docker dashboard). Routes over HTTP with `X-API-Key`; don't combine with `mode: oss`                                                                                                                                                                                                    |
+| `user_id`        | `hermes-user` | User identifier                                                                                                                                                                                                                                                                                                      |
+| `agent_id`       | `hermes`      | Agent identifier                                                                                                                                                                                                                                                                                                     |
+| `rerank`         | `false`       | Rerank search results for relevance (platform mode only)                                                                                                                                                                                                                                                             |
+| `sync_max_chars` | `450`         | Per-message character cap applied before each turn is sent for fact extraction, cut at the last sentence boundary. The default fits 512-token embedders (Ollama `bge-small-zh-v1.5`, `all-minilm`); raise it (e.g. `6000`) for 8k-token embedders such as `text-embedding-3-small`, `jina-embeddings-v3` or `bge-m3` |
 
 **OSS supported providers:**
 
-| Component | Providers |
-|-----------|-----------|
-| LLM | openai, ollama |
-| Embedder | openai, ollama |
+| Component    | Providers                       |
+| ------------ | ------------------------------- |
+| LLM          | openai, ollama                  |
+| Embedder     | openai, ollama                  |
 | Vector Store | qdrant (local/server), pgvector |
 
 **Switching modes:** Re-run `minerva memory setup mem0 --mode <platform|selfhosted|oss>` or edit `mem0.json` directly.
@@ -457,45 +463,46 @@ Hindsight is maintained by [vectorize-io](https://github.com/vectorize-io/hindsi
 
 Long-term memory with knowledge graph, entity resolution, and multi-strategy retrieval. The `hindsight_reflect` tool provides cross-memory synthesis that no other provider offers. Automatically retains full conversation turns (including tool calls) with session-level document tracking.
 
-| | |
-|---|---|
-| **Best for** | Knowledge graph-based recall with entity relationships |
-| **Requires** | `minerva plugins install hindsight`. Cloud: API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io). Local: LLM API key (OpenAI, Groq, OpenRouter, etc.) |
-| **Data storage** | Hindsight Cloud, local embedded PostgreSQL, or an external local Hindsight server |
-| **Cost** | Hindsight pricing (cloud) or free (local) |
+|                  |                                                                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Best for**     | Knowledge graph-based recall with entity relationships                                                                                                                       |
+| **Requires**     | `minerva plugins install hindsight`. Cloud: API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io). Local: LLM API key (OpenAI, Groq, OpenRouter, etc.) |
+| **Data storage** | Hindsight Cloud, local embedded PostgreSQL, or an external local Hindsight server                                                                                            |
+| **Cost**         | Hindsight pricing (cloud) or free (local)                                                                                                                                    |
 
 **Tools:** `hindsight_retain` (store with entity extraction), `hindsight_recall` (multi-strategy search), `hindsight_reflect` (cross-memory synthesis)
 
 **Setup:**
+
 ```bash
 hermes plugins install hindsight   # from the plugin catalog
 hermes memory setup                # select "hindsight"
 # Or manually:
 hermes config set memory.provider hindsight
-echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
+echo "HINDSIGHT_API_KEY=your-key" >> ~/.minerva/.env
 ```
 
-The plugin lands in `~/.hermes/plugins/hindsight/` (per profile home) and is enabled under `plugins.enabled` in `config.yaml`. `minerva memory setup`, `minerva memory status`, `minerva plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through Minerva' lazy-install path, which honours `security.allow_lazy_installs`.
+The plugin lands in `~/.minerva/plugins/hindsight/` (per profile home) and is enabled under `plugins.enabled` in `config.yaml`. `minerva memory setup`, `minerva memory status`, `minerva plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through Minerva' lazy-install path, which honours `security.allow_lazy_installs`.
 
 **Local mode UI:** `hindsight-embed -p minerva ui start`
 
 **Config:** `$HERMES_HOME/hindsight/config.json`
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `mode` | `cloud` | `cloud`, `local_embedded`, or `local_external` |
-| `bank_id` | `hermes` | Memory bank identifier |
-| `recall_budget` | `mid` | Recall thoroughness: `low` / `mid` / `high` |
-| `memory_mode` | `hybrid` | `hybrid` (context + tools), `context` (auto-inject only), `tools` (tools only) |
-| `auto_retain` | `true` | Automatically retain conversation turns |
-| `auto_recall` | `true` | Automatically recall memories before each turn |
-| `retain_async` | `true` | Process retain asynchronously on the server |
-| `retain_context` | `conversation between Minerva Agent and the User` | Context label for retained memories |
-| `retain_tags` | — | Default tags applied to retained memories; merged with per-call tool tags |
-| `retain_source` | — | Optional `metadata.source` attached to retained memories |
-| `retain_user_prefix` | `User` | Label used before user turns in auto-retained transcripts |
-| `retain_assistant_prefix` | `Assistant` | Label used before assistant turns in auto-retained transcripts |
-| `recall_tags` | — | Tags to filter on recall |
+| Key                       | Default                                           | Description                                                                    |
+| ------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `mode`                    | `cloud`                                           | `cloud`, `local_embedded`, or `local_external`                                 |
+| `bank_id`                 | `hermes`                                          | Memory bank identifier                                                         |
+| `recall_budget`           | `mid`                                             | Recall thoroughness: `low` / `mid` / `high`                                    |
+| `memory_mode`             | `hybrid`                                          | `hybrid` (context + tools), `context` (auto-inject only), `tools` (tools only) |
+| `auto_retain`             | `true`                                            | Automatically retain conversation turns                                        |
+| `auto_recall`             | `true`                                            | Automatically recall memories before each turn                                 |
+| `retain_async`            | `true`                                            | Process retain asynchronously on the server                                    |
+| `retain_context`          | `conversation between Minerva Agent and the User` | Context label for retained memories                                            |
+| `retain_tags`             | —                                                 | Default tags applied to retained memories; merged with per-call tool tags      |
+| `retain_source`           | —                                                 | Optional `metadata.source` attached to retained memories                       |
+| `retain_user_prefix`      | `User`                                            | Label used before user turns in auto-retained transcripts                      |
+| `retain_assistant_prefix` | `Assistant`                                       | Label used before assistant turns in auto-retained transcripts                 |
+| `recall_tags`             | —                                                 | Tags to filter on recall                                                       |
 
 See the [upstream Minerva integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes) for the full configuration reference.
 
@@ -507,7 +514,7 @@ Hindsight used to ship inside the Minerva tree (and as the `hermes-agent[hindsig
 - If the plugin is still missing on the first agent start (`minerva chat`, Desktop, the gateway, …), Minerva installs it, dependencies included, and shows ``✓ Memory provider 'hindsight' moved out of core — installed its plugin from the catalog (memory.provider and your stored memories are unchanged; check its settings with `minerva memory status`).`` Messaging platforms get the line with the first reply.
 - When the agent-start install cannot happen, you see why instead of silently running without external memory: with `security.allow_lazy_installs: false` the warning names the install command for that profile; offline or declined installs show the error and the same command.
 
-What changes on disk: the plugin appears in `~/.hermes/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$HERMES_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `minerva memory status` (provider active) and `minerva plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.minerva/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$HERMES_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `minerva memory status` (provider active) and `minerva plugins list` (plugin installed and enabled).
 
 :::warning Where the plugin reads its config
 Hindsight reads `$HERMES_HOME/hindsight/config.json` (per profile home), `~/.hindsight/config.json` (legacy shared), and the `HINDSIGHT_*` variables in `.env`. It does not read a `memory.hindsight` section of `config.yaml`: a `memory.hindsight.*` key there is ignored. Edit the plugin's own `config.json` (key table above) or use `minerva memory setup`.
@@ -519,16 +526,17 @@ Hindsight reads `$HERMES_HOME/hindsight/config.json` (per profile home), `~/.hin
 
 Local SQLite fact store with FTS5 full-text search, trust scoring, and HRR (Holographic Reduced Representations) for compositional algebraic queries.
 
-| | |
-|---|---|
-| **Best for** | Local-only memory with advanced retrieval, no external dependencies |
-| **Requires** | Nothing (SQLite is always available). NumPy optional for HRR algebra. |
-| **Data storage** | Local SQLite |
-| **Cost** | Free |
+|                  |                                                                       |
+| ---------------- | --------------------------------------------------------------------- |
+| **Best for**     | Local-only memory with advanced retrieval, no external dependencies   |
+| **Requires**     | Nothing (SQLite is always available). NumPy optional for HRR algebra. |
+| **Data storage** | Local SQLite                                                          |
+| **Cost**         | Free                                                                  |
 
 **Tools:** `fact_store` (9 actions: add, search, probe, related, reason, contradict, update, remove, list), `fact_feedback` (helpful/unhelpful rating that trains trust scores)
 
 **Setup:**
+
 ```bash
 hermes memory setup    # select "holographic"
 # Or manually:
@@ -537,13 +545,14 @@ hermes config set memory.provider holographic
 
 **Config:** `config.yaml` under `plugins.hermes-memory-store`
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `db_path` | `$HERMES_HOME/memory_store.db` | SQLite database path |
-| `auto_extract` | `false` | Auto-extract facts at session end |
-| `default_trust` | `0.5` | Default trust score (0.0–1.0) |
+| Key             | Default                        | Description                       |
+| --------------- | ------------------------------ | --------------------------------- |
+| `db_path`       | `$HERMES_HOME/memory_store.db` | SQLite database path              |
+| `auto_extract`  | `false`                        | Auto-extract facts at session end |
+| `default_trust` | `0.5`                          | Default trust score (0.0–1.0)     |
 
 **Unique capabilities:**
+
 - `probe` — entity-specific algebraic recall (all facts about a person/thing)
 - `reason` — compositional AND queries across multiple entities
 - `contradict` — automated detection of conflicting facts
@@ -555,21 +564,22 @@ hermes config set memory.provider holographic
 
 Cloud memory API with hybrid search (Vector + BM25 + Reranking), 7 memory types, and delta compression.
 
-| | |
-|---|---|
-| **Best for** | Teams already using RetainDB's infrastructure |
-| **Requires** | RetainDB account + API key |
-| **Data storage** | RetainDB Cloud |
-| **Cost** | $20/month |
+|                  |                                               |
+| ---------------- | --------------------------------------------- |
+| **Best for**     | Teams already using RetainDB's infrastructure |
+| **Requires**     | RetainDB account + API key                    |
+| **Data storage** | RetainDB Cloud                                |
+| **Cost**         | $20/month                                     |
 
 **Tools (10):** `retaindb_profile` (user profile), `retaindb_search` (semantic search), `retaindb_context` (task-relevant context), `retaindb_remember` (store with type + importance), `retaindb_forget` (delete memories), plus file tools: `retaindb_upload_file`, `retaindb_list_files`, `retaindb_read_file`, `retaindb_ingest_file`, `retaindb_delete_file`
 
 **Setup:**
+
 ```bash
 hermes memory setup    # select "retaindb"
 # Or manually:
 hermes config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
+echo "RETAINDB_API_KEY=your-key" >> ~/.minerva/.env
 ```
 
 ---
@@ -578,16 +588,17 @@ echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
 
 Persistent memory via the `brv` CLI — hierarchical knowledge tree with tiered retrieval (fuzzy text → LLM-driven search). Local-first with optional cloud sync.
 
-| | |
-|---|---|
-| **Best for** | Developers who want portable, local-first memory with a CLI |
-| **Requires** | ByteRover CLI (`npm install -g byterover-cli` or [install script](https://byterover.dev)) |
-| **Data storage** | Local (default) or ByteRover Cloud (optional sync) |
-| **Cost** | Free (local) or ByteRover pricing (cloud) |
+|                  |                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| **Best for**     | Developers who want portable, local-first memory with a CLI                               |
+| **Requires**     | ByteRover CLI (`npm install -g byterover-cli` or [install script](https://byterover.dev)) |
+| **Data storage** | Local (default) or ByteRover Cloud (optional sync)                                        |
+| **Cost**         | Free (local) or ByteRover pricing (cloud)                                                 |
 
 **Tools:** `brv_query` (search knowledge tree), `brv_curate` (store facts/decisions/patterns), `brv_status` (CLI version + tree stats)
 
 **Setup:**
+
 ```bash
 # Install the CLI first
 curl -fsSL https://byterover.dev/install.sh | sh
@@ -599,6 +610,7 @@ hermes config set memory.provider byterover
 ```
 
 **Key features:**
+
 - Automatic pre-compression extraction (saves insights before context compression discards them)
 - Knowledge tree stored at `$HERMES_HOME/byterover/` (profile-scoped)
 - SOC2 Type II certified cloud sync (optional)
@@ -613,22 +625,23 @@ Supermemory is maintained by Supermemory and installed from the [plugin catalog]
 
 Semantic long-term memory with profile recall, semantic search, explicit memory tools, and per-turn conversation capture (one document per session per 4-hour window).
 
-| | |
-|---|---|
-| **Best for** | Semantic recall with user profiling and session-level graph building |
-| **Requires** | `minerva plugins install supermemory` (installs the Supermemory SDK with the plugin); [cloud API key](http://app.supermemory.ai/integrations?connect=hermes), or a [self-hosted server](https://supermemory.ai/docs/self-hosting/overview) |
-| **Data storage** | Supermemory Cloud or self-hosted |
-| **Cost** | Supermemory pricing (cloud) / free (self-hosted) |
+|                  |                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Best for**     | Semantic recall with user profiling and session-level graph building                                                                                                                                                                       |
+| **Requires**     | `minerva plugins install supermemory` (installs the Supermemory SDK with the plugin); [cloud API key](http://app.supermemory.ai/integrations?connect=hermes), or a [self-hosted server](https://supermemory.ai/docs/self-hosting/overview) |
+| **Data storage** | Supermemory Cloud or self-hosted                                                                                                                                                                                                           |
+| **Cost**         | Supermemory pricing (cloud) / free (self-hosted)                                                                                                                                                                                           |
 
 **Tools:** `supermemory_store` (save explicit memories), `supermemory_search` (semantic similarity search), `supermemory_forget` (forget by ID or best-match query), `supermemory_profile` (persistent profile + recent context)
 
 **Setup:**
+
 ```bash
 hermes plugins install supermemory   # from the plugin catalog
 hermes memory setup                  # select "supermemory"
 # Or manually:
 hermes config set memory.provider supermemory
-echo 'SUPERMEMORY_API_KEY=***' >> ~/.hermes/.env
+echo 'SUPERMEMORY_API_KEY=***' >> ~/.minerva/.env
 ```
 
 Self-hosted setup:
@@ -652,23 +665,24 @@ stays local.
 
 **Config:** `$HERMES_HOME/supermemory.json`
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `base_url` | `https://api.supermemory.ai` | API endpoint for hosted or self-hosted Supermemory. Takes priority over `SUPERMEMORY_BASE_URL`. |
-| `container_tag` | `hermes` | Container tag used for search and writes. Supports `{identity}` template for profile-scoped tags. |
-| `auto_recall` | `true` | Inject relevant memory context before turns |
-| `auto_capture` | `true` | Store cleaned user-assistant turns after each response |
-| `max_recall_results` | `10` | Max recalled items to format into context |
-| `profile_frequency` | `50` | Include profile facts on first turn and every N turns |
-| `capture_mode` | `all` | Skip tiny or trivial turns by default |
-| `search_mode` | `hybrid` | Search mode: `hybrid`, `memories`, or `documents` |
-| `api_timeout` | `5.0` | Timeout for SDK requests |
+| Key                  | Default                      | Description                                                                                       |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `base_url`           | `https://api.supermemory.ai` | API endpoint for hosted or self-hosted Supermemory. Takes priority over `SUPERMEMORY_BASE_URL`.   |
+| `container_tag`      | `hermes`                     | Container tag used for search and writes. Supports `{identity}` template for profile-scoped tags. |
+| `auto_recall`        | `true`                       | Inject relevant memory context before turns                                                       |
+| `auto_capture`       | `true`                       | Store cleaned user-assistant turns after each response                                            |
+| `max_recall_results` | `10`                         | Max recalled items to format into context                                                         |
+| `profile_frequency`  | `50`                         | Include profile facts on first turn and every N turns                                             |
+| `capture_mode`       | `all`                        | Skip tiny or trivial turns by default                                                             |
+| `search_mode`        | `hybrid`                     | Search mode: `hybrid`, `memories`, or `documents`                                                 |
+| `api_timeout`        | `5.0`                        | Timeout for SDK requests                                                                          |
 
 **Environment variables:** `SUPERMEMORY_API_KEY` (required), `SUPERMEMORY_BASE_URL` (compatibility fallback when `base_url` is not configured), `SUPERMEMORY_CONTAINER_TAG` (overrides config).
 
 Base URL precedence is `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https://api.supermemory.ai`. SDK operations and setup/status probes all use the resolved endpoint.
 
 **Key features:**
+
 - Automatic context fencing — strips recalled memories from captured turns to prevent recursive memory pollution
 - Per-turn capture — each completed turn is written as it happens, one document per session per 4-hour window
 - Failed turn writes are retried (at-least-once) on the next turn, session end, `/reset`, or shutdown
@@ -682,7 +696,7 @@ Base URL precedence is `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:
 
 ```json
 {
-  "container_tag": "hermes",
+  "container_tag": "minerva",
   "enable_custom_container_tags": true,
   "custom_containers": ["project-alpha", "shared-knowledge"],
   "custom_container_instructions": "Use project-alpha for coding context."
@@ -701,18 +715,18 @@ Supermemory used to ship inside the Minerva tree (and as the `hermes-agent[super
 - If the plugin is still missing on the first agent start (`minerva chat`, the gateway, …), Minerva installs it and prints `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).`
 - With `security.allow_lazy_installs: false`, the agent-start path instead logs one line — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `minerva plugins install supermemory`.`` — and you run `minerva plugins install supermemory` yourself.
 
-What changes on disk: the plugin appears in `~/.hermes/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `minerva memory status` (provider active) and `minerva plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.minerva/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `minerva memory status` (provider active) and `minerva plugins list` (plugin installed and enabled).
 
 ### Memori
 
 Structured long-term memory using Memori Cloud, with background completed-turn capture, tool-aware turn context, and explicit recall tools for facts, summaries, quota, signup, and feedback.
 
-| | |
-|---|---|
-| **Best for** | Agent-controlled recall with structured project and session attribution |
-| **Requires** | Externally supplied `hermes-memori` CLI and provider integration + [Memori API key](https://app.memorilabs.ai/signup) |
-| **Data storage** | Memori Cloud |
-| **Cost** | Memori pricing |
+|                  |                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Best for**     | Agent-controlled recall with structured project and session attribution                                               |
+| **Requires**     | Externally supplied `hermes-memori` CLI and provider integration + [Memori API key](https://app.memorilabs.ai/signup) |
+| **Data storage** | Memori Cloud                                                                                                          |
+| **Cost**         | Memori pricing                                                                                                        |
 
 **Tools:** `memori_recall` (search long-term memory), `memori_recall_summary` (summarized context), `memori_quota` (usage/quota), `memori_signup` (request signup email), `memori_feedback` (send integration feedback)
 
@@ -741,17 +755,17 @@ package command. Restart Minerva after successful dependency preparation.
 
 ## Provider Comparison
 
-| Provider | Storage | Cost | Tools | Dependencies | Unique Feature |
-|----------|---------|------|-------|-------------|----------------|
-| **Honcho** (plugin catalog) | Cloud/Self-hosted | Paid/Free | 5 | `minerva plugins install honcho` | Dialectic user modeling + session-scoped context |
-| **OpenViking** | Self-hosted | Free | 6 | `openviking` + server | Filesystem hierarchy + tiered loading |
-| **Mem0** | Cloud/Self-hosted | Free/Paid | 4 | `mem0ai` | Server-side LLM extraction + self-hosted/OSS modes |
-| **Hindsight** (plugin catalog) | Cloud/Local | Free/Paid | 3 | `minerva plugins install hindsight` | Knowledge graph + reflect synthesis |
-| **Holographic** | Local | Free | 2 | None | HRR algebra + trust scoring |
-| **RetainDB** | Cloud | $20/mo | 10 | `requests` | Delta compression |
-| **ByteRover** | Local/Cloud | Free/Paid | 3 | `brv` CLI | Pre-compression extraction |
-| **Supermemory** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `minerva plugins install supermemory` | Context fencing + session graph ingest + multi-container |
-| **Memori** | Cloud | Free/Paid | 5 | `hermes-memori` | Tool-aware memory + structured recall |
+| Provider                         | Storage           | Cost      | Tools | Dependencies                          | Unique Feature                                           |
+| -------------------------------- | ----------------- | --------- | ----- | ------------------------------------- | -------------------------------------------------------- |
+| **Honcho** (plugin catalog)      | Cloud/Self-hosted | Paid/Free | 5     | `minerva plugins install honcho`      | Dialectic user modeling + session-scoped context         |
+| **OpenViking**                   | Self-hosted       | Free      | 6     | `openviking` + server                 | Filesystem hierarchy + tiered loading                    |
+| **Mem0**                         | Cloud/Self-hosted | Free/Paid | 4     | `mem0ai`                              | Server-side LLM extraction + self-hosted/OSS modes       |
+| **Hindsight** (plugin catalog)   | Cloud/Local       | Free/Paid | 3     | `minerva plugins install hindsight`   | Knowledge graph + reflect synthesis                      |
+| **Holographic**                  | Local             | Free      | 2     | None                                  | HRR algebra + trust scoring                              |
+| **RetainDB**                     | Cloud             | $20/mo    | 10    | `requests`                            | Delta compression                                        |
+| **ByteRover**                    | Local/Cloud       | Free/Paid | 3     | `brv` CLI                             | Pre-compression extraction                               |
+| **Supermemory** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4     | `minerva plugins install supermemory` | Context fencing + session graph ingest + multi-container |
+| **Memori**                       | Cloud             | Free/Paid | 5     | `hermes-memori`                       | Tool-aware memory + structured recall                    |
 
 ## Profile Isolation
 

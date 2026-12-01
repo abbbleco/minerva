@@ -117,11 +117,11 @@ post_install: |
 
   Run a Zero Trust org or want Radar/Magic/API-Shield surfaces back?
   Delete their patterns from mcp_servers.cloudflare.tools.exclude in
-  ~/.hermes/config.yaml.
+  ~/.minerva/config.yaml.
 
   Headless / CI alternative: instead of OAuth, create a Cloudflare API token
   at https://dash.cloudflare.com/profile/api-tokens and configure the server
-  with a bearer header in ~/.hermes/config.yaml:
+  with a bearer header in ~/.minerva/config.yaml:
 
     mcp_servers:
       cloudflare:

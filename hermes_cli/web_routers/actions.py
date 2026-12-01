@@ -217,7 +217,7 @@ def _update_refused(error: str, message: str, update_command: str) -> Dict[str, 
     }
 
 
-@router.post("/api/hermes/update")
+@router.post("/api/minerva/update")
 async def update_hermes():
     """Kick off ``minerva update`` in the background."""
     if is_commit_build(_server_path("PROJECT_ROOT")):
@@ -260,7 +260,7 @@ _NON_APPLYABLE_MESSAGES = {
 }
 
 
-@router.get("/api/hermes/update/check")
+@router.get("/api/minerva/update/check")
 async def check_hermes_update(force: bool = False, profile: Optional[str] = None):
     """Report whether a Minerva update is available, without applying it.
 
@@ -425,7 +425,7 @@ def _latest_update_receipt_summary() -> Optional[Dict[str, Any]]:
         return None
 
 
-@status_router.get("/api/hermes/update/receipt")
+@status_router.get("/api/minerva/update/receipt")
 async def get_update_receipt():
     """The FULL latest update receipt (steps, skips, gateway restart outcome, fleet
     matrix) plus a compact ``summary``; 404 when no update has run since receipts landed.

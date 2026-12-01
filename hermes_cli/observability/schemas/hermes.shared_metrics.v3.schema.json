@@ -1895,7 +1895,7 @@
       ],
       "properties": {
         "name": {
-          "const": "hermes.execution_backend.count"
+          "const": "minerva.execution_backend.count"
         },
         "type": {
           "const": "counter"

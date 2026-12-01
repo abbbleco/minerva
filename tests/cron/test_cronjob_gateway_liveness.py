@@ -25,7 +25,7 @@ import pytest
 @pytest.fixture
 def hermes_env(tmp_path, monkeypatch):
     """Isolate HERMES_HOME for each test so jobs don't leak."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     (home / "cron").mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))

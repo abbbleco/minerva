@@ -134,7 +134,7 @@ class TestUpdatePathE2E:
 
     @pytest.mark.live_system_guard_bypass
     def test_main_update_check_crypto_absent_in_sys_modules(self) -> None:
-        """Decisive invariant: invoking main() with argv=['hermes','update','--check']
+        """Decisive invariant: invoking main() with argv=['minerva','update','--check']
         leaves cryptography.hazmat.bindings._rust absent from sys.modules.
 
         This is the exact invariant review flagged as unproven (#86782 review
@@ -161,7 +161,7 @@ def capture_update_check(*args, **kwargs):
     # Short-circuit: don't actually call the network in tests.
     return 0
 
-sys.argv = ['hermes', 'update', '--check']
+sys.argv = ['minerva', 'update', '--check']
 
 import hermes_cli.main as m
 

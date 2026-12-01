@@ -47,13 +47,13 @@ node apps/desktop/scripts/measure-latency.mjs --chars=120 --cps=20
 Anything > 16ms is a dropped frame. On a freshly-loaded session
 (`scripts/click-session.mjs 'Phaser particle'`) we currently see:
 
-| | unpatched | patched |
-|---|---|---|
-| p50 paint | 1.9 ms | 2.0 ms |
-| p90 paint | 3.3 ms | 13.7 ms |
-| p99 paint | 16.7 ms | 15.2 ms |
-| max paint | 20.5 ms | 30.4 ms |
-| >16ms drops | 2/120 | 1/120 |
+|             | unpatched | patched |
+| ----------- | --------- | ------- |
+| p50 paint   | 1.9 ms    | 2.0 ms  |
+| p90 paint   | 3.3 ms    | 13.7 ms |
+| p99 paint   | 16.7 ms   | 15.2 ms |
+| max paint   | 20.5 ms   | 30.4 ms |
+| >16ms drops | 2/120     | 1/120   |
 
 Roughly even on a quick session — patches don't fix typing latency
 under benign synthetic conditions because the existing baseline is
@@ -76,12 +76,12 @@ node apps/desktop/scripts/leak-typing.mjs --rounds=8 --chars=200 --cps=50
 
 **Real-session numbers (Phaser thread, 8 rounds × 200 chars):**
 
-| | unpatched (HEAD~2) | patched (HEAD) |
-|---|---|---|
-| jsListeners growth/round | +0 | +0 |
-| DOM nodes growth/round | +0 | +0 |
-| heap growth/round | ~0 (V8 housekeeping) | ~0 |
-| **forced layouts/char** | **7.02** | **2.35** (3× fewer) |
+|                          | unpatched (HEAD~2)   | patched (HEAD)      |
+| ------------------------ | -------------------- | ------------------- |
+| jsListeners growth/round | +0                   | +0                  |
+| DOM nodes growth/round   | +0                   | +0                  |
+| heap growth/round        | ~0 (V8 housekeeping) | ~0                  |
+| **forced layouts/char**  | **7.02**             | **2.35** (3× fewer) |
 
 The forced-layout count is the load-bearing number — typing into a real
 session was triggering ~7 layouts per character on the unpatched build
@@ -101,10 +101,10 @@ you can do a comparison diff in Chrome DevTools Memory tab.
 
 ```bash
 node apps/desktop/scripts/profile-typing.mjs \
-  --chars=400 --cps=30 --out=$HOME/.hermes/cache/scratch/hermes-typing
-# → ~/.hermes/cache/scratch/hermes-typing.cpuprofile  (open in Chrome DevTools Performance)
-# → ~/.hermes/cache/scratch/hermes-typing.before.heapsnapshot
-# → ~/.hermes/cache/scratch/hermes-typing.after.heapsnapshot
+  --chars=400 --cps=30 --out=$HOME/.minerva/cache/scratch/hermes-typing
+# → ~/.minerva/cache/scratch/hermes-typing.cpuprofile  (open in Chrome DevTools Performance)
+# → ~/.minerva/cache/scratch/hermes-typing.before.heapsnapshot
+# → ~/.minerva/cache/scratch/hermes-typing.after.heapsnapshot
 ```
 
 Loading the cpuprofile: Chrome DevTools → Performance tab → drag the file
@@ -155,7 +155,7 @@ typing leaked ~35 event listeners until a steady state.
 
 ## Submit / TTFT stall (open)
 
-User reports a perceived stall *after* Enter, before the assistant starts
+User reports a perceived stall _after_ Enter, before the assistant starts
 streaming. `scripts/measure-submit.mjs` measures
 `enter → composer-cleared → user-message-rendered → first-paint`. The
 script triggers a real prompt submission, so use it on a throwaway
@@ -201,13 +201,13 @@ Measured on the Cloud Shadows session (7 turns, ~11k px scrollHeight) and
 the 34 MB session `session_20260514_215353_fe0ac8.json` (110 FadeText
 instances, lots of historical tool calls).
 
-| metric | Cloud Shadows | 34 MB session |
-|---|---|---|
-| avgFps (60 tok/sec, 5s) | 60.0 | 58.6 |
-| frame p50 / p95 / p99 (ms) | 16.7 / 18.0 / 21.1 | 16.6 / 25.6 / 31.4 |
-| max frame (ms) | 31.1 | 97-127 (varies) |
-| longtasks per 5s window | 0 | 1-2, 75-127 ms |
-| type-while-stream p95 latency (ms) | 17 | — |
+| metric                             | Cloud Shadows      | 34 MB session      |
+| ---------------------------------- | ------------------ | ------------------ |
+| avgFps (60 tok/sec, 5s)            | 60.0               | 58.6               |
+| frame p50 / p95 / p99 (ms)         | 16.7 / 18.0 / 21.1 | 16.6 / 25.6 / 31.4 |
+| max frame (ms)                     | 31.1               | 97-127 (varies)    |
+| longtasks per 5s window            | 0                  | 1-2, 75-127 ms     |
+| type-while-stream p95 latency (ms) | 17                 | —                  |
 
 A single real-LLM stream on Cloud Shadows (gpt-4o-mini, 39s window) saw
 12 longtasks totalling 1.26 s — same cadence the synthetic predicted
@@ -219,14 +219,14 @@ for tokens.
 
 Top self-time costs (5 s window, 400 tokens at 125 tok/s, markdown chunks):
 
-| ms (self) | function | source |
-|---|---|---|
-| 260 | `bn$1` | `chunk-BO2N…js:20003` (micromark tokenize) |
-| 249 | `m$1` | `chunk-BO2N…js:19949` (micromark) |
-| 128 | `compile` | `chunk-BO2N…js:21884` (mdast → hast compile) |
-| 73 | FadeText body | `components/ui/fade-text.tsx` |
-| 62 | `parser` | `chunk-BO2N…js:22680` |
-| 49 | `fromThreadMessageLike` | `@assistant-ui/internal` |
+| ms (self) | function                | source                                       |
+| --------- | ----------------------- | -------------------------------------------- |
+| 260       | `bn$1`                  | `chunk-BO2N…js:20003` (micromark tokenize)   |
+| 249       | `m$1`                   | `chunk-BO2N…js:19949` (micromark)            |
+| 128       | `compile`               | `chunk-BO2N…js:21884` (mdast → hast compile) |
+| 73        | FadeText body           | `components/ui/fade-text.tsx`                |
+| 62        | `parser`                | `chunk-BO2N…js:22680`                        |
+| 49        | `fromThreadMessageLike` | `@assistant-ui/internal`                     |
 
 That `chunk-BO2N2NFS` is the vendored bundle containing `micromark`,
 `mdast-util-from-markdown`, `mdast-util-to-hast`, `rehype-raw`,
@@ -279,10 +279,10 @@ Two smaller follow-ups in the same investigation:
 A/B on the 34 MB session, 300 tokens at 50 tok/sec, markdown chunks
 (3 trials each):
 
-| | avgFps | p99 frame | LTs/5s | max LT | mutations |
-|---|---|---|---|---|---|
-| no throttle  | 54.0 | 38 ms | 2.0 | 145 ms | varies (2-112) |
-| 33 ms throttle | 54.3 | 41 ms | 1.7 | 110 ms | ~135 |
+|                | avgFps | p99 frame | LTs/5s | max LT | mutations      |
+| -------------- | ------ | --------- | ------ | ------ | -------------- |
+| no throttle    | 54.0   | 38 ms     | 2.0    | 145 ms | varies (2-112) |
+| 33 ms throttle | 54.3   | 41 ms     | 1.7    | 110 ms | ~135           |
 
 Modest. `inter-mutation` p50 tightens from 22-28 ms to a clean 33 ms,
 which is what you'd expect from a deterministic floor.
@@ -292,7 +292,7 @@ which is what you'd expect from a deterministic floor.
 The longtask CPU was unavoidable inside the block-memo pattern — the live
 tail re-parses every commit, scales linearly with current length, and
 nothing about Streamdown's architecture changes that without forking. The
-fix is to stop having that work *block* the main thread.
+fix is to stop having that work _block_ the main thread.
 
 `<DeferStreamingText>` in `markdown-text.tsx` is a 12-line wrapper that
 reads the message-part state via `useMessagePartText`, runs it through
@@ -320,10 +320,10 @@ and Chrome's [LLM-response render best practices](https://developer.chrome.googl
 A/B on the 34 MB session, 300 tokens at 50 tok/sec, markdown chunks
 (four trials each, prod-throttle (33 ms) on for both):
 
-| | avgFps | p99 frame | LTs / 5 s | max LT | typing p95 |
-|---|---|---|---|---|---|
-| pre-defer | 54.3 | 41 ms | 1.7 | 110 ms | ~17 ms |
-| **post-defer** | **58.5** | **31 ms** | 2.0 | 117 ms | 14-18 ms |
+|                | avgFps   | p99 frame | LTs / 5 s | max LT | typing p95 |
+| -------------- | -------- | --------- | --------- | ------ | ---------- |
+| pre-defer      | 54.3     | 41 ms     | 1.7       | 110 ms | ~17 ms     |
+| **post-defer** | **58.5** | **31 ms** | 2.0       | 117 ms | 14-18 ms   |
 
 Longtask count and max LT are unchanged — `useDeferredValue` doesn't
 reduce CPU, only its priority. The avgFps lift and p99 frame drop are
@@ -340,7 +340,7 @@ the same ~700 ms. With `useDeferredValue` that work no longer blocks
 input, but if you watch a CPU profile you'll see the same hot functions
 (`Tn$1`, `bn$1`, `m$1`, `parser`, `compile`).
 
-The path to actually *reduce* that cost (not just defer it) is to
+The path to actually _reduce_ that cost (not just defer it) is to
 replace the parser with a state machine like
 [Flowdown](https://github.com/Atomics-hub/flowdown) — process each
 character exactly once, emit DOM ops directly, no re-parse of the prefix

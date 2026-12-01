@@ -133,13 +133,13 @@ def remove_path_from_shell_configs():
                 if '# Minerva Agent' in line or '# hermes-agent' in line:
                     skip_next = True
                     continue
-                if skip_next and ('hermes' in line.lower() and 'PATH' in line):
+                if skip_next and ('minerva' in line.lower() and 'PATH' in line):
                     skip_next = False
                     continue
                 skip_next = False
                 
                 # Remove any PATH line containing hermes
-                if 'hermes' in line.lower() and ('PATH=' in line or 'path=' in line.lower()):
+                if 'minerva' in line.lower() and ('PATH=' in line or 'path=' in line.lower()):
                     continue
                     
                 new_lines.append(line)
@@ -165,7 +165,7 @@ def remove_path_from_shell_configs():
 def remove_wrapper_script():
     """Remove the minerva wrapper script if it exists."""
     wrapper_paths = [
-        Path.home() / ".local" / "bin" / "hermes",
+        Path.home() / ".local" / "bin" / "minerva",
         Path.home() / ".local" / "bin" / "hermes-acp",
         Path.home() / ".local" / "bin" / "hermes-agent",
         Path("/usr/local/bin/hermes"),
@@ -294,12 +294,12 @@ def _remove_systemd_gateway() -> bool:
     return removed_any
 
 
-# Both gateway LaunchAgent naming schemes: the current ``ai.hermes.gateway*``
+# Both gateway LaunchAgent naming schemes: the current ``ai.minerva.gateway*``
 # label and the ``io.nousresearch.hermes-agent.gateway*`` label older builds
 # installed. An uninstall must sweep BOTH — a stale agent keeps respawning the
 # gateway after the code tree is gone (#62209).
 _LAUNCHD_GATEWAY_PLIST_PATTERNS = (
-    "ai.hermes.gateway*.plist",
+    "ai.minerva.gateway*.plist",
     "io.nousresearch.hermes-agent.gateway*.plist",
 )
 
@@ -361,7 +361,7 @@ _GATEWAY_SERVICE_REMOVERS = {
 
 # Windows helpers. install.ps1 leaves four things no rc file covers: User-scope env vars
 # HERMES_HOME / HERMES_GIT_BASH_PATH (HKCU\Environment), User-scope PATH entries
-# (%LOCALAPPDATA%\hermes\git\{cmd,bin,usr\bin}, ...\hermes\node), PortableGit + Node copies
+# (%LOCALAPPDATA%\minerva\git\{cmd,bin,usr\bin}, ...\minerva\node), PortableGit + Node copies
 # (~200MB) and the gateway-service dir. Direct winreg writes (not PowerShell): no subprocess, and
 # they work under Constrained Language Mode; new shells see them without WM_SETTINGCHANGE.
 
@@ -445,8 +445,8 @@ def _xdg_leftover_paths(full_uninstall: bool) -> "tuple[list[Path], list[Path]]"
     and otherwise reported as intentionally preserved.
     """
     home = Path.home()
-    cache = home / ".cache" / "hermes"
-    data = home / ".local" / "share" / "hermes"
+    cache = home / ".cache" / "minerva"
+    data = home / ".local" / "share" / "minerva"
     removable = [cache] if cache.exists() else []
     if data.exists() and full_uninstall:
         removable.append(data)
@@ -478,7 +478,7 @@ def remove_desktop_app_leftovers(*, full_uninstall: bool) -> list[Path]:
                 entries = list(parent_dir.iterdir())
             except OSError:
                 continue
-            targets.extend(e for e in entries if "hermes" in e.name.lower())
+            targets.extend(e for e in entries if "minerva" in e.name.lower())
     removable, _ = _xdg_leftover_paths(full_uninstall=full_uninstall)
     targets.extend(removable)
     return _remove_each((t for t in targets if t.exists()), _remove_path_or_tree)
@@ -748,7 +748,7 @@ def run_gui_uninstall(args):
     print()
     _print_box("│            ✓ Chat GUI Uninstalled!                      │", Colors.GREEN)
     print()
-    print("The Minerva agent is still installed. Run 'hermes' to use the CLI,")
+    print("The Minerva agent is still installed. Run 'minerva' to use the CLI,")
     print("or 'minerva uninstall' to remove the agent too.")
     print()
 
@@ -758,8 +758,8 @@ def run_uninstall(args):
     Run the uninstall process.
     
     Options:
-    - Full uninstall: removes code + ~/.hermes/ (configs, data, logs)
-    - Keep data: removes code but keeps ~/.hermes/ for future reinstall
+    - Full uninstall: removes code + ~/.minerva/ (configs, data, logs)
+    - Keep data: removes code but keeps ~/.minerva/ for future reinstall
     """
     _refuse_if_steward_owned()
 
@@ -920,13 +920,13 @@ def _macos_cache_leftover_dirs() -> "list[Path]":
     macOS. Chromium splits the desktop app's HTTP/script caches under ``~/Library/Caches``
     keyed by both the product name and the app id, and the Tauri setup binary does the
     same under its own pair of identifiers. ``gui_uninstall`` removes the userData dir
-    (``Application Support/Hermes``) but never these (#62209)."""
+    (``Application Support/Minerva``) but never these (#62209)."""
     caches = Path.home() / "Library" / "Caches"
     return [
         caches / "Hermes",
-        caches / "com.nousresearch.hermes",
+        caches / "com.nousresearch.minerva",
         caches / "hermes-setup",
-        caches / "com.nousresearch.hermes.setup",
+        caches / "com.nousresearch.minerva.setup",
         # Minerva rebrand (productName "Minerva Setup", id co.abbble.minerva.setup);
         # legacy entries above stay so a full wipe also clears pre-rebrand caches.
         caches / "Minerva Setup",
@@ -1095,7 +1095,7 @@ def _perform_uninstall(
     else:
         log_info("No legacy runtime trees to remove")
 
-    # 5. Optionally remove ~/.hermes/ data directory (and named profiles)
+    # 5. Optionally remove ~/.minerva/ data directory (and named profiles)
     if full_uninstall:
         # 5a. Named profiles' homes live under <default>/profiles/ (swept by the rmtree below),
         #     but their services + alias scripts live OUTSIDE the default root.

@@ -664,10 +664,10 @@ def _process_start_time(pid: int) -> int | None:
 def _text_names_hermes(text: str) -> bool:
     r"""True when *text* names Minerva at a path-segment / token boundary.
 
-    A bare ``"hermes" in text`` substring test would also match unrelated processes whose paths
+    A bare ``"minerva" in text`` substring test would also match unrelated processes whose paths
     merely contain the letters (``...\shermesa\...``) — the false-positive class this prevents.
     """
-    return any(token.startswith(("hermes", ".hermes"))
+    return any(token.startswith(("minerva", ".minerva"))
                for token in re.split(r"[\\/\s=,;\"']+", text.lower()))
 
 

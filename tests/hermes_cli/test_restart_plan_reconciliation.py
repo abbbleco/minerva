@@ -119,14 +119,14 @@ def test_restarted_service_unit_matches_profile():
 
 
 def test_launchd_default_gateway_restarted_via_ai_hermes_label():
-    """macOS restart bookkeeping records ``ai.hermes.gateway``, which does not
+    """macOS restart bookkeeping records ``ai.minerva.gateway``, which does not
     contain the substring ``hermes-gateway``. The default-profile gateway must
     still count as restarted — otherwise every Desktop update on launchd
     exits 1 after a successful kickstart (receipt outcome=partial, tripwire
     'never touched')."""
     outcomes = match_runtime_outcomes(
         _plan(_rt("default", 400, supervisor="launchd")),
-        restarted_services=["ai.hermes.gateway"], relaunched_profiles=[],
+        restarted_services=["ai.minerva.gateway"], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(), failed_units=[],
     )
     assert outcomes[0]["outcome"] == "restarted"
@@ -136,7 +136,7 @@ def test_launchd_default_gateway_restarted_via_ai_hermes_label():
 def test_launchd_named_profile_and_failed_label():
     restarted = match_runtime_outcomes(
         _plan(_rt("work", 401, supervisor="launchd")),
-        restarted_services=["ai.hermes.gateway-work"], relaunched_profiles=[],
+        restarted_services=["ai.minerva.gateway-work"], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(), failed_units=[],
     )
     assert restarted[0]["outcome"] == "restarted"
@@ -144,7 +144,7 @@ def test_launchd_named_profile_and_failed_label():
         _plan(_rt("default", 402, supervisor="launchd")),
         restarted_services=[], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(),
-        failed_units=["ai.hermes.gateway"],
+        failed_units=["ai.minerva.gateway"],
     )
     assert failed[0]["outcome"] == "failed"
 
@@ -397,14 +397,14 @@ def test_mixed_fleet_only_the_missed_one_escalates(capsys):
 
 def test_gateway_credited_by_successor_incarnation_not_service_name():
     """A service can serve a profile its own name does not encode: with a sticky
-    active profile, the root-home ``ai.hermes.gateway`` LaunchAgent supervises the
+    active profile, the root-home ``ai.minerva.gateway`` LaunchAgent supervises the
     ``coder`` gateway, so the plan row (profile ``coder``) and the restarted label
     never match by name. The planned PID being gone while a gateway answers for the
     same profile is the evidence that has to credit it — otherwise every update
     exits 1 (receipt outcome=partial) after a successful launchd restart."""
     outcomes = match_runtime_outcomes(
         _plan(_rt("coder", 76508, supervisor="launchd")),
-        restarted_services=["ai.hermes.gateway"], relaunched_profiles=[],
+        restarted_services=["ai.minerva.gateway"], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(), failed_units=[],
         live_gateway_pids={"coder": {76796}},
     )
@@ -418,7 +418,7 @@ def test_gateway_successor_credit_requires_a_live_replacement():
     stays unaccounted and escalates."""
     no_successor = match_runtime_outcomes(
         _plan(_rt("coder", 76508, supervisor="launchd")),
-        restarted_services=["ai.hermes.gateway"], relaunched_profiles=[],
+        restarted_services=["ai.minerva.gateway"], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(), failed_units=[],
         live_gateway_pids={},
     )
@@ -443,7 +443,7 @@ def test_gateway_successor_credit_requires_a_live_replacement():
 
     empty_evidence = match_runtime_outcomes(
         _plan(_rt("coder", 76508, supervisor="launchd")),
-        restarted_services=["ai.hermes.gateway"], relaunched_profiles=[],
+        restarted_services=["ai.minerva.gateway"], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(), failed_units=[],
         live_gateway_pids={"coder": set()},
     )
@@ -459,7 +459,7 @@ def test_missing_successor_evidence_is_logged(caplog):
     with caplog.at_level(logging.DEBUG, logger="hermes_cli.update_inventory"):
         outcomes = match_runtime_outcomes(
             _plan(_rt("coder", 76508, supervisor="launchd")),
-            restarted_services=["ai.hermes.gateway"], relaunched_profiles=[],
+            restarted_services=["ai.minerva.gateway"], relaunched_profiles=[],
             externally_supervised_profiles=[], killed_pids=set(), failed_units=[],
             live_gateway_pids={},
         )
@@ -483,7 +483,7 @@ def test_successor_evidence_never_outranks_stopped_or_failed():
         _plan(_rt("coder", 76508, supervisor="launchd")),
         restarted_services=[], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(),
-        failed_units=["ai.hermes.gateway-coder"],
+        failed_units=["ai.minerva.gateway-coder"],
         live_gateway_pids={"coder": {76796}},
     )
     assert failed[0]["outcome"] == "failed"
@@ -565,7 +565,7 @@ def test_successor_evidence_is_gateway_only_and_stays_optional():
 
     without_probe = match_runtime_outcomes(
         _plan(_rt("coder", 76508, supervisor="launchd")),
-        restarted_services=["ai.hermes.gateway"], relaunched_profiles=[],
+        restarted_services=["ai.minerva.gateway"], relaunched_profiles=[],
         externally_supervised_profiles=[], killed_pids=set(), failed_units=[],
     )
     assert without_probe[0]["outcome"] == "unaccounted"

@@ -229,7 +229,7 @@ describe('intentScript', () => {
 
     const reply = (data: unknown, source: unknown = parent) => listeners.message?.forEach(fn => fn({ data, source }))
 
-    return { posted, reply, send: win.hermes!.send, win }
+    return { posted, reply, send: win.minerva!.send, win }
   }
 
   it('posts the full prompt, never a truncated one', () => {
@@ -275,6 +275,6 @@ describe('intentScript', () => {
 
     await expect(send('   ')).resolves.toEqual({ error: 'invalid', ok: false })
     expect(posted).toHaveLength(0)
-    expect(win.hermes?.maxLength).toBe(MAX_INTENT_LENGTH)
+    expect(win.minerva?.maxLength).toBe(MAX_INTENT_LENGTH)
   })
 })

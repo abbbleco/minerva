@@ -4,7 +4,7 @@ Every file here drives the REAL user entry points on a real Windows runner:
 
 * ``scripts/install.ps1 -NonInteractive`` (this checkout's script, run as a file from a
   directory that is not a project, like a user who downloaded it);
-* the ``hermes.exe`` it publishes in ``%LOCALAPPDATA%\\hermes\\bin`` for every later
+* the ``minerva.exe`` it publishes in ``%LOCALAPPDATA%\\minerva\\bin`` for every later
   command (``--version``, one-shot turns, ``gateway run/status/stop``, ``update``);
 * ``minerva update --yes`` from HEAD to NEXT, a synthetic child of HEAD.
 
@@ -22,7 +22,7 @@ exactly like the real installer.
 
 Each machine is a fake user profile: ``USERPROFILE``/``HOME``/``LOCALAPPDATA``/``APPDATA``
 point inside it and ``HERMES_HOME`` is NOT set, so the installer and every ``hermes``
-command resolve the default ``%LOCALAPPDATA%\\hermes`` the way a real user's do. CI
+command resolve the default ``%LOCALAPPDATA%\\minerva`` the way a real user's do. CI
 puts the profiles in ``C:\\Users`` itself (``HERMES_E2E_PROFILES_ROOT``): the checkout
 carries 159-character paths, so a profile any deeper than a real one would hit MAX_PATH
 where no user does. The installer also prepends its bin dir to the user PATH in HKCU;
@@ -170,7 +170,7 @@ class Machine:
 
     @property
     def hermes_home(self) -> Path:
-        return self.local / "hermes"
+        return self.local / "minerva"
 
     @property
     def install_dir(self) -> Path:
@@ -178,7 +178,7 @@ class Machine:
 
     @property
     def hermes_exe(self) -> Path:
-        return self.hermes_home / "bin" / "hermes.exe"
+        return self.hermes_home / "bin" / "minerva.exe"
 
     @property
     def serve(self) -> Path:
@@ -324,7 +324,7 @@ class Machine:
 
     def update(self, *extra: str, label: str = "update") -> Run:
         with self.gateway_phase():
-            return self.hermes("update", "--yes", *extra, label=label, timeout=UPDATE_TIMEOUT)
+            return self.minerva("update", "--yes", *extra, label=label, timeout=UPDATE_TIMEOUT)
 
     @contextlib.contextmanager
     def gateway_phase(self):
@@ -565,7 +565,7 @@ def one_shot_turn(machine: Machine, srv: Any, label: str) -> Turn:
     prompt_id, reply_id = f"PROMPT-{uuid.uuid4().hex[:8]}", f"REPLY-{uuid.uuid4().hex[:8]}"
     before = len(srv.main_requests())
     srv.push(Text(f"The answer is {reply_id}."))
-    res = machine.hermes("chat", "-q", f"Say the code {prompt_id}", "-Q", label=label)
+    res = machine.minerva("chat", "-q", f"Say the code {prompt_id}", "-Q", label=label)
     wired = any(prompt_id in last_user(body) for body in srv.main_requests()[before:])
     return Turn(res, reply_id, wired)
 

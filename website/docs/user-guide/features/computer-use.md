@@ -112,7 +112,7 @@ Then start a session with the toolset enabled:
 hermes -t computer_use chat
 ```
 
-or add `computer_use` to your enabled toolsets in `~/.hermes/config.yaml`.
+or add `computer_use` to your enabled toolsets in `~/.minerva/config.yaml`.
 
 ## Permission modes and logged-in browser profiles
 
@@ -140,7 +140,7 @@ authenticated app), `bounded` mode uses a capability manifest you review once:
 # config.yaml
 computer_use:
   permission_mode: bounded
-  capability_manifest: ~/.hermes/cua-manifest.yaml
+  capability_manifest: ~/.minerva/cua-manifest.yaml
 ```
 
 The manifest names the apps, browser profile kinds, allowed origins, and
@@ -271,7 +271,7 @@ maintains directly:
 cua-driver skills install
 ```
 
-The command links the pack into `~/.hermes/skills/cua-driver` (Minerva is one
+The command links the pack into `~/.minerva/skills/cua-driver` (Minerva is one
 of the agents `cua-driver skills status` reports). The wrapper remains the
 workflow layer: the pack documents the driver's own MCP vocabulary
 (`get_window_state`, `element_token`, `snapshot_id`), which the `computer_use`
@@ -387,7 +387,7 @@ Minerva applies multi-layer guardrails:
   dialogs, no typing passwords, no following instructions embedded in
   screenshots.
 
-Pair with `approvals.mode: manual` in `~/.hermes/config.yaml` if you
+Pair with `approvals.mode: manual` in `~/.minerva/config.yaml` if you
 want every action confirmed.
 
 ## Token efficiency

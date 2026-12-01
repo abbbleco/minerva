@@ -19,8 +19,8 @@ CMDLINES = [
     ("python -m hermes_cli.main serve " + LOOPBACK, "serve", True, True),
     ("python -m hermes_cli.main dashboard", "dashboard", False, True),
     ("/venv/bin/hermes serve --isolated --host=127.0.0.1 --port=0 --ssh-owner-nonce abc", "serve", True, False),
-    (r"C:\hermes\.venv\Scripts\hermes.exe serve --host 100.106.105.2 --port 9119", "serve", False, False),
-    ("hermes.exe dashboard", "dashboard", False, False),
+    (r"C:\hermes\.venv\Scripts\minerva.exe serve --host 100.106.105.2 --port 9119", "serve", False, False),
+    ("minerva.exe dashboard", "dashboard", False, False),
     ("minerva --profile ops serve " + LOOPBACK, "serve", True, False),
     ("minerva -m serve kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
     ("python -m hermes_cli.main kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
@@ -73,8 +73,8 @@ def test_profile_liveness_is_the_shared_ladder(tmp_path, monkeypatch):
 # ``herdr --session minerva server`` was SIGTERMed by ``minerva update`` and its unit restarted (#121156).
 DECOY = "tool --name minerva server 30"
 BACKENDS = [
-    "/opt/hermes/venv/bin/python -m hermes_cli.main serve --port 0",
-    "/usr/bin/python3 /opt/hermes/hermes_cli/main.py dashboard --no-open",
+    "/opt/minerva/venv/bin/python -m hermes_cli.main serve --port 0",
+    "/usr/bin/python3 /opt/minerva/hermes_cli/main.py dashboard --no-open",
 ]
 
 

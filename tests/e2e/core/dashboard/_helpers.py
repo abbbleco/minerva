@@ -1,7 +1,7 @@
 """Lane-private harness for the dashboard (``minerva dashboard``) E2E suite.
 
 Every scenario drives the REAL web server as a child process: ``python -m hermes_cli.main dashboard
---no-open --skip-build --port 0`` with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes (profiles
+--no-open --skip-build --port 0`` with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.minerva (profiles
 resolve under $HOME, never the real install), every credential env var stripped, the LLM vendor
 replaced by ``tests.fakes.fake_llm_provider.FakeLLMServer``. The client side speaks only what the SPA
 speaks: it reads the session token out of the served ``index.html`` (the browser's bootstrap), sends
@@ -69,7 +69,7 @@ def free_port() -> int:
 def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
     """Child env: fake HOME (profile-root anchor) + HERMES_HOME under it, nothing credential-shaped."""
     home = home.resolve()
-    assert home != real_user_home() and not str(home).startswith(str(real_user_home() / ".hermes" / "profiles")), home
+    assert home != real_user_home() and not str(home).startswith(str(real_user_home() / ".minerva" / "profiles")), home
     env = {k: v for k, v in os.environ.items()
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES))}
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy",
@@ -78,13 +78,13 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
         env.pop(var, None)
     env.update(
         HOME=str(home),
-        HERMES_HOME=str(home / ".hermes"),
+        HERMES_HOME=str(home / ".minerva"),
         XDG_STATE_HOME=str(home / ".local" / "state"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         NO_PROXY="127.0.0.1,localhost",
         no_proxy="127.0.0.1,localhost",
-        # The live-DB guard treats $HOME/.hermes/state.db of a pytest descendant as production;
+        # The live-DB guard treats $HOME/.minerva/state.db of a pytest descendant as production;
         # this HOME is the test's own tmp dir (asserted above).
         HERMES_STATE_DB_GUARD_BYPASS="1",
         HERMES_DISABLE_LAZY_INSTALLS="1",
@@ -140,7 +140,7 @@ class Sandbox:
 
     @property
     def hermes_home(self) -> Path:
-        return self.home / ".hermes"
+        return self.home / ".minerva"
 
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         return hermetic_env(self.home, extra)
@@ -193,9 +193,9 @@ def _select_test_dependencies(sb: Sandbox) -> None:
 
 def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
                  responder: Callable[[Profile], Any] | None = None) -> Sandbox:
-    """Launch profile at HOME/.hermes, the rest under profiles/<name>; each owns a started provider
+    """Launch profile at HOME/.minerva, the rest under profiles/<name>; each owns a started provider
     that accepts only its own key, so every recorded request proves WHO sent it."""
-    hermes_home = root / "home" / ".hermes"
+    hermes_home = root / "home" / ".minerva"
     profiles: dict[str, Profile] = {}
     _reaper.adopt_orphans()  # before any spawn: every detached descendant stays reapable
     for name in names:
@@ -211,7 +211,7 @@ def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
     _assert_profiles_root_under(sb)
     (root / "web_dist").mkdir(exist_ok=True)
     (root / "web_dist" / "index.html").write_text(
-        "<!doctype html><html><head><title>hermes</title></head><body><div id=root></div></body></html>",
+        "<!doctype html><html><head><title>minerva</title></head><body><div id=root></div></body></html>",
         encoding="utf-8")
     return sb
 

@@ -32,7 +32,7 @@ def make_scenario(provider, tmp_path, monkeypatch):
     def make(mode: str = "good", *, extra: str = "", platform: str = "cli", window: int | None = None,
              threshold_tokens: int = THRESHOLD_TOKENS, name: str = "hermes_home") -> Scenario:
         # The hermetic root conftest already isolates HERMES_HOME per test; HOME stays put because the
-        # state.db live-system guard treats $HOME/.hermes as production.
+        # state.db live-system guard treats $HOME/.minerva as production.
         hermes_home = tmp_path / name
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         import hermes_state

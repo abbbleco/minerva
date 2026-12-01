@@ -1,12 +1,12 @@
 ---
 name: inspecting-hermes-desktop-dom
-description: "Read the live Minerva desktop DOM/CSS over CDP."
+description: 'Read the live Minerva desktop DOM/CSS over CDP.'
 version: 1.0.0
 author: Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [desktop, electron, cdp, dom, ui-verification, self-inspection]
     related_skills: [node-inspect-debugger, systematic-debugging, dogfood]
 ---
@@ -24,7 +24,7 @@ Dev-server runs open a Chrome DevTools Protocol port on `127.0.0.1:9222`
 automatically. The renderer is a Chromium page, so everything DevTools can read,
 a script can read.
 
-**This does not replace looking at it.** CDP answers *factual* questions ("what
+**This does not replace looking at it.** CDP answers _factual_ questions ("what
 is the computed padding", "did this element render", "which selector matches").
 It cannot tell you whether the result looks good. Colour balance, spacing feel,
 and "is this ugly" still need the user's eyes or a screenshot. Answer facts with
@@ -122,10 +122,10 @@ When there is no port, or you must not disturb the user's window:
 
 ```bash
 cd apps/desktop
-HERMES_HOME=$HOME/.hermes/cache/scratch/cdp-probe-home \
+HERMES_HOME=$HOME/.minerva/cache/scratch/cdp-probe-home \
 HERMES_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
 HERMES_DESKTOP_CDP_PORT=9333 \
-  npx electron . --user-data-dir=$HOME/.hermes/cache/scratch/cdp-probe-userdata
+  npx electron . --user-data-dir=$HOME/.minerva/cache/scratch/cdp-probe-userdata
 ```
 
 The separate `--user-data-dir` dodges Electron's single-instance lock, so it

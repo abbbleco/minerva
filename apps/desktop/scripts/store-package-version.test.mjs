@@ -4,13 +4,20 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, expect, test, vi } from 'vitest'
-import { appIdentity, storeManifestTemplate, storePackageVersion, storePackageVersionAt } from '../../../scripts/msix-shared.mjs'
+import {
+  appIdentity,
+  storeManifestTemplate,
+  storePackageVersion,
+  storePackageVersionAt
+} from '../../../scripts/msix-shared.mjs'
 import { stageReleaseManifest, stageStoreManifest } from './before-build.mjs'
 import { AppInfo } from '../../../node_modules/app-builder-lib/dist/appInfo.js'
 import { substituteManifestMacros } from '../../../node_modules/app-builder-lib/dist/targets/win/winAppUtil.js'
 
 const roots = []
-afterEach(() => { for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true }) })
+afterEach(() => {
+  for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true })
+})
 const desktop = fileURLToPath(new URL('../', import.meta.url))
 const gitIdentityEnv = {
   GIT_AUTHOR_NAME: 'Test',
@@ -25,11 +32,23 @@ function fixture() {
   const app = path.join(root, 'apps', 'desktop')
   fs.mkdirSync(path.join(app, 'assets'), { recursive: true })
   fs.copyFileSync(path.join(desktop, 'assets/msix-manifest.xml'), path.join(app, 'assets/msix-manifest.xml'))
-  fs.writeFileSync(path.join(app, 'product-identity.cjs'), "module.exports={store:true,artifactNamePascal:'HermesBundled'}\n")
-  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'hermes', version: '0.27.1' }))
-  const env = { ...process.env, ...gitIdentityEnv,
-    GIT_AUTHOR_DATE: '2026-09-07T00:18:00Z', GIT_COMMITTER_DATE: '2026-09-07T00:18:00Z' }
-  for (const args of [['init', '-q'], ['add', '.'], ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture'], ['tag', 'v0.27.1']]) {
+  fs.writeFileSync(
+    path.join(app, 'product-identity.cjs'),
+    "module.exports={store:true,artifactNamePascal:'HermesBundled'}\n"
+  )
+  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'minerva', version: '0.27.1' }))
+  const env = {
+    ...process.env,
+    ...gitIdentityEnv,
+    GIT_AUTHOR_DATE: '2026-09-07T00:18:00Z',
+    GIT_COMMITTER_DATE: '2026-09-07T00:18:00Z'
+  }
+  for (const args of [
+    ['init', '-q'],
+    ['add', '.'],
+    ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture'],
+    ['tag', 'v0.27.1']
+  ]) {
     execFileSync('git', args, { cwd: root, env, stdio: 'pipe' })
   }
   return { root, app }
@@ -40,8 +59,14 @@ test('Store manifest and envelope agree while executable app semver and sideload
   const tag = 'v0.27.1'
   const identity = appIdentity(app, tag)
   const staged = fs.readFileSync(stageStoreManifest(app, tag), 'utf8')
-  const appInfo = new AppInfo({ metadata: { name: 'hermes', version: tag.slice(1) }, config: { buildNumber: '32863' } }, undefined, {})
-  const xml = substituteManifestMacros(staged, key => key === 'version' ? appInfo.getVersionInWeirdWindowsForm(false) : `test-${key}`)
+  const appInfo = new AppInfo(
+    { metadata: { name: 'minerva', version: tag.slice(1) }, config: { buildNumber: '32863' } },
+    undefined,
+    {}
+  )
+  const xml = substituteManifestMacros(staged, key =>
+    key === 'version' ? appInfo.getVersionInWeirdWindowsForm(false) : `test-${key}`
+  )
   const version = /<Identity\b[^>]*Version="([^"]+)"/.exec(xml)[1]
   expect(version).toBe(identity.version)
   expect(version.split('.')[3]).toBe('0')
@@ -49,7 +74,6 @@ test('Store manifest and envelope agree while executable app semver and sideload
   expect(identity.fileVersion).toBe(tag.slice(1))
   expect(appInfo.version).toBe(tag.slice(1))
   expect(appInfo.getVersionInWeirdWindowsForm(true)).toBe('0.27.1.32863')
-
 })
 
 test.each(['v0.27.1', 'v0.27.1+canary.20260907T001800Z'])(
@@ -68,8 +92,12 @@ test.each(['v0.27.1', 'v0.27.1+canary.20260907T001800Z'])(
 
 test('Store calendar ordering survives minute, hour, day and year boundaries and rejects reserved revision', () => {
   const seconds = [
-    '2026-09-07T00:17:18Z', '2026-09-07T00:17:19Z', '2026-09-07T00:18:00Z',
-    '2026-09-07T01:00:00Z', '2026-09-08T00:00:00Z', '2027-01-01T00:00:00Z'
+    '2026-09-07T00:17:18Z',
+    '2026-09-07T00:17:19Z',
+    '2026-09-07T00:18:00Z',
+    '2026-09-07T01:00:00Z',
+    '2026-09-08T00:00:00Z',
+    '2027-01-01T00:00:00Z'
   ].map(value => Date.parse(value) / 1000)
   const versions = seconds.map(storePackageVersionAt).map(value => value.split('.').map(Number))
   for (const parts of versions) {
@@ -96,9 +124,13 @@ test('stable candidate identity uses the admitted claim epoch before the final t
   })
   const epoch = Date.parse('2026-09-07T00:18:00Z') / 1000
   vi.stubEnv('RELEASE_CLAIM_TAG', 'v0.27.1-rc')
-  vi.stubEnv('RELEASE_CLAIM_OBJECT', execFileSync('git', ['rev-parse', 'v0.27.1-rc'], {
-    cwd: root, encoding: 'utf8'
-  }).trim())
+  vi.stubEnv(
+    'RELEASE_CLAIM_OBJECT',
+    execFileSync('git', ['rev-parse', 'v0.27.1-rc'], {
+      cwd: root,
+      encoding: 'utf8'
+    }).trim()
+  )
   try {
     expect(appIdentity(app, 'v0.27.1').version).toBe(storePackageVersionAt(epoch))
   } finally {

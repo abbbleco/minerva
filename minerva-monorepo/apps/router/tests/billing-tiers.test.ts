@@ -93,7 +93,7 @@ test('router gates treat each portal tier as paid: priced model passes with bala
       billingState: 'active',
       plan,
       balanceUsd: 10,
-      quota: null,
+      quota: undefined,
       model: opus,
     };
     assert.equal(evaluateGates(input, FREE_MODELS), null);

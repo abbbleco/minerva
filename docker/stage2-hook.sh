@@ -18,7 +18,7 @@
 set -eu
 
 HERMES_HOME="${HERMES_HOME:-/opt/data}"
-INSTALL_DIR="/opt/hermes"
+INSTALL_DIR="/opt/minerva"
 
 # Drop to minerva via s6-setuidgid, but skip it when already non-root.
 as_hermes() { [ "$(id -u)" = 0 ] || { "$@"; return; }; s6-setuidgid minerva "$@"; }
@@ -30,7 +30,7 @@ as_hermes() { [ "$(id -u)" = 0 ] || { "$@"; return; }; s6-setuidgid minerva "$@"
 #
 # Under s6-overlay this no longer works: the bootstrap (UID remap, data-volume
 # ownership, config seeding) requires root, and it is skipped when the container
-# starts non-root. The baked install tree under /opt/hermes is intentionally
+# starts non-root. The baked install tree under /opt/minerva is intentionally
 # root-owned and non-writable; mutable runtime state must live under
 # $HERMES_HOME. An arbitrary `--user` UID therefore cannot repair or populate
 # the data volume, and startup fails with EACCES. See #34837 for the
@@ -53,7 +53,7 @@ if [ "$cur_uid" != 0 ] && [ "$cur_uid" != "$(id -u minerva)" ]; then
 
 This is not supported under the s6-overlay image. The container bootstrap
 (UID remap, data-volume ownership, config seeding) needs to start as root,
-and the baked /opt/hermes install tree is intentionally root-owned and
+and the baked /opt/minerva install tree is intentionally root-owned and
 non-writable, so a pinned --user UID cannot repair startup state — startup
 will fail.
 
@@ -78,7 +78,7 @@ fi
 # privileges so the chown checks below see real metadata and the later
 # `s6-setuidgid minerva mkdir -p` block doesn't EACCES on root-owned
 # ancestors. Without this, custom HERMES_HOME paths whose parents only
-# root can create (e.g. `HERMES_HOME=/home/hermes/.hermes` in a Compose
+# root can create (e.g. `HERMES_HOME=/home/minerva/.minerva` in a Compose
 # file, or any path under a fresh / not pre-populated by the image)
 # fail on first boot with `mkdir: cannot create directory '/...': Permission
 # denied` and the cont-init hook exits non-zero. Idempotent — `mkdir -p`
@@ -258,7 +258,7 @@ fi
 # Do not chown runtime code or dependency trees under $INSTALL_DIR back to the
 # minerva user. Hosted/container instances keep mutable state under
 # $HERMES_HOME (/opt/data) and run with PYTHONDONTWRITEBYTECODE. Keeping
-# /opt/hermes root-owned and non-writable prevents an agent session from
+# /opt/minerva root-owned and non-writable prevents an agent session from
 # self-modifying the installed source, venv, TUI bundle, or node_modules and
 # bricking the gateway. On-demand dependency installs go to PM generations
 # under $HERMES_HOME/installs, never into this tree.
@@ -411,17 +411,17 @@ fi
 
 # --- Install-method stamp ---
 # The 'docker' stamp is baked into the immutable install tree at
-# /opt/hermes/.install_method (see Dockerfile), NOT written here into
+# /opt/minerva/.install_method (see Dockerfile), NOT written here into
 # $HERMES_HOME. detect_install_method() reads the code-scoped stamp first.
 #
 # Why we no longer stamp $HERMES_HOME: it is a shared DATA volume, commonly
-# bind-mounted from the host (~/.hermes:/opt/data) and sometimes shared with a
+# bind-mounted from the host (~/.minerva:/opt/data) and sometimes shared with a
 # host-side Desktop/CLI install. Stamping 'docker' here clobbered that host
 # install's marker, so its in-app updater read 'docker' and refused to run
 # 'minerva update'. To heal homes already poisoned by older images, remove a
 # stale 'docker' stamp from $HERMES_HOME if one is present (the host install's
 # own installer re-creates its code-scoped stamp; a genuine container relies on
-# the baked /opt/hermes stamp, so deleting the data-dir copy is safe).
+# the baked /opt/minerva stamp, so deleting the data-dir copy is safe).
 if [ -f "$HERMES_HOME/.install_method" ]; then
     stamped="$(tr -d '[:space:]' < "$HERMES_HOME/.install_method" 2>/dev/null || true)"
     if [ "$stamped" = "docker" ]; then
@@ -458,7 +458,7 @@ seed_one "SOUL.md" "docker/SOUL.md"
 # dashboard's port, so this listener is never publicly reachable.
 #
 # CREATE .env when it is missing rather than requiring it to exist (OOF-285):
-# the first-boot seed above depends on /opt/hermes/.env.example being present
+# the first-boot seed above depends on /opt/minerva/.env.example being present
 # in the image, and when it isn't (the .dockerignore excluded it for a long
 # stretch of releases) seed_one is a silent no-op, no .env ever exists, this
 # keygen never ran, the api_server never started, and every scheduled cron
@@ -540,7 +540,7 @@ fi
 # lines written here carry a marker so a boot WITHOUT the variable removes them
 # again (a hand-set line is never touched). Known gap: a profile created while the container
 # runs is synced on the next boot. Interim until the managed scope
-# (/etc/hermes/.env) composition reverted by #111600 is restored.
+# (/etc/minerva/.env) composition reverted by #111600 is restored.
 _ROUTING_MARK='# stage2-managed'
 # rewrite_env_var FILE NAME DROP_PATTERN [LINE]: drop the lines matching DROP_PATTERN (a BRE),
 # append LINE when given. Rewritten through the existing inode (owner and mode kept — sed -i would
@@ -754,8 +754,8 @@ fi
 
 # --- Point agent-browser at the pinned Chromium binary ---
 # The image's Dockerfile pm-provisions pinned full Chromium into
-# $HERMES_RUNTIME_DIR (/opt/hermes/tools) at BUILD time and bakes the
-# resolved browser binary path into /etc/hermes/agent-browser-executable-path
+# $HERMES_RUNTIME_DIR (/opt/minerva/tools) at BUILD time and bakes the
+# resolved browser binary path into /etc/minerva/agent-browser-executable-path
 # (the layout differs per arch — chrome-linux64/chrome on amd64,
 # chromium-linux-arm64/chromium on arm64 — so it is resolved at build time,
 # not hard-coded). agent-browser (the runtime CLI Minerva spawns for the
@@ -773,8 +773,8 @@ fi
 # - Quietly skipped when the baked path file is absent (e.g. custom builds
 #   that strip the pm tool store).
 if [ -z "${AGENT_BROWSER_EXECUTABLE_PATH:-}" ] && \
-        [ -f /etc/hermes/agent-browser-executable-path ]; then
-    browser_bin="$(cat /etc/hermes/agent-browser-executable-path)"
+        [ -f /etc/minerva/agent-browser-executable-path ]; then
+    browser_bin="$(cat /etc/minerva/agent-browser-executable-path)"
     if [ -n "$browser_bin" ] && [ -x "$browser_bin" ]; then
         echo "[stage2] Using pinned agent-browser Chromium binary: $browser_bin"
         # Write to s6's container_environment so with-contenv picks it

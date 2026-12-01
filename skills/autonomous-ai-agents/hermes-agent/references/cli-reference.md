@@ -147,5 +147,5 @@ Plugin- and provider-supplied subcommands (e.g. `minerva photon setup`) only app
 | Skills catalog | `minerva skills browse` · [Skills catalog](https://hermes-agent.nousresearch.com/docs/reference/skills-catalog) |
 | Provider setup | `minerva model` · [Providers guide](https://hermes-agent.nousresearch.com/docs/integrations/providers) |
 | Env variables | `minerva config env-path` · [Env vars reference](https://hermes-agent.nousresearch.com/docs/reference/environment-variables) |
-| Gateway logs | `~/.hermes/logs/gateway.log` (or `minerva logs`) |
+| Gateway logs | `~/.minerva/logs/gateway.log` (or `minerva logs`) |
 | Sessions | `minerva sessions browse` (reads state.db) |

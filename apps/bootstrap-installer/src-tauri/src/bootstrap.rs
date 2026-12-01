@@ -214,8 +214,8 @@ pub(crate) fn resolve_hermes_desktop_exe(install_root: &std::path::Path) -> Opti
         &[
             ("win-unpacked", "Minerva.exe"),
             ("win-arm64-unpacked", "Minerva.exe"),
-            ("win-unpacked", "Hermes.exe"),
-            ("win-arm64-unpacked", "Hermes.exe"),
+            ("win-unpacked", "Minerva.exe"),
+            ("win-arm64-unpacked", "Minerva.exe"),
         ]
     } else if cfg!(target_os = "macos") {
         &[
@@ -230,8 +230,8 @@ pub(crate) fn resolve_hermes_desktop_exe(install_root: &std::path::Path) -> Opti
         &[
             ("linux-unpacked", "minerva"),
             ("linux-arm64-unpacked", "minerva"),
-            ("linux-unpacked", "hermes"),
-            ("linux-arm64-unpacked", "hermes"),
+            ("linux-unpacked", "minerva"),
+            ("linux-arm64-unpacked", "minerva"),
         ]
     };
     for (subdir, exe) in candidates {
@@ -1155,13 +1155,13 @@ mod tests {
         } else if cfg!(target_os = "windows") {
             let dir = release.join("win-unpacked");
             std::fs::create_dir_all(&dir).unwrap();
-            let exe = dir.join("Hermes.exe");
+            let exe = dir.join("Minerva.exe");
             std::fs::write(&exe, b"stub").unwrap();
             exe
         } else {
             let dir = release.join("linux-unpacked");
             std::fs::create_dir_all(&dir).unwrap();
-            let exe = dir.join("hermes");
+            let exe = dir.join("minerva");
             std::fs::write(&exe, b"stub").unwrap();
             exe
         }
@@ -1203,7 +1203,7 @@ mod tests {
         let root = unique_tmp_dir("app-linux-arm64");
         let dir = root.join("apps/desktop/release/linux-arm64-unpacked");
         std::fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("hermes");
+        let exe = dir.join("minerva");
         std::fs::write(&exe, b"stub").unwrap();
 
         assert_eq!(resolve_hermes_desktop_exe(&root), Some(exe));

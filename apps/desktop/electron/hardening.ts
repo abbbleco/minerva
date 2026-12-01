@@ -443,8 +443,8 @@ function resolveRequestedPathForIpc(filePath, options: { purpose?: string; baseD
  * Candidate absolute paths to retry when a preview/download target could not
  * be resolved against the agent's working directory. Attachment references
  * stored in chat history are frequently HOME-relative (e.g.
- * "AppData/Local/hermes/attachments/foo.xlsx" on Windows, or
- * ".hermes/attachments/foo.xlsx" elsewhere) rather than relative to cwd
+ * "AppData/Local/minerva/attachments/foo.xlsx" on Windows, or
+ * ".minerva/attachments/foo.xlsx" elsewhere) rather than relative to cwd
  * (#115609). Pure and DI-testable: takes `home`/`hermesHome` as arguments
  * instead of reaching for `app.getPath('home')` / a module-level constant.
  * Returns an empty array for absolute paths, `file:` URLs, and empty input —

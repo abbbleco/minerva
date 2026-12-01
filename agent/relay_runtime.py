@@ -1015,7 +1015,7 @@ class RelaySessionCoordinator:
     def _open_conversation_session(self, host: RelayRuntime, context: dict[str, Any]) -> RelaySession | None:
         self._prepare_session(host, context)
         session_id, parent_session_id = context["session_id"], context["parent_session_id"]
-        metadata = {"hermes.execution_surface": context["platform"] or "unknown"}
+        metadata = {"minerva.execution_surface": context["platform"] or "unknown"}
         cwd = context.get("cwd")
         if parent_session_id and parent_session_id != session_id:
             event = {"parent_session_id": parent_session_id, "child_session_id": session_id}
@@ -1053,7 +1053,7 @@ class RelaySessionCoordinator:
             turn_metadata.update(
                 runtime_metadata(
                     host.runtime_id,
-                    **{"hermes.execution_surface": lease.platform or "unknown"},
+                    **{"minerva.execution_surface": lease.platform or "unknown"},
                 )
             )
             turn.handle = _warn_on_error(

@@ -158,7 +158,7 @@ def test_init_env_args_uses_hermes_dotenv_for_empty_shell_env(monkeypatch):
 
     Regression: the disk fallback used to fire only on `value is None`, so a
     present-but-empty `MY_SECRET=""` skipped it and was forwarded as `-e
-    MY_SECRET=`, clobbering the correct value sitting in ~/.hermes/.env.
+    MY_SECRET=`, clobbering the correct value sitting in ~/.minerva/.env.
     """
     env = _make_execute_only_env(["MY_SECRET"])
 
@@ -603,13 +603,13 @@ def test_reuse_environment_fingerprint_ignores_volatile_temp_mounts(tmp_path, mo
     stable_source = str(tmp_path / "data")
     process_a = docker_env._reuse_environment_fingerprint(
         image="python:3.11",
-        mount_args=["-v", f"{temp_root}/hermes-skills-safe-a1b2c3:/root/.hermes/skills:ro",
+        mount_args=["-v", f"{temp_root}/hermes-skills-safe-a1b2c3:/root/.minerva/skills:ro",
                     "-v", f"{stable_source}:/data:ro"],
         hermes_home="/profiles/alpha",
     )
     process_b = docker_env._reuse_environment_fingerprint(
         image="python:3.11",
-        mount_args=["-v", f"{temp_root}/hermes-skills-safe-d4e5f6:/root/.hermes/skills:ro",
+        mount_args=["-v", f"{temp_root}/hermes-skills-safe-d4e5f6:/root/.minerva/skills:ro",
                     "-v", f"{stable_source}:/data:ro"],
         hermes_home="/profiles/alpha",
     )
@@ -617,7 +617,7 @@ def test_reuse_environment_fingerprint_ignores_volatile_temp_mounts(tmp_path, mo
     # A real mount change still forces a fresh container.
     assert process_a != docker_env._reuse_environment_fingerprint(
         image="python:3.11",
-        mount_args=["-v", f"{temp_root}/hermes-skills-safe-a1b2c3:/root/.hermes/skills:ro",
+        mount_args=["-v", f"{temp_root}/hermes-skills-safe-a1b2c3:/root/.minerva/skills:ro",
                     "-v", f"{tmp_path}/other-data:/data:ro"],
         hermes_home="/profiles/alpha",
     )
@@ -768,7 +768,7 @@ def test_symlinked_skills_tree_reuses_container_across_processes(monkeypatch, tm
     # comes from canonicalization, not from the mount happening to be stable.
     mounts = []
     for entry in docker_env._readonly_skill_mount_args():
-        if entry not in ("-v",) and ":/root/.hermes/skills" in entry:
+        if entry not in ("-v",) and ":/root/.minerva/skills" in entry:
             mounts.append(entry)
     assert mounts, "expected a skills mount from the symlink-safe copy"
 
@@ -1599,7 +1599,7 @@ def test_credential_mount_skipped_when_source_is_directory(monkeypatch, tmp_path
 
     # Mock get_credential_file_mounts to return the corrupted entry
     fake_mounts = [
-        {"host_path": str(corrupted_dir), "container_path": "/root/.hermes/google_token.json"},
+        {"host_path": str(corrupted_dir), "container_path": "/root/.minerva/google_token.json"},
     ]
     monkeypatch.setattr(
         "tools.credential_files.get_credential_file_mounts",
@@ -1633,7 +1633,7 @@ def test_credential_mount_skipped_when_source_missing(monkeypatch, tmp_path, cap
     calls = _mock_subprocess_run(monkeypatch)
 
     fake_mounts = [
-        {"host_path": str(missing_path), "container_path": "/root/.hermes/deleted_token.json"},
+        {"host_path": str(missing_path), "container_path": "/root/.minerva/deleted_token.json"},
     ]
     monkeypatch.setattr(
         "tools.credential_files.get_credential_file_mounts",

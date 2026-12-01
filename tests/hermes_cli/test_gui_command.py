@@ -102,9 +102,9 @@ def _make_packaged_executable(root: Path, monkeypatch) -> Path:
     if sys.platform == "darwin":
         exe = desktop_dir / "release" / "mac-arm64" / "Minerva.app" / "Contents" / "MacOS" / "Hermes"
     elif sys.platform == "win32":
-        exe = desktop_dir / "release" / "win-unpacked" / "Hermes.exe"
+        exe = desktop_dir / "release" / "win-unpacked" / "Minerva.exe"
     else:
-        exe = desktop_dir / "release" / "linux-unpacked" / "hermes"
+        exe = desktop_dir / "release" / "linux-unpacked" / "minerva"
     exe.parent.mkdir(parents=True, exist_ok=True)
     exe.write_text("", encoding="utf-8")
     if sys.platform not in ("darwin", "win32"):
@@ -126,8 +126,8 @@ def _packaged_exe_rel() -> Path:
     if sys.platform == "darwin":
         return Path("mac-arm64") / "Minerva.app" / "Contents" / "MacOS" / "Hermes"
     if sys.platform == "win32":
-        return Path("win-unpacked") / "Hermes.exe"
-    return Path("linux-unpacked") / "hermes"
+        return Path("win-unpacked") / "Minerva.exe"
+    return Path("linux-unpacked") / "minerva"
 
 
 def _pack_into_staging(root: Path, content: str = "", returncode: int = 0):
@@ -376,12 +376,12 @@ def _make_signable_app(desktop_dir: Path) -> Path:
     (ent_dir / "entitlements.mac.inherit.plist").write_text("<plist/>", encoding="utf-8")
 
     app = desktop_dir / "release" / "mac-arm64" / "Minerva.app"
-    _write_info_plist(app, "com.nousresearch.hermes")
+    _write_info_plist(app, "com.nousresearch.minerva")
     (app / "Contents" / "MacOS").mkdir(parents=True)
     (app / "Contents" / "MacOS" / "Hermes").write_text("", encoding="utf-8")
 
     helper = app / "Contents" / "Frameworks" / "Minerva Helper.app"
-    _write_info_plist(helper, "com.nousresearch.hermes.helper")
+    _write_info_plist(helper, "com.nousresearch.minerva.helper")
 
     framework = app / "Contents" / "Frameworks" / "Electron Framework.framework"
     _write_info_plist(framework, "com.github.Electron.framework")
@@ -754,7 +754,7 @@ def test_relaunchable_fixup_configured_identity_failure_never_falls_back_to_adho
     # replacement would orphan its keychain ACLs and TCC grants.
     monkeypatch.setattr(
         main_desktop, "_macos_signature_summary",
-        lambda codesign, app: {"team": "TEAMID123", "identifier": "com.nousresearch.hermes",
+        lambda codesign, app: {"team": "TEAMID123", "identifier": "com.nousresearch.minerva",
                                "verified": True},
     )
 
@@ -1063,7 +1063,7 @@ def test_gui_shell_launch_defers_desktop_entry_until_window_reveal(tmp_path, mon
     (#111906). Electron gets the pipe's write end via HERMES_DESKTOP_READY_FD."""
     root = _make_desktop_tree(tmp_path)
     monkeypatch.setattr(cli_main, "PROJECT_ROOT", root)
-    monkeypatch.setenv("DESKTOP_STARTUP_ID", "gnome-shell/Hermes/1-0_TIME1")
+    monkeypatch.setenv("DESKTOP_STARTUP_ID", "gnome-shell/minerva/1-0_TIME1")
     monkeypatch.setattr("hermes_cli.linux_desktop_entry.time.sleep", lambda _s: None)
     packaged_exe = _make_packaged_executable(root, monkeypatch)
 

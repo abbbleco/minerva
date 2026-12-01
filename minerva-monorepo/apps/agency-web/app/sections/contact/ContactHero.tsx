@@ -37,7 +37,7 @@ export default function ContactHero(): JSX.Element {
                             <img
                               src="/img/hlengiwe-circle.png"
                               loading="eager"
-                              alt=""
+                              alt="Hlengiwe"
                               className="contact-hero_persone-image"
                             />
                           </div>
@@ -69,7 +69,7 @@ export default function ContactHero(): JSX.Element {
                             <img
                               src="/img/sibo-circle.png"
                               loading="eager"
-                              alt="Roman"
+                              alt="Sibo"
                               className="contact-hero_persone-image"
                             />
                           </div>
@@ -98,9 +98,9 @@ export default function ContactHero(): JSX.Element {
                         <div className="contact-hero_persone-card-image-wrapper">
                           <div className="contact-hero_persone-image-wrapper">
                             <img
-                              src="/img/8a462f94abfe.webp"
+                              src="/img/IMG_9555.JPG"
                               loading="eager"
-                              alt="Tina"
+                              alt="Sihle"
                               className="contact-hero_persone-image"
                             />
                           </div>

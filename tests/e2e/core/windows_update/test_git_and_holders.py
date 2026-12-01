@@ -88,10 +88,10 @@ def journey(tmp_path_factory):
                 machine.advance()
                 j.step("update", machine.update)
                 pids = j.step("holders", lambda: _spawn_holders(machine))
-                j.step("list_live", lambda: machine.hermes("update", "--list-venv-holders", label="list-holders"))
+                j.step("list_live", lambda: machine.minerva("update", "--list-venv-holders", label="list-holders"))
                 if j.ok("holders"):
                     j.step("holders_stopped", lambda: _stop_holders(pids))
-                j.step("list_none", lambda: machine.hermes("update", "--list-venv-holders", label="list-none"))
+                j.step("list_none", lambda: machine.minerva("update", "--list-venv-holders", label="list-none"))
             yield j
         finally:
             machine.teardown()

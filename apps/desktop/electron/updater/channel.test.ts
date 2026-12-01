@@ -66,7 +66,7 @@ async function fixture(): Promise<{
     identity: {
       token: '1234567890abcdef',
       displayName: 'Minerva fresh-preview-29',
-      appId: 'chat.nous.hermes.h1234567890abcdef',
+      appId: 'chat.nous.minerva.h1234567890abcdef',
       appNamePascal: 'HermesH1234567890abcdef',
       artifactNamePascal: 'HermesH1234567890abcdef',
       cliName: 'hermes-fresh-preview-29',
@@ -139,7 +139,7 @@ async function retiredFixture(
     f.build = { ...f.build, identity: structuredClone(sourceRecord.identity) }
     f.record.identity = structuredClone(sourceRecord.identity)
   } else {
-    f.record.identity = { ...f.build.identity, appId: 'chat.nous.hermes', token: 'fedcba0987654321' }
+    f.record.identity = { ...f.build.identity, appId: 'chat.nous.minerva', token: 'fedcba0987654321' }
   }
 
   f.manifest.request = {

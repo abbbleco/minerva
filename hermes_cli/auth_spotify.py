@@ -264,7 +264,7 @@ def get_spotify_auth_status() -> Dict[str, Any]:
 
 
 def _spotify_interactive_setup(redirect_uri_hint: str) -> str:
-    """Walk the user through creating a Spotify developer app; persist the client_id to ~/.hermes/.env."""
+    """Walk the user through creating a Spotify developer app; persist the client_id to ~/.minerva/.env."""
     from hermes_cli.auth import _is_remote_session
     from hermes_cli.config import save_env_value
     print(
@@ -307,7 +307,7 @@ def _spotify_interactive_setup(redirect_uri_hint: str) -> str:
     if redirect_uri_hint and redirect_uri_hint != DEFAULT_SPOTIFY_REDIRECT_URI:
         save_env_value("HERMES_SPOTIFY_REDIRECT_URI", redirect_uri_hint)
 
-    print("\nSaved HERMES_SPOTIFY_CLIENT_ID to ~/.hermes/.env\n")
+    print("\nSaved HERMES_SPOTIFY_CLIENT_ID to ~/.minerva/.env\n")
     return raw
 
 

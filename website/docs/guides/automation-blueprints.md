@@ -228,7 +228,7 @@ Check endpoints every 30 minutes. Only notify when something is down.
 
 **Trigger:** Schedule (every 30 min)
 
-```python title="~/.hermes/scripts/check-uptime.py"
+```python title="~/.minerva/scripts/check-uptime.py"
 import urllib.request, json, time
 
 ENDPOINTS = [
@@ -261,7 +261,7 @@ else:
 ```bash
 hermes cron create "every 30m" \
   "If the script reports OUTAGE DETECTED, summarize which services are down and suggest likely causes. If NO_ISSUES, respond with [SILENT]." \
-  --script ~/.hermes/scripts/check-uptime.py \
+  --script ~/.minerva/scripts/check-uptime.py \
   --name "Uptime monitor" \
   --deliver telegram
 ```

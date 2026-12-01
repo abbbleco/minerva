@@ -2,7 +2,7 @@ name: hermes-kame-api-rotation
 repo: https://github.com/Kame696/kame-api-rotation-for-hermes
 sha: dffd54f38f72f06dfa8615032fee24f7e1bd7f21
 subdir: hermes-kame-api-rotation
-description: "Smart API key rotation: the healthiest key for every call, each 429 / RESOURCE_EXHAUSTED / quota refusal sized from its own evidence, and no rate limit ending your turn. /kame-keys add|import writes keys to ~/.hermes/auth.json after saving a plaintext backup auth.json.kame-<stamp>.bak beside it (last 5 kept)."
+description: "Smart API key rotation: the healthiest key for every call, each 429 / RESOURCE_EXHAUSTED / quota refusal sized from its own evidence, and no rate limit ending your turn. /kame-keys add|import writes keys to ~/.minerva/auth.json after saving a plaintext backup auth.json.kame-<stamp>.bak beside it (last 5 kept)."
 maintainer: Kame696
 tier: community
 category: models

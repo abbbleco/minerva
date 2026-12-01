@@ -39,7 +39,7 @@ test('desktop payload exposes only identity-qualified launchers while preserving
     for (const cliName of ['hermes-canary', 'hermes-abcdef1', 'hermes-1234567']) {
       const payload = path.join(root, cliName)
       fs.mkdirSync(path.join(payload, 'bin'), { recursive: true })
-      const commands = { hermes: 'bin/hermes.exe', 'hermes-acp': 'bin/hermes-acp.exe' }
+      const commands = { hermes: 'bin/minerva.exe', 'hermes-acp': 'bin/hermes-acp.exe' }
       for (const [name, file] of Object.entries(commands)) fs.writeFileSync(path.join(payload, file), `PE bytes for ${name}`)
       fs.writeFileSync(path.join(payload, 'manifest.json'), JSON.stringify({
         target: 'win32-x64', launchers: Object.keys(commands), runtime: { commands }
@@ -51,12 +51,12 @@ test('desktop payload exposes only identity-qualified launchers while preserving
         assert.equal(fs.readFileSync(path.join(payload, file), 'utf8'), `PE bytes for ${name}`)
         assert.ok(file.includes(cliName))
       }
-      assert.equal(fs.existsSync(path.join(payload, 'bin/hermes.exe')), false)
+      assert.equal(fs.existsSync(path.join(payload, 'bin/minerva.exe')), false)
       assert.equal(fs.existsSync(path.join(payload, 'bin/hermes-acp.exe')), false)
       assert.deepEqual(stamps.stageDesktopLaunchers(payload, { cliName }), manifest)
       const xml = appExecutionAliasExtensions(manifest.launchers)
       assert.ok(xml.includes(`Alias="${cliName}.exe"`))
-      assert.ok(!xml.includes('Alias="hermes.exe"'))
+      assert.ok(!xml.includes('Alias="minerva.exe"'))
     }
   } finally {
     fs.rmSync(root, { recursive: true, force: true })

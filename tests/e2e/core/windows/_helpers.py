@@ -8,7 +8,7 @@ verdicts come from what reached the provider wire, what landed in ``state.db``
 
 Each test gets a fresh fake user profile under ``tmp_path``: ``USERPROFILE`` /
 ``HOME`` / ``LOCALAPPDATA`` / ``APPDATA`` all point inside it and
-``HERMES_HOME`` is ``<profile>/.hermes``, so no child can read or write the
+``HERMES_HOME`` is ``<profile>/.minerva``, so no child can read or write the
 runner's real Minerva state.
 """
 
@@ -94,7 +94,7 @@ class WinHome:
 def make_home(tmp_path: Path, base_url: str, *, extra_config: str = "") -> WinHome:
     root = tmp_path
     profile = root / "Users" / "e2e"
-    hermes_home = profile / ".hermes"
+    hermes_home = profile / ".minerva"
     project = root / "project"
     project.mkdir(parents=True, exist_ok=True)
     write_hermes_home(hermes_home, base_url, extra_config=extra_config)
@@ -122,11 +122,11 @@ def hermes_exe(home: WinHome) -> Path:
     """
     from hermes_cli._launchers import mint_launcher
 
-    bin_dir = home.profile / "AppData" / "Local" / "hermes" / "bin"
+    bin_dir = home.profile / "AppData" / "Local" / "minerva" / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
-    launcher = mint_launcher("hermes", REPO_ROOT, bin_dir, Path(sys.executable), None)
+    launcher = mint_launcher("minerva", REPO_ROOT, bin_dir, Path(sys.executable), None)
     assert launcher is not None and launcher.suffix.lower() == ".exe" and launcher.is_file(), (
-        f"could not publish source hermes.exe in {bin_dir}: {launcher}")
+        f"could not publish source minerva.exe in {bin_dir}: {launcher}")
     return launcher
 
 

@@ -66,9 +66,9 @@ def updated(tmp_path_factory, provider):
 
 def test_gateway_install_force_leaves_the_install_bootable(updated):
     sb = updated
-    cp = P.run_env(sb, [sb.hermes, "gateway", "install", "--force"], P.lazy_env(sb), timeout=600)
+    cp = P.run_env(sb, [sb.minerva, "gateway", "install", "--force"], P.lazy_env(sb), timeout=600)
     assert I.TRACEBACK not in cp.stdout + cp.stderr, I.describe(cp)
-    bad = _pm_failures(sb, sb.hermes)
+    bad = _pm_failures(sb, sb.minerva)
     assert not bad, "minerva pm commands fail after `gateway install --force`:\n" + "\n".join(bad)
     gw = P.Gateway(sb, P.lazy_env(sb), sb.root / "after-install-force.log")
     try:
@@ -79,6 +79,6 @@ def test_gateway_install_force_leaves_the_install_bootable(updated):
 
 def test_pm_commands_run_from_the_managed_environment(updated):
     sb = updated
-    exe = str(P.selected_generation(sb) / "venv" / "bin" / "hermes")
+    exe = str(P.selected_generation(sb) / "venv" / "bin" / "minerva")
     bad = _pm_failures(sb, exe)
     assert not bad, "minerva pm commands die from the managed environment's hermes:\n" + "\n".join(bad)

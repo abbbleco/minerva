@@ -87,14 +87,14 @@ class HomeIOGuard:
             if metadata and absolute in roots:
                 return
             # ``shutil.which`` stats/accesses ``<PATH entry>/<name>``. A developer shell puts
-            # PM's tool store (~/.hermes/tools/...) on PATH; probing an executable there is
+            # PM's tool store (~/.minerva/tools/...) on PATH; probing an executable there is
             # command lookup, not reading Minerva state. CI has no such entries.
             if metadata:
                 path = os.environ.get("PATH", "")
                 cwd = os.getcwd() if self._relative_path_entries(path) else None
                 if os.path.dirname(absolute) in self._path_entries(path, cwd):
                     return
-            # The interpreter's own installation (a PM-managed python under ~/.hermes/tools):
+            # The interpreter's own installation (a PM-managed python under ~/.minerva/tools):
             # stdlib source reads (linecache, traceback) are not Minerva state either, nor is
             # realpath() walking up through its ancestors.
             for prefix in _INTERPRETER_PREFIX_STRS:

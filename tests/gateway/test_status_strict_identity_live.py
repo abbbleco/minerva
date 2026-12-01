@@ -77,7 +77,7 @@ def _spawn_lock_holder(
     bin_dir: Path, home: Path, *, as_gateway: bool,
 ) -> tuple[subprocess.Popen[str], psutil.Process]:
     bin_dir.mkdir(parents=True, exist_ok=True)
-    script = bin_dir / ("hermes" if as_gateway else "holder.py")
+    script = bin_dir / ("minerva" if as_gateway else "holder.py")
     script.write_text(_HOLDER.format(root=str(PROJECT_ROOT)), encoding="utf-8")
     argv = [sys.executable, str(script), *(["gateway", "run"] if as_gateway else [])]
     proc = subprocess.Popen(

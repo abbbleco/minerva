@@ -33,7 +33,7 @@ import { localPreviewTarget } from '@/lib/local-preview'
  * content reads as part of the app. The page's own styles override all of
  * it, so a full page keeps its own design.
  *
- * WIDGETS TALK BACK OFF-SCREEN. `window.hermes.send(prompt)` (or declarative
+ * WIDGETS TALK BACK OFF-SCREEN. `window.minerva.send(prompt)` (or declarative
  * `data-hermes-send` on any clickable element) routes the prompt through the
  * composer's send path as a user turn typed `display_kind=hidden`: the agent
  * wakes and the durable row exists (context, resume, audit via the DB), but
@@ -118,7 +118,7 @@ export function intentScript(token: string): string {
     'parent.postMessage({type:' +
     JSON.stringify(INTENT_MESSAGE_TYPE) +
     ',token:t,id:id,prompt:p},"*")})}' +
-    'window.hermes={send:send,maxLength:' +
+    'window.minerva={send:send,maxLength:' +
     String(MAX_INTENT_LENGTH) +
     '};' +
     'addEventListener("click",function(e){var el=e.target&&e.target.closest?' +

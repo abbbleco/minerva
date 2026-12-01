@@ -21,7 +21,7 @@ def served_host(tmp_path, monkeypatch):
     which owns no gateway.pid / gateway_state.json of its own (#97120)."""
     from gateway import host_rendezvous as hr
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     home = root / "profiles" / "served"
     home.mkdir(parents=True)
     locks = tmp_path / "locks"

@@ -1265,7 +1265,7 @@ class TestModelOverrides:
 
         import hermes_cli.config as hc
 
-        home = tmp_path / "hermes"
+        home = tmp_path / "minerva"
         home.mkdir()
         (home / "config.yaml").write_text(
             "model_overrides:\n"

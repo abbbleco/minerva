@@ -307,7 +307,7 @@ class RetainDBMemoryProvider(MemoryProvider):
     def __init__(self):
         self._client: _Client | None = None
         self._queue: _WriteQueue | None = None
-        self._user_id, self._session_id, self._agent_id = "default", "", "hermes"
+        self._user_id, self._session_id, self._agent_id = "default", "", "minerva"
         self._lock = threading.Lock()  # guards the prefetch caches below
         self._context_result, self._dialectic_result, self._agent_model = "", "", {}
         self._prefetch_threads: list[threading.Thread] = []  # tracked so rapid turns don't pile up threads
@@ -336,10 +336,10 @@ class RetainDBMemoryProvider(MemoryProvider):
         project = get_secret("RETAINDB_PROJECT", "") or cfg.get("project")
         if not project:
             profile_name = os.path.basename(str(kwargs.get("hermes_home", "")))
-            project = f"hermes-{profile_name}" if profile_name not in {"", ".hermes"} else "default"
+            project = f"hermes-{profile_name}" if profile_name not in {"", ".minerva"} else "default"
         self._client = _Client(get_secret("RETAINDB_API_KEY", "") or "", base_url, project)
         self._session_id, self._user_id = session_id, kwargs.get("user_id", "default") or "default"
-        self._agent_id = kwargs.get("agent_id", "hermes") or "hermes"
+        self._agent_id = kwargs.get("agent_id", "minerva") or "minerva"
         from hermes_constants import get_hermes_home
         home = get_hermes_home()
         self._queue = _WriteQueue(self._client, home / "retaindb_queue.db")

@@ -336,15 +336,30 @@ function isMachO(file) {
 }
 
 function windowsSigning() {
-  if (!process.env.AZURE_SIGN_ENDPOINT || !process.env.AZURE_CLIENT_ID) {
-    return {}
-  }
-  return {
-    sign: {
-      type: 'signtool',
-      sign: './scripts/batch-sign-binaries.mjs',
-      signingHashAlgorithms: ['sha256'],
-      publisherName: process.env.AZURE_SIGN_PUBLISHER
+  if (process.env.AZURE_SIGN_ENDPOINT && process.env.AZURE_CLIENT_ID) {
+    return {
+      sign: {
+        type: 'signtool',
+        sign: './scripts/batch-sign-binaries.mjs',
+        signingHashAlgorithms: ['sha256'],
+        publisherName: process.env.AZURE_SIGN_PUBLISHER
+      }
     }
   }
+  // Fork-local self-signed path: a persistent PFX exported from the
+  // SELF_SIGNED_PFX secret is written to SELF_SIGNED_PFX_PATH by the workflow.
+  // The same PFX signs the exe, MSIX and payload binaries. It is NOT trusted
+  // by Windows by default; installers must prompt or be pre-trusted.
+  if (process.env.SELF_SIGNED_PFX_PATH && process.env.SELF_SIGNED_PFX_PASSWORD) {
+    return {
+      sign: {
+        type: 'signtool',
+        certificateFile: process.env.SELF_SIGNED_PFX_PATH,
+        certificatePassword: process.env.SELF_SIGNED_PFX_PASSWORD,
+        signingHashAlgorithms: ['sha256'],
+        publisherName: process.env.SELF_SIGNED_CERT_CN
+      }
+    }
+  }
+  return {}
 }

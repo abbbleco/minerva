@@ -263,7 +263,7 @@ as a cited source. Tests: proxy passthrough (status/body intact), auth
 - **Tests per repo law**: invariant tests (behavior contracts, proven red on
   base), never change-detectors or source-reading tests; E2E the real path for
   resolution chains (entitlement → RPC → panel) against a temp home.
-- **No core growth**: each feature is a plugin (`~/.hermes` or in-tree per the
+- **No core growth**: each feature is a plugin (`~/.minerva` or in-tree per the
   in-tree policy), a skill guiding the agent calls, CLI surface via existing
   dispatch, and panes in the desktop shell. If a feature needs something the
   plugin surface lacks, widen the generic surface — never special-case.

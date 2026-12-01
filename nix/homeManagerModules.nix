@@ -22,7 +22,7 @@
 #   added     programs.hermes-agent    the CLI and the desktop application,
 #                                      because Home Manager separates an
 #                                      installation from a daemon
-#   changed   stateDir (+ "/.hermes")  -> hermesHome, set directly
+#   changed   stateDir (+ "/.minerva")  -> hermesHome, set directly
 #
 # To use the module:
 #   imports = [ hermes-agent.homeManagerModules.default ];
@@ -73,7 +73,7 @@
 
       # ── The desktop launcher ───────────────────────────────────────────
       # A GUI launcher reads no shell profile, so home.sessionVariables does
-      # not reach it, and the application would open ~/.hermes while the
+      # not reach it, and the application would open ~/.minerva while the
       # services use hermesHome. Thus the launcher carries the value itself.
       #
       # HERMES_MANAGED rides along only when the services are enabled. That
@@ -255,16 +255,16 @@
         // {
           hermesHome = lib.mkOption {
             type = lib.types.str;
-            default = "${config.home.homeDirectory}/.hermes";
-            defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/.hermes"'';
+            default = "${config.home.homeDirectory}/.minerva";
+            defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/.minerva"'';
             description = ''
               The value of HERMES_HOME. This state directory holds
               config.yaml, .env, auth.json, the sessions, the skills, the
               memory and the cron jobs.
 
-              The NixOS module takes a `stateDir` and adds `/.hermes` to it.
+              The NixOS module takes a `stateDir` and adds `/.minerva` to it.
               This module sets HERMES_HOME directly. Thus an existing
-              ~/.hermes continues to work, and you can give the directory any
+              ~/.minerva continues to work, and you can give the directory any
               name.
             '';
             example = "/home/alice/.hermes-work";

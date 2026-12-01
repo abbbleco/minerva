@@ -774,7 +774,7 @@ start_ui
 LEGACY_INSTALL=0
 [ -d "$INSTALL_ROOT/pm" ] || LEGACY_INSTALL=1
 select_update_invoke() {
-  HERMES_BIN="$INSTALL_ROOT/.hermes/bin/hermes"
+  HERMES_BIN="$INSTALL_ROOT/.minerva/bin/hermes"
   if [ -x "$HERMES_BIN" ]; then
     UPDATE_INVOKE=("$HERMES_BIN")
     return 0

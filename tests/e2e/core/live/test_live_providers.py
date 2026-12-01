@@ -61,7 +61,7 @@ def _lookup_tool():
 @pytest.fixture()
 def live_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # HOME too (a sibling, not the parent: state.db's live-system guard treats
-    # $HOME/.hermes as production), so nothing can resolve the developer's real home.
+    # $HOME/.minerva as production), so nothing can resolve the developer's real home.
     home = tmp_path / "home"
     hermes_home = tmp_path / "hermes_home"
     home.mkdir()

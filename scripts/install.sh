@@ -24,7 +24,7 @@ REPO_URL="${MINERVA_REPO_URL:-https://github.com/abbbleco/minerva.git}"
 BRANCH="main"
 INSTALL_COMMIT=""
 INSTALL_DIR="${HERMES_INSTALL_DIR:-}"
-HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+HERMES_HOME="${HERMES_HOME:-$HOME/.minerva}"
 STAGE=""
 WANT_MANIFEST=false
 JSON=false
@@ -787,7 +787,7 @@ stage_setup() {
         log "setup skipped (no terminal); run 'minerva setup' after install"
         return 0
     fi
-    "$INSTALL_DIR/.hermes/bin/hermes" setup </dev/tty || fail "setup failed"
+    "$INSTALL_DIR/.minerva/bin/hermes" setup </dev/tty || fail "setup failed"
 }
 
 stage_gateway() {
@@ -797,7 +797,7 @@ stage_gateway() {
         return 0
     fi
     # Setup installs the service when it handles the gateway; ask only if it did not.
-    "$INSTALL_DIR/.hermes/bin/hermes" gateway install --if-missing </dev/tty || fail "gateway installation failed"
+    "$INSTALL_DIR/.minerva/bin/hermes" gateway install --if-missing </dev/tty || fail "gateway installation failed"
 }
 
 stage_complete() {

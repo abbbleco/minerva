@@ -201,7 +201,7 @@ def preview_identity(name: str, token: str) -> dict:
     validate_name(name)
     pascal = f"HermesChannel{token}"
     return {"token": token, "displayName": f"Minerva {name}",
-            "appId": f"ai.hermes.channel.h{token}", "appNamePascal": pascal,
+            "appId": f"ai.minerva.channel.h{token}", "appNamePascal": pascal,
             "artifactNamePascal": pascal, "cliName": f"hermes-{name}",
             "windowsExecutableName": pascal, "msixAppIdWithOrg": f"NousResearch.{pascal}"}
 

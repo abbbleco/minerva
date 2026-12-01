@@ -25,7 +25,7 @@ def test_cli_skills_install_yes_sets_skip_confirm(monkeypatch):
     monkeypatch.setattr(
         sys,
         "argv",
-        ["hermes", "skills", "install", "official/email/agentmail", "--yes"],
+        ["minerva", "skills", "install", "official/email/agentmail", "--yes"],
     )
 
     main()
@@ -49,7 +49,7 @@ def test_cli_skills_install_no_flags(monkeypatch):
     monkeypatch.setattr(
         sys,
         "argv",
-        ["hermes", "skills", "install", "test/skill"],
+        ["minerva", "skills", "install", "test/skill"],
     )
 
     main()

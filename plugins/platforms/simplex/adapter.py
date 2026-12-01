@@ -676,7 +676,7 @@ _SETUP_PROMPTS = (
 
 
 def interactive_setup() -> None:
-    """``minerva setup gateway`` → SimpleX wizard (writes ``~/.hermes/.env``); CLI helpers are lazy-imported."""
+    """``minerva setup gateway`` → SimpleX wizard (writes ``~/.minerva/.env``); CLI helpers are lazy-imported."""
     from hermes_cli.config import get_env_value, save_env_value
     from hermes_cli.cli_output import print_header, print_info, prompt
     from hermes_cli.setup_platforms import declines_reconfigure

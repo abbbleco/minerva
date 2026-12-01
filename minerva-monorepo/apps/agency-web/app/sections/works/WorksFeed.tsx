@@ -8,23 +8,43 @@ export default function WorksFeed(): JSX.Element {
       <div className="works-p_feed-filters">
         <div className="w-layout-blockcontainer container w-container">
           <div className="works-p_filters-cms-list">
-            <a href="." className="works-p_filters-cms-item-wrapper is-all w-inline-block">
+            <a
+              href="."
+              id="w-node-f8497902-9022-ada8-f62e-5206b6ab885e-c2bd02df"
+              className="works-p_filters-cms-item-wrapper is-all w-inline-block"
+            >
               <div className="works-p_filters-item-name">All</div>
               <div className="works-p_filters-item-name is-number">( 12 )</div>
             </a>
-            <a href="." className="works-p_filters-cms-item-wrapper is-web-3-0 w-inline-block">
+            <a
+              href="."
+              id="w-node-f8497902-9022-ada8-f62e-5206b6ab885e-c2bd02df"
+              className="works-p_filters-cms-item-wrapper is-web-3-0 w-inline-block"
+            >
               <div className="works-p_filters-item-name">Web 3.0</div>
               <div className="works-p_filters-item-name is-number">(0)</div>
             </a>
-            <a href="." className="works-p_filters-cms-item-wrapper is-saas w-inline-block">
+            <a
+              href="."
+              id="w-node-f8497902-9022-ada8-f62e-5206b6ab885e-c2bd02df"
+              className="works-p_filters-cms-item-wrapper is-saas w-inline-block"
+            >
               <div className="works-p_filters-item-name">SaaS</div>
               <div className="works-p_filters-item-name is-number">(0)</div>
             </a>
-            <a href="." className="works-p_filters-cms-item-wrapper is-fintech w-inline-block">
+            <a
+              href="."
+              id="w-node-f8497902-9022-ada8-f62e-5206b6ab885e-c2bd02df"
+              className="works-p_filters-cms-item-wrapper is-fintech w-inline-block"
+            >
               <div className="works-p_filters-item-name">Fintech</div>
               <div className="works-p_filters-item-name is-number">(0)</div>
             </a>
-            <a href="." className="works-p_filters-cms-item-wrapper is-healthcare w-inline-block">
+            <a
+              href="."
+              id="w-node-f8497902-9022-ada8-f62e-5206b6ab885e-c2bd02df"
+              className="works-p_filters-cms-item-wrapper is-healthcare w-inline-block"
+            >
               <div className="works-p_filters-item-name">Healthcare</div>
               <div className="works-p_filters-item-name is-number">(0)</div>
             </a>
@@ -34,6 +54,14 @@ export default function WorksFeed(): JSX.Element {
               className="works-p_filters-cms-item-wrapper is-food-delivery w-inline-block"
             >
               <div className="works-p_filters-item-name">Food delivery</div>
+              <div className="works-p_filters-item-name is-number">(0)</div>
+            </a>
+            <a
+              href="."
+              id="w-node-f8497902-9022-ada8-f62e-5206b6ab885e-c2bd02df"
+              className="works-p_filters-cms-item-wrapper is-food-delivery w-inline-block"
+            >
+              <div className="works-p_filters-item-name">NGO</div>
               <div className="works-p_filters-item-name is-number">(0)</div>
             </a>
           </div>
@@ -1213,9 +1241,150 @@ export default function WorksFeed(): JSX.Element {
                 </div>
               </div>
             </div>
-            <div id="food-delivery" className="works-p_feed-cms-block is-hidden w-dyn-list">
-              <div className="w-dyn-empty">
-                <div>No items found.</div>
+            <div id="food-delivery" className="works-p_feed-cms-block w-dyn-list">
+              <div role="list" className="works-p_feed-cms-list w-dyn-items">
+                <div role="listitem" className="works-p_feed-cms-item w-dyn-item">
+                  <a
+                    data-w-id="f8497902-9022-ada8-f62e-5206b6ab88a5"
+                    href="https://abbble.co.za/case/bangaroo"
+                    className="works-p-feed-cms-item-link w-inline-block"
+                  >
+                    <div className="works-p_feed-item-wrapper">
+                      <div className="works-p_feed-item-images">
+                        <img
+                          src="/img/Bangaroo-inline-thumb.png"
+                          loading="eager"
+                          width="Auto"
+                          alt="Bogat"
+                          sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px"
+                          className="works-p_feed-item-image"
+                        />
+                        <img
+                          src="/img/Bangaroo-inline-thumb.png"
+                          loading="lazy"
+                          data-w-id="f8497902-9022-ada8-f62e-5206b6ab88a9"
+                          alt="Bogat"
+                          sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px"
+                          className="works-p_feed-item-image is-hover"
+                        />
+                      </div>
+                      <div className="works-p_feed-item-info">
+                        <div className="works-p_feed-item-title-wrap">
+                          <h3 className="works-p_feed-item-title">Gotutu</h3>
+                          <div className="works-p_feed-item-value-wrap w-condition-invisible">
+                            <img
+                              src="/svg/bb35aad32ac8.svg"
+                              loading="lazy"
+                              alt=""
+                              className="works-p_feed-item-value-icon"
+                            />
+                            <div className="works-p_feed-item-value-text">$0.5M raised</div>
+                          </div>
+                        </div>
+                        <p className="works-p_feed-item-details">
+                          Created Branding, Web Design and developed Mobile Apps for Gotutu Eswatini
+                        </p>
+                        <div className="works-p_feed-item-region">Eswatini</div>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+                <div role="listitem" className="works-p_feed-cms-item w-dyn-item">
+                  <a
+                    data-w-id="f8497902-9022-ada8-f62e-5206b6ab88a5"
+                    href="https://abbble.co.za/case/smoothline"
+                    className="works-p-feed-cms-item-link w-inline-block"
+                  >
+                    <div className="works-p_feed-item-wrapper">
+                      <div className="works-p_feed-item-images">
+                        <img
+                          src="/img/9f5db9840682.png"
+                          loading="eager"
+                          width="Auto"
+                          alt="Smoothline"
+                          sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px"
+                          className="works-p_feed-item-image"
+                        />
+                        <img
+                          src="/img/c0127d603335.png"
+                          loading="lazy"
+                          data-w-id="f8497902-9022-ada8-f62e-5206b6ab88a9"
+                          alt="Smoothline"
+                          sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px"
+                          className="works-p_feed-item-image is-hover"
+                        />
+                      </div>
+                      <div className="works-p_feed-item-info">
+                        <div className="works-p_feed-item-title-wrap">
+                          <h3 className="works-p_feed-item-title">Freshly</h3>
+                          <div className="works-p_feed-item-value-wrap w-condition-invisible">
+                            <img
+                              src="/svg/bb35aad32ac8.svg"
+                              loading="lazy"
+                              alt=""
+                              className="works-p_feed-item-value-icon"
+                            />
+                            <div className="works-p_feed-item-value-text">$1.5M raised</div>
+                          </div>
+                        </div>
+                        <p className="works-p_feed-item-details">
+                          From idea to product with Subscription based Freshly food delivery
+                        </p>
+                        <div className="works-p_feed-item-region">South Africa</div>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div id="npo" className="works-p_feed-cms-block w-dyn-list">
+              <div role="list" className="works-p_feed-cms-list w-dyn-items">
+                <div role="listitem" className="works-p_feed-cms-item w-dyn-item">
+                  <a
+                    data-w-id="f8497902-9022-ada8-f62e-5206b6ab88a5"
+                    href="https://abbble.co.za/case/bangaroo"
+                    className="works-p-feed-cms-item-link w-inline-block"
+                  >
+                    <div className="works-p_feed-item-wrapper">
+                      <div className="works-p_feed-item-images">
+                        <img
+                          src="/img/tiemendo2.png"
+                          loading="eager"
+                          width="Auto"
+                          alt="Bogat"
+                          sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px"
+                          className="works-p_feed-item-image"
+                        />
+                        <img
+                          src="/img/tiemendo2.png"
+                          loading="lazy"
+                          data-w-id="f8497902-9022-ada8-f62e-5206b6ab88a9"
+                          alt="Bogat"
+                          sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px"
+                          className="works-p_feed-item-image is-hover"
+                        />
+                      </div>
+                      <div className="works-p_feed-item-info">
+                        <div className="works-p_feed-item-title-wrap">
+                          <h3 className="works-p_feed-item-title">Tieme Ndo</h3>
+                          <div className="works-p_feed-item-value-wrap w-condition-invisible">
+                            <img
+                              src="/svg/bb35aad32ac8.svg"
+                              loading="lazy"
+                              alt=""
+                              className="works-p_feed-item-value-icon"
+                            />
+                            <div className="works-p_feed-item-value-text">$1.0M raised</div>
+                          </div>
+                        </div>
+                        <p className="works-p_feed-item-details">
+                          Refined Brand, Web Design and Web Development for Tieme Ndo Non Profit Organization
+                        </p>
+                        <div className="works-p_feed-item-region">Ghana</div>
+                      </div>
+                    </div>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -1279,6 +1448,15 @@ export default function WorksFeed(): JSX.Element {
                   className="works-p_filters-cms-item-wrapper is-food-delivery is-bottom w-inline-block"
                 >
                   <div className="works-p_filters-item-name">Food delivery</div>
+                  <div className="works-p_filters-item-name is-number">(0)</div>
+                </a>
+                <a
+                  {...{ 'filter-option': 'fd-option' }}
+                  id="w-node-_21df89de-b751-30d0-c71d-ecf460afb9cc-c2bd02df"
+                  href="."
+                  className="works-p_filters-cms-item-wrapper is-npo is-bottom w-inline-block"
+                >
+                  <div className="works-p_filters-item-name">NPO</div>
                   <div className="works-p_filters-item-name is-number">(0)</div>
                 </a>
               </div>

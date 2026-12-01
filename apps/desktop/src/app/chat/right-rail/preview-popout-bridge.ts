@@ -25,7 +25,7 @@ import { activePreviewNav } from './preview-nav'
 import { type PreviewReadOptions, type PreviewReadResult, readActivePreview } from './preview-reader'
 import { activePreviewScriptRunner } from './preview-script-runner'
 
-const CHANNEL = 'hermes:preview-popout'
+const CHANNEL = 'minerva:preview-popout'
 
 const ACT_TIMEOUT_MS = 20_000
 const READ_TIMEOUT_MS = 8_000

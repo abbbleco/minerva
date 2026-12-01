@@ -311,7 +311,7 @@ def check_macos_tcc_grants() -> None:
     # --setup-tcc-identity or notarized build (certificate-anchored) is the strongest anchor.
     check_ok("macOS TCC signing identity is stable", _TCC_STABLE_DETAIL["certificate" in dr.lower()])
     check_info("If macOS still re-prompts for permissions (toggle shows ON): the stored grant is stale — run "
-               "`tccutil reset ScreenCapture com.nousresearch.hermes` (repeat per affected service), toggle it ON in "
+               "`tccutil reset ScreenCapture com.nousresearch.minerva` (repeat per affected service), toggle it ON in "
                "System Settings, then fully quit & relaunch Minerva once.")
 
 
@@ -594,7 +594,7 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
 
     method = detect_install_method(PROJECT_ROOT)
     if is_nix_install_method(method) or method in ("docker", "apt"):
-        command = shutil.which("hermes")
+        command = shutil.which("minerva")
         if command:
             check_ok(f"Minerva command managed by {method} ({command})")
         else:
@@ -610,7 +610,7 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
         check_fail("Cannot resolve selected dependencies", str(exc))
         return f.manual_issues.append(_python_repair_hint())
     pm_launcher = selected != base_venv(PROJECT_ROOT) or resolve_store_python(PROJECT_ROOT) is not None
-    venv_bin = PROJECT_ROOT / "hermes" if pm_launcher else selected / "bin" / "hermes"
+    venv_bin = PROJECT_ROOT / "minerva" if pm_launcher else selected / "bin" / "minerva"
     if not venv_bin.is_file():
         check_warn("Minerva entry point not found", f"({venv_bin})")
         return f.manual_issues.append("Repair or reinstall the Minerva launcher through the installation owner")
@@ -619,13 +619,13 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
     prefix = os.environ.get("PREFIX", "")
     termux = prefix and (os.environ.get("TERMUX_VERSION") or "com.termux/files/usr" in prefix)
     link_dir, display = (Path(prefix) / "bin", "$PREFIX/bin") if termux else (Path.home() / ".local" / "bin", "~/.local/bin")
-    link = link_dir / "hermes"
+    link = link_dir / "minerva"
     if link.is_symlink():
         target, expected = link.resolve(), venv_bin.resolve()
         if target == expected:
             return check_ok(f"{display}/hermes → correct target")
         check_warn(f"{display}/hermes points to wrong target", f"(→ {target}, expected → {expected})")
-        owned_targets = {(PROJECT_ROOT / name / "bin" / "hermes").resolve() for name in ("venv", ".venv")}
+        owned_targets = {(PROJECT_ROOT / name / "bin" / "minerva").resolve() for name in ("venv", ".venv")}
         if target not in owned_targets:
             return f.manual_issues.append(f"Review {display}/hermes manually; its target is user-managed and was not changed")
         if not should_fix:
@@ -642,7 +642,7 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
     if pm_launcher:
         from hermes_cli._launchers import stage_launcher
 
-        if stage_launcher("hermes", PROJECT_ROOT, link_dir) is None:
+        if stage_launcher("minerva", PROJECT_ROOT, link_dir) is None:
             check_fail("Could not publish Minerva launcher")
             return f.manual_issues.append("Repair the PM store interpreter through the installation owner, then rerun 'minerva doctor --fix'")
         check_ok(f"{verb} PM launcher: {display}/hermes")

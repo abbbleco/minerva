@@ -14,11 +14,13 @@
  * with `retry-after`, matching the portal's throttle shape — never 402
  * (this is pacing, not billing).
  *
- * Scope note: the store is per isolate. Under concurrency the enforcement is
- * approximate (each isolate sees a slice) — sufficient for abuse protection
- * at this scale. If per-key exactness ever matters, graduate the store to a
- * Durable Object; the `VelocityStore` interface is the seam (injectable for
- * tests, same as the clock).
+ * OWNERSHIP DECISION (owner review 2026-12-01): this in-process limiter is the
+ * router's only RPM guard. `agency_rate_take()` (migration 022) stays the intake
+ * form's limiter — the router deliberately does not call it (see tenant.ts).
+ * The store is therefore per isolate: enforcement is approximate across router
+ * replicas. If the router is scaled horizontally and exact per-agency RPM matters,
+ * graduate `VelocityStore` to a shared store (Durable Object / Redis); the interface
+ * is already the seam. Do NOT add a second, diverging limiter on the hot path.
  */
 
 export interface VelocityStore {

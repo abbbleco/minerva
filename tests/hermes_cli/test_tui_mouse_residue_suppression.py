@@ -24,7 +24,7 @@ class TestEarlyMouseDisable:
 
 
     def test_respects_diagnostic_escape_hatch(self, monkeypatch):
-        monkeypatch.setattr(sys, "argv", ["hermes", "--tui"])
+        monkeypatch.setattr(sys, "argv", ["minerva", "--tui"])
         monkeypatch.delenv("HERMES_TUI", raising=False)
         monkeypatch.setenv("HERMES_TUI_NO_EARLY_DISABLE", "1")
 
@@ -35,7 +35,7 @@ class TestEarlyMouseDisable:
 
 
     def test_oserror_is_swallowed(self, monkeypatch):
-        monkeypatch.setattr(sys, "argv", ["hermes", "--tui"])
+        monkeypatch.setattr(sys, "argv", ["minerva", "--tui"])
         monkeypatch.delenv("HERMES_TUI", raising=False)
         monkeypatch.delenv("HERMES_TUI_NO_EARLY_DISABLE", raising=False)
 

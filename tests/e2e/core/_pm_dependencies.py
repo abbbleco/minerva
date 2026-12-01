@@ -44,7 +44,7 @@ def _prepare_test_tools() -> tuple[Path, dict] | None:
     lock = Lockfile(lockfile_path())
     verified_tools(names, source_store=source, target=target, lock=lock)
 
-    # The source may live under the real ~/.hermes. Per-test guards must never
+    # The source may live under the real ~/.minerva. Per-test guards must never
     # read it, nor follow a sandbox tool symlink back into it. Copy the verified
     # entries once per pytest process into the runner's throwaway scratch root.
     prepared = Path(tempfile.mkdtemp(prefix="pm-e2e-tools-"))

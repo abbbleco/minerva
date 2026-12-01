@@ -107,7 +107,7 @@ class ProviderDef:
     is_aggregator: bool = False
     auth_type: str = "api_key"
     doc: str = ""
-    source: str = ""                      # "models.dev", "hermes", "user-config"
+    source: str = ""                      # "models.dev", "minerva", "user-config"
 
 
 # -- Aliases: human-friendly / legacy names grouped by canonical (models.dev where possible) id;
@@ -207,7 +207,7 @@ def get_provider(name: str, *, allow_network: bool = True) -> Optional[ProviderD
                              mdev_info.doc, "models.dev")
     if overlay is not None:
         return _overlay_pdef(canonical, overlay, _LABEL_OVERRIDES.get(canonical, canonical), overlay.extra_env_vars,
-                             overlay.base_url_override, "", "hermes")
+                             overlay.base_url_override, "", "minerva")
     # Plugin-registered profiles (plugins/model-providers/<name>/) absent from models.dev and
     # HERMES_OVERLAYS would otherwise be "Unknown provider" in /model, --provider and model-switch
     # even though the picker lists them. Only profiles with a literal or env-configured endpoint

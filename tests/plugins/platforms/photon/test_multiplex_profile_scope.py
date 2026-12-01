@@ -46,8 +46,8 @@ _PHOTON_ENV = (
 
 @pytest.fixture
 def tmp_hermes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """Isolate from the real ~/.hermes/auth.json fallback in load_project_credentials()."""
-    home = tmp_path / "hermes"
+    """Isolate from the real ~/.minerva/auth.json fallback in load_project_credentials()."""
+    home = tmp_path / "minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     for key in _PHOTON_ENV:

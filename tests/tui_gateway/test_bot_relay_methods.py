@@ -32,7 +32,7 @@ from tui_gateway import methods_bot_relay
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    h = tmp_path / ".hermes"
+    h = tmp_path / ".minerva"
     (h / "profiles" / "ops").mkdir(parents=True)
     (h / "profiles" / "ops" / "config.yaml").write_text("{}\n")  # identity marker: a bare dir is no target
     monkeypatch.setenv("HERMES_HOME", str(h))
@@ -64,7 +64,7 @@ def test_outbox_drain_returns_each_envelope_once(home):
     target = {"profile": "scout", "handle": "scout", "connection_id": "cloud-1",
               "connection_label": "", "title": "", "description": ""}
     env = bot_relay.enqueue_envelope(
-        home, target=target, message="m", sender_profile="default", sender_handle="hermes"
+        home, target=target, message="m", sender_profile="default", sender_handle="minerva"
     )
     first = _result(srv._methods["bot_relay.outbox.drain"](1, {}))
     assert [e["id"] for e in first["envelopes"]] == [env["id"]]
@@ -137,11 +137,11 @@ def test_deliver_validates_profile_and_runs_transport(home, monkeypatch):
     argv = calls["argv"]
     # argv[0] may be a resolved venv path (#93590) — match by basename.
     assert argv[1:3] == ["-p", "ops"]
-    assert argv[0].rsplit("\\", 1)[-1].rsplit("/", 1)[-1] in ("hermes", "hermes.exe")
+    assert argv[0].rsplit("\\", 1)[-1].rsplit("/", 1)[-1] in ("minerva", "minerva.exe")
     assert "Bot Chat" in argv and "--query-file" in argv
 
-    # 'hermes' alias resolves to default
-    _result(srv._methods["bot_relay.deliver"](2, {"profile": "hermes", "message": "x"}))
+    # 'minerva' alias resolves to default
+    _result(srv._methods["bot_relay.deliver"](2, {"profile": "minerva", "message": "x"}))
     assert calls["argv"][1:3] == ["-p", "default"]
 
     # unknown profile refuses without spawning; so does a bare infra dir under profiles/ (#99392)
@@ -178,10 +178,10 @@ def test_deliver_restamps_relayed_sender_with_a_reply_safe_handle(home, monkeypa
     monkeypatch.setattr("subprocess.run", _fake_run)
     monkeypatch.setattr("hermes_cli.quiet_single_query.run_reported_turn", _fake_run, raising=False)
     bot_relay.write_remote_roster(home, [
-        {"profile": "default", "handle": "hermes", "connection_id": "vps-1", "title": "CoS Bot"},
+        {"profile": "default", "handle": "minerva", "connection_id": "vps-1", "title": "CoS Bot"},
     ])
     stamp = "Message from 🤖 CoS Bot (@hermes): are we done?"
-    sender = {"from_profile": "default", "from_handle": "hermes", "from_connection": "vps-1"}
+    sender = {"from_profile": "default", "from_handle": "minerva", "from_connection": "vps-1"}
     _result(srv._methods["bot_relay.deliver"](1, {"profile": "ops", "message": stamp, **sender}))
     _result(srv._methods["bot_relay.deliver"](2, {"profile": "ops", "message": stamp, **sender, "from_connection": "lan-2"}))
     _result(srv._methods["bot_relay.deliver"](3, {"profile": "ops", "message": "plain text (@hermes): x", **sender}))
@@ -548,12 +548,12 @@ def test_gateway_drains_the_mailbox_the_tools_write_to(tmp_path, monkeypatch, su
     """Both ends of the relay mailbox derive the install root from HERMES_HOME with ONE formula.
     The writer side (``message_agent``'s ``_hermes_root``) and the drain side
     (``methods_bot_relay._relay_root``) must agree for a ``profiles/<name>`` home AND for an
-    arbitrary subdir of the native ``~/.hermes`` — a split here is silent non-delivery."""
+    arbitrary subdir of the native ``~/.minerva`` — a split here is silent non-delivery."""
     from tools.bot_mode_probe import _default_home, _hermes_root
     from tui_gateway import methods_bot_relay
 
     monkeypatch.setenv("HOME", str(tmp_path))
-    home = tmp_path / ".hermes" / subdir
+    home = tmp_path / ".minerva" / subdir
     home.mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
 
@@ -561,7 +561,7 @@ def test_gateway_drains_the_mailbox_the_tools_write_to(tmp_path, monkeypatch, su
     target = {"profile": "scout", "handle": "scout", "connection_id": "cloud-1",
               "connection_label": "", "title": "", "description": ""}
     env = bot_relay.enqueue_envelope(
-        writer_root, target=target, message="m", sender_profile="default", sender_handle="hermes")
+        writer_root, target=target, message="m", sender_profile="default", sender_handle="minerva")
 
     assert methods_bot_relay._relay_root() == writer_root
     drained = _result(srv._methods["bot_relay.outbox.drain"](1, {}))

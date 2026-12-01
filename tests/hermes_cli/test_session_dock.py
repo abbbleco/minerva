@@ -14,7 +14,7 @@ def hermes_home(tmp_path, monkeypatch):
 
     from hermes_cli import goals
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))

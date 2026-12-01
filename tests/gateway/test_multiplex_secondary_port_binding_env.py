@@ -11,7 +11,7 @@ import pytest
 
 @pytest.fixture
 def multiplex_root(tmp_path, monkeypatch):
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     (root / "profiles" / "coder").mkdir(parents=True)
     (root / "config.yaml").write_text("model: {default: x}\n")
     (root / "profiles" / "coder" / "config.yaml").write_text("model: {default: x}\n")
@@ -92,7 +92,7 @@ def test_scan_gateway_pids_claims_own_home_spellings_not_the_sibling(
 ):
     """``_scan_gateway_pids`` drives the mirrored HERMES_HOME predicate: the process-table
     fallback must not sweep a longer sibling home's live gateway, while the supervisor
-    trailing-separator spelling (``HERMES_HOME=/root/.hermes/``) is still its own home."""
+    trailing-separator spelling (``HERMES_HOME=/root/.minerva/``) is still its own home."""
     import hermes_cli.gateway as gw
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     rendered = cmdline.format(home=tmp_path)

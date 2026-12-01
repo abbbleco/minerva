@@ -462,7 +462,7 @@ class TestMergeDecision:
 def synced_env(tmp_path, monkeypatch):
     """A HERMES_HOME with two opted-in skills + a token-carrying identity."""
     import hermes_constants
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     skills = home / "skills"
     skills.mkdir(parents=True)
     monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: home)

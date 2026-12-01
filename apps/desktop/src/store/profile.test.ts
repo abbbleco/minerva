@@ -66,7 +66,7 @@ const profile = (name: string, isDefault = false): ProfileInfo => ({
   is_default: isDefault,
   model: null,
   name,
-  path: `/tmp/hermes/${name}`,
+  path: `/tmp/minerva/${name}`,
   provider: null,
   skill_count: 0
 })

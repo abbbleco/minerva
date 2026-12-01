@@ -35,7 +35,7 @@ _PASSTHROUGH_ENV = frozenset({
 
 @dataclass
 class NativeHome:
-    """One hermetic fake HOME with ``HOME/.hermes`` as HERMES_HOME and a project dir as cwd."""
+    """One hermetic fake HOME with ``HOME/.minerva`` as HERMES_HOME and a project dir as cwd."""
 
     root: Path
 
@@ -45,7 +45,7 @@ class NativeHome:
 
     @property
     def hermes_home(self) -> Path:
-        return self.home / ".hermes"
+        return self.home / ".minerva"
 
     @property
     def project(self) -> Path:
@@ -68,7 +68,7 @@ class NativeHome:
             "PYTHONUNBUFFERED": "1",
             "NO_COLOR": "1",
             "TERM": "dumb",
-            # The child's ~/.hermes/state.db IS the tmp home's db; under a pytest ancestor the
+            # The child's ~/.minerva/state.db IS the tmp home's db; under a pytest ancestor the
             # live-DB guard would refuse it. Documented child escape hatch; path is tmp by construction.
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
             # Never reach real AWS/GCP metadata endpoints or shared config from a fake home.

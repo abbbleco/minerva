@@ -59,14 +59,14 @@ def test_helper_sets_match_top_level_parser():
 
 
 def test_first_positional_skips_reasoning_value(monkeypatch):
-    monkeypatch.setattr("sys.argv", ["hermes", "--reasoning", "high", "chat", "hello"])
+    monkeypatch.setattr("sys.argv", ["minerva", "--reasoning", "high", "chat", "hello"])
     assert _first_positional_argv() == "chat"
     assert _plugin_cli_discovery_needed() is False
 
 
 @pytest.mark.parametrize("argv", [
-    ["hermes", "--reasoning", "ultra", "--provider", "openai", "-z", "prompt here"],
-    ["hermes", "-m", "x", "--reasoning=low", "chat"],
+    ["minerva", "--reasoning", "ultra", "--provider", "openai", "-z", "prompt here"],
+    ["minerva", "-m", "x", "--reasoning=low", "chat"],
 ])
 def test_reasoning_forms_do_not_shadow_the_subcommand(monkeypatch, argv):
     monkeypatch.setattr("sys.argv", argv)

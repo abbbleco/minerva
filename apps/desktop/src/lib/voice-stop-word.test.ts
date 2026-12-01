@@ -49,7 +49,7 @@ describe('isVoiceStopCommand', () => {
   })
 
   it('does not match bare address words or empty input', () => {
-    for (const phrase of ['', '  ', 'hermes', 'hey hermes', 'ok', 'okay', 'hey']) {
+    for (const phrase of ['', '  ', 'minerva', 'hey hermes', 'ok', 'okay', 'hey']) {
       expect(isVoiceStopCommand(phrase, { mode: 'default' })).toBe(false)
     }
   })

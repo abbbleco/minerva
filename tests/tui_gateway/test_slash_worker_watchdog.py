@@ -42,7 +42,7 @@ def test_main_arms_watchdog_then_imports_cli_before_runtime_prep(monkeypatch):
 
     class FakeCliFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         # Record when ``cli`` is actually imported, not just when HermesCLI is built:
-        # importing cli loads ~/.hermes/.env, which MCP discovery in runtime prep needs.
+        # importing cli loads ~/.minerva/.env, which MCP discovery in runtime prep needs.
         def find_spec(self, name, path=None, target=None):
             return importlib.util.spec_from_loader(name, self) if name == "cli" else None
 

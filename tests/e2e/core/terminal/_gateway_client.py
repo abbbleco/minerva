@@ -78,7 +78,7 @@ def _minimal_env(home: Path, hermes_home: Path, token: str, extra: dict[str, str
         HOME=str(home), HERMES_HOME=str(hermes_home), PYTHONPATH=str(REPO_ROOT),
         TMPDIR=str(tmpdir), HERMES_DASHBOARD_SESSION_TOKEN=token, PYTHONUNBUFFERED="1",
         NO_COLOR="1",
-        # The child's HOME *is* the sandbox, so its "real" root (expanduser('~')/.hermes) is the tmp
+        # The child's HOME *is* the sandbox, so its "real" root (expanduser('~')/.minerva) is the tmp
         # home and the pytest-ancestry live-DB guard would refuse every open. The guard exists to keep
         # tests off the operator's state.db; Backend.start() asserts the sandbox is outside it.
         HERMES_STATE_DB_GUARD_BYPASS="1",
@@ -94,7 +94,7 @@ class Backend:
                  aux=None) -> None:
         self.root = root
         self.home = root / "home"
-        self.hermes_home = self.home / ".hermes"
+        self.hermes_home = self.home / ".minerva"
         self.llm = FakeLLMServer(responder, aux=aux)
         self.extra_config = extra_config
         self.extra_env = env or {}
@@ -104,7 +104,7 @@ class Backend:
         self.clients: list[WSClient] = []
 
     def start(self, *, timeout: float = 90.0) -> "Backend":
-        operator_root = (Path(_operator_home()) / ".hermes").resolve()
+        operator_root = (Path(_operator_home()) / ".minerva").resolve()
         assert operator_root not in (self.hermes_home.resolve(), *self.hermes_home.resolve().parents), (
             f"sandbox {self.hermes_home} sits inside the operator's Minerva home {operator_root}")
         self.llm.start()

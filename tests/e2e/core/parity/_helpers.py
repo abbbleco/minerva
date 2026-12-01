@@ -81,14 +81,14 @@ class ParityHome:
         import pwd  # POSIX-only; the suite is Linux-gated
 
         # Refuse only a home the real install would read as live state (its root or a profile).
-        # A tmp_path under ``~/.hermes/cache/scratch`` (TMPDIR when Minerva itself runs the suite)
-        # is fine: the child's HOME is the fixture home, so its ``~/.hermes`` never resolves there.
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()
+        # A tmp_path under ``~/.minerva/cache/scratch`` (TMPDIR when Minerva itself runs the suite)
+        # is fine: the child's HOME is the fixture home, so its ``~/.minerva`` never resolves there.
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".minerva").resolve()
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", (
             f"fixture HERMES_HOME {self.hermes_home} is the real install's live home")
-        assert fixture == (self.home / ".hermes").resolve(), (
-            f"fixture HERMES_HOME {self.hermes_home} is not <fixture HOME>/.hermes")
+        assert fixture == (self.home / ".minerva").resolve(), (
+            f"fixture HERMES_HOME {self.hermes_home} is not <fixture HOME>/.minerva")
         # Allowlist, not denylist: the runner may itself be a Minerva process whose
         # TERMINAL_CWD / HERMES_* / credential env would silently reroute the child.
         env = {
@@ -104,7 +104,7 @@ class ParityHome:
             "TERM": "dumb",
             # Orphan-scan tag: every process in the spawned tree inherits it.
             "PARITY_TREE_TAG": self.tag,
-            # The child's HOME is the fixture home, so its ``~/.hermes/state.db`` IS
+            # The child's HOME is the fixture home, so its ``~/.minerva/state.db`` IS
             # the tmp HERMES_HOME's db; under a pytest ancestor the live-DB guard
             # (hermes_state_guard) would refuse it. This is the guard's documented
             # child-process escape hatch; the path is tmp_path by construction.
@@ -129,7 +129,7 @@ def build_parity_home(root: Path, base_url: str, *, grandchild: bool = True,
                       death_tool: bool = False, mcp_timeout: int = 60) -> ParityHome:
     """Write the full fixture home under ``root`` (a tmp_path)."""
     home = root / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".minerva"
     project = root / "project"
     markers = root / "markers"
     for d in (hermes_home, project, markers):

@@ -25,7 +25,7 @@ def quiet_host(tmp_path, monkeypatch):
     import hermes_cli.gateway as gw
     import hermes_constants
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     (root / "config.yaml").parent.mkdir(parents=True)
     (root / "config.yaml").write_text("model: {default: x}\n")
     for name in ("coder", "ops"):

@@ -6,7 +6,7 @@ author: Minerva Agent (ABBBLE CO)
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [publish, deploy, hosting, github-pages, cloudflare-pages, netlify, static-site, versioning, rollback, web-development]
     category: web-development
 ---

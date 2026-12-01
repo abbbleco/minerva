@@ -26,7 +26,7 @@ _SNAPSHOT = AccountUsageSnapshot(
 def _run(argv, fetch):
     with patch.object(hermes_main, "_plugin_cli_discovery_needed", return_value=False), \
          patch("agent.account_usage.fetch_account_usage", fetch), \
-         patch.object(sys, "argv", ["hermes", *argv]):
+         patch.object(sys, "argv", ["minerva", *argv]):
         try:
             hermes_main.main()
         except SystemExit as exc:

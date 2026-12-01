@@ -6,7 +6,7 @@ author: FurkanL0, Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [Domains, OSINT, DNS, Research]
     related_skills: []
 ---

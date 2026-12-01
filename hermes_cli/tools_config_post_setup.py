@@ -154,7 +154,7 @@ def _post_setup_python(spec: dict) -> None:
 
 
 def _post_setup_spotify() -> None:
-    # Full `minerva auth spotify` flow: no client_id yet → interactive wizard (persists to ~/.hermes/.env)
+    # Full `minerva auth spotify` flow: no client_id yet → interactive wizard (persists to ~/.minerva/.env)
     # then PKCE; existing app → OAuth only.
     from types import SimpleNamespace
     try:

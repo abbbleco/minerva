@@ -1,6 +1,6 @@
 ---
-title: "操作 Teams 会议流水线"
-description: "Microsoft Teams 会议流水线的运行手册、上线检查清单及操作员工作表"
+title: '操作 Teams 会议流水线'
+description: 'Microsoft Teams 会议流水线的运行手册、上线检查清单及操作员工作表'
 ---
 
 # 操作 Teams 会议流水线
@@ -8,6 +8,7 @@ description: "Microsoft Teams 会议流水线的运行手册、上线检查清�
 本指南适用于已通过 [Teams Meetings](../user-guide/messaging/teams-meetings.md) 启用该功能之后的操作阶段。
 
 本页内容：
+
 - 操作员 CLI 流程
 - 日常订阅维护
 - 故障排查
@@ -54,15 +55,15 @@ hermes teams-pipeline maintain-subscriptions --dry-run
 
 #### 方式一：Minerva cron（若已运行 Minerva gateway，推荐此方式）
 
-Minerva 内置 cron 调度器。`--no-agent` 模式以脚本作为任务执行（而非使用 LLM），`--script` 必须指向 `~/.hermes/scripts/` 下的文件。首先创建脚本：
+Minerva 内置 cron 调度器。`--no-agent` 模式以脚本作为任务执行（而非使用 LLM），`--script` 必须指向 `~/.minerva/scripts/` 下的文件。首先创建脚本：
 
 ```bash
-mkdir -p ~/.hermes/scripts
-cat > ~/.hermes/scripts/maintain-teams-subscriptions.sh <<'EOF'
+mkdir -p ~/.minerva/scripts
+cat > ~/.minerva/scripts/maintain-teams-subscriptions.sh <<'EOF'
 #!/usr/bin/env bash
 exec minerva teams-pipeline maintain-subscriptions
 EOF
-chmod +x ~/.hermes/scripts/maintain-teams-subscriptions.sh
+chmod +x ~/.minerva/scripts/maintain-teams-subscriptions.sh
 ```
 
 然后注册一个每 12 小时运行一次的纯脚本 cron 任务（相对于 72 小时过期窗口有 6 倍余量）：
@@ -94,7 +95,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 User=hermes
-EnvironmentFile=/etc/hermes/env
+EnvironmentFile=/etc/minerva/env
 ExecStart=/usr/local/bin/hermes teams-pipeline maintain-subscriptions
 ```
 
@@ -124,10 +125,10 @@ systemctl list-timers hermes-teams-pipeline-maintain.timer
 #### 方式三：普通 crontab
 
 ```cron
-0 */12 * * * /usr/local/bin/hermes teams-pipeline maintain-subscriptions >> /var/log/hermes/teams-pipeline-maintain.log 2>&1
+0 */12 * * * /usr/local/bin/hermes teams-pipeline maintain-subscriptions >> /var/log/minerva/teams-pipeline-maintain.log 2>&1
 ```
 
-确保 cron 环境中包含 `MSGRAPH_*` 凭据。最简单的方法：在 crontab 调用的包装脚本顶部 source `~/.hermes/.env`。
+确保 cron 环境中包含 `MSGRAPH_*` 凭据。最简单的方法：在 crontab 调用的包装脚本顶部 source `~/.minerva/.env`。
 
 #### 验证续期是否正常工作
 
@@ -198,6 +199,7 @@ hermes teams-pipeline show <job-id>
 ### 未创建任何任务
 
 检查：
+
 - `msgraph_webhook` 是否已启用
 - 公共通知 URL 是否指向 `/msgraph/webhook`
 - 订阅中的 client state 是否与 `MSGRAPH_WEBHOOK_CLIENT_STATE` 匹配
@@ -206,6 +208,7 @@ hermes teams-pipeline show <job-id>
 ### 任务停留在重试状态或在摘要生成前失败
 
 检查：
+
 - 转录权限及可用性
 - 录制权限及产物可用性
 - 若启用了录制回退，检查 `ffmpeg` 是否可用
@@ -214,6 +217,7 @@ hermes teams-pipeline show <job-id>
 ### 摘要已生成但未投递到 Teams
 
 检查：
+
 - `platforms.teams.enabled: true`
 - `delivery_mode`
 - webhook 模式下的 `incoming_webhook_url`
@@ -223,6 +227,7 @@ hermes teams-pipeline show <job-id>
 ### 重复或意外的重放
 
 检查：
+
 - 是否手动通过 `minerva teams-pipeline run` 重放了任务
 - 该会议的 sink 记录是否已存在
 - 是否在本地配置中有意启用了重发路径
@@ -245,42 +250,42 @@ hermes teams-pipeline show <job-id>
 
 ## 投递模式决策指南
 
-| 模式 | 适用场景 | 权衡 |
-|------|----------|----------|
-| `incoming_webhook` | 仅需简单地向 Teams 发帖 | 配置最简单，控制较少 |
-| `graph` | 需要通过 Graph 向频道或聊天发帖 | 控制更多，auth 和目标配置更复杂 |
+| 模式               | 适用场景                        | 权衡                            |
+| ------------------ | ------------------------------- | ------------------------------- |
+| `incoming_webhook` | 仅需简单地向 Teams 发帖         | 配置最简单，控制较少            |
+| `graph`            | 需要通过 Graph 向频道或聊天发帖 | 控制更多，auth 和目标配置更复杂 |
 
 ## 操作员工作表
 
 上线前填写：
 
-| 项目 | 值 |
-|------|-------|
-| 公共通知 URL | |
-| Graph 租户 ID | |
-| Graph 客户端 ID | |
-| Webhook client state | |
-| 转录资源订阅 | |
-| 录制资源订阅 | |
-| Teams 投递模式 | |
-| Teams 聊天 ID 或团队/频道 | |
-| Notion 数据库 ID | |
-| Linear 团队 ID | |
-| Store 路径覆盖（如有） | |
-| 每日检查负责人 | |
+| 项目                      | 值  |
+| ------------------------- | --- |
+| 公共通知 URL              |     |
+| Graph 租户 ID             |     |
+| Graph 客户端 ID           |     |
+| Webhook client state      |     |
+| 转录资源订阅              |     |
+| 录制资源订阅              |     |
+| Teams 投递模式            |     |
+| Teams 聊天 ID 或团队/频道 |     |
+| Notion 数据库 ID          |     |
+| Linear 团队 ID            |     |
+| Store 路径覆盖（如有）    |     |
+| 每日检查负责人            |     |
 
 ## 变更审查工作表
 
 变更部署前使用：
 
-| 问题 | 答案 |
-|----------|--------|
-| 是否正在变更公共 webhook URL？ | |
-| 是否正在轮换 Graph 凭据？ | |
-| 是否正在变更 Teams 投递模式？ | |
-| 是否正在迁移到新的 Teams 聊天或频道？ | |
-| 订阅是否需要重新创建或续期？ | |
-| 是否需要重新进行端到端验证？ | |
+| 问题                                  | 答案 |
+| ------------------------------------- | ---- |
+| 是否正在变更公共 webhook URL？        |      |
+| 是否正在轮换 Graph 凭据？             |      |
+| 是否正在变更 Teams 投递模式？         |      |
+| 是否正在迁移到新的 Teams 聊天或频道？ |      |
+| 订阅是否需要重新创建或续期？          |      |
+| 是否需要重新进行端到端验证？          |      |
 
 ## 相关文档
 

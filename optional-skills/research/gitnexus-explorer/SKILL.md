@@ -6,7 +6,7 @@ author: Minerva Agent + Teknium
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [gitnexus, code-intelligence, knowledge-graph, visualization]
     related_skills: [hermes-agent, codebase-inspection]
 ---

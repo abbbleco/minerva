@@ -7,7 +7,7 @@ text, SOUL text, terminal cwd and a cron prompt. Each tenant also owns its own l
 WHO sent it. The invariant shared by every scenario is ``leaks(...) == []``: no tenant's canary may
 appear in another tenant's provider request, tool-subprocess env snapshot, or on-disk file.
 
-Minerva runs for real in child processes with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes
+Minerva runs for real in child processes with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.minerva
 (profiles resolve under $HOME, never the real install), every credential env var stripped.
 """
 
@@ -55,7 +55,7 @@ def real_user_home() -> Path:
 def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
     """Child env: fake HOME (profile root anchor) + HERMES_HOME under it, nothing credential-shaped."""
     home = home.resolve()
-    assert home != real_user_home() and home / ".hermes" != real_user_home() / ".hermes", home
+    assert home != real_user_home() and home / ".minerva" != real_user_home() / ".minerva", home
     env = {k: v for k, v in os.environ.items()
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES))}
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy", "XDG_STATE_HOME",
@@ -66,14 +66,14 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
         env.pop(var, None)
     env.update(
         HOME=str(home),
-        HERMES_HOME=str(home / ".hermes"),
+        HERMES_HOME=str(home / ".minerva"),
         XDG_STATE_HOME=str(home / ".local" / "state"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         TERM="dumb",
         NO_PROXY="127.0.0.1,localhost",
         no_proxy="127.0.0.1,localhost",
-        # The live-DB guard treats $HOME/.hermes/state.db of a pytest descendant as production;
+        # The live-DB guard treats $HOME/.minerva/state.db of a pytest descendant as production;
         # this HOME is the test's own tmp dir (asserted above).
         HERMES_STATE_DB_GUARD_BYPASS="1",
         HERMES_ACCEPT_HOOKS="1",
@@ -169,8 +169,8 @@ def _responder(t: Tenant) -> Callable[[dict[str, Any]], Response]:
 
 
 def make_tenants(root: Path, names: Iterable[str], launch: str = "default") -> dict[str, Tenant]:
-    """Build tenant homes on disk: launch profile at HOME/.hermes, the rest under profiles/<name>."""
-    hermes_home = root / "home" / ".hermes"
+    """Build tenant homes on disk: launch profile at HOME/.minerva, the rest under profiles/<name>."""
+    hermes_home = root / "home" / ".minerva"
     tenants: dict[str, Tenant] = {}
     for name in names:
         home = hermes_home if name == launch else hermes_home / "profiles" / name

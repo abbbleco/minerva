@@ -62,7 +62,7 @@ def rig(tmp_path: Path):
         r.stop()
 
 
-# The CLI's own startup sequence (load ~/.hermes/.env), then the picker entry point.
+# The CLI's own startup sequence (load ~/.minerva/.env), then the picker entry point.
 _DISCOVERY_PROBE = (
     "import json; from hermes_cli.env_loader import load_hermes_dotenv; load_hermes_dotenv(); "
     "from hermes_cli.models import provider_model_ids; "

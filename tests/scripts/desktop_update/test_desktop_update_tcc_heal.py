@@ -224,23 +224,23 @@ class TestHandoffSurvivesBrickAB:
     def _make_hermes(self, root: Path) -> Path:
         minerva = root / "venv/bin/hermes"
         _write_exe(
-            hermes,
+            minerva,
             "#!/usr/bin/env bash\n"
             'exec "$(cd "$(dirname "$0")" && pwd)/python3" -c "import encodings"\n',
         )
-        return hermes
+        return minerva
 
     def test_bricked_entrypoint_fails_before_and_boots_after_heal(self, tmp_path):
         root = make_venv(tmp_path, python=GOOD_STUB, python3=BAD_STUB,
                          marker="STORE")
         minerva = self._make_hermes(root)
         # BEFORE the heal: the entrypoint dies exactly like the field logs.
-        before = subprocess.run([str(hermes)], capture_output=True,
+        before = subprocess.run([str(minerva)], capture_output=True,
                                 text=True, encoding="utf-8", errors="replace")
         assert before.returncode == 1
         assert "No module named 'encodings'" in before.stderr
         # Heal (real posix.sh function), then the same entrypoint boots.
         assert "state=healed-aliases" in run_selftest(root)
-        after = subprocess.run([str(hermes)], capture_output=True,
+        after = subprocess.run([str(minerva)], capture_output=True,
                                text=True, encoding="utf-8", errors="replace")
         assert after.returncode == 0

@@ -606,14 +606,14 @@ def _resolve_hermes_bin_dir() -> str | None:
     global _HERMES_BIN_DIR
     if _HERMES_BIN_DIR is not _SENTINEL:
         return _HERMES_BIN_DIR  # type: ignore[return-value]
-    which = shutil.which("hermes")
+    which = shutil.which("minerva")
     argv0 = sys.argv[0] if sys.argv else ""
     base = os.path.basename(argv0).lower()
     exe_dir = os.path.dirname(sys.executable) if sys.executable else ""
-    shim = "hermes.exe" if _IS_WINDOWS else "hermes"
+    shim = "minerva.exe" if _IS_WINDOWS else "minerva"
     if which:
         candidate = os.path.dirname(which)
-    elif (os.path.isabs(argv0) and (base == "hermes" or base.startswith("hermes."))
+    elif (os.path.isabs(argv0) and (base == "minerva" or base.startswith("hermes."))
             and os.path.isfile(argv0)):
         candidate = os.path.dirname(argv0)
     else:

@@ -97,7 +97,7 @@ class _FakeHttpSession:
 @pytest.fixture
 def served(tmp_path, monkeypatch):
     """Default multiplex home serving a route-only secondary ``builder`` (no adapters, no key)."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".minerva"
     (root / "profiles" / "builder").mkdir(parents=True)
     (root / "profiles" / "atlas").mkdir(parents=True)
     (root / "config.yaml").write_text("gateway:\n  multiplex_profiles: true\n", encoding="utf-8")
@@ -216,7 +216,7 @@ def test_served_profile_wake_runs_in_process_only_for_the_session_it_owns(served
     _own_session(served.root, "default-origin", "default")
     default_adapter = RecordingApiServerAdapter()
     default_adapter._api_key, default_adapter._host = "k" * 20, "127.0.0.1"
-    default_adapter._port, default_adapter._model_name = 8642, "hermes"
+    default_adapter._port, default_adapter._model_name = 8642, "minerva"
     runner = _make_runner(adapter=default_adapter)
     task = _subscription(chat_id="default-origin", profile="default")
     asyncio.run(_run_one_notifier_tick(monkeypatch, runner))

@@ -31,7 +31,7 @@ def test_all_invalid_platform_toolsets_logs_runtime_warning(caplog):
     """#38798: an explicit platform config whose toolset names are all invalid
     (e.g. 'not-a-real-toolset' instead of 'hermes-cli') must warn at resolve
     time so an already-corrupted config is caught at runtime, not just during
-    migration. (The legacy 'hermes' alias resolves via _LEGACY_TOOLSET_ALIASES
+    migration. (The legacy 'minerva' alias resolves via _LEGACY_TOOLSET_ALIASES
     since #41579, so it is no longer an invalid name.)"""
     import hermes_cli.tools_config as _tc
     # The runtime warning fires once per platform per process; clear the guard
@@ -186,12 +186,12 @@ def test_discord_toolsets_do_not_leak_to_other_platforms():
 
 
 def test_get_platform_tools_legacy_hermes_alias_expands():
-    """Legacy ``"hermes"`` toolset name must expand to ``"hermes-cli"`` and
+    """Legacy ``"minerva"`` toolset name must expand to ``"hermes-cli"`` and
     ``"hermes-api-server"`` so that tools are not silently dropped.
 
     Regression test for issue #41579.
     """
-    config = {"platform_toolsets": {"cli": ["hermes", "kanban"]}}
+    config = {"platform_toolsets": {"cli": ["minerva", "kanban"]}}
 
     enabled = _get_platform_tools(config, "cli", include_default_mcp_servers=False)
 
@@ -209,8 +209,8 @@ def test_get_platform_tools_legacy_hermes_alias_expands():
 
 
 def test_get_platform_tools_legacy_hermes_alias_alone():
-    """``"hermes"`` alone (no other toolsets) must still produce tools."""
-    config = {"platform_toolsets": {"cli": ["hermes"]}}
+    """``"minerva"`` alone (no other toolsets) must still produce tools."""
+    config = {"platform_toolsets": {"cli": ["minerva"]}}
 
     enabled = _get_platform_tools(config, "cli", include_default_mcp_servers=False)
     reference = _get_platform_tools(

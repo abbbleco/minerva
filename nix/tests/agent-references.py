@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as temporary:
         "print(json.dumps(observed), flush=True)\n"
         "os._exit(0)\n"
     )
-    env = {"HOME": str(home), "HERMES_HOME": str(home / ".hermes"),
+    env = {"HOME": str(home), "HERMES_HOME": str(home / ".minerva"),
            "PATH": os.defpath, "LANG": "C.UTF-8", "TZ": "UTC"}
     for name, entry in entries.items():
         command = command_map["commands"][name]
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as temporary:
         print(f"PASS: {name} imports from a clean cwd and receives the shared environment")
 
     # These public interfaces parse --help without starting an agent session.
-    for name in ("hermes", "hermes-acp"):
+    for name in ("minerva", "hermes-acp"):
         subprocess.run([str(package / "bin" / name), "--help"], cwd=home, env=env,
                        check=True, timeout=60, stdout=subprocess.DEVNULL)
         print(f"PASS: {name} --help")

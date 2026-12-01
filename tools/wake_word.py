@@ -83,7 +83,7 @@ _DEFAULTS: Dict[str, Any] = {
 # Bundled "hey hermes" model (tools/wakewords/) — the default; alias names resolve
 # to it, not to an openWakeWord built-in.
 _BUNDLED_MODEL_NAME = "hey_hermes"
-_BUNDLED_MODEL_ALIASES = frozenset({"", "hey_hermes", "hey hermes", "hermes"})
+_BUNDLED_MODEL_ALIASES = frozenset({"", "hey_hermes", "hey hermes", "minerva"})
 
 
 def _bundled_wakeword_path() -> str:

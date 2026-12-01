@@ -15,7 +15,7 @@ import json, os
 from pathlib import Path
 
 def resolve_active_host():
-    return "hermes"
+    return "minerva"
 
 def resolve_config_path():
     return Path(os.environ["HERMES_HOME"]) / "honcho.json"
@@ -59,7 +59,7 @@ def user_dir_honcho(monkeypatch, tmp_path, _isolate_hermes_home):
     for stem, source in (("client", _CLIENT), ("oauth_flow", _OAUTH_FLOW), ("config_schema", _CONFIG_SCHEMA)):
         (plugin_dir / f"{stem}.py").write_text(textwrap.dedent(source), encoding="utf-8")
     (get_hermes_home() / "honcho.json").write_text(
-        json.dumps({"hosts": {"hermes": {"workspace": "from-user-dir"}}}), encoding="utf-8"
+        json.dumps({"hosts": {"minerva": {"workspace": "from-user-dir"}}}), encoding="utf-8"
     )
 
     monkeypatch.setattr(memory_pkg, "_MEMORY_PLUGINS_DIR", tmp_path / "no-bundled")
@@ -96,7 +96,7 @@ def test_oauth_routes_load_the_provider_from_the_requested_profile(tmp_path, mon
     from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
     from starlette.testclient import TestClient
 
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".minerva"
     work_home = default_home / "profiles" / "work"
     work_home.mkdir(parents=True)
     (work_home / "profile.yaml").write_text("name: work\n", encoding="utf-8")

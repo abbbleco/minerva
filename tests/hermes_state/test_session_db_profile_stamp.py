@@ -18,7 +18,7 @@ from hermes_state import SessionDB
 
 @pytest.fixture
 def hermes_root(tmp_path, monkeypatch):
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     (root / "profiles" / "workprof").mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(root))
     # get_default_hermes_root memoizes on (native_home, env) — the env change

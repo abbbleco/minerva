@@ -67,7 +67,7 @@ def test_runtime_selected_copilot_exchanges_ambient_pool_token(tmp_path, monkeyp
     `--provider copilot`) must still hand the EXCHANGED token and the enterprise base_url to the
     client: the seeder leaves an ambient gh-CLI credential raw while copilot is not configured
     (#114740), and a raw token 400s on enterprise-only models."""
-    hermes_home = tmp_path / "hermes"
+    hermes_home = tmp_path / "minerva"
     hermes_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {}}))

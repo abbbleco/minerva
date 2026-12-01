@@ -130,12 +130,12 @@ never changes `display.language`.
 Drop a partial file into your Minerva home:
 
 ```yaml
-# ~/.hermes/locales/en.yaml — only the keys you want to change
+# ~/.minerva/locales/en.yaml — only the keys you want to change
 approval:
   denied: "      ✗ Nope."
 ```
 
-The overlay applies to that profile only (`~/.hermes/profiles/<name>/locales/` for a named profile).
+The overlay applies to that profile only (`~/.minerva/profiles/<name>/locales/` for a named profile).
 Overlay files for a language Minerva does not bundle make that language selectable too. Edits are read
 on the next start or the next `display.language` change.
 

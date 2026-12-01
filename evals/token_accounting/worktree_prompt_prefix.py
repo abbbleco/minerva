@@ -30,7 +30,7 @@ if len(sys.argv) == 1:
     BASE.mkdir(parents=True, exist_ok=True)
     home = BASE / "home"
     home.mkdir(exist_ok=True)
-    hh = home / "hermes"
+    hh = home / "minerva"
     hh.mkdir(exist_ok=True)
     (hh / "config.yaml").write_text(
         "context_file_max_chars: 100000\nagent:\n  coding_context: auto\n  environment_probe: false\n"

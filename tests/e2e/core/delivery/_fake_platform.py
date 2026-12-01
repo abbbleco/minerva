@@ -494,7 +494,7 @@ class GatewayProcess:
 
         self.root = root
         self.home = root / "home"
-        self.hermes_home = self.home / ".hermes"
+        self.hermes_home = self.home / ".minerva"
         self.spool = root / "spool"
         self.spool.mkdir(parents=True, exist_ok=True)
         write_hermes_home(self.hermes_home, llm_base_url, extra_config=extra_config)
@@ -518,13 +518,13 @@ class GatewayProcess:
         env = {k: os.environ[k] for k in _KEEP_ENV if k in os.environ}
         env.update({
             "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home),
-            # The child's HOME is itself a throwaway tmp dir, so ~/.hermes IS the temp home here; the
+            # The child's HOME is itself a throwaway tmp dir, so ~/.minerva IS the temp home here; the
             # live-system guard (armed by the inherited isolation marker) would refuse it.
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
             "HERMES_GATEWAY_LOCK_DIR": str(self.root / "gateway-locks"),
             "TZ": "UTC", "PYTHONHASHSEED": "0", "PYTHONUNBUFFERED": "1", "C12_PARENT_PID": str(os.getpid()),
             "HERMES_DISABLE_LAZY_INSTALLS": "1", "TIRITH_ENABLED": "false",
-            "AWS_EC2_METADATA_DISABLED": "true", "HERMES_HONCHO_HOST": "hermes",
+            "AWS_EC2_METADATA_DISABLED": "true", "HERMES_HONCHO_HOST": "minerva",
             "PYTHONPATH": f"{REPO_ROOT}{os.pathsep}{os.environ.get('PYTHONPATH', '')}".rstrip(os.pathsep),
         })
         return env

@@ -69,7 +69,7 @@ jobs:
         shell: bash
         env:
           # install.sh reads HERMES_INSTALL_DIR, not INSTALL_DIR (its default
-          # is $HOME/.hermes/hermes-agent); the marker/verification steps
+          # is $HOME/.minerva/hermes-agent); the marker/verification steps
           # below use the same env var so they agree on the install root.
           HERMES_INSTALL_DIR: ${{ runner.temp }}/bootstrap-install
           HERMES_HOME: ${{ runner.temp }}/hermes-home

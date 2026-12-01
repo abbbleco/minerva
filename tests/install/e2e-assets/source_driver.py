@@ -32,7 +32,7 @@ def verify_products(root: Path, desktop: str, node: Path | None = None) -> None:
         if not outputs or not any((out / "index.html").is_file() for out in outputs):
             raise RuntimeError("desktop packaged renderer is missing or incomplete")
         executables = [path for pattern in (
-            "release/*/Hermes.exe", "release/*/Hermes", "release/*/hermes",
+            "release/*/Minerva.exe", "release/*/Hermes", "release/*/hermes",
             "release/mac*/Minerva.app/Contents/MacOS/Hermes",
         ) for path in app.glob(pattern) if path.is_file() and path.stat().st_size]
         if not executables:

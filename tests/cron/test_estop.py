@@ -341,8 +341,8 @@ def test_pause_command_registered_for_gateway():
 def test_profile_gateway_honors_canonical_root_estop(tmp_path, monkeypatch):
     """fleet-analyst-class: HERMES_HOME is a profile dir; pause lives at root.
 
-    A process launched with HERMES_HOME=~/.hermes/profiles/fleet-analyst must
-    still treat ~/.hermes/ESTOP as engaged. Otherwise `minerva pause` is not
+    A process launched with HERMES_HOME=~/.minerva/profiles/fleet-analyst must
+    still treat ~/.minerva/ESTOP as engaged. Otherwise `minerva pause` is not
     a global emergency stop (t_7b65ff88).
     """
     root = tmp_path / "hermes-root"

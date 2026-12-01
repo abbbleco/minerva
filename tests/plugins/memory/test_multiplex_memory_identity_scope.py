@@ -28,7 +28,7 @@ def secondary_profile(monkeypatch, tmp_path):
     own API keys (no identity/tenant/endpoint vars)."""
     for k, v in _DEFAULT_ENV.items():
         monkeypatch.setenv(k, v)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     prof_b = home / "profiles" / "b"
     prof_b.mkdir(parents=True)
     (prof_b / "config.yaml").write_text("{}\n")
@@ -50,7 +50,7 @@ def test_secondary_profile_memory_identity_never_inherits_default_environ(second
 
     cfg = mem0._load_config()
     assert "user_id" not in cfg  # falls back to the gateway-native id, not the default's user
-    assert (cfg["agent_id"], cfg["host"], cfg["mode"]) == ("hermes", "", "platform")
+    assert (cfg["agent_id"], cfg["host"], cfg["mode"]) == ("minerva", "", "platform")
 
     provider = retaindb.RetainDBMemoryProvider()
     provider.initialize("s1", hermes_home=str(secondary_profile))

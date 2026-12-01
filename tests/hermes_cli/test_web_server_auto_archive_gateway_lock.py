@@ -70,7 +70,7 @@ def test_serve_auto_archive_defers_to_a_live_gateway_for_the_profile(archive_pro
     tmp_path, opens, archived = archive_probe
     # argv0 basename `hermes` + the `gateway run` subcommand is what
     # gateway.status's process-identity check reads off /proc for this PID.
-    entrypoint = tmp_path / "hermes"
+    entrypoint = tmp_path / "minerva"
     entrypoint.write_text(_HOLDER, encoding="utf-8")
     lock_path = tmp_path / "gateway.lock"
     holder = subprocess.Popen(

@@ -292,7 +292,7 @@ def _sync_toggle(args, sub: str) -> int:
     if not is_curation_eligible(skill):
         _err(f"'{skill}' is not sync-eligible (bundled, hub-installed, "
              f"external, or not found). Only agent-created / user-authored "
-             f"skills under ~/.hermes/skills/ can sync.")
+             f"skills under ~/.minerva/skills/ can sync.")
         return 1
     set_sync(skill, sub == "enable")
     print(f"sync {'enabled' if sub == 'enable' else 'disabled'} for '{skill}'.")

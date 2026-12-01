@@ -16,7 +16,7 @@ from tests.compat.old_updater_support import fresh_child as fresh_child, no_exte
 @pytest.mark.parametrize(
     "module,name,args,kwargs",
     [
-        (main, "_filter_non_gateway_concurrent_instances", ([(123, "hermes.exe")],), {}),
+        (main, "_filter_non_gateway_concurrent_instances", ([(123, "minerva.exe")],), {}),
         (main, "_detect_concurrent_hermes_instances", (Path("Scripts"),), {"exclude_pid": 123}),
         (main, "_leftover_pausable_gateway_pids", ([(123, "python.exe", "minerva serve")],), {}),
         (main, "_ledger_manual_serve_holders", ([(123, "python.exe", "minerva serve")],), {}),

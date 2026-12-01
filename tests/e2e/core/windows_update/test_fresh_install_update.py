@@ -46,7 +46,7 @@ def journey(tmp_path_factory):
             j.step("install", machine.install)
             # Snapshot what the installer left before the update moves the checkout on.
             j.step("installed", lambda: _installed_state(machine))
-            j.step("version", lambda: machine.hermes("--version"))
+            j.step("version", lambda: machine.minerva("--version"))
             j.step("first_turn", lambda: one_shot_turn(machine, srv, "first-turn"))
             machine.advance()
             j.step("update", machine.update)
@@ -67,7 +67,7 @@ def test_install_lands_on_head_and_publishes_hermes(journey: Journey) -> None:
     assert pinned == m.head, fail_with(m, f"bootstrap marker pins {pinned}, expected {m.head}", run)
     version = journey["version"]
     assert version.returncode == 0 and "Minerva Agent v" in version.stdout, fail_with(
-        m, "the published hermes.exe cannot report its version", version)
+        m, "the published minerva.exe cannot report its version", version)
 
 
 def test_first_agent_launch_runs_the_turn(journey: Journey) -> None:

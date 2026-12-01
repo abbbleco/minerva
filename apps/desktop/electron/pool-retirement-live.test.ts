@@ -32,7 +32,7 @@ function isolatedEnv(root: string): NodeJS.ProcessEnv {
     ...env,
     HOME: root,
     USERPROFILE: root,
-    HERMES_HOME: join(root, '.hermes'),
+    HERMES_HOME: join(root, '.minerva'),
     XDG_CONFIG_HOME: join(root, 'config'),
     XDG_CACHE_HOME: join(root, 'cache'),
     TMPDIR: root,
@@ -72,7 +72,7 @@ test.skipIf(process.env.HERMES_TEST_REAL_SERVE !== '1' || process.platform === '
     let output = ''
 
     try {
-      mkdirSync(join(root, '.hermes'))
+      mkdirSync(join(root, '.minerva'))
       const bundle = join(root, 'main.cjs')
       await build({
         entryPoints: [join(fixture, 'main.ts')],

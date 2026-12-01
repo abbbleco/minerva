@@ -1448,7 +1448,7 @@ class OpenVikingMemoryProvider(MemoryProvider):
         health-check only when a value changed (hot path: one tuple compare).
 
         ``/reload`` only refreshes ``os.environ`` — the existing provider instance is not re-initialized —
-        so OPENVIKING_* values added to ``~/.hermes/.env`` after startup never reach the live client and
+        so OPENVIKING_* values added to ``~/.minerva/.env`` after startup never reach the live client and
         tools keep running against stale auth until the user restarts minerva (#21130).
         """
         if not self._env_refresh_enabled:

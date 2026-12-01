@@ -42,7 +42,7 @@ Minerva Agent 内置完整的浏览器自动化工具集，支持多种后端选
 要使用 Browserbase 托管的云端浏览器，请添加：
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.minerva/.env
 BROWSERBASE_API_KEY=***
 BROWSERBASE_PROJECT_ID=your-project-id-here
 ```
@@ -54,7 +54,7 @@ BROWSERBASE_PROJECT_ID=your-project-id-here
 要使用 Browser Use 作为云端浏览器提供商，请添加：
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.minerva/.env
 BROWSER_USE_API_KEY=***
 ```
 
@@ -65,7 +65,7 @@ BROWSER_USE_API_KEY=***
 要使用 Firecrawl 作为云端浏览器提供商，请添加：
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.minerva/.env
 FIRECRAWL_API_KEY=fc-***
 ```
 
@@ -95,7 +95,7 @@ FIRECRAWL_BROWSER_TTL=600
 该功能**默认开启**。如需禁用（所有 URL 均走已配置的云端提供商，与之前行为一致）：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.minerva/config.yaml
 browser:
   cloud_provider: browserbase
   auto_local_for_private_urls: false
@@ -164,7 +164,7 @@ make down
 # then run the custom docker run command above
 ```
 
-然后在 `~/.hermes/.env` 中设置：
+然后在 `~/.minerva/.env` 中设置：
 
 ```bash
 CAMOFOX_URL=http://localhost:9377
@@ -176,7 +176,7 @@ CAMOFOX_URL=http://localhost:9377
 
 #### 持久化浏览器会话
 
-默认情况下，每个 Camofox 会话使用随机身份 — Cookie 和登录状态不会在 Agent 重启后保留。要启用持久化浏览器会话，请在 `~/.hermes/config.yaml` 中添加：
+默认情况下，每个 Camofox 会话使用随机身份 — Cookie 和登录状态不会在 Agent 重启后保留。要启用持久化浏览器会话，请在 `~/.minerva/config.yaml` 中添加：
 
 ```yaml
 browser:
@@ -198,11 +198,13 @@ managed_persistence: true
 :::
 
 ##### Minerva 的行为
+
 - 向 Camofox 发送确定性的 profile 范围 `userId`，使服务器能够跨会话复用同一 Firefox profile。
 - 在清理时跳过服务端 context 销毁，使 Cookie 和登录状态在 Agent 任务间保留。
 - 将 `userId` 限定在当前 Minerva profile 范围内，不同 Minerva profile 对应不同浏览器 profile（profile 隔离）。
 
 ##### Minerva 不做的事
+
 - 不会强制 Camofox 服务器持久化。Minerva 只发送稳定的 `userId`；服务器必须通过将该 `userId` 映射到持久化 Firefox profile 目录来支持它。
 - 如果您的 Camofox 服务器构建将每个请求视为临时的（例如始终调用 `browser.newContext()` 而不加载已存储的 profile），Minerva 无法使这些会话持久化。请确保运行的 Camofox 版本实现了基于 userId 的 profile 持久化。
 
@@ -218,7 +220,7 @@ managed_persistence: true
 
 ##### 状态存储位置
 
-Minerva 从 profile 范围目录 `~/.hermes/browser_auth/camofox/`（非默认 profile 则在 `$HERMES_HOME` 下的对应位置）派生稳定的 `userId`。实际浏览器 profile 数据存储在 Camofox 服务器端，以该 `userId` 为键。要完全重置持久化 profile，请在 Camofox 服务器端清除对应数据，并删除相应 Minerva profile 的状态目录。
+Minerva 从 profile 范围目录 `~/.minerva/browser_auth/camofox/`（非默认 profile 则在 `$HERMES_HOME` 下的对应位置）派生稳定的 `userId`。实际浏览器 profile 数据存储在 Camofox 服务器端，以该 `userId` 为键。要完全重置持久化 profile，请在 Camofox 服务器端清除对应数据，并删除相应 Minerva profile 的状态目录。
 
 #### 外部管理的 Camofox 会话
 
@@ -226,11 +228,11 @@ Minerva 从 profile 范围目录 `~/.hermes/browser_auth/camofox/`（非默认 p
 
 三个参数控制行为：
 
-| 设置 | 环境变量 | 效果 |
-|---------|---------|--------|
-| `browser.camofox.user_id` | `CAMOFOX_USER_ID` | Minerva 创建标签页时使用的 Camofox `userId`。设置此项即进入"外部管理"模式。 |
-| `browser.camofox.session_key` | `CAMOFOX_SESSION_KEY` | 创建标签页时发送的 `sessionKey`（即 `listItemId`）。用于接管时匹配已有标签页。未设置时默认为每任务值。 |
-| `browser.camofox.adopt_existing_tab` | `CAMOFOX_ADOPT_EXISTING_TAB` | 为 true 时，Minerva 在首次使用时调用 `GET /tabs?userId=<user_id>` 并优先复用已有标签页，而非新建。 |
+| 设置                                 | 环境变量                     | 效果                                                                                                   |
+| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `browser.camofox.user_id`            | `CAMOFOX_USER_ID`            | Minerva 创建标签页时使用的 Camofox `userId`。设置此项即进入"外部管理"模式。                            |
+| `browser.camofox.session_key`        | `CAMOFOX_SESSION_KEY`        | 创建标签页时发送的 `sessionKey`（即 `listItemId`）。用于接管时匹配已有标签页。未设置时默认为每任务值。 |
+| `browser.camofox.adopt_existing_tab` | `CAMOFOX_ADOPT_EXISTING_TAB` | 为 true 时，Minerva 在首次使用时调用 `GET /tabs?userId=<user_id>` 并优先复用已有标签页，而非新建。     |
 
 环境变量优先于 `config.yaml`。两种形式均可：
 
@@ -296,28 +298,28 @@ CAMOFOX_ADOPT_EXISTING_TAB=true
 # Linux — Brave
 brave-browser \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.minerva/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # Linux — Google Chrome
 google-chrome \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.minerva/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Brave
 "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.minerva/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Google Chrome
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.minerva/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 ```
@@ -409,7 +411,7 @@ Navigate to https://github.com/NousResearch
 - **`full=false`**（默认）：仅显示交互元素的紧凑视图
 - **`full=true`**：完整页面内容
 
-超过 15,000 字符的快照将按行边界自动截断（与 `web_extract` 使用相同的单页预算 —— 无 LLM 摘要）。发生截断时，完整快照会保存到 `~/.hermes/cache/web/`，工具输出中包含文件路径和可直接使用的 `read_file` 调用，代理无需重新截图即可翻阅完整的可访问性树（包括被截断部分的元素 ref）。
+超过 15,000 字符的快照将按行边界自动截断（与 `web_extract` 使用相同的单页预算 —— 无 LLM 摘要）。发生截断时，完整快照会保存到 `~/.minerva/cache/web/`，工具输出中包含文件路径和可直接使用的 `read_file` 调用，代理无需重新截图即可翻阅完整的可访问性树（包括被截断部分的元素 ref）。
 
 ### `browser_click`
 
@@ -463,7 +465,7 @@ Press Enter to submit the form
 What does the chart on this page show?
 ```
 
-截图存储在 `~/.hermes/cache/screenshots/`，24 小时后自动清理。
+截图存储在 `~/.minerva/cache/screenshots/`，24 小时后自动清理。
 
 ### `browser_console`
 
@@ -533,6 +535,7 @@ browser_cdp(
 响应原生 JS 对话框（`alert` / `confirm` / `prompt` / `beforeunload`）。在此工具出现之前，对话框会静默阻塞页面的 JavaScript 线程，后续 `browser_*` 调用会挂起或抛出异常；现在 Agent 可在 `browser_snapshot` 输出中看到待处理对话框并显式响应。
 
 **工作流程：**
+
 1. 调用 `browser_snapshot`。若对话框正在阻塞页面，将显示为 `pending_dialogs: [{"id": "d-1", "type": "alert", "message": "..."}]`。
 2. 调用 `browser_dialog(action="accept")` 或 `browser_dialog(action="dismiss")`。对于 `prompt()` 对话框，传入 `prompt_text="..."` 提供响应内容。
 3. 重新快照 — `pending_dialogs` 为空；页面 JS 线程已恢复。
@@ -541,21 +544,21 @@ browser_cdp(
 
 **可用性矩阵：**
 
-| 后端 | 通过 `pending_dialogs` 检测 | 响应（`browser_dialog` 工具） |
-|---|---|---|
-| 通过 `/browser connect` 或 `browser.cdp_url` 连接的本地 Chrome | ✓ | ✓ 完整工作流 |
-| Browserbase | ✓ | ✓ 完整工作流（通过注入的 XHR 桥接） |
-| Camofox / 默认本地 agent-browser | ✗ | ✗（无 CDP 端点） |
+| 后端                                                           | 通过 `pending_dialogs` 检测 | 响应（`browser_dialog` 工具）       |
+| -------------------------------------------------------------- | --------------------------- | ----------------------------------- |
+| 通过 `/browser connect` 或 `browser.cdp_url` 连接的本地 Chrome | ✓                           | ✓ 完整工作流                        |
+| Browserbase                                                    | ✓                           | ✓ 完整工作流（通过注入的 XHR 桥接） |
+| Camofox / 默认本地 agent-browser                               | ✗                           | ✗（无 CDP 端点）                    |
 
 **在 Browserbase 上的工作原理。** Browserbase 的 CDP 代理会在约 10ms 内在服务端自动关闭真实的原生对话框，因此无法使用 `Page.handleJavaScriptDialog`。监督器通过 `Page.addScriptToEvaluateOnNewDocument` 注入一段小脚本，将 `window.alert`/`confirm`/`prompt` 替换为同步 XHR。我们通过 `Fetch.enable` 拦截这些 XHR — 页面 JS 线程在 XHR 上保持阻塞，直到我们用 Agent 的响应调用 `Fetch.fulfillRequest`。`prompt()` 的返回值原样传回页面 JS。
 
 **对话框策略**在 `config.yaml` 的 `browser.dialog_policy` 下配置：
 
-| 策略 | 行为 |
-|--------|----------|
+| 策略                   | 行为                                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `must_respond`（默认） | 捕获，在快照中显示，等待显式 `browser_dialog()` 调用。在 `browser.dialog_timeout_s`（默认 300 秒）后安全自动关闭，防止有问题的 Agent 永久阻塞。 |
-| `auto_dismiss` | 捕获，立即关闭。Agent 仍可在 `browser_state` 历史中看到对话框，但无需操作。 |
-| `auto_accept` | 捕获，立即接受。适用于导航带有频繁 `beforeunload` 提示的页面。 |
+| `auto_dismiss`         | 捕获，立即关闭。Agent 仍可在 `browser_state` 历史中看到对话框，但无需操作。                                                                     |
+| `auto_accept`          | 捕获，立即接受。适用于导航带有频繁 `beforeunload` 提示的页面。                                                                                  |
 
 `browser_snapshot.frame_tree` 中的**帧树**上限为 30 帧、OOPIF 深度 2，以控制广告密集页面的负载大小。达到限制时会显示 `truncated: true` 标志；需要完整帧树的 Agent 可使用 `browser_cdp` 配合 `Page.getFrameTree`。
 
@@ -592,21 +595,21 @@ Agent workflow:
 
 ```yaml
 browser:
-  record_sessions: true  # default: false
+  record_sessions: true # default: false
 ```
 
-启用后，录制在首次 `browser_navigate` 时自动开始，会话关闭时保存到 `~/.hermes/browser_recordings/`。本地模式和云端模式（Browserbase）均支持。超过 72 小时的录制文件自动清理。
+启用后，录制在首次 `browser_navigate` 时自动开始，会话关闭时保存到 `~/.minerva/browser_recordings/`。本地模式和云端模式（Browserbase）均支持。超过 72 小时的录制文件自动清理。
 
 ## 隐身功能
 
 Browserbase 提供自动隐身能力：
 
-| 功能 | 默认状态 | 说明 |
-|---------|---------|-------|
-| 基础隐身 | 始终开启 | 随机指纹、视口随机化、CAPTCHA 解决 |
-| 住宅代理 | 开启 | 通过住宅 IP 路由以提高访问成功率 |
-| 高级隐身 | 关闭 | 自定义 Chromium 构建，需要 Scale 计划 |
-| Keep Alive | 开启 | 网络中断后的会话重连 |
+| 功能       | 默认状态 | 说明                                  |
+| ---------- | -------- | ------------------------------------- |
+| 基础隐身   | 始终开启 | 随机指纹、视口随机化、CAPTCHA 解决    |
+| 住宅代理   | 开启     | 通过住宅 IP 路由以提高访问成功率      |
+| 高级隐身   | 关闭     | 自定义 Chromium 构建，需要 Scale 计划 |
+| Keep Alive | 开启     | 网络中断后的会话重连                  |
 
 :::note
 若付费功能在您的计划中不可用，Minerva 会自动降级 — 先禁用 `keepAlive`，再禁用代理 — 确保免费计划也能正常浏览。
@@ -623,7 +626,7 @@ Browserbase 提供自动隐身能力：
 ## 限制
 
 - **基于文本的交互** — 依赖无障碍树，而非像素坐标
-- **快照大小** — 大型页面在 15,000 字符处被截断（与 `web_extract` 一致；无 LLM 摘要）；完整快照会保存到 `~/.hermes/cache/web/`，输出中给出路径供 `read_file` 翻阅
+- **快照大小** — 大型页面在 15,000 字符处被截断（与 `web_extract` 一致；无 LLM 摘要）；完整快照会保存到 `~/.minerva/cache/web/`，输出中给出路径供 `read_file` 翻阅
 - **会话超时** — 云端会话根据提供商计划设置过期
 - **费用** — 云端会话消耗提供商额度；对话结束或非活跃后会话自动清理。使用 `/browser connect` 可免费本地浏览。
 - **不支持文件下载** — 无法从浏览器下载文件

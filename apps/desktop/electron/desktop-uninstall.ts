@@ -75,14 +75,14 @@ export function registerDesktopUninstallIpc({
   const kind: InstallKind = resolveInstallKind(stamp ?? {})
   const codeRemovalAllowed: boolean = installKindAllowsCodeRemoval(kind)
 
-  ipcMain.handle('hermes:uninstall:summary', async (): Promise<DesktopUninstallSummary> => {
+  ipcMain.handle('minerva:uninstall:summary', async (): Promise<DesktopUninstallSummary> => {
     const summary: UninstallSummaryDetails = codeRemovalAllowed ? await probeSummary() : fallbackSummary()
 
     // The local artifact owns this decision, not the Python summary.
     return { ...summary, code_removal_allowed: codeRemovalAllowed }
   })
   ipcMain.handle(
-    'hermes:uninstall:run',
+    'minerva:uninstall:run',
     async (_event: unknown, payload?: unknown): Promise<DesktopUninstallResult> => {
       // Every cleanup mode can remove the bundle, including a hidden data request.
       if (!codeRemovalAllowed) {
@@ -228,7 +228,7 @@ function modeRemovesUserData(mode: string) {
  * given the path to the running executable (`process.execPath`) and platform.
  *
  *   macOS:   …/Minerva.app/Contents/MacOS/Minerva  → …/Minerva.app
- *   Windows: …\Hermes\Hermes.exe                 → …\Minerva  (install dir)
+ *   Windows: …\Hermes\Minerva.exe                 → …\Minerva  (install dir)
  *   Linux:   AppImage → the APPIMAGE env path; unpacked → the *-unpacked dir
  *
  * Returns null when we can't confidently identify a removable bundle (e.g.

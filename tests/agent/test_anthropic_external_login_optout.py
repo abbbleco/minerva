@@ -30,7 +30,7 @@ def _write_config(hermes_home, adopt):
 
 
 def test_opt_out_never_reads_or_refreshes_claude_code_login(tmp_path, monkeypatch):
-    hermes_home, claude_dir = tmp_path / "hermes", tmp_path / "claude"
+    hermes_home, claude_dir = tmp_path / "minerva", tmp_path / "claude"
     hermes_home.mkdir()
     claude_dir.mkdir()
     (hermes_home / ".env").write_text("")

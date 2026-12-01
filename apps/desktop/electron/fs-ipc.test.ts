@@ -47,13 +47,13 @@ registerFsIpc({
   resolveGitBinary: () => 'git'
 })
 
-const reveal = (target: string) => electron.handlers.get('hermes:fs:reveal')!({}, target)
+const reveal = (target: string) => electron.handlers.get('minerva:fs:reveal')!({}, target)
 
 afterEach(() => {
   electron.showItemInFolder.mockClear()
 })
 
-describe('hermes:fs:reveal', () => {
+describe('minerva:fs:reveal', () => {
   it('reveals a path that exists on this computer', async () => {
     const file = path.join(scratch, 'workspace')
     fs.mkdirSync(file)
@@ -84,8 +84,8 @@ describe('hermes:fs:reveal', () => {
 // A pooled backend serves several profile homes; the active Desktop profile
 // is the LAUNCH one, so the error card names the profile owning the failing
 // session and the root resolves under THAT home (#119080).
-describe('hermes:fs:logsRoot', () => {
-  const logsRoot = (profile?: string) => electron.handlers.get('hermes:fs:logsRoot')!({}, profile)
+describe('minerva:fs:logsRoot', () => {
+  const logsRoot = (profile?: string) => electron.handlers.get('minerva:fs:logsRoot')!({}, profile)
 
   it('resolves the logs dir of the profile that owns the session', async () => {
     await expect(logsRoot('finex')).resolves.toBe(path.join(scratch, 'profiles', 'finex', 'logs'))

@@ -33,7 +33,7 @@ def _isolate_env(tmp_path, monkeypatch):
     but we want the plugin to work with a predictable subpath. We reset
     HERMES_HOME here for clarity.
     """
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".minerva"
     hermes_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     yield hermes_home
@@ -361,7 +361,7 @@ class TestGitWorktreeFilesNeverCleaned:
         """HERMES_HOME itself is a git checkout: a file git TRACKS is Git-owned, so a
         ``test_*``/``tmp_*`` name must not classify it as disposable.
 
-        Observed live: ``~/.hermes`` is the userfiles repo, so ``~/.hermes/scripts/`` sits
+        Observed live: ``~/.minerva`` is the userfiles repo, so ``~/.minerva/scripts/`` sits
         inside a worktree but is not *below* HERMES_HOME — the parent-chain probe found no
         ``.git`` and the bundled disk-cleanup plugin deleted two committed regression tests
         (``scripts/test_analyze_upstream_opportunities.py``,
@@ -406,12 +406,12 @@ class TestGitWorktreeFilesNeverCleaned:
 
         # HERMES_HOME nested in an enclosing repo (a ~/.git dotfiles repo) that tracks it.
         outer = _isolate_env.parent / "outer"
-        (outer / ".hermes" / "scripts").mkdir(parents=True)
+        (outer / ".minerva" / "scripts").mkdir(parents=True)
         subprocess.run(["git", "init", "-q", str(outer)], check=True)
-        nested = outer / ".hermes" / "scripts" / "test_x.py"
+        nested = outer / ".minerva" / "scripts" / "test_x.py"
         nested.write_text("x")
         subprocess.run(["git", "-C", str(outer), "add", "."], check=True)
-        monkeypatch.setenv("HERMES_HOME", str(outer / ".hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(outer / ".minerva"))
         assert dg.guess_category(nested) is None
 
 

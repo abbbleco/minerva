@@ -84,7 +84,7 @@ def test_boot_puts_the_checkout_launcher_ahead_of_the_venvs_own_console_script(t
     (selected / "pyvenv.cfg").write_text("home = test")
     venv_bin = runtime_paths.venv_bin_dir(selected)
     venv_bin.mkdir(parents=True)
-    checkout_bin = root / ".hermes" / "bin"
+    checkout_bin = root / ".minerva" / "bin"
     checkout_bin.mkdir(parents=True)
     state.mkdir(parents=True, exist_ok=True)
     (state / "facts.json").write_text(json.dumps({"schema": 1, "packages": {
@@ -114,7 +114,7 @@ def test_broken_environment_keeps_explicit_repair_entry_reachable(tmp_path, monk
     record = runtime_facts_path(repo)
     record.parent.mkdir(parents=True)
     record.write_text(json.dumps({"packages": {"venv": {"environment": str(tmp_path / "missing")}}}))
-    code = "import sys; sys.argv = ['hermes', *sys.argv[1:]]; import hermes_bootstrap; print('bootstrap-ready')"
+    code = "import sys; sys.argv = ['minerva', *sys.argv[1:]]; import hermes_bootstrap; print('bootstrap-ready')"
     result = subprocess.run([sys.executable, "-c", code, *command], env=dict(os.environ),
                             capture_output=True, text=True, timeout=30)
     assert (result.returncode == 0) is allowed, result.stderr

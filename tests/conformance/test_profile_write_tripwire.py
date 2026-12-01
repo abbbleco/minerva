@@ -131,7 +131,7 @@ def profile_tripwire(tmp_path, monkeypatch):
     Yields a :class:`ProfileTripwire`; teardown re-asserts the invariant so
     a surface test that forgets the explicit check still trips the wire.
     """
-    root = tmp_path / "hermes"
+    root = tmp_path / "minerva"
     profile = root / "profiles" / "testprof"
     profile.mkdir(parents=True)
 

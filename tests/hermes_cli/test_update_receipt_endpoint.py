@@ -3,7 +3,7 @@
 The update receipt (written by every `minerva update` run since #91283,
 `latest.json` pointer) is the durable outcome record. These tests pin:
 
-- GET /api/hermes/update/receipt returns the full receipt + summary; 404
+- GET /api/minerva/update/receipt returns the full receipt + summary; 404
   when none exists.
 - GET /api/actions/hermes-update/status attaches the receipt summary, and
   uses a finished receipt as the outcome when both in-memory registries AND
@@ -37,7 +37,7 @@ def _write_receipt(tmp_path: Path, monkeypatch, *, outcome="success") -> dict:
         "schema": 1,
         "started_at": "2026-08-23T07:00:00+00:00",
         "finished_at": "2026-08-23T07:03:20+00:00",
-        "argv": ["hermes", "update"],
+        "argv": ["minerva", "update"],
         "pid": 12345,
         "outcome": outcome,
         "pre_update": {"sha": "a" * 40, "version": "0.20.4"},
@@ -63,7 +63,7 @@ class TestUpdateReceiptEndpoint:
     def test_receipt_endpoint_returns_full_receipt_and_summary(self, client, tmp_path, monkeypatch):
         receipt = _write_receipt(tmp_path, monkeypatch)
 
-        resp = client.get("/api/hermes/update/receipt")
+        resp = client.get("/api/minerva/update/receipt")
 
         assert resp.status_code == 200
         data = resp.json()
@@ -81,7 +81,7 @@ class TestUpdateReceiptEndpoint:
 
         monkeypatch.setattr(ur, "_receipt_dir", lambda: tmp_path / "none")
 
-        resp = client.get("/api/hermes/update/receipt")
+        resp = client.get("/api/minerva/update/receipt")
 
         assert resp.status_code == 404
 

@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 import asyncio
 from collections import deque
 import hmac
+import inspect
 import logging
 import os
 import re
@@ -303,6 +304,25 @@ async def _lifespan(app: "FastAPI"):
 
     start_background_bootstrap()
 
+    # Plugin background workers. A mounted plugin API module may expose
+    # ``async def startup(app)`` / ``shutdown(app)``; the WhatsApp relay poller is the
+    # first user. Run here so the worker binds to the serving loop, not import time.
+    plugin_stops: list = []
+    try:
+        from hermes_cli.web_server_dashboard import plugin_lifecycle_hooks
+
+        plugin_starts, plugin_stops = plugin_lifecycle_hooks()
+        for _name, _hook in plugin_starts:
+            try:
+                _result = _hook(app)
+                if inspect.isawaitable(_result):
+                    await _result
+            except Exception:
+                _log.warning("plugin %s startup hook failed", _name, exc_info=True)
+    except Exception:
+        _log.warning("plugin lifecycle hooks unavailable", exc_info=True)
+        plugin_stops = []
+
     try:
         yield
     finally:
@@ -328,6 +348,13 @@ async def _lifespan(app: "FastAPI"):
             pass
         if desktop_owned:
             _terminate_desktop_managed_gateway()
+        for _name, _hook in reversed(plugin_stops):
+            try:
+                _result = _hook(app)
+                if inspect.isawaitable(_result):
+                    await _result
+            except Exception:
+                _log.debug("plugin %s shutdown hook failed", _name, exc_info=True)
         eager_reconcile_thread.join()
 
 

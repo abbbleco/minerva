@@ -930,7 +930,7 @@ struct CmdResult {
 
 /// Resolve only a launcher owned by this installation, never PATH.
 async fn resolve_hermes(install_root: &Path) -> Option<PathBuf> {
-    let names: &[&str] = if cfg!(target_os = "windows") { &["hermes.exe", "hermes.cmd"] } else { &["hermes"] };
+    let names: &[&str] = if cfg!(target_os = "windows") { &["hermes.exe", "hermes.cmd"] } else { &["minerva"] };
     for name in names {
         let launcher = install_root.join(".hermes").join("bin").join(name);
         if launcher.is_file() { return Some(launcher); }
@@ -1287,13 +1287,13 @@ mod tests {
     async fn launcher_resolution_is_installation_bound() {
         let root = unique_tmp_dir("launcher");
         let legacy = root.join("venv").join(if cfg!(windows) { "Scripts" } else { "bin" })
-            .join(if cfg!(windows) { "hermes.exe" } else { "hermes" });
+            .join(if cfg!(windows) { "hermes.exe" } else { "minerva" });
         std::fs::create_dir_all(legacy.parent().unwrap()).unwrap();
         std::fs::write(&legacy, "old").unwrap();
         assert_eq!(resolve_hermes(&root).await, Some(legacy));
         std::fs::create_dir(root.join("pm")).unwrap();
         assert_eq!(resolve_hermes(&root).await, None, "PM must never fall back to the old venv");
-        let launcher = root.join(".hermes/bin").join(if cfg!(windows) { "hermes.cmd" } else { "hermes" });
+        let launcher = root.join(".hermes/bin").join(if cfg!(windows) { "hermes.cmd" } else { "minerva" });
         std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
         std::fs::write(&launcher, "new").unwrap();
         assert_eq!(resolve_hermes(&root).await, Some(launcher));

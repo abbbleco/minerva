@@ -19,10 +19,19 @@ export default function TeamWebflow(): JSX.Element {
             <div className="services-page-team_cards">
               <div className="services-page-team_card">
                 <img
-                  src="/img/0cefec98b110.png"
+                  src="/img/team/sbo_maggz.png"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Pasha"
+                  alt="Sibo"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/sandile.png"
+                  loading="eager"
+                  sizes="(max-width: 600px) 100vw, 600px"
+                  alt="Sandile"
                   className="services-page-team_card-image"
                 />
               </div>
@@ -31,25 +40,52 @@ export default function TeamWebflow(): JSX.Element {
                   src="/img/IMG_9555.JPG"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Ivan"
+                  alt="Sihle"
                   className="services-page-team_card-image"
                 />
               </div>
               <div className="services-page-team_card">
                 <img
-                  src="/img/ca64ca3ef5cd.png"
+                  src="/img/hleng.jpg"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Serhii"
+                  alt="Hlengiwe"
                   className="services-page-team_card-image"
                 />
               </div>
               <div className="services-page-team_card">
                 <img
-                  src="/img/09b210461cb0.png"
+                  src="/img/nokulunga_comp.jpg"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Maksim"
+                  alt="Nokulunga"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/trevor_compressed.jpg"
+                  loading="eager"
+                  sizes="(max-width: 601px) 100vw, 601px"
+                  alt="Trevor"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/IMG_0044_comp.jpg"
+                  loading="eager"
+                  sizes="(max-width: 600px) 100vw, 600px"
+                  alt="Nokulunga"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/0d2d05468905.png"
+                  loading="eager"
+                  sizes="(max-width: 600px) 100vw, 600px"
+                  alt="Tony"
                   className="services-page-team_card-image"
                 />
               </div>
@@ -65,10 +101,19 @@ export default function TeamWebflow(): JSX.Element {
             <div className="services-page-team_cards">
               <div className="services-page-team_card">
                 <img
-                  src="/img/0cefec98b110.png"
+                  src="/img/team/sbo_maggz.png"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Pasha"
+                  alt="Sibo"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/sandile.png"
+                  loading="eager"
+                  sizes="(max-width: 600px) 100vw, 600px"
+                  alt="Sandile"
                   className="services-page-team_card-image"
                 />
               </div>
@@ -77,25 +122,52 @@ export default function TeamWebflow(): JSX.Element {
                   src="/img/IMG_9555.JPG"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Ivan"
+                  alt="Sihle"
                   className="services-page-team_card-image"
                 />
               </div>
               <div className="services-page-team_card">
                 <img
-                  src="/img/ca64ca3ef5cd.png"
+                  src="/img/hleng.jpg"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Serhii"
+                  alt="Hlengiwe"
                   className="services-page-team_card-image"
                 />
               </div>
               <div className="services-page-team_card">
                 <img
-                  src="/img/09b210461cb0.png"
+                  src="/img/nokulunga_comp.jpg"
                   loading="eager"
                   sizes="(max-width: 600px) 100vw, 600px"
-                  alt="Maksim"
+                  alt="Nokulunga"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/trevor_compressed.jpg"
+                  loading="eager"
+                  sizes="(max-width: 601px) 100vw, 601px"
+                  alt="Trevor"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/IMG_0044_comp.jpg"
+                  loading="eager"
+                  sizes="(max-width: 600px) 100vw, 600px"
+                  alt="Nokulunga"
+                  className="services-page-team_card-image"
+                />
+              </div>
+              <div className="services-page-team_card">
+                <img
+                  src="/img/0d2d05468905.png"
+                  loading="eager"
+                  sizes="(max-width: 600px) 100vw, 600px"
+                  alt="Tony"
                   className="services-page-team_card-image"
                 />
               </div>

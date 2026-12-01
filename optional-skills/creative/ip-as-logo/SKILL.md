@@ -6,7 +6,7 @@ author: s1dashu (https://github.com/s1dashu, upstream s1dashu/ip-as-logo-skill),
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [logo, mascot, branding, ip-character, image-generation, creative]
     category: creative
     upstream: https://github.com/s1dashu/ip-as-logo-skill (pinned b1bf517c)

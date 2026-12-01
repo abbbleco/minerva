@@ -38,7 +38,7 @@ _TIME_FMT = "%Y-%m-%d %H:%M:%S"
 
 
 def live_transcript_root(home: Optional[Path] = None) -> Path:
-    """Root directory for live transcripts (profile-safe, never ~/.hermes).
+    """Root directory for live transcripts (profile-safe, never ~/.minerva).
 
     Pass ``home`` when the caller holds stable parent-owned profile state
     (e.g. the parent agent's SessionDB path). Ambient ``get_hermes_home()``

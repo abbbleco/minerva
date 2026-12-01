@@ -1,0 +1,14 @@
+{
+  "name": "whatsapp_bots",
+  "label": "WhatsApp Bots",
+  "description": "Customer-support bots on the official Meta WhatsApp Business Platform — per-agency phone numbers, knowledge bases, and a conversation log",
+  "icon": "MessageCircle",
+  "version": "1.0.0",
+  "tab": {
+    "path": "/whatsapp-bots",
+    "position": "end"
+  },
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}

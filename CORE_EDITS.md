@@ -59,14 +59,14 @@ Pages (ABBBLE/Minerva rebrand applied):
 
 ## 4. Spawn switch — services + desktop backend spawn `minerva`
 
-- `hermes_cli/_launchers.py` — `installation_command()` emits `.hermes/bin/minerva` (systemd ExecStart, launchd plist, timestamp wrapper all follow; old `hermes` units still match legacy markers)
+- `hermes_cli/_launchers.py` — `installation_command()` emits `.minerva/bin/minerva` (systemd ExecStart, launchd plist, timestamp wrapper all follow; old `hermes` units still match legacy markers)
 - `apps/desktop/electron/updater-process.ts` — `resolveInstallationLauncher` + `userBinLaunchers` prefer minerva, hermes fallback
 - `apps/desktop/electron/backend-ownership.ts` — `backendCommandMatches` accepts minerva
 - `apps/desktop/electron/windows-hermes-path.ts` — venv-shim basename accepts minerva
 - `apps/desktop/electron/venv-holder-select.ts` — `minerva.exe` counts as external holder
 - Desktop tests: minerva rows in `backend-ownership` + `venv-holder-select` + `windows-hermes-path`; new `resolveInstallationLauncher` preference test in `updater-process.test.ts`
 - Python tests: `installation_command` minerva assertion in `test_cli_binary_aliases.py`; launcher-publication suites repointed at `WINDOWS_BIN_LAUNCHERS`
-- Unit names (`hermes-gateway.service`, `ai.hermes.gateway`) deliberately unchanged — only the spawned binary switched
+- Unit names (`hermes-gateway.service`, `ai.minerva.gateway`) deliberately unchanged — only the spawned binary switched
 
 ## 6. ABBBLE Portal auth + pricing (portal is the authority)
 
@@ -2120,7 +2120,7 @@ Renamed identity/origin (old → new):
   `hermes_bootstrap_lib` → `minerva_bootstrap_lib` + `src/main.rs`;
   author mail → `hello@abbble.co.za`).
 - `tauri.conf.json`: productName `Hermes` → `Minerva Setup`, identifier
-  `com.nousresearch.hermes.setup` → `co.abbble.minerva.setup`, window
+  `com.nousresearch.minerva.setup` → `co.abbble.minerva.setup`, window
   title + shortDescription. `index.html` title, npm scope
   `@hermes/bootstrap-installer` → `@minerva/bootstrap-installer`
   (+ `package-lock.json` workspace/link entries), mac manifest
@@ -2135,7 +2135,7 @@ Renamed identity/origin (old → new):
   new name first with legacy fallback so pre-rebrand installs keep
   updating. New vitest cases: preference + fallback.
 - Desktop-app discovery was stale for the whole fork (resolvers probed
-  only `Hermes.exe`/`Hermes.app`/`hermes` while `product-identity.cjs`
+  only `Minerva.exe`/`Hermes.app`/`hermes` while `product-identity.cjs`
   emits Minerva names and E2E already waits for `Minerva.exe`/
   `Minerva.app`): Rust `resolve_hermes_desktop_exe`, Python
   `_desktop_packaged_executable_in`, and the mac asar lock-probe paths
@@ -2168,10 +2168,490 @@ New bundle id means Gatekeeper treats Minerva-Setup as a new app
 Verify: vitest `updater-process.test.ts` 30/30 (incl. 2 new),
 `desktop-mac-entitlements` 4/4, `tsc -p tsconfig.electron.json`
 clean; live `_desktop_packaged_executable_in` probe (empty→None,
-legacy→Hermes.exe, new→Minerva.exe); `py_compile` on all touched
+legacy→Minerva.exe, new→Minerva.exe); `py_compile` on all touched
 Python; PS Parser 0 errors on edited ps1; JSON parses
 (tauri/package/package-lock); no `cargo`/`pytest`/`bash` on this box
 so Rust unit tests + full Python suite ride CI (`rust-tests.yml`,
 `bootstrap-installer.yml`). windows-e2e.ps1 kept LF/no-BOM.
 Uncommitted.
 
+# Session 49 - Project map excludes tooling noise (2026-12-01)
+
+`local_tools/gen_project_map.py`: extended `SKIP_DIRS` so the generated
+MAP.md no longer lists Python/tooling noise: `__pycache__`, `.pytest_cache`,
+`.pytest-cache`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.nox`, `.eggs`,
+`.hypothesis`, `.ipynb_checkpoints`, `.venv`/`venv`/`env`, `.minerva`,
+`.github`, `.turbo`, `.next`, `.nuxt`, `.svelte-kit`, `.cache`,
+`.parcel-cache`, `.yarn`, `.pnpm-store`, `coverage`, `htmlcov`, `dist`.
+The generated header text now names these exclusions as well. No endpoints,
+identity/origin mappings or migrations involved; MAP.md itself was not
+regenerated here.
+
+Verify: `python -m py_compile local_tools/gen_project_map.py` clean; imported
+the module and asserted all seven user-requested dirs are in `SKIP_DIRS`
+(37 entries total). Uncommitted.
+
+# Session 50 - Project map: gitignored paths added (2026-12-01)
+
+`local_tools/gen_project_map.py`: audited every `.gitignore` in the tree plus
+`git status --ignored`, then extended the map's exclusions from 37 → 81 dirs
+and 1 → 37 files. Added dirs cover local tooling/editor state (`.direnv`,
+`.docusaurus`, `.vercel`, `.nyc_output`, `.pnp`, `.windsurf`, `.claude`,
+`.kilocode`, `.cursor`, `.gemini`, `.zed`, `.worktrees`, ...), Minerva flat-install
+runtime roots (`.hermes-docker`, `.hermes-runtime`, `.hermes-sandbox`,
+`.notebooklm-*`, `.pip-cache`, `.uv-cache`, `.probe-home`) and generated/scratch
+trees (`_pycache__`, `venv.old`, `MagicMock`, `browser-use`, `agent-browser`,
+`mini-swe-agent`, `models-dev-upstream`, `wandb`, `blob-report`,
+`playwright-report`, `test-results`, `testlogs`, `temp_vision_images`,
+`web_dist`, `ignored`, `infographic*`). Added files cover ignored env/secrets
+(`.env*`, `.op.env`, `.mcp.json`, `opencode.json`), generated markers/locks
+(`.bytecode-fingerprint*`, `.hermes-bootstrap-complete`, `.lazy-refresh-incomplete`,
+`.update-incomplete*`, `.web_ui_build.lock`, `install-stamp.json`,
+`test_durations.json`, `cli-config.yaml`, `.install_method`, ...), tsc/vite
+output (`next-env.d.ts`, `vite.config.js`, `vite.config.d.ts`) and OS noise.
+New `SKIP_FILE_SUFFIXES = (".pyc", ".pyo", ".tsbuildinfo", ".bak")` with an
+`is_skipped_file()` helper shared by the tree walk and recursive file counts,
+so `# N files` labels match the emitted tree.
+
+Deliberately NOT excluded: generic names that are real source somewhere in
+this checkout — `docs/`, `data/` (re-included in .gitignore for the desktop
+connectors), `hooks/`, `profiles/`, `kanban/`, `platforms/` (gateway + plugins),
+`.env.example` (tracked), and `build/`/`dist/` were already excluded by the
+original script; `build/` does hide tracked `scripts/build/` but removing it
+would reintroduce the large `apps/desktop/build/` tree, so left as-is.
+No endpoints, identity/origin mappings or migrations involved.
+
+Verify: `python -m py_compile` clean; generated MAP.md into a temp path via
+monkeypatched `OUTPUT` — 20,415 tree lines / ~806 KB, no `__pycache__`,
+`node_modules`, `.pytest_cache`, `.turbo/`, `.next/`, `next-env.d.ts` or
+`.env.local` in the tree body; asserted the safe-name guard set is absent
+from both skip sets. Uncommitted.
+
+# Session 51 - MAP.md regenerated (2026-12-01)
+
+Ran `python local_tools/gen_project_map.py` at the checkout root. `MAP.md`
+was written (new untracked file, 20,415 tree lines / 806,031 bytes) with the
+expanded exclusion sets from sessions 49-50. Verified the file round-trips as
+UTF-8 with intact box-drawing characters (no U+FFFD). The generated header is
+still the inherited LAMAT/Flutter wording and still says
+`python tools/gen_project_map.py` although the script lives in `local_tools/`;
+left unchanged because it is outside this session's request. Uncommitted.
+
+# Session 52 - Compact MAP.index.md for AI context (2026-12-01)
+
+`local_tools/gen_project_map.py`: the script now writes two files in one run —
+the unchanged full `MAP.md` and a new `MAP.index.md` (directories only, no
+file entries). The index uses ASCII tree glyphs (`|-`, `` `- ``, 2-space
+indent) instead of box-drawing characters because they tokenize far more
+cheaply, and shows recursive file counts only on top-level directories to
+keep the index compact. `walk()` gained `include_files`, `ascii_tree` and
+`top_counts_only` kwargs; `write_output()` centralises writing and now reports
+real UTF-8 byte sizes (the old `len(body)` printed a character count).
+`MAP.md`/`MAP.index.md` were added to `SKIP_FILES` so the maps do not list
+themselves. Docstring usage corrected to `python local_tools/gen_project_map.py`.
+
+Generated both files: `MAP.md` 20,415 lines / 1,051,901 B; `MAP.index.md`
+1,453 lines / 29,882 B (~29,474 chars of tree body, roughly 7.4k tokens vs
+~200k for the full map). Verified the index body has zero file lines, no
+excluded dirs (`__pycache__`, `node_modules`), and neither map lists itself.
+No endpoints, identity/origin mappings or migrations involved. Uncommitted.
+
+# Session 53 - AGENTS.md map-reading rule (2026-12-01)
+
+Added a `## Project maps — read the index, not the full tree` section near the
+top of root `AGENTS.md` (after "Never give up on the right solution", before
+"What Minerva Is"). It instructs agents to read `MAP.index.md` once at chat
+start as the only default-context map, treat `MAP.md` as a ~1 MB on-disk
+reference that must never be loaded wholesale (use grep/targeted reads), and
+regenerate both via `python local_tools/gen_project_map.py` instead of
+hand-editing. Ties the rule to the existing prompt-caching invariant. No
+endpoints, identity/origin mappings or migrations involved. Uncommitted.
+
+# Session 54 - AGENTS.md: no structure crawling (2026-12-01)
+
+Extended the map-reading section of root `AGENTS.md` with a hard rule against
+crawling the project to discover structure (recursive `find`, `rglob("**/*")`,
+`Get-ChildItem -Recurse`, whole-tree listings). Agents must start from
+`MAP.index.md`, consult `MAP.md` via grep/targeted reads for file-level paths,
+regenerate the maps if they look stale, and only walk a specific subtree as a
+last resort. Explicitly scoped to structure discovery: content search (grep
+for a symbol) remains allowed. No endpoints, identity/origin mappings or
+migrations involved. Uncommitted.
+
+
+---
+
+# Session 55 - Strict agency billing enforcement + key/member lifecycle (2026-12-01)
+
+Owner decision: billing strictness is DEFAULT and MANDATORY for every agency.
+No per-agency opt-out flag was added. Implemented P0-P2 from the tenancy review.
+
+## Router - strict gates (`apps/router/src/`)
+- `gates.ts`: a failed balance or allowance read now DENIES with new codes
+  `credits_unavailable` / `quota_unavailable` (402). `quota: undefined` means
+  "gate not applicable" (embeddings); `quota: null` means "read failed".
+  Free models stay exempt from the balance gate (they cost $0) but NOT from
+  the member allowance gate.
+- `member-quota.ts`: tagged result `{state: uncapped | ok | error}` so callers
+  can distinguish "no cap set" from "cap unreadable"; missing membership, bad
+  values and ledger read failures are all `error` (deny).
+- `app.ts`: chat passes the member allowance into the gate; embeddings pass
+  `undefined` (not gated by member cap by design). Added one webhook per event
+  (warning at 80%, exceeded, unavailable) via `afterWork` so inference is never
+  delayed. Added `POST /v1/internal/webhooks/drain`, protected by
+  `MINERVA_WEBHOOK_DRAIN_SECRET` (`x-webhook-secret` header); returns 503 when
+  unconfigured, 401 on a bad secret.
+- `tenant.ts`: keys with a non-null `created_by` now revalidate the owning
+  membership (active + non-viewer) on every request. Suspended/removed/demoted
+  members lose access immediately; failed lookup is 401 (auth fails closed).
+  Guest/legacy keys (null `created_by`) stay agency-pool credentials.
+- `ledger.ts` / `app.ts`: debits now call `agency_credits_apply_capped` with
+  `p_member_cap`; a concurrent call that would cross the cap returns
+  `cap_exceeded` and writes NO ledger row. Residual: a burst can still receive
+  free inference before the atomic debit refuses it; the ledger cannot exceed
+  the cap.
+- `velocity.ts`: documented the ownership decision - this in-process limiter is
+  the router's only RPM guard; `agency_rate_take()` (migration 022) remains the
+  portal intake limiter. No second hot-path limiter added.
+- `stub.ts` + tests: added the two new denial scenarios and strict-contract
+  tests (gates.test.ts, membership.test.ts, webhooks.test.ts).
+
+## Portal (`apps/portal/app/`)
+- `api/portal/keys/route.ts`: added `GET` (agency-scoped key inventory, never
+  secrets) and `PATCH` (`status=revoked`, with revoked_at/by/reason). Viewers
+  cannot revoke; a revoked key stops authenticating on the next router request.
+- `minerva/minerva-connect.tsx`: key inventory with per-machine revoke buttons.
+- `api/portal/device/approve/route.ts` + `lib/device-agency.ts`: a user in
+  several agencies must now choose one explicitly (`agencySlug`); the old
+  "first non-viewer row wins" guess is gone. Added 409 `org_selection_required`,
+  deterministic ordering, and unit tests (`tests/device-agency.test.ts`).
+  New users with no membership still get a personal agency provisioned.
+- `device/device-approve.tsx`: agency picker on the device approval screen.
+- `team/team-client.tsx`: caps are documented as strict; pre-attribution spend
+  is explicitly excluded from cap totals.
+
+## New webhook module (`apps/router/src/webhooks.ts`)
+- Emits `member.quota.warning`, `member.quota.exceeded`, `member.cap.unavailable`
+  into `webhook_deliveries` (migration 022's retryable log), HMAC-SHA256 signs
+  the exact body (`x-minerva-signature`), immediate POST with backoff on
+  failure, deduped per member/month. `drainWebhooks()` retries due deliveries.
+
+## Migrations
+- NEW `packages/database/migrations/046_strict_spend_caps.sql` - adds
+  `agency_credits_apply_capped(...)` with an atomic, row-locked member cap check
+  and idempotency; self-contained `ADD COLUMN IF NOT EXISTS` guards so an
+  install that skipped 043 still applies. NOT APPLIED in this workspace (no
+  live Supabase here). Must be applied before deploying the new router debits.
+
+## Deliberately NOT changed
+- No hard seat caps and no per-seat SKU: seats are free; the agency token/credit
+  pool remains the cost control (owner's earlier decision).
+- No fail-open toggle or per-agency strictness config: the owner made strict
+  mandatory for all agencies.
+- No shared-store rate limiter: documented the in-process/intake split instead.
+- Guest keys stay un-attributed (agency pool), so no member cap applies to them.
+
+## Verify commands and results
+- `pnpm --filter @minerva/router typecheck` -> exit 0.
+- `pnpm --filter @minerva/router test` -> 88 pass / 0 fail.
+- `pnpm --filter @minerva/portal typecheck` -> exit 0.
+- `pnpm --filter @minerva/portal test` -> 36 pass / 0 fail.
+- `pnpm exec eslint` on all touched portal files -> no output (clean).
+- Migration 046 was reviewed by hand only; no DB was available for an apply test.
+
+---
+
+# Session 56 - Per-member usage leaderboard for agency owners (2026-12-01)
+
+Request: the agency owner must see who spends most and be able to cap each seat.
+Attribution and per-seat caps already existed (043 + member-quota.ts + Team UI);
+the missing piece was an owner-facing ranking with request/token detail and a
+visible unattributed bucket.
+
+- NEW `packages/database/migrations/047_member_usage_rollup.sql` - read-only
+  SECURITY DEFINER RPC `agency_member_usage(agency_id, since)` grouping inference
+  ledger rows by user_id (including the NULL/pool bucket) into spend_usd,
+  requests, prompt_tokens, completion_tokens. Revoked from PUBLIC; self-contained
+  ADD COLUMN IF NOT EXISTS guard for installs that skipped 043. NOT APPLIED here
+  (no live DB); apply before deploying the updated portal.
+- `apps/portal/app/lib/members-server.ts` - replaced the one-query-per-member
+  `monthSpendByUser` with `memberUsageRollup()` returning `{readable, byUser,
+  unattributed, total}`; an unreadable aggregate is flagged, never shown as $0.
+- `apps/portal/app/api/portal/members/route.ts` - GET now returns per-member
+  requests/tokens plus agency totals and the unattributed bucket.
+- NEW `apps/portal/app/lib/spend-view.ts` - pure `rankBySpend`, `shareOfTotal`,
+  `formatTokens`; unit-tested in `tests/spend-view.test.ts`.
+- `apps/portal/app/team/team-client.tsx` - new "Spend this month" leaderboard
+  (ranked by USD, share bar, requests/tokens, cap displayed), explicit
+  unattributed row, and a note that usage follows the key's minting member.
+  The existing per-seat cap inputs and owner/manager guards are unchanged.
+
+Deliberately not changed: attribution still follows `agency_api_keys.created_by`
+(one key per machine), pre-attribution rows stay NULL and unguessed, viewer
+seats still cannot mint keys or set caps, and no monthly request-count cap was
+added for paid plans (USD remains the enforced unit).
+
+Verify:
+- `pnpm --filter @minerva/portal typecheck` -> exit 0.
+- `pnpm --filter @minerva/portal test` -> 39 pass / 0 fail.
+- `pnpm exec eslint` on touched portal files -> no output (clean).
+- Migration 047 reviewed by hand only; no DB was available for an apply test.
+
+---
+
+# Session 57 - Machine keys bill to the using member (2026-12-01)
+
+Request: agency owners must see who spends most and cap each seat. Attribution previously
+followed `agency_api_keys.created_by` (who minted the key), so an owner provisioning a
+laptop for a teammate paid the teammate's spend under their own seat and cap.
+
+- NEW `packages/database/migrations/048_per_key_member_attribution.sql` - adds
+  `agency_api_keys.attributed_user_id` (FK auth.users, ON DELETE SET NULL) and backfills
+  existing keys to their creator so behaviour is unchanged by default.
+- `apps/router/src/tenant.ts` - `memberUserId` now resolves from
+  `attributed_user_id ?? created_by`; membership revalidation checks the attributed
+  member (owner/manager/operator active); guest/legacy keys stay pool credentials.
+- `apps/portal/app/lib/key-attribution.ts` - pure `checkKeyAssignment()` rule: owners/
+  managers may provision a key for any active non-viewer member; operators only for
+  themselves; viewers cannot own keys. Unit-tested in `tests/key-attribution.test.ts`.
+- `apps/portal/app/api/portal/keys/route.ts` - POST accepts `memberUserId` to bill a new
+  key to another member; PATCH supports reassignment (`attributed_user_id`) alongside
+  revoke; inventory selects `attributed_user_id`.
+- `apps/portal/app/api/portal/device/approve/route.ts` - accepts `memberUserId` when a
+  user in several agencies approves a device for a teammate; same assignment rule.
+- `apps/portal/app/minerva/minerva-connect.tsx` - key inventory shows who each key
+  bills to (assigned-member badge when different from the minter).
+- The existing leaderboard (`memberUsageRollup`) now shows spend against the using
+  member, not the minter, because ledger debits carry the attributed user_id.
+
+Deliberately not changed: ledger rows are immutable — reassignment affects future
+debts only; pre-048 rows follow their creator until reassigned.
+
+Verify:
+- `pnpm --filter @minerva/router typecheck` -> exit 0; router tests 88 pass / 0 fail.
+- `pnpm --filter @minerva/portal typecheck` -> exit 0; portal tests 42 pass / 0 fail.
+- `pnpm exec eslint` on touched portal files -> clean.
+- Migration 048 reviewed by hand only; no DB apply test available.
+
+# Session 56 — WhatsApp bots SaaS on the Meta Cloud API (2026-12-01)
+
+New capability, deliberately at the edge: a dashboard plugin plus a desktop pane. One
+core edit only.
+
+- NEW `plugins/whatsapp_bots/` — `store.py` (SQLite: bots, kb_documents, kb_chunks
+  FTS5, messages, onboarding states), `secrets.py` (Fernet at rest), `meta.py` (Graph
+  API + `X-Hub-Signature-256`), `kb.py` (text/URL ingest, chunking, BM25 retrieval),
+  `engine.py` (grounded replies via `agent.auxiliary_client.call_llm`), `webhook.py`
+  (tenant resolution, dedupe, send), `dashboard/` (FastAPI router + no-build tab).
+- `hermes_cli/dashboard_auth/public_paths.py` — added
+  `/api/plugins/whatsapp_bots/webhook`. Meta cannot hold a dashboard session, so the
+  path must be public; the handler verifies each bot's app secret before any work and
+  rejects unsigned calls unless `WHATSAPP_BOTS_ALLOW_UNSIGNED=1`.
+- NEW `apps/desktop/src/api/whatsapp-bots.ts` and
+  `apps/desktop/src/plugins/minerva-whatsapp/{plugin.tsx,whatsapp-bots-pane.tsx}` —
+  left pane, docked beside Bots/Goals/Leads.
+
+Deliberately not changed: `plugins/platforms/whatsapp/` (the Baileys bridge that lets an
+operator drive their own Minerva) and `gateway/platforms/whatsapp_cloud.py` (the
+single-tenant Cloud adapter). That adapter is one phone number per process, configured by
+env; bots are N rows in SQLite sharing one webhook endpoint, which the platform registry
+(one instance per `Platform` enum) cannot express.
+
+Design notes:
+- Credentials are Fernet ciphertext; key at `<HERMES_HOME>/whatsapp_bots/.key` (0600) or
+  `WHATSAPP_BOTS_SECRET_KEY`. Reads return `token_set` + a masked preview, never the token.
+- Knowledge base is SQLite FTS5/BM25 in the profile DB — no embedding service, no new
+  dependency, works offline inside a tenant container. Only `kb.retrieve` changes if
+  vectors are wanted later.
+- Replies run in a bounded detached task (`asyncio.Semaphore(8)`) after an immediate
+  200, so Meta's retry window is never missed; every inbound `wamid` is deduped before a
+  reply is generated.
+
+Known limits:
+- CJK retrieval is weak under the `unicode61` tokenizer (a whole CJK run is one token).
+- Desktop Embedded Signup hands off to the dashboard tab — Meta's JS SDK needs a real
+  browser tab; the pane offers manual credential creation plus the hand-off button.
+- No template management or proactive sends; bots only answer inbound messages.
+
+Verify:
+- `compile()` on every new/changed Python file -> OK.
+- `node --check plugins/whatsapp_bots/dashboard/dist/index.js` -> OK.
+- `tsc -p apps/desktop/tsconfig.json --noEmit` -> no errors in the new files. 12
+  pre-existing `Cannot find name 'hermes'` errors remain in
+  `local-models-settings.test.tsx` and `projects.test.ts` (test globals only).
+- `eslint` on the new desktop files -> clean. The one `@/api/*` import carries a
+  scoped `no-restricted-imports` disable: the plugin SDK exposes gateway JSON-RPC but no
+  REST helper, and `minerva-leads/leads-pane.tsx` imports `@/api/leads` the same way.
+- No runtime test: no Meta credentials here, and the Python suite is not runnable in
+  `.venv` (no pytest). First live check must be a real Embedded Signup against the
+  partner app.
+
+# Session 57 — WhatsApp onboarding brought to Embedded Signup v4 compliance (2026-12-01)
+
+Session 56 shipped onboarding against the v2-era shape. Meta's docs (read this session)
+show v2/v3 deprecated 15 Oct 2026, so this session rewrites the flow to v4 and closes the
+compliance gaps.
+
+- `plugins/whatsapp_bots/store.py` — bots gain `business_id`, `onboarding_status`,
+  `partner_mode`, `coexistence`, `registered_at`, `token_expires_at`,
+  `registration_pin_enc`, `data_localization_region`, `last_account_event(_at)`;
+  additive `ALTER TABLE` migration (a fresh `CREATE TABLE IF NOT EXISTS` never alters an
+  existing DB). New `onboarding_events` audit table and `data_deletion_requests` table.
+- `plugins/whatsapp_bots/meta.py` — `exchange_code` now returns `{access_token,
+  expires_in, token_type}` (the code is only valid 5 minutes); `register_phone` validates
+  the 6-digit PIN and supports `data_localization_region` (ZA included);
+  `deregister_phone`; `share_credit_line`; `token_problems()` (app id + scopes) and
+  `token_expiry()` from `debug_token`; default Graph version v27.0.
+- `plugins/whatsapp_bots/dashboard/plugin_api.py` — v4 session events
+  (`FINISH` / `FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING` / `CANCEL` / `ERROR`),
+  coexistence skips registration, multi-WABA ownership resolution, token verified before
+  use, per-step results instead of all-or-nothing, `POST /bots/{id}/finish-onboarding`
+  retry, `POST /bots/{id}/deregister`, `GET /bots/{id}/onboarding`, and a Meta data
+  deletion callback + status page.
+- Re-authorisation: because the standard ES configuration issues a ~60-day business
+  token, `onboarding/complete` now refreshes an existing bot's token in place instead of
+  409ing — and only skips registration when the number really is registered.
+- `plugins/whatsapp_bots/webhook.py` — handles `account_update`,
+  `phone_number_name_update` and `message_template_status_update`; restriction, ban,
+  deletion and deauthorisation downgrade the bot instead of leaving it "active".
+- `hermes_cli/dashboard_auth/public_paths.py` — plus the two data-deletion paths (Meta
+  cannot hold a session; the POST verifies Meta's `signed_request`).
+- Dashboard tab: v4 modal (event-aware, required PIN, region picker) and an Onboarding
+  card (warnings, customer-side steps, retry, audit trail). Desktop: types only.
+
+Deliberately not changed: `plugins/platforms/whatsapp/` and
+`gateway/platforms/whatsapp_cloud.py` remain untouched.
+
+Verify:
+- `compile()` + AST reference check across the plugin -> OK.
+- `node --check` on the dashboard tab -> OK.
+- `tsc -p apps/desktop/tsconfig.json --noEmit` -> no errors in the touched files.
+- `eslint` on the desktop additions -> clean.
+- No live Meta call: no partner credentials or test number here. The first real check is
+  an Embedded Signup against the partner app, then a register + inbound message.
+
+# Session 58 — WhatsApp billing on the existing subscription, partner secrets in the portal (2026-12-01)
+
+Two owner decisions drove this session: every WhatsApp payment runs through the Solution
+Partner credit line so messaging can be marked up inside the existing subscription, and no
+partner credential may live on a tenant container.
+
+**Billing — same subscription, not a second one**
+
+- Meta's model changed on 1 Oct 2026: **service messages are billable** after 1,000
+  delivered service messages per business number per month (previously free). That is the
+  cost basis for the markup.
+- `plugins/whatsapp_bots/store.py` — `usage_counters` (bot, period, category, pricing_type,
+  subtype) and `messages` pricing columns. `apply_status()` counts a delivery exactly once:
+  Meta attaches `pricing` to only ONE of sent/delivered/read, and `billable` is deprecated
+  in favour of `type` + `category`.
+- `plugins/whatsapp_bots/webhook.py` — passes `statuses[].pricing` into `apply_status`.
+- NEW `apps/portal/app/api/whatsapp/usage/route.ts` — accepts ABSOLUTE counts, stores the
+  delta in `whatsapp_usage`, and debits the **existing** `agency_credits_apply` ledger with
+  kind `whatsapp`. Each ledger line is keyed on the absolute count, so a retried report is a
+  no-op rather than a double charge.
+- NEW `apps/portal/app/api/whatsapp/entitlement/route.ts` — paid = active paid subscription
+  AND active agent row. The container gates bot creation, onboarding, preview and (cached
+  5 min) every reply on it; a definitive "not paid" suspends the bot instead of billing us.
+- `packages/database/migrations/049_whatsapp_billing.sql` — `whatsapp_usage`, the
+  `whatsapp` ledger kind, and per-instance token storage.
+
+**Secrets — portal is the trust root**
+
+- Containers no longer need `META_APP_SECRET`, `WHATSAPP_CREDIT_LINE_ID` or
+  `WHATSAPP_SYSTEM_TOKEN`. The portal performs the code exchange
+  (`/api/whatsapp/exchange`, returns the token plus validity/scope/WABA diagnostics), the
+  credit-line share (`/api/whatsapp/credit-line`), and webhook signature verification.
+- NEW `apps/portal/app/api/whatsapp/webhook/route.ts` — one callback URL for all tenants:
+  verify `X-Hub-Signature-256` with the app secret, resolve the owning container from
+  `whatsapp_numbers`, forward only that tenant's slice with the container's instance token.
+  Containers trust a request carrying `X-WhatsApp-Forwarded: portal` + their own token.
+- NEW `apps/portal/app/api/whatsapp/numbers/route.ts` + migration 050 — phone_number_id to
+  container routing, written on bot create/onboard and cleared on delete.
+- Instance tokens: hash for inbound auth, AES-256-GCM ciphertext for forwarding
+  (`WHATSAPP_TOKEN_ENC_KEY`, 32 bytes base64). No service-role key reaches a container.
+
+Deliberately kept in the container: the per-agency **business token**, encrypted at rest
+(`secrets.py`). It is scoped to that agency's own number, and the send path must not depend
+on the portal being reachable. Centralising it would turn one portal compromise into every
+tenant's token.
+
+Verify:
+- `compile()` + AST reference check across the plugin -> OK; `node --check` on the tab -> OK.
+- `tsc -p apps/portal` -> 0 errors (all new routes).
+- `tsc -p apps/desktop` -> no errors in touched files; `eslint` clean.
+- No live Meta or Supabase call for the code paths. Migrations 049/050 **were applied** to
+  the eu-central-1 Supabase project on 2026-12-01 (with the three pre-existing pending
+  files 046-048), and the schema was verified afterwards: 50 tracked migrations,
+  `whatsapp_usage` + `whatsapp_numbers` present, `agency_agents.instance_token_hash/_enc`
+  present, ledger kind constraint includes `whatsapp`, RLS enabled on both new tables.
+
+# Session 59 — Tenant agent provisioning (2026-12-01)
+
+Session 58 left instance-token minting as a manual step. This session makes it a supported
+operation with an auditable path.
+
+- NEW `apps/portal/app/lib/agent-provisioning.ts` — `mintInstanceToken()` (`wai_` + 32
+  random bytes), hash + AES-GCM ciphertext, `provisionAgent()` upsert on `agency_agents`,
+  and `instanceEnv()` (portal URL + token + public app id/config id; never the secret).
+- NEW `apps/portal/app/api/agents/provision/route.ts` — `GET` reports provisioning state
+  (never mints), `POST` provisions or rotates. **Owner-only**, `dashboard_url` must be
+  HTTPS (the portal forwards customer messages there), and the raw token is returned
+  exactly once.
+- NEW `apps/portal/scripts/provision-agent.ts` — ops CLI (`--agency`, `--name`,
+  `--dashboard-url`, `--rotate`, `--status`, `--write-env`). `--write-env` writes a 0600
+  file instead of printing the token, so it never lands in terminal scrollback or CI logs.
+- NEW `apps/portal/tests/agent-provisioning.test.ts` — token shape/uniqueness, ciphertext
+  round-trip, and the "token only when minted" env rule.
+
+Safety rules baked in: re-running provisioning **keeps** the existing token unless
+`rotate: true` (rotation disconnects the running container until its env is updated), and a
+missing `dashboard_url` is reported as a warning because webhook forwarding cannot work
+without it.
+
+Verify:
+- `tsc -p apps/portal` -> 0 errors (scripts and tests are inside the tsconfig include).
+- `node --import tsx --test tests/agent-provisioning.test.ts` -> 3/3 pass.
+- CLI usage guard exercised under tsx. No token was minted here on purpose: it would have
+  been written into this transcript.
+
+# Session 60 — Durable webhook relay for local installs (2026-12-01)
+
+Local installs sit behind NAT, so the portal cannot forward Meta events to them over HTTP.
+This session adds a durable queue plus a backend poller, and a plugin lifecycle hook to
+host it.
+
+- `hermes_cli/web_server_dashboard.py` — mounted plugin modules may expose
+  `async def startup(app)` / `shutdown(app)`; collected into a module-level registry with
+  `plugin_lifecycle_hooks()`.
+- `hermes_cli/web_server.py` — `_lifespan` runs those hooks after `start_background_bootstrap`
+  and shuts them down in the `finally` block (reverse order). This is the general
+  extension point plugins lacked.
+- `packages/database/migrations/051_whatsapp_event_relay.sql` — `whatsapp_events`
+  (agency, phone_number_id, entry_id, payload, attempts, delivered_at), pending index,
+  RLS on with no member policy (service role only).
+- `apps/portal/app/api/whatsapp/webhook/route.ts` — when an agent has no `dashboard_url`,
+  events are inserted into the queue instead of forwarded; response reports
+  `{forwarded, queued, failed}`.
+- NEW `apps/portal/app/api/whatsapp/relay/events/route.ts` — GET claims a batch
+  (`attempts + 1`, dead-letter at 10), POST acks ids. At-least-once; wamid dedupe absorbs
+  the overlap.
+- NEW `plugins/whatsapp_bots/relay.py` — one asyncio task per process, one request per
+  tick for the whole tenant (not per bot), 3s default, exponential backoff to 30s,
+  fast-drain while a backlog exists.
+- `plugins/whatsapp_bots/portal.py` — `fetch_events()` / `ack_events()`.
+- Gating: the portal's entitlement response now carries `transport` (`direct` when the
+  agent has a public URL, else `relay`). The worker starts only for `relay`; a cloud
+  container never polls. Unknown transport requires an explicit
+  `WHATSAPP_RELAY_POLL_SECONDS` before polling, so an unattended cloud backend cannot
+  poll blindly.
+
+Why not cron: `cron/__init__.py` — the scheduler ticks every 60s and jobs run isolated
+agent sessions, so a 3s job is impossible and would be ~28,800 sessions/bot/day.
+
+Verify:
+- `compile()` + AST reference check across plugin and both core files -> OK.
+- `tsc -p apps/portal` -> 0 errors (webhook, relay route, instance type).
+- Migration 051 applied to eu-central-1 and verified: `whatsapp_events` present, 51
+  tracked migrations, RLS enabled.
+- No runtime exercise of the worker: it needs a live portal + tenant token.

@@ -62,7 +62,7 @@ def test_root_owned_state_files_repaired_on_boot(
         timeout=5,
     )
     for line in r.stdout.split():
-        assert line == "hermes", (
+        assert line == "minerva", (
             f"expected hermes-owned after restart, got: {line}"
         )
 

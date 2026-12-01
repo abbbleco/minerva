@@ -102,8 +102,8 @@ provides its runtime through derivations. See the
 
 ## Writable state
 
-The platform default data root is `~/.hermes` on POSIX and
-`%LOCALAPPDATA%\hermes` on Windows. `HERMES_HOME` and profiles can change
+The platform default data root is `~/.minerva` on POSIX and
+`%LOCALAPPDATA%\minerva` on Windows. `HERMES_HOME` and profiles can change
 which data root a process uses.
 
 | State | Default location |
@@ -433,7 +433,7 @@ before starting another Python process.
 1. Edit `pyproject.toml`. Pin every dependency as the
    [Dependency Pinning Policy](https://github.com/abbbleco/minerva/blob/main/AGENTS.md#dependency-pinning-policy)
    requires. Express platform limits with PEP 508 markers, or gate a whole
-   extra in `[tool.hermes.extras-platforms]`.
+   extra in `[tool.minerva.extras-platforms]`.
 2. Relock:
 
    ```bash

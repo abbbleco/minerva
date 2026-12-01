@@ -30,7 +30,7 @@ if (values.desktop === 'absent') {
   const candidates = {
     linux: ['linux-unpacked/Hermes', 'linux-unpacked/hermes'],
     darwin: [process.arch === 'arm64' ? 'mac-arm64/Minerva.app/Contents/MacOS/Hermes' : 'mac/Minerva.app/Contents/MacOS/Hermes'],
-    win32: [process.arch === 'arm64' ? 'win-arm64-unpacked/Hermes.exe' : 'win-unpacked/Hermes.exe'],
+    win32: [process.arch === 'arm64' ? 'win-arm64-unpacked/Minerva.exe' : 'win-unpacked/Minerva.exe'],
   }[process.platform];
   if (!candidates) throw new Error(`unsupported source smoke host: ${process.platform}`);
   const executables = candidates.map(p => path.join(release, p)).filter(p => fs.existsSync(p));

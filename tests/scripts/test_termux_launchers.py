@@ -27,7 +27,7 @@ def test_launchers_forward_arguments_and_export_payload_environment(tmp_path):
         encoding="utf-8",
     )
     (tmp_path / "json.py").write_text("raise RuntimeError('cwd shadowed stdlib')\n", encoding="utf-8")
-    entries = {name: "capture_entry:main" for name in ("hermes", "hermes-agent", "hermes-acp")}
+    entries = {name: "capture_entry:main" for name in ("minerva", "hermes-agent", "hermes-acp")}
     write_launchers(payload, entries, python="venv/bin/python", repo="app",
                     site="venv/lib/python3.14/site-packages", target="linux-arm64-bionic")
     bin_dir = tmp_path / "prefix/bin"
@@ -57,11 +57,11 @@ def test_postinst_refuses_foreign_path_and_prerm_preserves_it(tmp_path):
 
     control = tmp_path / "DEBIAN"
     control.mkdir()
-    write_maintainer_scripts(control, ["hermes"])
+    write_maintainer_scripts(control, ["minerva"])
     prefix = tmp_path / "prefix"
     bin_dir = prefix / "bin"
     bin_dir.mkdir(parents=True)
-    link = bin_dir / "hermes"
+    link = bin_dir / "minerva"
     env = {**os.environ, "PREFIX": str(prefix)}
     command = [shutil.which("sh"), str(control / "postinst"), "configure"]
     subprocess.run(command, check=True, env=env)

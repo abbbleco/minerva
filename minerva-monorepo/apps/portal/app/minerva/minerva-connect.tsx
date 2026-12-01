@@ -9,6 +9,19 @@ interface SessionInfo {
   billing: { state: string; plan: string; balance: number; used: number } | null;
 }
 
+interface DesktopKey {
+  id: string;
+  name: string;
+  key_prefix: string;
+  key_last4: string;
+  status: string;
+  created_at: string;
+  last_used_at: string | null;
+  expires_at: string | null;
+  created_by: string | null;
+  attributed_user_id: string | null;
+}
+
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   async function copy() {
@@ -44,6 +57,23 @@ export default function MinervaConnect({ routerBase, dashboard }: { routerBase: 
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [credits, setCredits] = useState<string | null>(null);
+  const [keys, setKeys] = useState<DesktopKey[]>([]);
+  const [keyError, setKeyError] = useState<string | null>(null);
+
+  async function loadKeys() {
+    try {
+      const res = await fetch("/api/portal/keys", { cache: "no-store" });
+      const json = (await res.json()) as { keys?: DesktopKey[]; error?: string };
+      if (!res.ok) {
+        setKeyError(json.error ?? "could not list keys");
+        return;
+      }
+      setKeys(json.keys ?? []);
+      setKeyError(null);
+    } catch (err) {
+      setKeyError(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +82,10 @@ export default function MinervaConnect({ routerBase, dashboard }: { routerBase: 
         const res = await fetch("/api/portal/session", { cache: "no-store" });
         if (!res.ok) return;
         const json = (await res.json()) as SessionInfo;
-        if (!cancelled) setSession(json);
+        if (!cancelled) {
+          setSession(json);
+          if (json.user) void loadKeys();
+        }
       } catch {
         // Logged-out view stays.
       }
@@ -95,10 +128,33 @@ export default function MinervaConnect({ routerBase, dashboard }: { routerBase: 
       }
       setToken(json.api_key);
       setCredits(null);
+      void loadKeys();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function revokeKey(key: DesktopKey) {
+    if (!window.confirm(`Revoke “${key.name}” (${key.key_prefix}…${key.key_last4})? The machine using it stops authenticating immediately.`)) {
+      return;
+    }
+    setKeyError(null);
+    try {
+      const res = await fetch("/api/portal/keys", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: key.id, status: "revoked" }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok) {
+        setKeyError(json.error ?? "could not revoke key");
+        return;
+      }
+      void loadKeys();
+    } catch (err) {
+      setKeyError(err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -214,6 +270,53 @@ export default function MinervaConnect({ routerBase, dashboard }: { routerBase: 
           One key per machine. Revoke a lost key and Minerva on that machine stops authenticating
           immediately. Server keys only — Minerva calls the router directly with a Bearer token.
         </p>
+
+        {session?.user && (
+          <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+            <h3 className="text-[12px] font-semibold text-white/80">Active keys on this agency</h3>
+            {keyError && <p className="text-[12px] text-rose-300">{keyError}</p>}
+            {keys.length === 0 && !keyError && (
+              <p className="text-[12px] text-white/50">No keys yet.</p>
+            )}
+            {keys.map((key) => (
+              <div
+                key={key.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded bg-black/30 px-2.5 py-2 text-[11px] text-white/70"
+              >
+                <span className="font-mono">
+                  {key.name} · {key.key_prefix}…{key.key_last4}
+                </span>
+                <span className="flex items-center gap-3">
+                  <span className="text-white/40">
+                    {key.last_used_at ? `last used ${new Date(key.last_used_at).toLocaleDateString()}` : "never used"}
+                    {key.expires_at && ` · expires ${new Date(key.expires_at).toLocaleDateString()}`}
+                  </span>
+                  {key.attributed_user_id ? (
+                    <span className="font-mono text-[10px] text-white/60">
+                      bills to {key.attributed_user_id.slice(0, 8)}…{" "}
+                      {key.attributed_user_id !== key.created_by && (
+                        <span className="text-emerald-300">(assigned to another member)</span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[10px] text-white/60">bills to pool</span>
+                  )}
+                  {key.status === "active" ? (
+                    <button
+                      type="button"
+                      onClick={() => void revokeKey(key)}
+                      className="text-rose-300 underline underline-offset-2 hover:text-rose-200"
+                    >
+                      Revoke
+                    </button>
+                  ) : (
+                    <span className="text-white/40">{key.status}</span>
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3 · Minerva config */}

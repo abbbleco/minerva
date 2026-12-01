@@ -316,7 +316,7 @@ def _get_lock_dir() -> Path:
     """Cross-profile rendezvous dir for machine-local locks; ``HERMES_GATEWAY_LOCK_DIR`` overrides.
 
     Scope is the **OS user**, not the kernel host: separate users have separate ``$HOME``s,
-    separate ``~/.hermes`` profile roots and separate credentials, so "one gateway per host"
+    separate ``~/.minerva`` profile roots and separate credentials, so "one gateway per host"
     means "one per host per OS user". Holds the token-scoped locks (:func:`acquire_scoped_lock`)
     and the host-role lock + rendezvous record (``gateway/host_rendezvous.py``); the per-home
     ``gateway.pid``/``gateway.lock`` above deliberately stay under each profile's HERMES_HOME.
@@ -328,7 +328,7 @@ def _get_lock_dir() -> Path:
     # lock dir CWD-relative, so two serves started from different directories shared no singleton.
     state_home_env = os.getenv("XDG_STATE_HOME") or ""
     state_home = Path(state_home_env) if os.path.isabs(state_home_env) else Path.home() / ".local" / "state"
-    return state_home / "hermes" / _LOCKS_DIRNAME
+    return state_home / "minerva" / _LOCKS_DIRNAME
 
 
 def _utc_now_iso() -> str:
@@ -804,8 +804,8 @@ def hermes_home_assignments(command: str) -> list[str]:
     and normalizes separators). Values are token-bounded, quotes stripped: the substring test
     this replaces let ``HERMES_HOME=/root/profiles/ops`` claim a ``/root/profiles/ops2`` gateway.
     The name is token-bounded too (``FOO=hermes_home=/x`` is not an assignment), and a trailing
-    separator on the value is stripped -- ``HERMES_HOME=/root/.hermes/`` (systemd ``Environment=``
-    or a shell wrapper spelling) is the same home as ``/root/.hermes``; callers strip the profile
+    separator on the value is stripped -- ``HERMES_HOME=/root/.minerva/`` (systemd ``Environment=``
+    or a shell wrapper spelling) is the same home as ``/root/.minerva``; callers strip the profile
     home the same way."""
     return [
         next(g for g in m.groups() if g is not None).rstrip("/")
@@ -816,7 +816,7 @@ def hermes_home_assignments(command: str) -> list[str]:
 def command_line_names_hermes_home(command_lc: str, home_lc: str) -> bool:
     """True when ``command_lc`` carries ``HERMES_HOME=<home_lc>`` (both lowercased, ``/``-separated,
     no trailing separator). Argv reaches us space-joined, so an unquoted value with a space in it
-    (``HERMES_HOME=C:/Users/John Doe/.hermes``) is cut at the space by the token parser; a
+    (``HERMES_HOME=C:/Users/John Doe/.minerva``) is cut at the space by the token parser; a
     token-bounded literal match of the whole home recovers that spelling."""
     if home_lc in hermes_home_assignments(command_lc):
         return True

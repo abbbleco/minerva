@@ -24,4 +24,14 @@ PUBLIC_API_PATHS: frozenset[str] = frozenset({
     # Chronos managed-cron fire webhook (NAS -> agent). NOT cookie-gated: it
     # carries its own short-lived NAS-minted JWT (purpose=cron_fire), which the
     # handler verifies — the JWT, not this allowlist, is the security boundary.
-    "/api/cron/fire"})
+    "/api/cron/fire",
+    # WhatsApp bots webhook (Meta Cloud API -> plugin). Public by necessity: Meta
+    # cannot hold a dashboard session. The handler verifies X-Hub-Signature-256
+    # with that bot's own app secret before doing any work, and rejects unsigned
+    # calls unless WHATSAPP_BOTS_ALLOW_UNSIGNED=1 is set for local testing.
+    "/api/plugins/whatsapp_bots/webhook",
+    # Meta Data Deletion Request callback + the human-readable status page it
+    # returns to the user. Required by the Platform Terms for apps using Facebook
+    # Login; the POST verifies Meta's signed_request with the app secret.
+    "/api/plugins/whatsapp_bots/data-deletion",
+    "/api/plugins/whatsapp_bots/data-deletion/status"})

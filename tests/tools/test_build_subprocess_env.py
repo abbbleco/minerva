@@ -56,20 +56,20 @@ def test_e2e_scrubbed_env_resolves_bare_hermes_under_minimal_parent_path(monkeyp
 
     bin_dir = local_mod._resolve_hermes_bin_dir()
     if not bin_dir or not os.path.isfile(
-        os.path.join(bin_dir, "hermes.exe" if os.name == "nt" else "hermes")
+        os.path.join(bin_dir, "minerva.exe" if os.name == "nt" else "minerva")
     ):
         pytest.skip("no real minerva console-script install available")
 
     # Simulate the service-manager minimal PATH: minerva dir absent.
     minimal_path = os.pathsep.join(["/usr/bin", "/bin"])
     monkeypatch.setenv("PATH", minimal_path)
-    assert shutil.which("hermes", path=minimal_path) is None
+    assert shutil.which("minerva", path=minimal_path) is None
 
     env = build_subprocess_env(scrub_secrets=True)  # cron _run_job_script path
 
-    resolved = shutil.which("hermes", path=env.get("PATH", ""))
+    resolved = shutil.which("minerva", path=env.get("PATH", ""))
     assert resolved is not None, (
-        f"bare 'hermes' must resolve from the child PATH {env.get('PATH')!r}"
+        f"bare 'minerva' must resolve from the child PATH {env.get('PATH')!r}"
     )
     assert os.path.dirname(resolved) == bin_dir
     assert env["PATH"].split(os.pathsep)[0] == bin_dir

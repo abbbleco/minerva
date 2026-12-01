@@ -93,10 +93,10 @@ test('a managed installation runs the snapshot through the installation launcher
   const python: string = process.env.HERMES_PYTHON || 'python3'
   const script: string = fileURLToPath(new URL('../../../../hermes_cli/backup_sqlite.py', import.meta.url))
 
-  // Stand-in for the installation launcher under `.hermes/bin`: it must accept
+  // Stand-in for the installation launcher under `.minerva/bin`: it must accept
   // exactly what the runtime passes it — `--run-module hermes_cli.backup_sqlite
   // <home>` — and publish the snapshot like the real launcher does.
-  const shim: string = path.join(shims, process.platform === 'win32' ? 'hermes.cmd' : 'hermes')
+  const shim: string = path.join(shims, process.platform === 'win32' ? 'minerva.cmd' : 'minerva')
   fs.writeFileSync(
     shim,
     process.platform === 'win32'

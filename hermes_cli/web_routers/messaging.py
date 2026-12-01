@@ -303,7 +303,7 @@ def _platform_payloads(scoped_dir: Optional[Path], entries) -> list[dict[str, An
         served = multiplexer_liveness_for_profile(own_home)
         if served is not None:
             # Fold on the profile NAME, not ``own_home.name``: the default root's basename is
-            # ``.hermes`` (or any custom HERMES_HOME), so its flat keys never matched (#123088).
+            # ``.minerva`` (or any custom HERMES_HOME), so its flat keys never matched (#123088).
             served_name = profile_name_for_home(own_home) or "default"
             runtime = {**served[1], "platforms": profile_platforms_from_multiplexer(served[1], served_name)}
     return [_messaging_platform_payload(entry, env_on_disk, runtime, scoped=scoped_dir is not None, profile_home=scoped_dir)
@@ -825,7 +825,7 @@ async def get_messaging_platforms(profile: Optional[str] = None):
         with _profile_scope(profile) as scoped_dir:
             return {
                 "env_path": str(get_env_path()),
-                "gateway_start_command": " ".join(["hermes", *_gateway_subcommand(profile, "start")]),
+                "gateway_start_command": " ".join(["minerva", *_gateway_subcommand(profile, "start")]),
                 "platforms": _platform_payloads(scoped_dir, _messaging_platform_catalog()),
             }
 

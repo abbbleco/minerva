@@ -750,7 +750,7 @@ def _run_full_backup() -> None:
         size_bytes = 0
 
     from hermes_cli.sizefmt import format_bytes
-    # display_hermes_home so the user sees ~/.hermes/...
+    # display_hermes_home so the user sees ~/.minerva/...
     try:
         from hermes_constants import get_hermes_home, display_hermes_home
         display_path = f"{display_hermes_home()}/{out_path.relative_to(get_hermes_home())}"
@@ -985,7 +985,7 @@ def _run_post_update_maintenance(
         print(
             "  ℹ macOS: if Minerva re-prompts for permissions you already "
             "granted (toggle shows ON), the stored grant is stale — run "
-            "`tccutil reset ScreenCapture com.nousresearch.hermes` (repeat "
+            "`tccutil reset ScreenCapture com.nousresearch.minerva` (repeat "
             "per affected service), toggle it ON in System Settings, then "
             "fully quit & relaunch once."
         )

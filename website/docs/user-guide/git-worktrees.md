@@ -21,7 +21,7 @@ This page shows how to combine worktrees with Minerva so each session has a clea
 Minerva treats the **current working directory** as the project root:
 
 - CLI: the directory where you run `hermes` or `minerva chat`
-- Messaging gateways: the directory set by `terminal.cwd` in `~/.hermes/config.yaml`
+- Messaging gateways: the directory set by `terminal.cwd` in `~/.minerva/config.yaml`
 
 If you run multiple agents in the **same checkout**, their changes can interfere with each other:
 
@@ -141,7 +141,7 @@ Notes:
 
 - `git worktree remove` will refuse to remove a worktree with uncommitted changes unless you force it.
 - Removing a worktree does **not** automatically delete the branch; you can delete or keep the branch using normal `git branch` commands.
-- Minerva checkpoint data under `~/.hermes/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
+- Minerva checkpoint data under `~/.minerva/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
 
 ## Best Practices
 

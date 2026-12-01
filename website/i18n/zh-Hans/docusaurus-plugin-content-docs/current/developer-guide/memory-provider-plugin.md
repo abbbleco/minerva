@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
-title: "Memory Provider 插件"
-description: "如何为 Minerva Agent 构建 memory provider 插件"
+title: 'Memory Provider 插件'
+description: '如何为 Minerva Agent 构建 memory provider 插件'
 ---
 
 # 构建 Memory Provider 插件
@@ -55,33 +55,33 @@ class MyMemoryProvider(MemoryProvider):
 
 ### 核心生命周期
 
-| 方法 | 调用时机 | 是否必须实现？ |
-|--------|-----------|-----------------|
-| `name`（property） | 始终 | **是** |
-| `is_available()` | agent 初始化，激活前 | **是** — 禁止网络请求 |
-| `initialize(session_id, **kwargs)` | agent 启动 | **是** |
-| `get_tool_schemas()` | 初始化后，用于注入工具 | **是** |
-| `handle_tool_call(name, args)` | agent 调用你的工具时 | **是**（如果有工具） |
+| 方法                               | 调用时机               | 是否必须实现？        |
+| ---------------------------------- | ---------------------- | --------------------- |
+| `name`（property）                 | 始终                   | **是**                |
+| `is_available()`                   | agent 初始化，激活前   | **是** — 禁止网络请求 |
+| `initialize(session_id, **kwargs)` | agent 启动             | **是**                |
+| `get_tool_schemas()`               | 初始化后，用于注入工具 | **是**                |
+| `handle_tool_call(name, args)`     | agent 调用你的工具时   | **是**（如果有工具）  |
 
 ### 配置
 
-| 方法 | 用途 | 是否必须实现？ |
-|--------|---------|-----------------|
-| `get_config_schema()` | 为 `minerva memory setup` 声明配置字段 | **是** |
-| `save_config(values, hermes_home)` | 将非敏感配置写入原生位置 | **是**（除非仅使用环境变量） |
+| 方法                               | 用途                                   | 是否必须实现？               |
+| ---------------------------------- | -------------------------------------- | ---------------------------- |
+| `get_config_schema()`              | 为 `minerva memory setup` 声明配置字段 | **是**                       |
+| `save_config(values, hermes_home)` | 将非敏感配置写入原生位置               | **是**（除非仅使用环境变量） |
 
 ### 可选 Hook
 
-| 方法 | 调用时机 | 使用场景 |
-|--------|-----------|----------|
-| `system_prompt_block()` | 系统 prompt 组装时 | 静态 provider 信息 |
-| `prefetch(query)` | 每次 API 调用前 | 返回召回的上下文 |
-| `queue_prefetch(query)` | 每轮对话结束后 | 为下一轮预热 |
-| `sync_turn(user, assistant)` | 每轮对话完成后 | 持久化对话内容 |
-| `on_session_end(messages)` | 对话结束时 | 最终提取/刷新 |
-| `on_pre_compress(messages)` | 上下文压缩前 | 在丢弃前保存关键信息 |
-| `on_memory_write(action, target, content)` | 内置 memory 写入时 | 同步到你的后端 |
-| `shutdown()` | 进程退出时 | 清理连接 |
+| 方法                                       | 调用时机           | 使用场景             |
+| ------------------------------------------ | ------------------ | -------------------- |
+| `system_prompt_block()`                    | 系统 prompt 组装时 | 静态 provider 信息   |
+| `prefetch(query)`                          | 每次 API 调用前    | 返回召回的上下文     |
+| `queue_prefetch(query)`                    | 每轮对话结束后     | 为下一轮预热         |
+| `sync_turn(user, assistant)`               | 每轮对话完成后     | 持久化对话内容       |
+| `on_session_end(messages)`                 | 对话结束时         | 最终提取/刷新        |
+| `on_pre_compress(messages)`                | 上下文压缩前       | 在丢弃前保存关键信息 |
+| `on_memory_write(action, target, content)` | 内置 memory 写入时 | 同步到你的后端       |
+| `shutdown()`                               | 进程退出时         | 清理连接             |
 
 ## 配置 Schema
 
@@ -107,7 +107,7 @@ def get_config_schema(self):
         {
             "key": "project",
             "description": "Project identifier",
-            "default": "hermes",
+            "default": "minerva",
         },
     ]
 ```
@@ -144,9 +144,9 @@ def register(ctx) -> None:
 ```yaml
 name: my-provider
 version: 1.0.0
-description: "此 provider 功能的简短描述。"
+description: '此 provider 功能的简短描述。'
 hooks:
-  - on_session_end    # 列出你实现的 hook
+  - on_session_end # 列出你实现的 hook
 ```
 
 ## 线程约定
@@ -169,7 +169,7 @@ def sync_turn(self, user_content, assistant_content):
 
 ## Profile 隔离
 
-所有存储路径**必须**使用 `initialize()` 中的 `hermes_home` kwarg，而不是硬编码的 `~/.hermes`：
+所有存储路径**必须**使用 `initialize()` 中的 `hermes_home` kwarg，而不是硬编码的 `~/.minerva`：
 
 ```python
 # 正确 — 按 profile 隔离
@@ -177,7 +177,7 @@ from hermes_constants import get_hermes_home
 data_dir = get_hermes_home() / "my-provider"
 
 # 错误 — 所有 profile 共享
-data_dir = Path("~/.hermes/my-provider").expanduser()
+data_dir = Path("~/.minerva/my-provider").expanduser()
 ```
 
 ## 测试

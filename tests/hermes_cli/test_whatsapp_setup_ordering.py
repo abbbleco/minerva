@@ -25,15 +25,15 @@ import pytest
 @pytest.fixture
 def isolated_home(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    minerva = home / ".hermes"
-    hermes.mkdir(parents=True)
+    minerva = home / ".minerva"
+    minerva.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: home)
-    monkeypatch.setenv("HERMES_HOME", str(hermes))
+    monkeypatch.setenv("HERMES_HOME", str(minerva))
     # Ensure get_env_value cache doesn't carry stale state.
     for key in list(os.environ):
         if key.startswith("WHATSAPP_"):
             monkeypatch.delenv(key, raising=False)
-    return hermes
+    return minerva
 
 
 def _env_value(hermes_home: Path, key: str) -> str | None:

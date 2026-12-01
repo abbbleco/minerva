@@ -35,7 +35,7 @@ export function installHudModifierTap({
   const publish = () => {
     for (const win of BrowserWindow.getAllWindows()) {
       if (!win.isDestroyed()) {
-        win.webContents.send('hermes:hud-modifier:status', status())
+        win.webContents.send('minerva:hud-modifier:status', status())
       }
     }
   }

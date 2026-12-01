@@ -4,7 +4,7 @@ Every test drives REAL Minerva processes (``minerva -z`` oneshot, ``--resume``, 
 ``tui_gateway`` stdio server) against a loopback fake of the vendor HTTP API
 (``tests/fakes/providers``) and asserts on the next wire request Minerva sends, the
 user-visible answer, and persisted ``state.db`` rows. Homes are hermetic: a fake HOME
-whose ``.hermes`` is the HERMES_HOME, an allowlisted env with no credentials.
+whose ``.minerva`` is the HERMES_HOME, an allowlisted env with no credentials.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ class Home:
 
     @property
     def hermes_home(self) -> Path:
-        return self.home / ".hermes"
+        return self.home / ".minerva"
 
     @property
     def project(self) -> Path:
@@ -122,7 +122,7 @@ class Home:
         credential env would silently reroute the child."""
         import pwd  # the suite is Linux-gated
 
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()  # windows-footgun: ok — every file here is skipif(not linux)
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".minerva").resolve()  # windows-footgun: ok — every file here is skipif(not linux)
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", "fixture is a live home"
         env = {k: v for k, v in os.environ.items()

@@ -1,6 +1,6 @@
 # Session Storage
 
-Minerva Agent uses a SQLite database (`~/.hermes/state.db`) to persist session
+Minerva Agent uses a SQLite database (`~/.minerva/state.db`) to persist session
 metadata, full message history, and model configuration across CLI and gateway
 sessions. This replaces the earlier per-session JSONL file approach.
 
@@ -10,10 +10,10 @@ Source files: `hermes_state.py` (facade) plus the `hermes_state_*.py` siblings (
 
 `get_hermes_home()` is the authoritative filesystem resolver for state and
 configuration. It uses a context-local override first, then the `HERMES_HOME`
-environment variable, and finally the platform default (`~/.hermes` on macOS
-and Linux; `%LOCALAPPDATA%/hermes` on Windows). Consequently, the default
+environment variable, and finally the platform default (`~/.minerva` on macOS
+and Linux; `%LOCALAPPDATA%/minerva` on Windows). Consequently, the default
 database is always `get_hermes_home() / "state.db"`, not a path that callers
-should hard-code as `~/.hermes/state.db`.
+should hard-code as `~/.minerva/state.db`.
 
 Named profiles are isolated directories: a profile named `coder`, for example,
 uses `<default Minerva root>/profiles/coder/` and therefore has its own
@@ -35,7 +35,7 @@ when another profile is active, so subprocess spawners should pass
 
 Use `display_hermes_home()` only for user-facing text. It formats the resolved
 home relative to the user's home directory when possible (for example,
-`~/.hermes/profiles/coder`); it does not provide a separate resolution rule.
+`~/.minerva/profiles/coder`); it does not provide a separate resolution rule.
 
 ### Test isolation guard
 
@@ -115,7 +115,7 @@ ownership for a redelivered event.
 ## Architecture Overview
 
 ```
-~/.hermes/state.db (SQLite, WAL mode)
+~/.minerva/state.db (SQLite, WAL mode)
 ├── sessions              — Session metadata, token counts, billing
 ├── messages              — Full message history per session
 ├── session_model_usage   — Per-model/per-task usage attribution rows
@@ -332,7 +332,7 @@ in their offset (`state.db-shm` byte 120 = WAL write, 121 = checkpoint,
 123-127 = read slots; the 1 GiB pending-byte page on `state.db` = rollback-journal
 PENDING/RESERVED/SHARED). The open-descriptor scan cannot make this distinction
 because every Minerva process has the DB open. Look for that line in
-`~/.hermes/logs/errors.log` next to the `database is locked` failure.
+`~/.minerva/logs/errors.log` next to the `database is locked` failure.
 
 Lock contention is recognised by SQLite result code (`SQLITE_BUSY` /
 `SQLITE_LOCKED`, `hermes_state_errors.is_sqlite_lock_error`), not by message
@@ -351,8 +351,8 @@ answers 503 (busy), not 500.
 ```python
 from hermes_state import SessionDB
 
-db = SessionDB()                           # Default: ~/.hermes/state.db
-db = SessionDB(db_path=Path("~/.hermes/cache/scratch/test.db").expanduser())  # Custom path
+db = SessionDB()                           # Default: ~/.minerva/state.db
+db = SessionDB(db_path=Path("~/.minerva/cache/scratch/test.db").expanduser())  # Custom path
 ```
 
 ### Create and Manage Sessions
@@ -555,8 +555,8 @@ db.delete_session("sess_abc123")
 
 ## Database Location
 
-Default path: `get_hermes_home() / "state.db"` — `~/.hermes/state.db` for the
-default profile, `~/.hermes/profiles/<name>/state.db` for a named profile, or
+Default path: `get_hermes_home() / "state.db"` — `~/.minerva/state.db` for the
+default profile, `~/.minerva/profiles/<name>/state.db` for a named profile, or
 wherever `HERMES_HOME` points (see [Minerva home and profile isolation](#hermes-home-and-profile-isolation)).
 
 The database file, WAL file (`state.db-wal`), and shared-memory file

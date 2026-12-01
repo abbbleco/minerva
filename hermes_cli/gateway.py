@@ -121,9 +121,9 @@ def _get_service_pids(all_profiles: bool = False) -> set:
 
     Relies on the service manager committing the new PID before the restart command returns.
     ``all_profiles`` widens the current profile's unit/label to the whole ``hermes-gateway*`` /
-    ``ai.hermes.gateway*`` fleet so update/reaper never kill a sibling's service gateway as "manual".
+    ``ai.minerva.gateway*`` fleet so update/reaper never kill a sibling's service gateway as "manual".
 
-    ``all_profiles`` widens the launchd branch to every installed ``ai.hermes.gateway*`` LaunchAgent — the
+    ``all_profiles`` widens the launchd branch to every installed ``ai.minerva.gateway*`` LaunchAgent — the
     update path needs the whole fleet excluded from its sweep (#41403, #73626): sibling-profile launchd
     gateways found by the (BSD-fixed) ps scan must not be misclassified as manual processes and killed.
     Default-scope callers (``gateway status``, cron checks) keep seeing only the current profile's service;
@@ -139,7 +139,7 @@ def _get_service_pids(all_profiles: bool = False) -> set:
         for scope_args in [["systemctl", "--user"], ["systemctl"]]:
             try:
                 # Belt-and-suspenders for the EXCLUDE use case (#74075): a bare ``launchctl list`` prefix
-                # scan also catches ai.hermes.gateway* agents the label derivation can't map (renamed
+                # scan also catches ai.minerva.gateway* agents the label derivation can't map (renamed
                 # profiles, other installs sharing this user). Over-inclusion is safe here — these PIDs are
                 # only ever protected from the kill sweep, never targeted. Restart paths use the
                 # label-derived set only.
@@ -186,14 +186,14 @@ def _get_service_pids(all_profiles: bool = False) -> set:
             if pid is not None and pid > 0:
                 pids.add(pid)
         if all_profiles:
-            # Prefix scan also catches ai.hermes.gateway* agents the label derivation can't map
+            # Prefix scan also catches ai.minerva.gateway* agents the label derivation can't map
             # (renamed profiles, other installs). Over-inclusion is safe: PIDs are only protected.
             try:
                 result = subprocess.run(["launchctl", "list"], timeout=5, **_CAPTURE_TEXT)
                 if result.returncode == 0:
                     for line in result.stdout.strip().splitlines():
                         parts = line.split()
-                        if len(parts) >= 3 and parts[-1].startswith("ai.hermes.gateway"):
+                        if len(parts) >= 3 and parts[-1].startswith("ai.minerva.gateway"):
                             try:
                                 pid = int(parts[0])
                                 if pid > 0:
@@ -584,7 +584,7 @@ def _scan_gateway_pids(
     current_home = str(current_home_path)
     # Forward slashes on both sides of the HERMES_HOME= match (mirrors gateway.status), and no
     # trailing separator: the assignments parser strips one, so the systemd ``Environment=``
-    # spelling (``HERMES_HOME=/root/.hermes/``) compares equal to the resolved home.
+    # spelling (``HERMES_HOME=/root/.minerva/``) compares equal to the resolved home.
     current_home_lc = current_home.lower().replace("\\", "/").rstrip("/")
     current_profile_arg = _profile_arg(current_home)
     current_profile_name = current_profile_arg.split()[-1] if current_profile_arg else ""
@@ -1891,7 +1891,7 @@ def _reaper_exclusion_pids(extra_exclude: set | None) -> set[int]:
         # that got past the gate above (#83683, #85344).
         # all_profiles=True: the reaper's process scan sees every profile's gateway (and on macOS the
         # now-working ps fallback surfaces sibling launchd gateways, #73626), so the service exclusion must
-        # cover the whole ai.hermes.gateway* fleet — not just the current profile's label — or a sibling
+        # cover the whole ai.minerva.gateway* fleet — not just the current profile's label — or a sibling
         # profile's launchd gateway is misclassified as an unsupervised orphan and reaped. Same class as the
         # update-sweep fix in #74075.
         own |= _get_service_pids(all_profiles=True)
@@ -2260,7 +2260,7 @@ def _profile_suffix() -> str:
     """Service-name suffix for HERMES_HOME: "" for a home that owns the bare name, the profile name for
     ``<root>/profiles/<name>``, else a short hash of the path.
 
-    Bare-name owners: this process's platform-native default (``~/.hermes``), under sudo the invoking
+    Bare-name owners: this process's platform-native default (``~/.minerva``), under sudo the invoking
     user's native default, and the home pinned by an installed ``hermes-gateway.service``. Under sudo the
     naming basis moves MID-COMMAND — sudo strips HERMES_HOME and sets HOME=/root, then
     ``_sync_hermes_home_from_systemd_unit()`` adopts the unit's own HERMES_HOME into ``os.environ`` — so a
@@ -2270,7 +2270,7 @@ def _profile_suffix() -> str:
     legitimately carries a ``<root>/profiles/<name>`` home.
 
     The bare name is deliberately NOT tied to ``get_default_hermes_root()``: that helper treats any
-    HERMES_HOME outside ``~/.hermes`` (Docker ``/opt/data``, a temp dir) as "the root itself", which let a
+    HERMES_HOME outside ``~/.minerva`` (Docker ``/opt/data``, a temp dir) as "the root itself", which let a
     temp-home harness resolve to the default profile's ``hermes-gateway`` unit and uninstall the
     production gateway. Service names are host-wide identities; a home with no installed bare unit and
     no native default keeps its own suffix.
@@ -2319,7 +2319,7 @@ def user_systemd_unit_dir() -> Path:
     XDG_CONFIG_HOME — doctor then reported no gateway unit while systemd was running ours. And
     ``Path.home()`` trusts a process HOME that profile isolation may point at ``{HERMES_HOME}/home`` — the
     ACTIVE profile's, not even the one selected with ``-p`` — so ``gateway install`` wrote the unit under
-    ``~/.hermes/profiles/<active>/home/.config/systemd/user/`` where ``systemctl --user`` never looks and
+    ``~/.minerva/profiles/<active>/home/.config/systemd/user/`` where ``systemctl --user`` never looks and
     ``enable`` failed with "Unit ... does not exist" (#98699). ``systemctl --user`` targets the login
     user's session, so the unit dir follows the account home like ``get_launchd_plist_path()`` does.
     """
@@ -2919,10 +2919,10 @@ def get_systemd_linger_status(username: str | None = None) -> tuple[bool | None,
 
 
 def get_launchd_plist_path() -> Path:
-    """``~/Library/LaunchAgents/ai.hermes.gateway[-<profile>].plist`` under the real account home."""
+    """``~/Library/LaunchAgents/ai.minerva.gateway[-<profile>].plist`` under the real account home."""
     import pwd
     suffix = _profile_suffix()
-    name = f"ai.hermes.gateway-{suffix}" if suffix else "ai.hermes.gateway"
+    name = f"ai.minerva.gateway-{suffix}" if suffix else "ai.minerva.gateway"
     # Real account home: profile mode may point HOME at a profile dir.
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)  # windows-footgun: ok — POSIX launchd (macOS) helper, never invoked on Windows
     return home / "Library" / "LaunchAgents" / f"{name}.plist"
@@ -2938,16 +2938,16 @@ def launchd_gateway_labels_for_install() -> list[str]:
     profile_labels: list[str] = []
     for profile in list_profiles():
         if profile.is_default:
-            root_label.append("ai.hermes.gateway")
+            root_label.append("ai.minerva.gateway")
         elif _re.match(r"^[a-z0-9][a-z0-9_-]{0,63}$", profile.name):
-            profile_labels.append(f"ai.hermes.gateway-{profile.name}")
+            profile_labels.append(f"ai.minerva.gateway-{profile.name}")
     return root_label + sorted(profile_labels)
 
 
 def legacy_launchd_labels_for_install(exclude=()) -> list[str]:
     """Launchd labels of THIS install that the profile-layout derivation can't map (#115254).
 
-    A unit whose label predates the profile-name suffix scheme (``ai.hermes.gateway-<8hex>`` from the
+    A unit whose label predates the profile-name suffix scheme (``ai.minerva.gateway-<8hex>`` from the
     historical hash suffix) is invisible to ``launchd_gateway_labels_for_install()`` and therefore to
     the update restart pass. This reads the account's LaunchAgents and credits a plist only when its
     pinned ``HERMES_HOME`` is this install's root or one of its ``profiles/<name>`` homes — ownership
@@ -2970,7 +2970,7 @@ def legacy_launchd_labels_for_install(exclude=()) -> list[str]:
         return []
     excluded = set(exclude)
     labels: set[str] = set()
-    for plist_path in sorted(agents_dir.glob("ai.hermes.gateway*.plist")):
+    for plist_path in sorted(agents_dir.glob("ai.minerva.gateway*.plist")):
         try:
             data = plistlib.loads(plist_path.read_bytes())
             label = data["Label"]
@@ -2978,7 +2978,7 @@ def legacy_launchd_labels_for_install(exclude=()) -> list[str]:
             rel = pinned.relative_to(root).parts
         except Exception:
             continue  # unreadable plist, no pinned home, or a home outside this root: not ours — fail closed
-        if not isinstance(label, str) or label in excluded or not label.startswith("ai.hermes.gateway"):
+        if not isinstance(label, str) or label in excluded or not label.startswith("ai.minerva.gateway"):
             continue
         if not rel or (len(rel) == 2 and rel[0] == "profiles"):
             labels.add(label)
@@ -3073,7 +3073,7 @@ def _installed_unit_ld_library_path(system: bool) -> str:
 
 def _ld_library_path_line(system: bool, target_home_dir: str | None = None) -> str:
     """Carry the installer's LD_LIBRARY_PATH into the unit (glibc reads it only at process start, so
-    ~/.hermes/.env is too late for CUDA libs — #14613); system units remap caller-home components.
+    ~/.minerva/.env is too late for CUDA libs — #14613); system units remap caller-home components.
 
     The installed unit is the fallback source: the unit is regenerated and compared on every
     start/restart/status, and a shell without the export (ssh, cron, ``sudo`` strips ``LD_*``)
@@ -3087,17 +3087,17 @@ def _ld_library_path_line(system: bool, target_home_dir: str | None = None) -> s
 
 def _hermes_home_for_target_user(target_home_dir: str) -> str:
     """Remap the current HERMES_HOME (root's, under sudo) to the target user's equivalent:
-    ``/root/.hermes[/profiles/x]`` → ``/home/alice/.hermes[/profiles/x]``; custom paths kept as-is."""
+    ``/root/.minerva[/profiles/x]`` → ``/home/alice/.minerva[/profiles/x]``; custom paths kept as-is."""
     current_hermes_raw = os.environ.get("HERMES_HOME", "").strip()
     current_hermes = Path(current_hermes_raw).expanduser() if current_hermes_raw else get_hermes_home()
     # Keep paths lexical: resolving a non-existent path can bake a different HERMES_HOME into the unit.
-    current_default = Path.home() / ".hermes"
-    target_default = Path(target_home_dir) / ".hermes"
+    current_default = Path.home() / ".minerva"
+    target_default = Path(target_home_dir) / ".minerva"
     try:
-        # Default ~/.hermes or a profile/subdir of it → preserve the relative structure under the target.
+        # Default ~/.minerva or a profile/subdir of it → preserve the relative structure under the target.
         return str(target_default / current_hermes.relative_to(current_default))
     except ValueError:
-        return str(current_hermes)  # Completely custom path (not under ~/.hermes) — keep as-is
+        return str(current_hermes)  # Completely custom path (not under ~/.minerva) — keep as-is
 
 
 def _build_service_path_dirs(project_root: Path | None = None) -> list[str]:
@@ -3226,7 +3226,7 @@ def _prepare_service_launcher(*, system: bool = False, run_as_user: str | None =
     try:
         if resolve_store_python(root) is None:
             return  # Externally owned Nix/developer runtime.
-        local = root / ".hermes" / "bin"
+        local = root / ".minerva" / "bin"
         paths = ensure_install_launchers(root, local)
         if len(paths) != len(WINDOWS_BIN_LAUNCHERS):
             raise RuntimeError("Could not publish the gateway installation launcher")
@@ -3258,8 +3258,8 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
     if system:
         username, group_name, home_dir, uid = _system_service_identity(run_as_user)
         hermes_home = _hermes_home_for_target_user(home_dir)
-        # Profile arg relative to the TARGET user's ~/.hermes when hermes_home lives under it.
-        target_root = Path(home_dir) / ".hermes"
+        # Profile arg relative to the TARGET user's ~/.minerva when hermes_home lives under it.
+        target_root = Path(home_dir) / ".minerva"
         try:
             Path(hermes_home).resolve().relative_to(target_root.resolve())
             profile_arg = _profile_arg(hermes_home, default_root=target_root)
@@ -3372,7 +3372,7 @@ def _normalize_launchd_plist_for_comparison(text: str) -> str:
 
 def systemd_unit_is_current(system: bool = False) -> bool:
     # HERMES_HOME sync chokepoint for every compare/regenerate path: under `sudo … --system` it is often
-    # stripped to /root/.hermes, so refresh would rewrite a correct unit and status warn forever.
+    # stripped to /root/.minerva, so refresh would rewrite a correct unit and status warn forever.
     # Idempotent; the os.environ mutation persists for later runtime reads (restart's PID/drain).
     _sync_hermes_home_from_systemd_unit(system=system)
 
@@ -4119,7 +4119,7 @@ def _truthy_env(value: str | None) -> bool:
 
 
 def _is_official_docker_checkout() -> bool:
-    return str(PROJECT_ROOT) == "/opt/hermes" and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()
+    return str(PROJECT_ROOT) == "/opt/minerva" and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()
 
 
 def _running_under_gateway_supervisor() -> bool:
@@ -4478,9 +4478,9 @@ def _guard_official_docker_root_gateway() -> None:
 
     print_error("Refusing to run the Minerva gateway as root inside the official Docker image.")
     print(
-        "  The image entrypoint normally drops privileges to the 'hermes' user. "
+        "  The image entrypoint normally drops privileges to the 'minerva' user. "
         "If you override entrypoint in Docker Compose, include "
-        "/opt/hermes/docker/entrypoint.sh before the Minerva command."
+        "/opt/minerva/docker/entrypoint.sh before the Minerva command."
     )
     print(
         "  Running the gateway as root can leave root-owned files in "
@@ -5111,7 +5111,7 @@ def _cmd_setup(args):
 _WSL_FOREGROUND_HINT = (
     "", "  minerva gateway run                              # direct foreground",
     "  tmux new -s minerva 'minerva gateway run'         # persistent via tmux",
-    "  nohup minerva gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # background",
+    "  nohup minerva gateway run > ~/.minerva/logs/gateway.log 2>&1 &  # background",
 )
 # ``(exit_code, *lines)`` when a subcommand has no service backend, keyed by (subcommand, reason).
 # Reasons in check order: "termux", "wsl" (no operational systemd), "s6" / "container", "unsupported".
@@ -5597,11 +5597,11 @@ _STATUS_RUNNING_HINTS = {
 }
 _STATUS_STOPPED_HINTS = {
     "termux": (
-        "  nohup minerva gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # Best-effort background start",
+        "  nohup minerva gateway run > ~/.minerva/logs/gateway.log 2>&1 &  # Best-effort background start",
     ),
     "wsl": (
         "  tmux new -s minerva 'minerva gateway run'         # persistent via tmux",
-        "  nohup minerva gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # background",
+        "  nohup minerva gateway run > ~/.minerva/logs/gateway.log 2>&1 &  # background",
     ),
     "windows": ("  minerva gateway install  # Install as Windows Scheduled Task (auto-start on login)",),
     "other": (

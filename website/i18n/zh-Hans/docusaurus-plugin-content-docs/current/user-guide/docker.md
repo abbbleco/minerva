@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
-title: "Docker"
-description: "在 Docker 中运行 Minerva Agent 以及将 Docker 用作终端后端"
+title: 'Docker'
+description: '在 Docker 中运行 Minerva Agent 以及将 Docker 用作终端后端'
 ---
 
 # Minerva Agent — Docker
@@ -15,28 +15,28 @@ Docker 与 Minerva Agent 的交集有两种截然不同的方式：
 
 ## 镜像标签和更新
 
-| 标签 | 含义 |
-|---|---|
-| `stable` / `latest` | 通过完整稳定发布验收后提升的镜像 |
-| `main` | 主分支开发构建 |
-| `X.Y.Z` | 发布流程生成的版本化稳定镜像；精确部署使用摘要 |
+| 标签                | 含义                                           |
+| ------------------- | ---------------------------------------------- |
+| `stable` / `latest` | 通过完整稳定发布验收后提升的镜像               |
+| `main`              | 主分支开发构建                                 |
+| `X.Y.Z`             | 发布流程生成的版本化稳定镜像；精确部署使用摘要 |
 
 镜像流程构建并测试 amd64 和 arm64。稳定发布复用已测试归档，不重新构建。
 主分支推送只更新 `main`，不会提升 `stable` 或 `latest`。
-应用代码位于 `/opt/hermes`，持久数据位于挂载的 `/opt/data`，两者分别管理。
+应用代码位于 `/opt/minerva`，持久数据位于挂载的 `/opt/data`，两者分别管理。
 
 ## 快速开始
 
 如果这是你第一次运行 Minerva Agent，请在宿主机上创建一个数据目录，并以交互方式启动容器以运行设置向导：
 
 ```sh
-mkdir -p ~/.hermes
+mkdir -p ~/.minerva
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   abbbleco/minerva setup
 ```
 
-这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.hermes/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
+这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.minerva/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
 
 ## 以 gateway 模式运行
 
@@ -46,7 +46,7 @@ docker run -it --rm \
 docker run -d \
   --name minerva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   -p 8642:8642 \
   abbbleco/minerva gateway run
 ```
@@ -59,7 +59,7 @@ docker run -d \
 docker run -d \
   --name minerva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   -p 8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
@@ -78,7 +78,7 @@ docker run -d \
 docker run -d \
   --name minerva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   -p 8642:8642 \
   -p 9119:9119 \
   -e HERMES_DASHBOARD=1 \
@@ -87,12 +87,12 @@ docker run -d \
 
 Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后自动重启。Dashboard 的 stdout/stderr 会直接转发到 `docker logs <container>`；gateway 的主输出现在写入每个 profile 的 s6 日志文件，见下方的 per-profile 日志说明。
 
-| 环境变量 | 描述 | 默认值 |
-|---------------------|-------------|---------|
-| `HERMES_DASHBOARD` | 设为 `1`（或 `true` / `yes`）以启用受监管的 dashboard 服务 | *（未设置——服务已注册但保持关闭）* |
-| `HERMES_DASHBOARD_HOST` | dashboard HTTP 服务器的绑定地址 | `0.0.0.0` |
-| `HERMES_DASHBOARD_PORT` | dashboard HTTP 服务器的端口 | `9119` |
-| `HERMES_DASHBOARD_INSECURE` | **已弃用 / 空操作。** 以前用于绕过鉴权门控；自 2026 年 6 月的安全加固起，它不再禁用鉴权。任何非回环绑定都必须配置鉴权提供方 | *（被忽略——请改为配置提供方）* |
+| 环境变量                    | 描述                                                                                                                        | 默认值                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `HERMES_DASHBOARD`          | 设为 `1`（或 `true` / `yes`）以启用受监管的 dashboard 服务                                                                  | _（未设置——服务已注册但保持关闭）_ |
+| `HERMES_DASHBOARD_HOST`     | dashboard HTTP 服务器的绑定地址                                                                                             | `0.0.0.0`                          |
+| `HERMES_DASHBOARD_PORT`     | dashboard HTTP 服务器的端口                                                                                                 | `9119`                             |
+| `HERMES_DASHBOARD_INSECURE` | **已弃用 / 空操作。** 以前用于绕过鉴权门控；自 2026 年 6 月的安全加固起，它不再禁用鉴权。任何非回环绑定都必须配置鉴权提供方 | _（被忽略——请改为配置提供方）_     |
 
 容器内的 dashboard 默认绑定 `0.0.0.0`，否则发布的 `-p 9119:9119` 端口将无法从宿主机访问。若你要把它限制在容器回环地址（例如 sidecar / 反向代理拓扑），请显式设置 `HERMES_DASHBOARD_HOST=127.0.0.1`。
 
@@ -128,39 +128,39 @@ Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   abbbleco/minerva
 ```
 
 或者，如果你已通过 Docker Desktop 等方式在运行中的容器内打开了终端，直接运行：
 
 ```sh
-/opt/hermes/.venv/bin/hermes
+/opt/minerva/.venv/bin/hermes
 ```
 
 ## 持久化卷
 
-`/opt/data` 卷是所有 Minerva 状态的唯一数据来源。它映射到宿主机的 `~/.hermes/` 目录，包含：
+`/opt/data` 卷是所有 Minerva 状态的唯一数据来源。它映射到宿主机的 `~/.minerva/` 目录，包含：
 
-| 路径 | 内容 |
-|------|----------|
-| `.env` | API 密钥和机密 |
-| `config.yaml` | 所有 Minerva 配置 |
-| `SOUL.md` | Agent 个性/身份 |
-| `sessions/` | 对话历史 |
-| `memories/` | 持久化记忆存储 |
-| `skills/` | 已安装的技能 |
-| `home/` | Minerva 工具子进程（`git`、`ssh`、`gh`、`npm` 及 skill CLI）的 per-profile HOME |
-| `cron/` | 定时任务定义 |
-| `hooks/` | 事件 hook |
-| `logs/` | 运行时日志 |
-| `skins/` | 自定义 CLI 皮肤 |
+| 路径          | 内容                                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| `.env`        | API 密钥和机密                                                                  |
+| `config.yaml` | 所有 Minerva 配置                                                               |
+| `SOUL.md`     | Agent 个性/身份                                                                 |
+| `sessions/`   | 对话历史                                                                        |
+| `memories/`   | 持久化记忆存储                                                                  |
+| `skills/`     | 已安装的技能                                                                    |
+| `home/`       | Minerva 工具子进程（`git`、`ssh`、`gh`、`npm` 及 skill CLI）的 per-profile HOME |
+| `cron/`       | 定时任务定义                                                                    |
+| `hooks/`      | 事件 hook                                                                       |
+| `logs/`       | 运行时日志                                                                      |
+| `skins/`      | 自定义 CLI 皮肤                                                                 |
 
 ### 不可变安装树
 
-在托管/发布的 Docker 镜像中，`/opt/hermes` 是安装好的应用树。它由 root 拥有，并且对运行时的 `hermes` 用户只读，因此 agent 回合、gateway 会话、dashboard 操作以及普通的 `docker exec minerva hermes ...` 命令都不能原地修改核心源码、打包的 `.venv`、`node_modules` 或 TUI bundle。
+在托管/发布的 Docker 镜像中，`/opt/minerva` 是安装好的应用树。它由 root 拥有，并且对运行时的 `hermes` 用户只读，因此 agent 回合、gateway 会话、dashboard 操作以及普通的 `docker exec minerva hermes ...` 命令都不能原地修改核心源码、打包的 `.venv`、`node_modules` 或 TUI bundle。
 
-所有可变的 Minerva 状态都应位于 `/opt/data` 下：配置、`.env`、profiles、skills、memories、sessions、logs、dashboard 上传、plugins 以及其他用户管理的文件。官方镜像还会阻止在运行时向不可变的 `/opt/hermes` 树写入 `.pyc` 或执行 Minerva 的懒安装依赖流程。
+所有可变的 Minerva 状态都应位于 `/opt/data` 下：配置、`.env`、profiles、skills、memories、sessions、logs、dashboard 上传、plugins 以及其他用户管理的文件。官方镜像还会阻止在运行时向不可变的 `/opt/minerva` 树写入 `.pyc` 或执行 Minerva 的懒安装依赖流程。
 
 如果运维人员确实需要修复或检查 `/opt/data` 之外的文件，请有意识地使用 root shell。`hermes` shim 默认会把 `docker exec minerva hermes ...` 降回运行时用户；只有在你明确需要 root 语义时，才临时设置 `HERMES_DOCKER_EXEC_AS_ROOT=1`。
 
@@ -172,7 +172,7 @@ docker run -it --rm \
 
 ## 多 profile 支持
 
-Minerva 支持[多个 profile](../reference/profile-commands.md)——独立的 `~/.hermes/` 子目录，让你可以从单个安装运行独立的 agent（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个 profile 当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个 profile**。
+Minerva 支持[多个 profile](../reference/profile-commands.md)——独立的 `~/.minerva/` 子目录，让你可以从单个安装运行独立的 agent（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个 profile 当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个 profile**。
 
 每个通过 `minerva profile create <name>` 创建的 profile 都会获得：
 
@@ -204,7 +204,7 @@ API 密钥从容器内的 `/opt/data/.env` 读取。你也可以直接传递环�
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   -e ANTHROPIC_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
   abbbleco/minerva
@@ -228,10 +228,10 @@ services:
     restart: unless-stopped
     command: gateway run
     ports:
-      - "8642:8642"   # gateway API
-      - "9119:9119"   # dashboard（仅在 HERMES_DASHBOARD=1 时生效）
+      - '8642:8642' # gateway API
+      - '9119:9119' # dashboard（仅在 HERMES_DASHBOARD=1 时生效）
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.minerva:/opt/data
     environment:
       - HERMES_DASHBOARD=1
       # 取消注释以直接转发特定环境变量而非使用 .env 文件：
@@ -242,7 +242,7 @@ services:
       resources:
         limits:
           memory: 4G
-          cpus: "2.0"
+          cpus: '2.0'
 ```
 
 使用 `docker compose up -d` 启动，使用 `docker compose logs -f` 查看日志。Dashboard 的 stdout/stderr 会直接出现在这里；gateway 主日志则写入每个 profile 的 s6 日志文件，见下方的 [Per-profile gateway 监管](#per-profile-gateway-supervision)。
@@ -251,10 +251,10 @@ services:
 
 Minerva 容器需要适量资源。推荐最低配置：
 
-| 资源 | 最低 | 推荐 |
-|----------|---------|-------------|
-| 内存 | 1 GB | 2–4 GB |
-| CPU | 1 核 | 2 核 |
+| 资源           | 最低   | 推荐                     |
+| -------------- | ------ | ------------------------ |
+| 内存           | 1 GB   | 2–4 GB                   |
+| CPU            | 1 核   | 2 核                     |
 | 磁盘（数据卷） | 500 MB | 2+ GB（随会话/技能增长） |
 
 浏览器自动化（Playwright/Chromium）是最耗内存的功能。如果不需要浏览器工具，1 GB 即可。启用浏览器工具时，请至少分配 2 GB。
@@ -266,7 +266,7 @@ docker run -d \
   --name minerva \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   abbbleco/minerva gateway run
 ```
 
@@ -274,17 +274,16 @@ docker run -d \
 
 官方镜像基于 Debian 13.4，包含：
 
-
 - 按提交的 `uv.lock` 同步的 Python 3.14 环境，然后无依赖地安装 Minerva 源码。
 - 选定的 extras：`all`、`messaging`、`otlp`、`anthropic`、`bedrock`、`azure-identity` 和 `matrix`，不是 `--all-extras`。
 - 从摘要固定的 Node 镜像提供的 Node.js 26 和 npm。
-- PM 固定版本的 uv、完整 Chromium、FFmpeg 和 ripgrep，位于 `/opt/hermes/tools`。
+- PM 固定版本的 uv、完整 Chromium、FFmpeg 和 ripgrep，位于 `/opt/minerva/tools`。
 - 系统 Git、OpenSSH、Docker CLI 和 Chromium 所需共享库。
 - 预构建的 TUI/dashboard 和 Photon sidecar 依赖，以及 s6-overlay。
 
 Chromium 由 PM 准备，不使用 `npx playwright install`。
-实际可执行路径记录在 `/etc/hermes/agent-browser-executable-path`。
-`PLAYWRIGHT_BROWSERS_PATH` 指向 `/opt/hermes/tools`，不在数据卷内。
+实际可执行路径记录在 `/etc/minerva/agent-browser-executable-path`。
+`PLAYWRIGHT_BROWSERS_PATH` 指向 `/opt/minerva/tools`，不在数据卷内。
 
 所有镜像（包括不带 `-desktop` 后缀的标签）都携带完整 Chromium，而不是 Playwright
 更轻量的 headless shell：同一个固定且校验过的浏览器同时服务无头浏览和有界面的
@@ -292,12 +291,12 @@ Bot Screen 会话。代价是镜像体积：完整版比早期镜像附带的 he
 
 可选后端 SDK（Edge TTS、Firecrawl、Exa、平台适配器、插件依赖）在首次使用时安装到
 `/opt/data/installs` 下的 PM 依赖代，容器重建和镜像更新后仍然保留；镜像自带的
-`/opt/hermes/.venv` 永不修改。每次启动时，容器在服务启动前按新镜像的锁文件重新解析
+`/opt/minerva/.venv` 永不修改。每次启动时，容器在服务启动前按新镜像的锁文件重新解析
 已记录的选择；若失败（例如离线），则使用镜像自带环境启动，并保留已记录的 extras，
 留待下次启动或安装时重建。设置 `security.allow_lazy_installs: false` 可拒绝按需安装。
 旧 `lazy-packages` overlay 不再使用。
 
-构建来源记录在 `/etc/hermes/image-provenance.json`，构建戳记位于 `/opt/hermes/install-stamp.json`。
+构建来源记录在 `/etc/minerva/image-provenance.json`，构建戳记位于 `/opt/minerva/install-stamp.json`。
 没有戳记的本地构建报告未知版本，不猜测提交。`minerva update` 不修改镜像所有的代码，应用更新需替换镜像。
 
 入口点是 `docker/entrypoint-dispatch.sh`。正常 Docker/Podman 中它占有 PID 1，转交给 s6 的 `/init`。
@@ -338,7 +337,7 @@ docker rm -f hermes
 docker run -d \
   --name minerva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   abbbleco/minerva gateway run
 ```
 
@@ -351,7 +350,7 @@ docker compose up -d
 
 ## 技能与凭据文件
 
-当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.md#docker-后端)），Minerva 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.hermes/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 Minerva 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
+当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.md#docker-后端)），Minerva 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.minerva/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 Minerva 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
 
 SSH 和 Modal 后端也会进行相同的同步——技能和凭据文件在每次命令执行前通过 rsync 或 Modal mount API 上传。
 
@@ -392,7 +391,7 @@ docker build -t my-hermes:latest .
 docker run -d \
   --name minerva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   -p 8642:8642 \
   my-hermes:latest gateway run
 ```
@@ -411,9 +410,9 @@ services:
     restart: unless-stopped
     command: gateway run
     ports:
-      - "8642:8642"
+      - '8642:8642'
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.minerva:/opt/data
     networks:
       - hermes-net
 
@@ -454,7 +453,7 @@ services:
       --host 0.0.0.0
       --port 8000
     ports:
-      - "8000:8000"
+      - '8000:8000'
     networks:
       - hermes-net
     deploy:
@@ -469,9 +468,9 @@ services:
     restart: unless-stopped
     command: gateway run
     ports:
-      - "8642:8642"
+      - '8642:8642'
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.minerva:/opt/data
     networks:
       - hermes-net
 
@@ -480,22 +479,23 @@ networks:
     driver: bridge
 ```
 
-然后在 `~/.hermes/config.yaml` 中，使用**容器名称**作为主机名：
+然后在 `~/.minerva/config.yaml` 中，使用**容器名称**作为主机名：
 
 ```yaml
 model:
   provider: custom
   model: my-model
   base_url: http://vllm:8000/v1
-  api_key: "none"
+  api_key: 'none'
 ```
 
 :::tip 关键点
+
 - 使用**容器名称**（`vllm`）作为主机名——而非 `localhost` 或 `127.0.0.1`，它们指向 Minerva 容器本身。
 - `model` 值必须与传给 vLLM 的 `--served-model-name` 一致。
 - 将 `api_key` 设为任意非空字符串（vLLM 要求该请求头，但默认不验证其值）。
 - `base_url` 末尾**不要**加斜杠。
-:::
+  :::
 
 ### 独立 Docker run（无 Compose）
 
@@ -506,7 +506,7 @@ model:
 ```sh
 docker run -d \
   --name minerva \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   -p 8642:8642 \
   abbbleco/minerva gateway run
 ```
@@ -517,7 +517,7 @@ model:
   provider: custom
   model: my-model
   base_url: http://host.docker.internal:8000/v1
-  api_key: "none"
+  api_key: 'none'
 ```
 
 **Linux（host 网络）：**
@@ -526,7 +526,7 @@ model:
 docker run -d \
   --name minerva \
   --network host \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   abbbleco/minerva gateway run
 ```
 
@@ -536,7 +536,7 @@ model:
   provider: custom
   model: my-model
   base_url: http://127.0.0.1:8000/v1
-  api_key: "none"
+  api_key: 'none'
 ```
 
 :::warning 使用 `--network host` 时，`-p` 标志会被忽略——所有容器端口直接暴露在宿主机上。
@@ -565,7 +565,7 @@ model:
   provider: custom
   model: llama3
   base_url: http://ollama:11434/v1
-  api_key: "none"
+  api_key: 'none'
 ```
 
 ## 故障排查
@@ -573,15 +573,16 @@ model:
 ### 容器立即退出
 
 检查日志：`docker logs hermes`。常见原因：
+
 - `.env` 文件缺失或无效——先以交互方式运行以完成设置
 - 开放端口时存在端口冲突
 
 ### "Permission denied" 错误
 
-容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `hermes`（UID 10000）。如果宿主机的 `~/.hermes/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
+容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `hermes`（UID 10000）。如果宿主机的 `~/.minerva/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
 
 ```sh
-chmod -R 755 ~/.hermes
+chmod -R 755 ~/.minerva
 ```
 
 ### 浏览器工具无法使用
@@ -592,7 +593,7 @@ Playwright 需要共享内存。在 Docker run 命令中添加 `--shm-size=1g`�
 docker run -d \
   --name minerva \
   --shm-size=1g \
-  -v ~/.hermes:/opt/data \
+  -v ~/.minerva:/opt/data \
   abbbleco/minerva gateway run
 ```
 

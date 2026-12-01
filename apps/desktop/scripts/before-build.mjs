@@ -17,15 +17,8 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { appIdentity, nativeManifestTemplate, storeManifestTemplate } from '../../../scripts/msix-shared.mjs'
 
-
 const require = createRequire(import.meta.url)
-const {
-  light,
-  store,
-  displayName,
-  appNamePascal,
-  artifactNamePascal
-} = require('../product-identity.cjs')
+const { light, store, displayName, appNamePascal, artifactNamePascal } = require('../product-identity.cjs')
 
 export default async function beforeBuild() {
   stageMsixAssets()
@@ -46,7 +39,7 @@ function stageMsixAssets() {
   // *.targetsize-N_altform-*) are what make Windows draw an exact bitmap per
   // taskbar/Start slot instead of upscaling the 44px base, and app-builder-lib
   // only runs makepri when it sees them staged.
-  const names = fs.readdirSync(sourceDir).filter((name) => name.endsWith('.png'))
+  const names = fs.readdirSync(sourceDir).filter(name => name.endsWith('.png'))
   for (const required of ['Square44x44Logo.png', 'Square150x150Logo.png', 'StoreLogo.png', 'Wide310x150Logo.png']) {
     if (!names.includes(required)) {
       throw new Error(`missing MSIX asset ${path.join(sourceDir, required)}`)
@@ -71,9 +64,10 @@ export function stageStoreManifest(desktop, tag) {
 export function stageReleaseManifest(desktop, tag) {
   const generated = path.join(desktop, 'build/msix-manifest.xml')
   const { identity, version } = appIdentity(desktop, tag)
-  const source = identity.appNamePascal === identity.artifactNamePascal || !fs.existsSync(generated)
-    ? path.join(desktop, 'assets/msix-manifest.xml')
-    : generated
+  const source =
+    identity.appNamePascal === identity.artifactNamePascal || !fs.existsSync(generated)
+      ? path.join(desktop, 'assets/msix-manifest.xml')
+      : generated
   const template = fs.readFileSync(source, 'utf8')
   fs.mkdirSync(path.dirname(generated), { recursive: true })
   fs.writeFileSync(generated, nativeManifestTemplate(template, version), 'utf8')
@@ -86,7 +80,8 @@ function writeMsixExtensions() {
   const file = path.join(desktop, output)
   const manifest = path.join(desktop, 'build', 'agent-payload', 'manifest.json')
   const launchers = ['bundled', 'store'].includes(process.env.HERMES_DESKTOP_VARIANT || '')
-    ? JSON.parse(fs.readFileSync(manifest, 'utf8')).launchers : []
+    ? JSON.parse(fs.readFileSync(manifest, 'utf8')).launchers
+    : []
   if (!Array.isArray(launchers)) throw new Error('Bundled payload has no declared launchers')
   const nonstable = appNamePascal !== artifactNamePascal
   const aliases = nonstable ? '' : appExecutionAliasExtensions(launchers)
@@ -94,8 +89,10 @@ function writeMsixExtensions() {
     const template = fs.readFileSync(path.join(desktop, 'assets/msix-manifest.xml'), 'utf8')
     const applications = appExecutionAliasApplications(launchers, { appNamePascal, displayName })
     fs.mkdirSync(path.join(desktop, 'build'), { recursive: true })
-    fs.writeFileSync(path.join(desktop, 'build/msix-manifest.xml'),
-      template.replace('</Applications>', `${applications}\n  </Applications>`))
+    fs.writeFileSync(
+      path.join(desktop, 'build/msix-manifest.xml'),
+      template.replace('</Applications>', `${applications}\n  </Applications>`)
+    )
   }
   // The uap3:AppExtension fragment that registers the app as a Windows
   // Copilot hardware key provider. The press activates hermes://copilot-key/start.
@@ -120,9 +117,9 @@ function writeMsixExtensions() {
       Description="Launch ${xmlAttribute(displayName)} with the Copilot key"
       PublicFolder="Public">
     <uap3:Properties>
-      <SingleTap>hermes://copilot-key/start?state=Tap</SingleTap>
-      <PressAndHoldStart>hermes://copilot-key/start?state=Down</PressAndHoldStart>
-      <PressAndHoldStop>hermes://copilot-key/stop?state=Up</PressAndHoldStop>
+      <SingleTap>minerva://copilot-key/start?state=Tap</SingleTap>
+      <PressAndHoldStart>minerva://copilot-key/start?state=Down</PressAndHoldStart>
+      <PressAndHoldStop>minerva://copilot-key/stop?state=Up</PressAndHoldStop>
     </uap3:Properties>
   </uap3:AppExtension>
 </uap3:Extension>
@@ -138,7 +135,7 @@ ${aliases}`
 // alias at worst).
 /** @param {string} value */
 export function xmlAttribute(value) {
-  return String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+  return String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 }
 
 /**
@@ -150,21 +147,23 @@ export function appExecutionAliasApplications(launchers, identity) {
   // Each distlib launcher has a different embedded Python entrypoint. A single
   // multi-alias extension executes only its first launcher (including for ACP).
   // Give each CLI its own hidden application, with one extension per app.
-  return launchers.map((name, index) => {
-    const executable = ['app', 'resources', 'agent-payload', 'bin', `${name}.exe`].join(String.fromCharCode(92))
-    return `<Application Id="${xmlAttribute(identity.appNamePascal)}Cli${index}" Executable="${xmlAttribute(executable)}" EntryPoint="Windows.FullTrustApplication">
+  return launchers
+    .map((name, index) => {
+      const executable = ['app', 'resources', 'agent-payload', 'bin', `${name}.exe`].join(String.fromCharCode(92))
+      return `<Application Id="${xmlAttribute(identity.appNamePascal)}Cli${index}" Executable="${xmlAttribute(executable)}" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="${xmlAttribute(identity.displayName)}" Description="${xmlAttribute(identity.displayName)} CLI"
         Square150x150Logo="assets\\Square150x150Logo.png" Square44x44Logo="assets\\Square44x44Logo.png"
         BackgroundColor="transparent" AppListEntry="none" />
       <Extensions>${appExecutionAliasExtensions([name])}</Extensions>
     </Application>`
-  }).join('\n')
+    })
+    .join('\n')
 }
 
 export function appExecutionAliasExtensions(launchers) {
   if (launchers.length === 0) return ''
   const bs = String.fromCharCode(92)
-  const executable = (name) => ['app', 'resources', 'agent-payload', 'bin', `${name}.exe`].join(bs)
+  const executable = name => ['app', 'resources', 'agent-payload', 'bin', `${name}.exe`].join(bs)
   // One windows.appExecutionAlias extension per application. The Executable
   // attribute serves every alias in that extension. Separate distlib entrypoints
   // use separate hidden applications (validated with Windows SDK 26100).
@@ -174,9 +173,7 @@ export function appExecutionAliasExtensions(launchers) {
     Executable="${xmlAttribute(executable(launchers[0]))}"
     EntryPoint="Windows.FullTrustApplication">
   <uap5:AppExecutionAlias>
-${launchers
-  .map((name) => `    <uap5:ExecutionAlias Alias="${xmlAttribute(name)}.exe" />`)
-  .join('\n')}
+${launchers.map(name => `    <uap5:ExecutionAlias Alias="${xmlAttribute(name)}.exe" />`).join('\n')}
   </uap5:AppExecutionAlias>
 </uap5:Extension>`
 }

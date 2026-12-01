@@ -6,7 +6,7 @@ author: tt-a1i
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [diagram, architecture, workflow, sequence, dataflow, state-machine, mermaid, html, svg]
     category: creative
     related_skills: [architecture-diagram, excalidraw, concept-diagrams]

@@ -89,7 +89,7 @@ asyncio.run(main())
 
 @pytest.fixture()
 def live_server(tmp_path: Path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     proc = subprocess.Popen(
         [sys.executable, "-c", _CHILD_CODE, str(PROJECT_ROOT), str(home)],
@@ -196,7 +196,7 @@ def test_pipe_gone_after_kill_falls_back(live_server, monkeypatch):
         # whose PID differs from the process running the command line. The
         # stand-in runs a SCRIPT, not `-c`: gateway identity is no longer
         # inferred from inline `-c` source (#107002).
-        [getattr(sys, "_base_executable"), sleeper_script_path(), "hermes", "gateway", "run"],
+        [getattr(sys, "_base_executable"), sleeper_script_path(), "minerva", "gateway", "run"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )

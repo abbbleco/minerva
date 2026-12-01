@@ -25,7 +25,7 @@ method = _registry.method
 def _relay_root() -> Path:
     """Install root shared by every profile (relay state is install-wide). Same formula as the
     writers (``tools/bot_relay``, ``tools/bot_mode_dm``): both ends of the mailbox must agree for
-    every HERMES_HOME, including non-``profiles/`` subdirs of ``~/.hermes``."""
+    every HERMES_HOME, including non-``profiles/`` subdirs of ``~/.minerva``."""
     from tools.bot_mode_probe import _default_home, _hermes_root
     return _hermes_root(Path(_default_home()))
 
@@ -106,7 +106,7 @@ def _(rid, params: dict, _root=_relay_root, _run=_run_delivery,
         root = _root()
         from tools.bot_mode_probe import _roster
         known = {name for name, _ in _roster(root)}
-        resolved = "default" if profile.lower() == "hermes" else profile
+        resolved = "default" if profile.lower() == "minerva" else profile
         if resolved not in known:
             return _err(rid, 4092, f"no profile '{profile}' on this gateway")
         # The sender stamped itself with its bare @handle; a relayed "@hermes" is ANOTHER machine's

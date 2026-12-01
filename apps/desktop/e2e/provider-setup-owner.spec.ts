@@ -267,8 +267,8 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
   const original = createSandbox('provider-owner')
   const localHome = path.join(original.root, 'local')
   const remoteHome = path.join(original.root, 'remote')
-  const sandbox: Sandbox = { ...original, hermesHome: path.join(localHome, '.hermes') }
-  const remoteHermesHome = path.join(remoteHome, '.hermes')
+  const sandbox: Sandbox = { ...original, hermesHome: path.join(localHome, '.minerva') }
+  const remoteHermesHome = path.join(remoteHome, '.minerva')
   const remoteProfileHome = path.join(remoteHermesHome, 'profiles', PROFILE)
   const python = pythonBinary()
   const localEnv = isolatedEnv(localHome, sandbox.hermesHome)

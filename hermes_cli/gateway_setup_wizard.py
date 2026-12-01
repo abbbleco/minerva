@@ -418,7 +418,7 @@ def _setup_weixin():
     _gw()._print_info_lines(
         "  1. Minerva will open Tencent iLink QR login in this terminal.",
         "  2. Use WeChat to scan and confirm the QR code.",
-        "  3. Minerva will store the returned account_id/token in ~/.hermes/.env.",
+        "  3. Minerva will store the returned account_id/token in ~/.minerva/.env.",
         "  4. This adapter supports native text, image, video, and document delivery.",
     )
 
@@ -728,7 +728,7 @@ def _configure_platform(platform: dict) -> None:
     _print_setup_header(f"{platform.get('emoji', '🔌')} {label}")
     required = entry.required_env if entry else []
     if required:
-        _gw().print_info(f"  Set these env vars in ~/.hermes/.env: {', '.join(required)}")
+        _gw().print_info(f"  Set these env vars in ~/.minerva/.env: {', '.join(required)}")
     else:
         _gw().print_info(f"  Configure {label} in config.yaml under gateway.platforms.{platform['key']}")
     if platform.get("install_hint"):

@@ -367,7 +367,6 @@ export default function WorksHero(): JSX.Element {
           </div>
         </div>
       </div>
-      <div className="section-separator"></div>
     </section>
   );
 }

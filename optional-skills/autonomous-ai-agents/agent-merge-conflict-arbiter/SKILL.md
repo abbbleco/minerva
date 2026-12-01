@@ -6,7 +6,7 @@ author: Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [Multi-Agent, Git, Merge-Conflict, Kanban, Arbitration]
     related_skills: [hermes-agent]
 ---

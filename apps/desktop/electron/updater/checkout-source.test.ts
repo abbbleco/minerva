@@ -119,10 +119,10 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
       displayName: channel === 'stable' ? 'Minerva Stable' : 'Minerva Canary',
       appNamePascal: 'Minerva',
       artifactNamePascal: 'Minerva',
-      appId: 'chat.nous.hermes',
+      appId: 'chat.nous.minerva',
       msixAppIdWithOrg: 'NousResearch.Hermes',
-      cliName: 'hermes',
-      windowsExecutableName: 'hermes'
+      cliName: 'minerva',
+      windowsExecutableName: 'minerva'
     },
     head: {
       buildId: 'a'.repeat(32),
@@ -145,10 +145,10 @@ function buildManifest(
     displayName: channel === 'stable' ? 'Minerva Stable' : 'Minerva Canary',
     appNamePascal: 'Minerva',
     artifactNamePascal: 'Minerva',
-    appId: 'chat.nous.hermes',
+    appId: 'chat.nous.minerva',
     msixAppIdWithOrg: 'NousResearch.Hermes',
-    cliName: 'hermes',
-    windowsExecutableName: 'hermes'
+    cliName: 'minerva',
+    windowsExecutableName: 'minerva'
   }
 
   const sequence: number = channel === 'stable' ? 1 : 2
@@ -175,7 +175,7 @@ function buildManifest(
         platform: 'darwin',
         arch: 'arm64',
         variant: 'bundled',
-        identity: 'chat.nous.hermes',
+        identity: 'chat.nous.minerva',
         version: tag.replace(/^v/, ''),
         teamId: 'TESTTEAM12',
         artifact: {
@@ -404,8 +404,8 @@ urllib.request.build_opener = local_build
     const script: string = path.join(scriptDirectory, process.platform === 'win32' ? 'windows.ps1' : 'posix.sh')
     fs.mkdirSync(scriptDirectory, { recursive: true })
     fs.writeFileSync(path.join(scriptDirectory, 'runtime.ps1'), '')
-    fs.mkdirSync(path.join(root, '.hermes', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(root, '.hermes', 'bin', 'hermes.exe'), '')
+    fs.mkdirSync(path.join(root, '.minerva', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(root, '.minerva', 'bin', 'minerva.exe'), '')
 
     for (const channel of ['stable', 'canary'] as const) {
       await setChannel(channel)

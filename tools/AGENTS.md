@@ -19,7 +19,7 @@ string.**
 
 ## Adding a core tool (2 files) — only when the user is explicitly contributing a core tool
 
-For custom/local-only tools do NOT edit core: create `~/.hermes/plugins/<name>/plugin.yaml` +
+For custom/local-only tools do NOT edit core: create `~/.minerva/plugins/<name>/plugin.yaml` +
 `__init__.py` and call `ctx.register_tool(...)`; plugin toolsets are discovered automatically and
 toggled without touching `tools/` or `toolsets.py` (`plugins/AGENTS.md`).
 
@@ -45,7 +45,7 @@ Rules for tool code:
   `model_tools.py` — see the `browser_navigate` / `execute_code` post-processing blocks.
 - **Paths in schema descriptions use `display_hermes_home()`** (schema is built at import; under
   multiplex it shows the launch home, which is display-only). **State files use `get_hermes_home()`**
-  at call time, never `Path.home()/.hermes` and never a module constant, so each served profile gets
+  at call time, never `Path.home()/.minerva` and never a module constant, so each served profile gets
   its own state.
 - **No `offset`/`limit` on instructional tools** (skills, prompts, playbooks) — models read page 1
   and skip the rest (root rubric).

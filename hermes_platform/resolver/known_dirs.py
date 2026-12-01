@@ -30,7 +30,7 @@ def node_tool_dirs() -> tuple[str, ...]:
 
 
 def hermes_vendored_dirs() -> tuple[str, ...]:
-    return ("~/.hermes/bin",) if _POSIX else ("%USERPROFILE%/.hermes/bin",)
+    return ("~/.minerva/bin",) if _POSIX else ("%USERPROFILE%/.minerva/bin",)
 
 
 def windows_user_program_dirs() -> tuple[str, ...]:

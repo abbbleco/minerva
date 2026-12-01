@@ -6,7 +6,7 @@ author: Teknium + Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [orchestration, fan-out, subagents, delegation, verification, migration, audit, research, campaign]
     category: autonomous-ai-agents
     related_skills: [hermes-agent, simplify-code]

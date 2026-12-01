@@ -95,7 +95,7 @@ class MultiplexGateway:
     def chat(self, prefix: str, api_key: str, text: str) -> tuple[int, Any]:
         req = urllib.request.Request(
             f"http://127.0.0.1:{self.port}{prefix}/v1/chat/completions",
-            data=json.dumps({"model": "hermes", "messages": [{"role": "user", "content": text}]}).encode(),
+            data=json.dumps({"model": "minerva", "messages": [{"role": "user", "content": text}]}).encode(),
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         )
         try:

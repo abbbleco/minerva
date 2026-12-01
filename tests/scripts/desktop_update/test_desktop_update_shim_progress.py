@@ -134,9 +134,9 @@ def _run_handoff(tmp_path, exits: dict[int, int]) -> list[dict]:
     """Run the real hand-off end to end; return the stage seen at each call."""
     install_root = tmp_path / "hermes-agent"
     (install_root / "venv" / "bin").mkdir(parents=True)
-    minerva = install_root / "venv" / "bin" / "hermes"
-    hermes.write_text(FAKE_HERMES)
-    hermes.chmod(0o755)
+    minerva = install_root / "venv" / "bin" / "minerva"
+    minerva.write_text(FAKE_HERMES)
+    minerva.chmod(0o755)
 
     capture = tmp_path / "seen"
     calls = tmp_path / "calls"

@@ -41,7 +41,7 @@ STABLE = "/releases/channels/stable.json"
 @pytest.fixture(scope="module")
 def inst(tmp_path_factory):
     inst = S.seed_install(tmp_path_factory.mktemp("net-channels"))
-    r = inst.hermes("update", "--set-channel", "stable", edge=None, timeout=120)
+    r = inst.minerva("update", "--set-channel", "stable", edge=None, timeout=120)
     assert r.rc == 0, "could not subscribe the install to stable\n" + r.report(inst)
     return inst
 
@@ -57,7 +57,7 @@ def _release_and_main_tip(inst: S.Installed, tag: str) -> tuple[str, str]:
 def _update(inst: S.Installed, assets: N.App | None = None, **edge_kw) -> S.Result:
     edge = inst.edge(assets=assets, **edge_kw)
     try:
-        return inst.hermes("update", "--yes", edge=edge, timeout=600)
+        return inst.minerva("update", "--yes", edge=edge, timeout=600)
     finally:
         edge.close()
 

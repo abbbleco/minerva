@@ -129,14 +129,14 @@ def test_fresh_install_serves_head_and_runs_a_turn(installed, provider):
         assert imported.read_bytes() == (sb.checkout / imported.relative_to(workspace)).read_bytes(), (
             f"installed PM workspace does not match the checkout: {line}")
     for rel in ("config.yaml", ".env", "SOUL.md"):
-        assert (sb.hermes_home / rel).is_file(), f"installer did not seed ~/.hermes/{rel}"
+        assert (sb.hermes_home / rel).is_file(), f"installer did not seed ~/.minerva/{rel}"
     _configure(sb, provider)
     _turn(sb, provider, "first turn on a fresh install")
     db = I.db_state(sb.hermes_home / "state.db")
     assert db["integrity"] == [("ok",)] and len(db["sessions"]) == 1 and db["n_messages"] >= 2, db
     # A new login shell finds the command through the rc files the installer edited.
     assert all(n >= 1 for n in _path_lines(sb).values()), f"PATH not wired into the shell rc: {_path_lines(sb)}"
-    assert _login_shell_hermes(sb) == sb.hermes, "a new shell does not resolve `hermes` to the installed launcher"
+    assert _login_shell_hermes(sb) == sb.minerva, "a new shell does not resolve `hermes` to the installed launcher"
 
 
 def test_rerunning_the_installer_is_idempotent(installed, provider):
@@ -158,4 +158,4 @@ def test_rerunning_the_installer_is_idempotent(installed, provider):
     db = I.db_state(sb.hermes_home / "state.db")
     assert set(before["db"]["sessions"]) < set(db["sessions"]), "earlier session lost or new turn not persisted"
     assert _path_lines(sb) == rc_before, f"PATH line appended again: {rc_before} -> {_path_lines(sb)}"
-    assert _login_shell_hermes(sb) == sb.hermes
+    assert _login_shell_hermes(sb) == sb.minerva

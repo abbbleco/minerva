@@ -6,7 +6,7 @@ author: Ben Barclay (benbarclay), Minerva Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  minerva:
     tags: [github, gh, git, pull-requests, issues, code-review, repos, auth, ci]
     category: software-development
     related_skills: [codebase-inspection, requesting-code-review]

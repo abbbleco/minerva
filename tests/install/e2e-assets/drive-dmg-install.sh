@@ -42,8 +42,8 @@ SETUP_PID=$!
 log "launched $APP_BIN (pid $SETUP_PID)"
 cleanup() {
   kill "$SETUP_PID" 2>/dev/null || true
-  if [ -d "$HOME/.hermes/logs" ]; then
-    cp -R "$HOME/.hermes/logs" "$PROOF_DIR/bootstrap-logs"
+  if [ -d "$HOME/.minerva/logs" ]; then
+    cp -R "$HOME/.minerva/logs" "$PROOF_DIR/bootstrap-logs"
   fi
 }
 trap cleanup EXIT
@@ -98,7 +98,7 @@ click_install() {
 }
 
 # Use the same source-launcher selection as the later read-only checkpoint:
-# PM installs publish .hermes/bin/hermes; older releases use venv/bin/hermes.
+# PM installs publish .minerva/bin/hermes; older releases use venv/bin/hermes.
 # The first packaged app can land before the products stage finishes (and can
 # be rebuilt again). Wait for native bootstrap completion, not install.sh's
 # marker (historical releases predate it, and it precedes the native handoff).
@@ -115,7 +115,7 @@ installed_app() {
   done
   return 1
 }
-BOOTSTRAP_LOG="$HOME/.hermes/logs/bootstrap-installer.log"
+BOOTSTRAP_LOG="$HOME/.minerva/logs/bootstrap-installer.log"
 bootstrap_completed() {
   [ -f "$BOOTSTRAP_LOG" ] || return 1
   local line

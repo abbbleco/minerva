@@ -12,14 +12,18 @@ function sourceProbeGit(userData, realGit, stagedUrl, platform = process.platfor
   const file = path.join(userData, platform === 'win32' ? 'source-probe-git.cmd' : 'source-probe-git.sh')
   const args = [
     `url.${stagedUrl}.insteadOf=https://github.com/abbbleco/minerva.git`,
-    `url.${stagedUrl}.insteadOf=git@github.com:abbbleco/minerva.git`,
+    `url.${stagedUrl}.insteadOf=git@github.com:abbbleco/minerva.git`
   ]
   if (platform === 'win32') {
     const quote = value => `"${value.replace(/"/g, '""')}"`
     fs.writeFileSync(file, `@echo off\r\n${quote(realGit)} ${args.map(value => `-c ${quote(value)}`).join(' ')} %*\r\n`)
   } else {
     const quote = value => `'${value.replace(/'/g, "'\\''")}'`
-    fs.writeFileSync(file, `#!/bin/sh\nexec ${quote(realGit)} ${args.map(value => `-c ${quote(value)}`).join(' ')} "$@"\n`, { mode: 0o700 })
+    fs.writeFileSync(
+      file,
+      `#!/bin/sh\nexec ${quote(realGit)} ${args.map(value => `-c ${quote(value)}`).join(' ')} "$@"\n`,
+      { mode: 0o700 }
+    )
   }
   return file
 }
@@ -29,13 +33,20 @@ function prepareSourceBranchEnvironment(root, expectedSha, realGit, capturedEnv,
     throw new Error('source app-update requires HERMES_E2E_REAL_GIT for staged main')
   }
   const install = path.resolve(root)
-  const staged = childProcess.execFileSync(realGit, ['-C', install, 'remote', 'get-url', 'origin'], {
-    encoding: 'utf8', env: capturedEnv,
-  }).trim()
+  const staged = childProcess
+    .execFileSync(realGit, ['-C', install, 'remote', 'get-url', 'origin'], {
+      encoding: 'utf8',
+      env: capturedEnv
+    })
+    .trim()
   if (!/^file:\/\/[^\s]+$/.test(staged)) throw new Error('source check must use a staged file:// Git origin')
-  const advertised = childProcess.execFileSync(realGit, ['ls-remote', '--heads', staged, 'refs/heads/main'], {
-    encoding: 'utf8', env: capturedEnv,
-  }).trim().split(/\s+/)[0]
+  const advertised = childProcess
+    .execFileSync(realGit, ['ls-remote', '--heads', staged, 'refs/heads/main'], {
+      encoding: 'utf8',
+      env: capturedEnv
+    })
+    .trim()
+    .split(/\s+/)[0]
   if (advertised !== expectedSha) {
     throw new Error(`staged Git main ${advertised} does not match expected ${expectedSha}`)
   }
@@ -48,15 +59,18 @@ function prepareSourceBranchEnvironment(root, expectedSha, realGit, capturedEnv,
     // Packaged Electron ignores NODE_OPTIONS=--require. Select the branch at
     // the isolated installation's launcher instead, leaving product code and
     // every non-checker invocation untouched.
-    const launcher = path.join(install, '.hermes', 'bin', 'hermes')
+    const launcher = path.join(install, '.minerva', 'bin', 'minerva')
     const original = `${launcher}.e2e-original`
     // Historical venv installs have no PM launcher. Their Electron-side probe
     // handles the branch selection; only PM source checks need this wrapper.
     const launcherStat = fs.lstatSync(launcher, { throwIfNoEntry: false })
     if (!launcherStat) {
-      if (!fs.existsSync(path.join(install, 'pm', 'lock.json'))
-          && fs.existsSync(path.join(install, 'venv', 'bin', 'hermes'))
-          && !fs.existsSync(original)) return
+      if (
+        !fs.existsSync(path.join(install, 'pm', 'lock.json')) &&
+        fs.existsSync(path.join(install, 'venv', 'bin', 'minerva')) &&
+        !fs.existsSync(original)
+      )
+        return
       throw new Error('source app-update requires an unmodified installation launcher')
     }
     if (!launcherStat.isFile() || fs.existsSync(original)) {
@@ -64,7 +78,9 @@ function prepareSourceBranchEnvironment(root, expectedSha, realGit, capturedEnv,
     }
     fs.copyFileSync(launcher, original)
     const quote = value => `'${value.replace(/'/g, "'\\''")}'`
-    fs.writeFileSync(launcher, `#!/bin/sh
+    fs.writeFileSync(
+      launcher,
+      `#!/bin/sh
 check_root() {
   while [ "$#" -gt 1 ]; do
     if [ "$1" = '--install-root' ] && [ "$2" = ${quote(install)} ]; then return 0; fi
@@ -76,7 +92,9 @@ if [ "$1" = '--run-module' ] && [ "$2" = 'hermes_cli.source_check' ] && check_ro
   exec ${quote(original)} "$@" --git ${quote(launchEnv.HERMES_E2E_SOURCE_GIT)} --branch main
 fi
 exec ${quote(original)} "$@"
-`, { mode: 0o700 })
+`,
+      { mode: 0o700 }
+    )
     return
   }
 }
@@ -104,16 +122,21 @@ function branchProbeArgs(args, root, realGit) {
       command.includes('"--branch"') ||
       !command.endsWith('"') ||
       [...command.matchAll(/"--git" "[^"\r\n]+"/g)].length !== 1
-    ) return args
+    )
+      return args
     const selected = command.slice(0, -1).replace(/"--git" "[^"\r\n]+"/, `"--git" "${realGit}"`) + ' "--branch" "main""'
     return [...args.slice(0, 4), selected]
   }
-  const legacy = args[0] === '-c' && args[1]?.includes('runpy.run_path(str(p))')
-    && args[1]?.includes('hermes_cli/source_check.py')
+  const legacy =
+    args[0] === '-c' && args[1]?.includes('runpy.run_path(str(p))') && args[1]?.includes('hermes_cli/source_check.py')
   const managed = args[0] === '--run-module' && args[1] === 'hermes_cli.source_check'
-  if (!(legacy || managed)
-      || args[args.indexOf('--install-root') + 1] !== root
-      || !args.includes('--git') || args.includes('--branch')) return args
+  if (
+    !(legacy || managed) ||
+    args[args.indexOf('--install-root') + 1] !== root ||
+    !args.includes('--git') ||
+    args.includes('--branch')
+  )
+    return args
   const selected = [...args]
   selected[selected.indexOf('--git') + 1] = realGit
   return [...selected, '--branch', 'main']
@@ -140,9 +163,10 @@ if (process.env.HERMES_E2E_SOURCE_ROOT && process.env.HERMES_E2E_SOURCE_GIT) {
   proto.spawn = function (options) {
     const rest = Array.isArray(options?.args) ? options.args.slice(1) : null
     const selected = rest && select(rest)
-    return spawnChild.call(this, selected && selected !== rest
-      ? { ...options, args: [options.args[0], ...selected] }
-      : options)
+    return spawnChild.call(
+      this,
+      selected && selected !== rest ? { ...options, args: [options.args[0], ...selected] } : options
+    )
   }
   // v2026.9.21 does its source check in Electron: remote get-url selects
   // GitHub's public REST API unless its real Git process sees staged origin.
@@ -152,18 +176,27 @@ if (process.env.HERMES_E2E_SOURCE_ROOT && process.env.HERMES_E2E_SOURCE_GIT) {
     const staged = process.env.HERMES_E2E_SOURCE_URL
     childProcess.spawn = function (file, args, options) {
       const actual = args?.[0] === '-c' && args[1] === 'windows.appendAtomically=false' ? args.slice(2) : args
-      if (/^git(?:\.exe)?$/i.test(path.basename(file)) &&
-          path.resolve(options?.cwd || '') === process.env.HERMES_E2E_SOURCE_ROOT &&
-          (actual?.join(' ') === 'remote get-url origin' ||
-            (actual?.[0] === 'ls-remote' && actual[1] === 'origin' && actual[2] === 'refs/heads/main'))) {
+      if (
+        /^git(?:\.exe)?$/i.test(path.basename(file)) &&
+        path.resolve(options?.cwd || '') === process.env.HERMES_E2E_SOURCE_ROOT &&
+        (actual?.join(' ') === 'remote get-url origin' ||
+          (actual?.[0] === 'ls-remote' && actual[1] === 'origin' && actual[2] === 'refs/heads/main'))
+      ) {
         process.stderr.write('[source-branch-probe] historical Desktop checking staged Git origin\n')
         // The driver shadows git with a fork-detection shim that always
         // reports the official URL for remote get-url, even with -c flags.
-        return spawn.call(this, process.env.HERMES_E2E_SOURCE_REAL_GIT, [
-          '-c', `url.${staged}.insteadOf=https://github.com/abbbleco/minerva.git`,
-          '-c', `url.${staged}.insteadOf=git@github.com:abbbleco/minerva.git`,
-          ...args,
-        ], options)
+        return spawn.call(
+          this,
+          process.env.HERMES_E2E_SOURCE_REAL_GIT,
+          [
+            '-c',
+            `url.${staged}.insteadOf=https://github.com/abbbleco/minerva.git`,
+            '-c',
+            `url.${staged}.insteadOf=git@github.com:abbbleco/minerva.git`,
+            ...args
+          ],
+          options
+        )
       }
       return spawn.call(this, file, args, options)
     }

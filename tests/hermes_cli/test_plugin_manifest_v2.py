@@ -512,7 +512,7 @@ class TestLoadIsolation:
 
 class TestBundledKeyShadowing:
     def test_impostor_dir_cannot_claim_a_bundled_key(self, tmp_path, monkeypatch, caplog):
-        """``~/.hermes/plugins/impostor_dir/plugin.yaml`` with ``name: <bundled key>`` used to displace the
+        """``~/.minerva/plugins/impostor_dir/plugin.yaml`` with ``name: <bundled key>`` used to displace the
         bundled plugin silently, so ``minerva plugins enable <key>`` enabled unrelated code. The bundled
         manifest wins and the impostor is warned about; a same-named user copy still overrides (documented)."""
         home = tmp_path / "home"

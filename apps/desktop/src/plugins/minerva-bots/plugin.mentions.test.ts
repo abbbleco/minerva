@@ -425,7 +425,7 @@ describe('the mention middleware', () => {
   it('annotates the resolvable handle for a local row whose UI alias differs', async () => {
     // The reporter's shape (#97678 / Discord video): the LOCAL twin carries
     // the 'default-this-device' alias when the remote gateway is active.
-    // The local resolver only knows bare profile names / 'hermes'.
+    // The local resolver only knows bare profile names / 'minerva'.
     const { handler } = await contributions({
       focused: 'ops',
       profiles: [
@@ -437,7 +437,7 @@ describe('the mention middleware', () => {
     const result = await handler({ text: 'ping @default-this-device' })
 
     expect(result.text).toMatch(/@default-this-device = agent profile "default"/)
-    expect(result.text).toMatch(/message_agent target: "hermes"/)
+    expect(result.text).toMatch(/message_agent target: "minerva"/)
     expect(result.text).not.toMatch(/message_agent target: "default-this-device/)
   })
 

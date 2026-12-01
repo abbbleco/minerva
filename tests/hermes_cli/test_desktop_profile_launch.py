@@ -53,9 +53,9 @@ def _packaged_exe(root: Path) -> Path:
     if sys.platform == "darwin":
         exe = desktop_dir / "release" / "mac-arm64" / "Minerva.app" / "Contents" / "MacOS" / "Hermes"
     elif sys.platform == "win32":
-        exe = desktop_dir / "release" / "win-unpacked" / "Hermes.exe"
+        exe = desktop_dir / "release" / "win-unpacked" / "Minerva.exe"
     else:
-        exe = desktop_dir / "release" / "linux-unpacked" / "hermes"
+        exe = desktop_dir / "release" / "linux-unpacked" / "minerva"
         exe.parent.mkdir(parents=True, exist_ok=True)
         (exe.parent / "chrome-sandbox").write_text("", encoding="utf-8")
     exe.parent.mkdir(parents=True, exist_ok=True)
@@ -70,7 +70,7 @@ def _live_profile(root: Path, name: str) -> None:
 
 
 def _launch_command(tmp_path, monkeypatch, argv: list[str], *, active_profile: str | None = None) -> list[str]:
-    hermes_root = tmp_path / ".hermes"
+    hermes_root = tmp_path / ".minerva"
     hermes_root.mkdir()
     if active_profile and active_profile != "default":
         _live_profile(hermes_root, active_profile)
@@ -120,20 +120,20 @@ def _launch_command(tmp_path, monkeypatch, argv: list[str], *, active_profile: s
 
 
 def test_dash_p_desktop_appends_profile_to_packaged_launch(tmp_path, monkeypatch):
-    launched = _launch_command(tmp_path, monkeypatch, ["hermes", "-p", "desktop", "desktop"])
+    launched = _launch_command(tmp_path, monkeypatch, ["minerva", "-p", "desktop", "desktop"])
 
     assert launched[-2:] == ["--profile", "desktop"]
 
 
 def test_profile_equals_spelling_is_forwarded(tmp_path, monkeypatch):
-    launched = _launch_command(tmp_path, monkeypatch, ["hermes", "desktop", "--profile=work"])
+    launched = _launch_command(tmp_path, monkeypatch, ["minerva", "desktop", "--profile=work"])
 
     assert launched[-2:] == ["--profile", "work"]
 
 
 def test_missing_flag_does_not_forward_sticky_profile(tmp_path, monkeypatch):
     launched = _launch_command(
-        tmp_path, monkeypatch, ["hermes", "desktop"], active_profile="coder"
+        tmp_path, monkeypatch, ["minerva", "desktop"], active_profile="coder"
     )
 
     assert "--profile" not in launched

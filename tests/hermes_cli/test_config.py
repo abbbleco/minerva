@@ -1814,7 +1814,7 @@ class TestCodexAppServerAutoConfig:
             migrate_config(interactive=False, quiet=True)
 
             raw = yaml.safe_load((tmp_path / "config.yaml").read_text())
-            assert raw["compression"]["codex_app_server_auto"] == "hermes"
+            assert raw["compression"]["codex_app_server_auto"] == "minerva"
 
 
 class TestIsProviderEnabled:

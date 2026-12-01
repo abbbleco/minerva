@@ -1592,8 +1592,8 @@ class TestV1SpecRegressionFixes:
         fakebin = tmp_path / "bin"
         fakebin.mkdir()
         calls = tmp_path / "calls.jsonl"
-        minerva = fakebin / "hermes"
-        hermes.write_text("""#!/usr/bin/env python3
+        minerva = fakebin / "minerva"
+        minerva.write_text("""#!/usr/bin/env python3
 import json, os, sqlite3, sys, time
 calls = os.environ['FAKE_HERMES_CALLS']
 with open(calls, 'a') as f:
@@ -1605,7 +1605,7 @@ if '--resume' not in sys.argv:
     con.commit()
 print('fake reply')
 """)
-        hermes.chmod(0o755)
+        minerva.chmod(0o755)
         monkeypatch.setenv("PATH", str(fakebin) + os.pathsep + os.environ.get("PATH", ""))
         monkeypatch.setenv("FAKE_HERMES_CALLS", str(calls))
         monkeypatch.setattr("plugins.platforms.a2a.adapter._profile_home", lambda profile: str(profile_home))

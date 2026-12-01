@@ -22,7 +22,7 @@ from hermes_cli.config import (
 @pytest.fixture
 def container_env(tmp_path, monkeypatch):
     """Set up a fake HERMES_HOME with .container-mode file."""
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".minerva"
     hermes_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_DEV", raising=False)
@@ -46,7 +46,7 @@ def test_get_container_exec_info_returns_metadata(container_env):
     assert info is not None
     assert info["backend"] == "podman"
     assert info["container_name"] == "hermes-agent"
-    assert info["exec_user"] == "hermes"
+    assert info["exec_user"] == "minerva"
     assert info["hermes_bin"] == "/data/current-package/bin/hermes"
 
 
@@ -60,7 +60,7 @@ def docker_container_info():
     return {
         "backend": "docker",
         "container_name": "hermes-agent",
-        "exec_user": "hermes",
+        "exec_user": "minerva",
         "hermes_bin": "/data/current-package/bin/hermes",
     }
 
@@ -87,7 +87,7 @@ def test_exec_in_container_calls_execvp(docker_container_info):
     assert cmd[1] == "exec"
     assert "-it" in cmd
     idx_u = cmd.index("-u")
-    assert cmd[idx_u + 1] == "hermes"
+    assert cmd[idx_u + 1] == "minerva"
     e_indices = [i for i, v in enumerate(cmd) if v == "-e"]
     e_values = [cmd[i + 1] for i in e_indices]
     assert "TERM=xterm-256color" in e_values

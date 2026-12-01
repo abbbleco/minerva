@@ -433,7 +433,7 @@ registry.registerMany([
       id: 'keybinds.panel',
       label: 'Keyboard shortcuts',
       keywords: ['keybinds', 'shortcuts', 'hotkeys', 'keyboard'],
-      run: () => window.dispatchEvent(new CustomEvent('hermes:open-keybinds'))
+      run: () => window.dispatchEvent(new CustomEvent('minerva:open-keybinds'))
     } satisfies PaletteContribution
   },
   // Profile sharing: bundle the active profile (config, skills, theme, layout)

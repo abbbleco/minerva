@@ -86,7 +86,7 @@ custom Minerva root, and holds the real quiet CLI child at loopback inference.
 The child shim PID must match Alpha's real CLI lease; default's lease is unchanged.
 After release, Alpha has exactly one input and Desktop renders the output.
 The same case removes unused Beta and verifies delivery neither recreates Beta nor
-creates a second `.hermes` root under HOME.
+creates a second `.minerva` root under HOME.
 
 Both `origin/main`'s scheduler and pre-follow-up `c827ae179d67c` fail with
 `Profile 'alpha' does not exist` before any recipient turn. Fixed native run:

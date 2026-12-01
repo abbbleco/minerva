@@ -175,7 +175,7 @@ def world(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     # The hermetic conftest's per-test HERMES_HOME (a tmp dir): the in-process live-system guard
-    # refuses a <HOME>/.hermes layout, and the children must share this very state.db.
+    # refuses a <HOME>/.minerva layout, and the children must share this very state.db.
     hermes_home = Path(os.environ["HERMES_HOME"])
     workdir = tmp_path / "work"
     workdir.mkdir()

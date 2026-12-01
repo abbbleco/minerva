@@ -83,7 +83,7 @@ def locked_project(tmp_path):
     config.mkdir()
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("UV_", "PYTHON")) and key != "VIRTUAL_ENV"}
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(home / ".hermes"),
+    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(home / ".minerva"),
                XDG_CONFIG_HOME=str(config), XDG_CONFIG_DIRS=str(config),
                UV_CACHE_DIR=str(tmp_path / "cache"), UV_PYTHON=sys.executable, UV_OFFLINE="1")
     _run([uv, "lock", "--python", sys.executable], cwd=source, env=env)
@@ -193,7 +193,7 @@ def test_public_dependency_only_build_needs_no_application_source(installable_pr
 def test_all_extras_build_leaves_out_opt_in_extras(installable_project, tmp_path):
     source, uv, env = installable_project
     manifest = source / "pyproject.toml"
-    manifest.write_text(manifest.read_text() + '\n[tool.hermes]\nopt-in-extras=["other"]\n', encoding="utf-8")
+    manifest.write_text(manifest.read_text() + '\n[tool.minerva]\nopt-in-extras=["other"]\n', encoding="utf-8")
     from pm import build_environment
 
     probe = ("import json, importlib.util; print(json.dumps([importlib.util.find_spec(n) is not None "

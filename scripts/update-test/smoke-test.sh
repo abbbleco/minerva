@@ -15,7 +15,7 @@ bash -n "$SCRIPT" && echo "syntax OK" || exit 1
 if command -v cygpath >/dev/null 2>&1; then ROOT="$(cygpath -m "$(mktemp -d)")"; else ROOT="$(mktemp -d)"; fi
 export HOME="$ROOT/home"; mkdir -p "$HOME"
 export GIT_CONFIG_GLOBAL="$ROOT/gitconfig-test"; : > "$GIT_CONFIG_GLOBAL"
-export HERMES_HOME="$ROOT/home/.hermes"
+export HERMES_HOME="$ROOT/home/.minerva"
 export HERMES_DESKTOP_USER_DATA_DIR="$ROOT/electron-user-data"
 export HERMES_STOP_LOG="$ROOT/gateway-stop.log"
 
@@ -60,18 +60,18 @@ git -C "$INSTALL" add -A
 git -C "$INSTALL" -c commit.gpgsign=false commit -qm initial
 git -C "$INSTALL" remote add origin https://github.com/abbbleco/minerva.git
 HEAD_SHA="$(git -C "$INSTALL" rev-parse HEAD)"
-mkdir -p "$INSTALL/.hermes/bin" "$INSTALL/.hermes-runtime/python"
+mkdir -p "$INSTALL/.minerva/bin" "$INSTALL/.hermes-runtime/python"
 # A fake launcher for the backup and profile-scoped gateway stop.
-cat > "$INSTALL/.hermes/bin/hermes" <<'SH'
+cat > "$INSTALL/.minerva/bin/hermes" <<'SH'
 #!/bin/sh
 if [ "$1" = backup ] && [ "$2" = -o ]; then printf 'fake-zip\n' > "$3"; exit 0; fi
 if [ "$1" = gateway ] && [ "$2" = stop ]; then printf '%s\n' "$HERMES_HOME" > "$HERMES_STOP_LOG"; exit 0; fi
 exit 1
 SH
-chmod +x "$INSTALL/.hermes/bin/hermes"
+chmod +x "$INSTALL/.minerva/bin/hermes"
 printf 'big' > "$INSTALL/.hermes-runtime/python/interpreter.bin"
 mkdir -p "$HOME/.local/bin"
-ln -sfn "$INSTALL/.hermes/bin/hermes" "$HOME/.local/bin/hermes"
+ln -sfn "$INSTALL/.minerva/bin/hermes" "$HOME/.local/bin/hermes"
 SYMLINKS_OK=0
 [ -L "$HOME/.local/bin/hermes" ] && SYMLINKS_OK=1
 echo "host symlink support: $SYMLINKS_OK"

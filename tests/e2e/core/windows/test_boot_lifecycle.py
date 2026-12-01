@@ -1,6 +1,6 @@
 """Boot and lifecycle of the real Minerva processes on native Windows.
 
-* The source launcher ``hermes.exe`` reports checkout version and runs a
+* The source launcher ``minerva.exe`` reports checkout version and runs a
   one-shot chat turn: the reply is
   printed, the prompt reached the wire, and both messages persisted to ``state.db`` under
   the session id the CLI announced.

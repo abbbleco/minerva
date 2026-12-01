@@ -1,24 +1,26 @@
 ---
-title: "Windows (WSL2) Guide"
-description: "Run Minerva Agent on Windows via WSL2 — setup, filesystem access between Windows and Linux, networking, and common pitfalls"
-sidebar_label: "Windows (WSL2)"
+title: 'Windows (WSL2) Guide'
+description: 'Run Minerva Agent on Windows via WSL2 — setup, filesystem access between Windows and Linux, networking, and common pitfalls'
+sidebar_label: 'Windows (WSL2)'
 sidebar_position: 2
 ---
 
 # Windows (WSL2) Guide
 
-Minerva Agent now supports **both** native Windows and WSL2.  This page covers the WSL2 path; for the native PowerShell install see the dedicated **[Windows (Native) Guide](./windows-native.md)**.
+Minerva Agent now supports **both** native Windows and WSL2. This page covers the WSL2 path; for the native PowerShell install see the dedicated **[Windows (Native) Guide](./windows-native.md)**.
 
 **When to pick WSL2 over native:**
+
 - You want to use the dashboard's embedded terminal (`/chat` tab) — that pane requires a POSIX PTY and is WSL2-only.
 - You're doing POSIX-heavy development work and want your Minerva sessions to share the same filesystem / paths as your dev tools.
 - You already have a WSL2 environment and don't want to maintain a second install.
 
 **When native is fine (or better):**
+
 - Interactive chat, gateway (Telegram/Discord/etc.), cron scheduler, browser tool, MCP servers, and most Minerva features all run natively on Windows.
 - You don't want to think about crossing the WSL↔Windows boundary every time you reference a file or open a URL.
 
-In WSL2 there are effectively two computers in play: your Windows host, and a Linux VM managed by WSL.  Most confusion comes from not being sure which one you're on at any moment.
+In WSL2 there are effectively two computers in play: your Windows host, and a Linux VM managed by WSL. Most confusion comes from not being sure which one you're on at any moment.
 
 This guide covers the parts of that split that specifically affect Minerva: installing WSL2, getting files back and forth between Windows and Linux, networking in both directions, and the pitfalls people actually hit.
 
@@ -28,10 +30,11 @@ A Chinese-language walkthrough of the minimum install path is maintained on this
 
 ## Why WSL2 (vs. native Windows)
 
-The native Windows install runs in Windows directly: your Windows terminal (PowerShell, Windows Terminal, etc.), Windows filesystem paths (`C:\Users\…`), and Windows processes.  Minerva uses Git Bash to run shell commands, which is how Claude Code and other agents handle Windows today — it sidesteps the POSIX-vs-Windows gap without a full rewrite.
+The native Windows install runs in Windows directly: your Windows terminal (PowerShell, Windows Terminal, etc.), Windows filesystem paths (`C:\Users\…`), and Windows processes. Minerva uses Git Bash to run shell commands, which is how Claude Code and other agents handle Windows today — it sidesteps the POSIX-vs-Windows gap without a full rewrite.
 
 <!-- no-tmp: ok — lists /tmp as a POSIX feature WSL provides -->
-WSL2 runs a real Linux kernel in a lightweight VM, so Minerva inside it is essentially identical to running on Ubuntu.  That's valuable when you want a real POSIX environment: `fork`, `/tmp`, UNIX sockets, signal semantics, PTY-backed terminals, shells like `bash`/`zsh`, and tools like `rg`, `git`, `ffmpeg` that behave the way they do on Linux.
+
+WSL2 runs a real Linux kernel in a lightweight VM, so Minerva inside it is essentially identical to running on Ubuntu. That's valuable when you want a real POSIX environment: `fork`, `/tmp`, UNIX sockets, signal semantics, PTY-backed terminals, shells like `bash`/`zsh`, and tools like `rg`, `git`, `ffmpeg` that behave the way they do on Linux.
 
 Practical consequences of WSL2:
 
@@ -114,10 +117,10 @@ This is the part that trips up the most people. There are **two filesystems**, a
 
 ### The two directions
 
-| Direction | Path inside | Path you use |
-|---|---|---|
-| Windows disk, seen from WSL | `C:\Users\you\Documents` | `/mnt/c/Users/you/Documents` |
-| WSL disk, seen from Windows | `/home/you/code` | `\\wsl$\Ubuntu\home\you\code` (or `\\wsl.localhost\Ubuntu\...` on newer builds) |
+| Direction                   | Path inside              | Path you use                                                                    |
+| --------------------------- | ------------------------ | ------------------------------------------------------------------------------- |
+| Windows disk, seen from WSL | `C:\Users\you\Documents` | `/mnt/c/Users/you/Documents`                                                    |
+| WSL disk, seen from Windows | `/home/you/code`         | `\\wsl$\Ubuntu\home\you\code` (or `\\wsl.localhost\Ubuntu\...` on newer builds) |
 
 Both are real, both work, but they are **not the same filesystem** — they're bridged by a 9P network protocol under the hood. That has real performance and semantic consequences.
 
@@ -125,7 +128,7 @@ Both are real, both work, but they are **not the same filesystem** — they're b
 
 **Rule of thumb: keep everything Linux-ish inside the Linux filesystem.**
 
-- Your Minerva install (`~/.hermes/`) — Linux side. The installer already does this.
+- Your Minerva install (`~/.minerva/`) — Linux side. The installer already does this.
 - Your git repos that you work on from WSL — Linux side (`~/code/...`, `~/projects/...`).
 - Your models, datasets, venvs — Linux side.
 
@@ -270,7 +273,7 @@ it on the Windows side and have it jump into WSL for you:
 2. For the target, use your distro name (replace `Ubuntu` if needed):
 
    ```text
-   wt.exe -w 0 -p "Ubuntu" wsl.exe -d Ubuntu --cd ~ -- bash -ic "hermes"
+   wt.exe -w 0 -p "Ubuntu" wsl.exe -d Ubuntu --cd ~ -- bash -ic "minerva"
    ```
 
 3. Name it something obvious like `Hermes`.

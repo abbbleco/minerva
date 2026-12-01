@@ -147,7 +147,7 @@ def _turn_with_tool(sb: I.Sandbox, provider: FakeLLMServer, prompt: str, call: T
     """One ``minerva -z`` turn where the model calls ``call``; returns (tool result, transcript)."""
     n = len(provider.main_requests())
     provider.push(call, Text("done"))
-    cp = P.run_env(sb, [sb.hermes, "-z", prompt], P.lazy_env(sb), timeout=600)
+    cp = P.run_env(sb, [sb.minerva, "-z", prompt], P.lazy_env(sb), timeout=600)
     reqs = provider.main_requests()[n:]
     tool_msgs = [m for r in reqs for m in r["messages"] if m.get("role") == "tool"]
     content = tool_msgs[-1]["content"] if tool_msgs else ""
@@ -174,7 +174,7 @@ def test_kanban_worker_spawned_after_update_boots(updated, provider):
     log = sb.root / "kanban-dispatch.log"
     # One sandbox for dispatcher + worker (the worker outlives `kanban dispatch`, as on a real host);
     # the sandbox stays up until the worker's first model call is observed, then is torn down.
-    script = (f'H="{sb.hermes}"\n"$H" kanban init >/dev/null\n'
+    script = (f'H="{sb.minerva}"\n"$H" kanban init >/dev/null\n'
               '"$H" kanban create "pm hygiene kanban probe" --assignee default --json\n'
               '"$H" kanban dispatch --json\nsleep 600\n')
     with log.open("w") as out:

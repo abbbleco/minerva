@@ -29,13 +29,13 @@ INSTALLED_SKILL_CANARY = "relay-smoke-private-installed-skill"
 
 def _resolve_hermes_executable(hermes_repo: Path) -> Path:
     for relative_path in (
-        Path(".venv") / "bin" / "hermes",
-        Path(".venv") / "Scripts" / "hermes.exe",
+        Path(".venv") / "bin" / "minerva",
+        Path(".venv") / "Scripts" / "minerva.exe",
     ):
         candidate = hermes_repo / relative_path
         if candidate.is_file():
             return candidate
-    discovered = shutil.which("hermes")
+    discovered = shutil.which("minerva")
     if discovered:
         return Path(discovered)
     raise SystemExit(
@@ -712,7 +712,7 @@ def main() -> int:
         env["PYTHONPATH"] = os.pathsep.join(python_paths).rstrip(os.pathsep)
         result = subprocess.run(
             [
-                str(hermes),
+                str(minerva),
                 "chat",
                 "--query",
                 PROMPT_CANARY,

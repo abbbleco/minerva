@@ -1,6 +1,6 @@
 """CLI entry point for the hermes-agent ACP adapter.
 
-Loads ``~/.hermes/.env``, routes logging to stderr (stdout is reserved for ACP
+Loads ``~/.minerva/.env``, routes logging to stderr (stdout is reserved for ACP
 JSON-RPC), and starts the ACP agent server.
 
 Usage::
@@ -79,7 +79,7 @@ def _setup_logging() -> None:
 
 
 def _load_env() -> None:
-    """Load .env from HERMES_HOME (default ``~/.hermes``)."""
+    """Load .env from HERMES_HOME (default ``~/.minerva``)."""
     from hermes_cli.env_loader import load_hermes_dotenv
 
     hermes_home = get_hermes_home()
@@ -125,7 +125,7 @@ def _run_setup() -> None:
 
     old_argv = sys.argv[:]
     try:
-        sibling = "minerva" if (old_argv and os.path.basename(old_argv[0]).lower().startswith("minerva")) else "hermes"
+        sibling = "minerva" if (old_argv and os.path.basename(old_argv[0]).lower().startswith("minerva")) else "minerva"
         sys.argv = [old_argv[0] if old_argv else sibling, "model"]
         hermes_main()
     finally:

@@ -14,7 +14,7 @@ pytestmark = pytest.mark.platforms("linux")
 
 
 def test_launchd_labels_get_launchctl_hint(capsys):
-    _warn_incomplete_gateway_fleet_restart(["ai.hermes.gateway-merit-ops"])
+    _warn_incomplete_gateway_fleet_restart(["ai.minerva.gateway-merit-ops"])
     out = capsys.readouterr().out
     assert "Update incomplete" in out
     assert "launchctl kickstart -k" in out

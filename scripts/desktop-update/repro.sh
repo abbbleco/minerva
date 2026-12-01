@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # repro.sh -- reproduce desktop-update paths against a sandboxed HERMES_HOME.
 #
-# Nothing here touches your real ~/.hermes or checkout. Each mode builds (or
+# Nothing here touches your real ~/.minerva or checkout. Each mode builds (or
 # reuses) a disposable install under $TMPDIR and drives the REAL code path --
 # the actual installer, the actual orchestrator, the actual `minerva update`.
 #
@@ -107,7 +107,7 @@ case "$MODE" in
     }
     decide() { bash "$SCRIPT_DIR/posix.sh" --self-test-gate --install-root "$G/hermes-agent" "$@" | cut -d: -f1; }
 
-    expect "appimage (not under unpacked)"      skew     "$(decide --relaunch-target /opt/Hermes/hermes)"
+    expect "appimage (not under unpacked)"      skew     "$(decide --relaunch-target /opt/minerva/hermes)"
     expect "sibling-prefix dir not fooled"      skew     "$(decide --relaunch-target "$UNPACKED-evil/hermes")"
     expect "no chrome-sandbox (namespace)"      relaunch "$(decide --relaunch-target "$UNPACKED/hermes")"
 
@@ -172,7 +172,7 @@ case "$MODE" in
     #    event's payload), never a bare "Update complete."
     stub_install
     bash "$SCRIPT_DIR/posix.sh" --no-ui --desktop-pid 0 --install-root "$L/hermes-agent" \
-      --relaunch-target /opt/Hermes/hermes >/dev/null 2>&1 || true
+      --relaunch-target /opt/minerva/hermes >/dev/null 2>&1 || true
     if [ "$(uname)" != "Darwin" ]; then
       expect_msg "skew outcome surfaces in result message" "d['ok']==True and d['manual']==True and 'was not changed' in d['message']"
     fi

@@ -184,7 +184,7 @@ hermes gateway setup
 
 ### 方式 B：手动配置
 
-将以下内容添加到你的 `~/.hermes/.env` 文件：
+将以下内容添加到你的 `~/.minerva/.env` 文件：
 
 **使用访问令牌：**
 
@@ -215,7 +215,7 @@ MATRIX_PASSWORD=***
 MATRIX_ALLOWED_USERS=@alice:matrix.example.org
 ```
 
-`~/.hermes/config.yaml` 中的可选行为设置：
+`~/.minerva/config.yaml` 中的可选行为设置：
 
 ```yaml
 group_sessions_per_user: true
@@ -250,7 +250,7 @@ E2EE 需要带有加密扩展的 `mautrix` 库以及 `libolm` C 库：
 python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 
 # 或通过 minerva extras 安装
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 你还需要在系统上安装 `libolm`：
@@ -268,7 +268,7 @@ sudo dnf install libolm-devel
 
 ### 启用 E2EE
 
-在 `~/.hermes/.env` 中添加：
+在 `~/.minerva/.env` 中添加：
 
 ```bash
 MATRIX_ENCRYPTION=true
@@ -276,7 +276,7 @@ MATRIX_ENCRYPTION=true
 
 启用 E2EE 后，Minerva 会：
 
-- 将加密密钥存储在 `~/.hermes/platforms/matrix/store/`（旧版安装：`~/.hermes/matrix/store/`）
+- 将加密密钥存储在 `~/.minerva/platforms/matrix/store/`（旧版安装：`~/.minerva/matrix/store/`）
 - 在首次连接时上传设备密钥
 - 自动解密传入消息并加密传出消息
 - 被邀请时自动加入加密房间
@@ -294,7 +294,7 @@ MATRIX_RECOVERY_KEY=EsT... 你的恢复密钥
 每次启动时，如果设置了 `MATRIX_RECOVERY_KEY`，Minerva 会从 homeserver 的安全密钥存储中导入交叉签名密钥并对当前设备进行签名。此操作是幂等的，可以永久启用。
 
 :::warning[删除加密存储]
-如果你删除了 `~/.hermes/platforms/matrix/store/crypto.db`，机器人将失去其加密身份。仅使用相同的设备 ID 重启**不能**完全恢复——homeserver 仍持有使用旧身份密钥签名的一次性密钥，对等方无法建立新的 Olm 会话。
+如果你删除了 `~/.minerva/platforms/matrix/store/crypto.db`，机器人将失去其加密身份。仅使用相同的设备 ID 重启**不能**完全恢复——homeserver 仍持有使用旧身份密钥签名的一次性密钥，对等方无法建立新的 Olm 会话。
 
 Minerva 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`device XXXX has stale one-time keys on the server signed with a previous identity key`。
 
@@ -322,7 +322,7 @@ Minerva 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`
 
 2. 删除本地加密存储并重启 Minerva：
    ```bash
-   rm -f ~/.hermes/platforms/matrix/store/crypto.db*
+   rm -f ~/.minerva/platforms/matrix/store/crypto.db*
    # 重启 hermes
    ```
 
@@ -343,7 +343,7 @@ Minerva 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`
 
 ### 手动配置
 
-在 `~/.hermes/.env` 中添加：
+在 `~/.minerva/.env` 中添加：
 
 ```bash
 MATRIX_HOME_ROOM=!abc123def456:matrix.example.org
@@ -431,7 +431,7 @@ python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 或通过 Minerva extras：
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+cd ~/.minerva/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 ### 加密错误/"无法解密事件"
@@ -471,16 +471,16 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], expl
      }'
    ```
 
-   复制新的 `access_token` 并更新 `~/.hermes/.env` 中的 `MATRIX_ACCESS_TOKEN`。
+   复制新的 `access_token` 并更新 `~/.minerva/.env` 中的 `MATRIX_ACCESS_TOKEN`。
 
 2. **删除旧的加密状态**：
 
    ```bash
-   rm -f ~/.hermes/platforms/matrix/store/crypto.db
-   rm -f ~/.hermes/platforms/matrix/store/crypto_store.*
+   rm -f ~/.minerva/platforms/matrix/store/crypto.db
+   rm -f ~/.minerva/platforms/matrix/store/crypto_store.*
    ```
 
-3. **设置恢复密钥**（如果你使用交叉签名——大多数 Element 用户都使用）。在 `~/.hermes/.env` 中添加：
+3. **设置恢复密钥**（如果你使用交叉签名——大多数 Element 用户都使用）。在 `~/.minerva/.env` 中添加：
 
    ```bash
    MATRIX_RECOVERY_KEY=EsT... 你的恢复密钥
@@ -537,7 +537,7 @@ Docker 容器仅处理 Matrix 协议和 E2EE。消息到达时，容器解密消
 
 启用 API 服务器，使主机接受来自 Docker 容器的请求。
 
-在 `~/.hermes/.env` 中添加：
+在 `~/.minerva/.env` 中添加：
 
 ```bash
 API_SERVER_ENABLED=true
@@ -584,7 +584,7 @@ services:
       GATEWAY_PROXY_URL: "http://192.168.1.100:8642"
       GATEWAY_PROXY_KEY: "your-secret-key-here"
     volumes:
-      - ./matrix-store:/root/.hermes/platforms/matrix/store
+      - ./matrix-store:/root/.minerva/platforms/matrix/store
 ```
 
 使用仓库的 [Docker 构建](../docker.md)。它在兼容的 Linux 目标上包含 Matrix extra 和所需的本机库。
@@ -651,7 +651,7 @@ services:
 
 **原因**：你的用户 ID 不在 `MATRIX_ALLOWED_USERS` 中。
 
-**解决方法**：将你的用户 ID 添加到 `~/.hermes/.env` 中的 `MATRIX_ALLOWED_USERS` 并重启 gateway。使用完整的 `@user:server` 格式。
+**解决方法**：将你的用户 ID 添加到 `~/.minerva/.env` 中的 `MATRIX_ALLOWED_USERS` 并重启 gateway。使用完整的 `@user:server` 格式。
 
 ## 安全
 

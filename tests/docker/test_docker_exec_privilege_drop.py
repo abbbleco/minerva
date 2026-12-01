@@ -1,6 +1,6 @@
 """Regression tests for the docker-exec privilege-drop shim.
 
-The shim (docker/hermes-exec-shim.sh, installed at /opt/hermes/bin/hermes)
+The shim (docker/hermes-exec-shim.sh, installed at /opt/minerva/bin/hermes)
 exists to prevent the auth.json ownership-mismatch bug where
 `docker exec <c> minerva login` would write /opt/data/auth.json as
 root:root mode 0600, leaving the supervised gateway (UID 10000) unable
@@ -128,7 +128,7 @@ def test_shim_drops_root_to_hermes_uid(sleep_container: str) -> None:
     # Default docker exec (root) — should be dropped by the shim.
     r = subprocess.run(
         ["docker", "exec", sleep_container,
-         "hermes", "config", "set", "_test.shim_marker", "1"],
+         "minerva", "config", "set", "_test.shim_marker", "1"],
         capture_output=True, text=True, timeout=30,
     )
     assert r.returncode == 0, f"config set failed: stdout={r.stdout!r} stderr={r.stderr!r}"
@@ -184,7 +184,7 @@ def test_e2e_login_then_supervised_gateway_can_read_auth(
     # owner-check.
     r = subprocess.run(
         ["docker", "exec", sleep_container,
-         "hermes", "config", "set", "_test.e2e_marker", "1"],
+         "minerva", "config", "set", "_test.e2e_marker", "1"],
         capture_output=True, text=True, timeout=30,
     )
     assert r.returncode == 0, f"config set failed: {r.stderr}"
@@ -192,7 +192,7 @@ def test_e2e_login_then_supervised_gateway_can_read_auth(
     # The supervised UID (10000) must be able to read everything under
     # HERMES_HOME that docker exec just wrote.
     r = subprocess.run(
-        ["docker", "exec", "--user", "hermes", sleep_container,
+        ["docker", "exec", "--user", "minerva", sleep_container,
          "find", "/opt/data", "-maxdepth", "2", "-type", "f",
          "!", "-readable", "-print"],
         capture_output=True, text=True, timeout=15,

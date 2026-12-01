@@ -74,7 +74,7 @@ def updated(tmp_path_factory, provider):
 
 
 def _venv_hermes(sb: I.Sandbox) -> str:
-    return str(P.selected_generation(sb) / "venv" / "bin" / "hermes")
+    return str(P.selected_generation(sb) / "venv" / "bin" / "minerva")
 
 
 def test_managed_env_hermes_can_check_for_updates(updated):
@@ -107,7 +107,7 @@ def test_doctor_on_a_healthy_pm_install_reports_no_command_installation_problem(
     assert section, "doctor printed no Command Installation section:\n" + I.describe(cp)
     bad = [line for line in section if line.lstrip().startswith(("⚠", "✗"))]
     assert not bad, f"minerva doctor reports a launcher problem on a healthy PM install: {bad}\n" + I.describe(cp)
-    assert f"Minerva entry point exists ({sb.checkout / 'hermes'})" in cp.stdout, "\n".join(section)
+    assert f"Minerva entry point exists ({sb.checkout / 'minerva'})" in cp.stdout, "\n".join(section)
 
 
 def test_pm_status_receipt_reports_the_successful_update(updated):

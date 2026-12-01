@@ -136,7 +136,7 @@ def _parent_is_live(proc) -> bool:
 def _detect_venv_python_processes(*, exclude_pids: set[int] | None = None) -> list[tuple[int, str, str]]:
     """Live processes running from the project venv's interpreter as ``(pid, name, cmdline)``; never raises.
 
-    The hermes.exe shim guard misses the Desktop backend and anything off ``venv\\Scripts\\python(w).exe``;
+    The minerva.exe shim guard misses the Desktop backend and anything off ``venv\\Scripts\\python(w).exe``;
     they keep ``.pyd`` files mapped so a mid-update dependency sync dies half-way. Empty off-Windows / without
     psutil; self + non-gateway ancestors excluded. cmdline/cwd are expensive per process on Windows (500+
     procs can blow the Desktop preflight watchdog), so they are fetched lazily for plausible candidates only.
@@ -172,7 +172,7 @@ def _detect_venv_python_processes(*, exclude_pids: set[int] | None = None) -> li
         in_venv = exe_norm.startswith(venv_prefix)
         name = str(info.get("name") or Path(exe).name)
         name_low = name.lower()
-        if not (in_venv or name_low.startswith(("python", "pypy")) or name_low in {"uv.exe", "uvx.exe", "hermes.exe", "minerva.exe"}):
+        if not (in_venv or name_low.startswith(("python", "pypy")) or name_low in {"uv.exe", "uvx.exe", "minerva.exe"}):
             continue
         cmdline_raw = _cmdline_or_empty(proc)
         cmdline_low = cmdline_raw.lower()
@@ -406,11 +406,11 @@ def _serve_relaunch_commands(entries: list[dict]) -> list[list[str]]:
     """Rebuild launch commands for stopped serves from ledger host/port/profile — never argv parsing
     (joined argv cannot round-trip Windows paths with spaces). Entries without a port are skipped."""
     from hermes_cli.update_cmd import _m
-    minerva = "hermes"
+    minerva = "minerva"
     with suppress(Exception):
         scripts_dir = _m()._venv_scripts_dir()
         if scripts_dir is not None:
-            minerva = next((str(scripts_dir / n) for n in ("hermes.exe", "hermes", "minerva.exe", "minerva") if (scripts_dir / n).is_file()), minerva)
+            minerva = next((str(scripts_dir / n) for n in ("minerva.exe", "minerva") if (scripts_dir / n).is_file()), minerva)
     commands: list[list[str]] = []
     for entry in entries:
         port = entry.get("port")
@@ -418,7 +418,7 @@ def _serve_relaunch_commands(entries: list[dict]) -> list[list[str]]:
             continue
         profile, host = str(entry.get("profile") or ""), str(entry.get("host") or "")
         commands.append(
-            [hermes] + (["--profile", profile] if profile and profile != "default" else [])
+            [minerva] + (["--profile", profile] if profile and profile != "default" else [])
             + [str(entry.get("purpose"))] + (["--host", host] if host else []) + ["--port", str(port)]
         )
     return commands
@@ -454,7 +454,7 @@ def _is_backend_argv(argv_low: str) -> bool:
 
     Same predicate as ``_looks_like_desktop_control_plane``: ``-m hermes_cli.main`` entry shape (the
     Desktop's only spawn shape, ``apps/desktop/electron/main.ts``) AND the canonical holder classifier says
-    ``serve``/``dashboard``. A user-launched ``hermes.exe serve`` / ``minerva dashboard`` is NOT the
+    ``serve``/``dashboard``. A user-launched ``minerva.exe serve`` / ``minerva dashboard`` is NOT the
     Desktop's: the guard refuses on it, never reaps it.
     """
     return _looks_like_desktop_control_plane(argv_low)
@@ -563,7 +563,7 @@ def _handoff_reapable_backend_pids(matches: list[tuple[int, str, str]]) -> list[
     """Backend PIDs safe to tree-reap during a GUI-updater hand-off, INCLUDING ones with a live parent; never raises.
 
     The orphan-only rung bails on ANY live parent (mid-teardown Electron, launcher->worker chain) and hung a
-    hand-off. Inside the hand-off gate (marker + ``--gateway`` + no live ``hermes.exe`` shim) nothing legitimate
+    hand-off. Inside the hand-off gate (marker + ``--gateway`` + no live ``minerva.exe`` shim) nothing legitimate
     supervises a ``serve`` from this venv, so survivors are leaks. Any non-backend holder or no psutil ->
     ``None``. The CALLER must have confirmed the gate; outside it the stricter orphan-only path stands.
 
@@ -913,7 +913,7 @@ def _gateway_drain_timeout(socket_acks: list[dict]) -> float:
 def _pause_windows_gateways_for_update() -> dict | None:
     """Stop running Windows gateways before mutating the checkout or venv.
 
-    Scheduled/startup gateways run via pythonw.exe, invisible to the hermes.exe instance guard, yet keep files
+    Scheduled/startup gateways run via pythonw.exe, invisible to the minerva.exe instance guard, yet keep files
     locked during ``git``/``uv``. Stop only PIDs the gateway discovery code identifies."""
     from hermes_cli.update_cmd import _m
     if not _m()._is_windows():

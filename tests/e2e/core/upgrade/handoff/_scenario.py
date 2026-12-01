@@ -144,7 +144,7 @@ def dashboards(inst: X.Install) -> list[dict]:
     """Top-level ``minerva dashboard`` processes (a dashboard's own helpers are not a second one)."""
     out = [p for p in inst.host.procs()
            if p["state"] not in ("Z", "X") and "dashboard" in p["cmdline"] and "update" not in p["cmdline"]
-           and any("hermes" in a for a in p["cmdline"])]
+           and any("minerva" in a for a in p["cmdline"])]
     pids = {p["pid"] for p in out}
     return [p for p in out if p["ppid"] not in pids]
 

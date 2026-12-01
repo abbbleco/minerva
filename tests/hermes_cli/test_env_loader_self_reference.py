@@ -14,7 +14,7 @@ BASE_PATH = "/usr/bin:/bin"
 def home(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", BASE_PATH)
     monkeypatch.setenv("HERMES_MULTIPLEX_PROFILES", "0")
-    h = tmp_path / "hermes"
+    h = tmp_path / "minerva"
     h.mkdir()
     return h
 

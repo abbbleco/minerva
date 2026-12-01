@@ -95,7 +95,7 @@ function Get-ResolvedPaths {
   }
   else {
     $base = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $userProfile 'AppData\Local' }
-    $home_ = "$(Join-Path $base 'hermes')$suffix"
+    $home_ = "$(Join-Path $base 'minerva')$suffix"
   }
   $install = Join-Path $home_ 'hermes-agent'
   if ($env:HERMES_DESKTOP_USER_DATA_DIR) {
@@ -283,9 +283,9 @@ function Invoke-Mirror {
 function Resolve-HermesExe {
   param($P)
   foreach ($c in @(
-      (Join-Path $P.Install 'venv\Scripts\hermes.exe'),
-      (Join-Path $P.Home 'bin\hermes.exe'),
-      (Join-Path $P.Home 'bin\hermes.cmd'))) {
+      (Join-Path $P.Install 'venv\Scripts\minerva.exe'),
+      (Join-Path $P.Home 'bin\minerva.exe'),
+      (Join-Path $P.Home 'bin\minerva.cmd'))) {
     if (Test-Path -LiteralPath $c) { return $c }
   }
   return $null
@@ -310,7 +310,7 @@ function Invoke-Pre {
   $volumes = @($volumes | Select-Object -Unique)
 
   Step 'before we start (nothing here is pass/fail, just read it)'
-  $procs = @(Get-Process -Name 'Minerva', 'hermes' -ErrorAction SilentlyContinue)
+  $procs = @(Get-Process -Name 'Minerva', 'minerva' -ErrorAction SilentlyContinue)
   if ($procs.Count) {
     Warn 'Minerva looks like it is running -- close the desktop app and the gateway'
     Warn "before you run 'minerva update', or the dependency sync may fail:"
@@ -515,7 +515,7 @@ function Invoke-Post {
   Confirm-Action "Put everything back from $($script:Snap)?"
 
   Step 'stopping Minerva'
-  foreach ($name in @('Minerva', 'hermes')) {
+  foreach ($name in @('Minerva', 'minerva')) {
     Get-Process -Name $name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   }
   Ok 'asked Minerva to stop (if anything was running)'

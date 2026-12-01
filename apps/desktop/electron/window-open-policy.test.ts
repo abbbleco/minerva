@@ -33,7 +33,7 @@ describe('hub-iframe-policy predicates', () => {
 
     expect(isHermesHubExternalUrl('file:///etc/passwd')).toBe(false)
     expect(isHermesHubExternalUrl('javascript:alert(1)')).toBe(false)
-    expect(isHermesHubExternalUrl('hermes://internal')).toBe(false)
+    expect(isHermesHubExternalUrl('minerva://internal')).toBe(false)
     expect(isHermesHubExternalUrl('not a url')).toBe(false)
   })
 

@@ -7,7 +7,7 @@ license: MIT
 platforms: [linux, macos]
 required_commands: [ffmpeg, ffprobe, python3]
 metadata:
-  hermes:
+  minerva:
     tags: [video, presenter, avatar, lipsync, tts, captions, creative]
     category: creative
     homepage: https://github.com/cclank/lanshu-create-ai-presenter-video

@@ -149,7 +149,7 @@ export function installFoundInPageForwarder(webContents: Electron.WebContents | 
       return
     }
 
-    webContents.send('hermes:found-in-page', formatFoundInPage(result))
+    webContents.send('minerva:found-in-page', formatFoundInPage(result))
   }
 
   webContents.on('found-in-page', handler)
@@ -218,7 +218,7 @@ export function installFindShortcut(window: Electron.BrowserWindow, isMac: () =>
       event.preventDefault()
     }
 
-    webContents.send('hermes:open-find-bar')
+    webContents.send('minerva:open-find-bar')
   }
 
   webContents.on('before-input-event', handler)

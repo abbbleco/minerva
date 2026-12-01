@@ -69,7 +69,7 @@ def default_pycache_dir(environ):
     PYTHONPYCACHEPREFIX."""
     if sys.platform == "win32":
         base = environ.get("LOCALAPPDATA")
-        return os.path.join(base, "hermes", "pycache") if base else None
+        return os.path.join(base, "minerva", "pycache") if base else None
     base = environ.get("HOME")
     return os.path.join(base, ".cache", "hermes-pycache") if base else None
 

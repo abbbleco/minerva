@@ -14,7 +14,7 @@ import tui_gateway.server as srv
 
 
 def test_inherit_launch_model_carries_a_custom_provider_gateway(monkeypatch, tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("FAKE_GW_TOKEN", "gw-FAKE-111")

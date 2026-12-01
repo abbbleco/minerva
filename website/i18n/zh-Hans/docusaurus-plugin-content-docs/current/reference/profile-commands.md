@@ -184,7 +184,7 @@ hermes profile show <name>
 ```bash
 $ minerva profile show work
 Profile: work
-Path:    ~/.hermes/profiles/work
+Path:    ~/.minerva/profiles/work
 Model:   anthropic/claude-sonnet-4 (anthropic)
 Gateway: stopped
 Skills:  12
@@ -237,7 +237,7 @@ hermes profile rename <old-name> <new-name>
 
 ```bash
 hermes profile rename mybot assistant
-# ~/.hermes/profiles/mybot → ~/.hermes/profiles/assistant
+# ~/.minerva/profiles/mybot → ~/.minerva/profiles/assistant
 # ~/.local/bin/mybot → ~/.local/bin/assistant
 ```
 

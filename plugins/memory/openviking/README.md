@@ -42,8 +42,8 @@ hermes config set memory.provider openviking
 ```
 
 Add the connection settings to the active profile's `.env` file. For the
-default profile that is `~/.hermes/.env`; for a named profile use
-`~/.hermes/profiles/<profile>/.env`.
+default profile that is `~/.minerva/.env`; for a named profile use
+`~/.minerva/profiles/<profile>/.env`.
 
 ```text
 OPENVIKING_ENDPOINT=http://127.0.0.1:1933
@@ -66,13 +66,13 @@ OpenViking's server config is separate from Minerva:
 Hermes-side provider config is read from environment variables in the active
 profile's `.env`:
 
-| Env Var | Default | Description |
-|---------|---------|-------------|
-| `OPENVIKING_ENDPOINT` | `http://127.0.0.1:1933` | Server URL |
-| `OPENVIKING_API_KEY` | (none) | User/admin API key for authenticated servers |
-| `OPENVIKING_ACCOUNT` | `default` | Tenant account for local/trusted mode |
-| `OPENVIKING_USER` | `default` | Tenant user for local/trusted mode |
-| `OPENVIKING_AGENT` | (none) | Optional peer ID for separate assistant context |
+| Env Var               | Default                 | Description                                     |
+| --------------------- | ----------------------- | ----------------------------------------------- |
+| `OPENVIKING_ENDPOINT` | `http://127.0.0.1:1933` | Server URL                                      |
+| `OPENVIKING_API_KEY`  | (none)                  | User/admin API key for authenticated servers    |
+| `OPENVIKING_ACCOUNT`  | `default`               | Tenant account for local/trusted mode           |
+| `OPENVIKING_USER`     | `default`               | Tenant user for local/trusted mode              |
+| `OPENVIKING_AGENT`    | (none)                  | Optional peer ID for separate assistant context |
 
 When `OPENVIKING_API_KEY` is set, Minerva lets OpenViking derive account/user
 identity from the key. In local or trusted deployments without an API key,
@@ -115,14 +115,14 @@ changes future writes, not the location of existing memories.
 
 ## Tools
 
-| Tool | Description |
-|------|-------------|
-| `viking_search` | Semantic search with fast/deep/auto modes |
-| `viking_read` | Read content at a viking:// URI (abstract/overview/full) |
-| `viking_browse` | Filesystem-style navigation (list/tree/stat) |
-| `viking_remember` | Submit a fact through OpenViking session memory extraction |
-| `viking_forget` | Delete one exact `viking://` memory file URI |
-| `viking_add_resource` | Ingest URLs/docs into the knowledge base |
+| Tool                  | Description                                                |
+| --------------------- | ---------------------------------------------------------- |
+| `viking_search`       | Semantic search with fast/deep/auto modes                  |
+| `viking_read`         | Read content at a viking:// URI (abstract/overview/full)   |
+| `viking_browse`       | Filesystem-style navigation (list/tree/stat)               |
+| `viking_remember`     | Submit a fact through OpenViking session memory extraction |
+| `viking_forget`       | Delete one exact `viking://` memory file URI               |
+| `viking_add_resource` | Ingest URLs/docs into the knowledge base                   |
 
 ## Memory Writes And Deletes
 
@@ -157,9 +157,9 @@ manually committed.
 Minerva built-in `memory` tool additions are mirrored to OpenViking after the
 local memory operation succeeds:
 
-| Minerva action | OpenViking operation |
-|---------------|----------------------|
-| `add` | `content/write` with `mode=create` under user memory, or the configured peer memory directory |
+| Minerva action | OpenViking operation                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `add`          | `content/write` with `mode=create` under user memory, or the configured peer memory directory |
 
 Built-in `replace` and `remove` operations are not mirrored because Minerva
 native memory entries do not yet carry stable OpenViking file URIs. Use
@@ -168,7 +168,7 @@ memory URI.
 
 `viking_forget` is intentionally narrow. It only accepts concrete user memory
 file URIs, such as
-`viking://user/default/peers/hermes/memories/preferences/mem_abc123.md` (any
+`viking://user/default/peers/minerva/memories/preferences/mem_abc123.md` (any
 explicit user id works; `viking://~/...` input is passed through untouched for
 deployments where the server expands the home alias). Files
 directly under `memories/`, such as `viking://user/default/memories/profile.md`,

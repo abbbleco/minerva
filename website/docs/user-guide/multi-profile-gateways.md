@@ -12,7 +12,7 @@ launchd/systemd quirks.
 
 If you only run one Minerva agent, you don't need this page — see
 [Profiles](./profiles.md) for the basics. And if your instances live on
-*different* machines that one desktop app should reach simultaneously, see
+_different_ machines that one desktop app should reach simultaneously, see
 [Connecting Desktop to Many Minerva Instances](./multi-connection-desktop.md).
 
 ## When to use this
@@ -27,7 +27,7 @@ be online at the same time. Common reasons:
   memory and skills
 
 Every profile already gets its own per-platform supervisor entry: a LaunchAgent
-(`ai.hermes.gateway-<name>.plist`), a systemd user service
+(`ai.minerva.gateway-<name>.plist`), a systemd user service
 (`hermes-gateway-<name>.service`), a systemd **system** service when installed with
 `sudo minerva gateway install --system` (runs as the invoking user via `User=`), a
 Windows Scheduled Task, or an s6/Docker service — and the Desktop app spawns its own
@@ -65,7 +65,7 @@ automatically on crash and on user login.
 
 The model above runs **one process per profile**. The alternative is a
 **single multiplexing gateway**: one gateway process — whichever profile
-launched it — becomes the sole inbound process and serves messages for *every*
+launched it — becomes the sole inbound process and serves messages for _every_
 profile on the box.
 
 The default profile's lifecycle verbs target that process. Named profiles can
@@ -76,8 +76,8 @@ stop or restart just their own bots without stopping the host:
   exits 0. If `<name>` is not served yet, it asks the host gateway to re-scan
   `profiles/` and attaches once the answer includes it; it refuses (non-zero)
   only when the host gateway cannot be made to serve it.
-- `minerva gateway start --all` / `restart --all` mean *the one host
-  multiplexer*. They never sweep every gateway process on the box; a profile
+- `minerva gateway start --all` / `restart --all` mean _the one host
+  multiplexer_. They never sweep every gateway process on the box; a profile
   that still runs its own gateway is reported, never killed, with the
   `minerva gateway migrate --multiplex` one-liner.
 - `minerva gateway run --replace` takes over the process **serving this
@@ -99,12 +99,12 @@ stop or restart just their own bots without stopping the host:
   `--force` does.
 
 Multiplexing is **on by default** (`gateway.multiplex_profiles` defaults to
-`true`), with one safety rule: an *unset* flag is a request the default gateway
+`true`), with one safety rule: an _unset_ flag is a request the default gateway
 settles at boot, never a verdict. Each start it runs the same preflight as
 [`minerva gateway migrate --multiplex`](#migrating-from-per-profile-gateways) and
 multiplexes only when the fold would have been safe — two
 or more profiles, no secondary still running its own gateway (live process or
-installed service, or under s6 a per-profile slot that is actually *up*), no
+installed service, or under s6 a per-profile slot that is actually _up_), no
 duplicate bot credential, and no port-binding platform without a `/p/<profile>/`
 ingress. **Unset means on**: when nothing blocks, the gateway multiplexes and
 writes `gateway.multiplex_profiles: true` into the default profile's
@@ -151,7 +151,7 @@ only when no gateway runs.
 - Many low-traffic profiles that don't each justify a full process.
 - You want a single thing to start, monitor, and restart.
 
-One-process-per-profile is no longer a topology to *choose* implicitly: a named
+One-process-per-profile is no longer a topology to _choose_ implicitly: a named
 profile's `gateway install` / `gateway start` refuses without `--force` (see
 [No new per-profile gateways](#no-new-per-profile-gateways)). A profile that
 still needs its own gateway while a multiplexing gap is open can set the
@@ -172,7 +172,7 @@ hermes config set gateway.multiplex_profiles true
 hermes gateway restart
 ```
 
-Equivalently, in the default profile's `~/.hermes/config.yaml`:
+Equivalently, in the default profile's `~/.minerva/config.yaml`:
 
 ```yaml
 gateway:
@@ -231,18 +231,18 @@ The dashboard and Desktop **Stop** / **Start** buttons for a served profile do t
 same thing: Stop parks it (`/api/gateway/stop?profile=coder` spawns
 `minerva -p coder gateway stop`), Start unparks it while a host gateway is live,
 and `/api/status` lists `parked_profiles`. Start on a named profile that is
-*not* parked still answers `409` — it would need a gateway of its own.
+_not_ parked still answers `409` — it would need a gateway of its own.
 
 #### Parked vs `gateway.standalone: true`
 
 The two never apply to the same profile at the same time, and neither one
 implies the other:
 
-| Profile | Host serves it | `-p X gateway stop` | `-p X gateway start` |
-|---|---|---|---|
-| Served (default case) | yes | parks it (marker + `unserve-profile`) | already served |
-| Parked (`gateway.parked` exists) | no, until unparked | already parked | unparks (marker removed + `serve-profile`) |
-| Standalone (`gateway.standalone: true`) | never | stops **its own** gateway process; writes no marker | starts its own gateway |
+| Profile                                 | Host serves it     | `-p X gateway stop`                                 | `-p X gateway start`                       |
+| --------------------------------------- | ------------------ | --------------------------------------------------- | ------------------------------------------ |
+| Served (default case)                   | yes                | parks it (marker + `unserve-profile`)               | already served                             |
+| Parked (`gateway.parked` exists)        | no, until unparked | already parked                                      | unparks (marker removed + `serve-profile`) |
+| Standalone (`gateway.standalone: true`) | never              | stops **its own** gateway process; writes no marker | starts its own gateway                     |
 
 `gateway.standalone` wins: the host never writes `gateway.parked` for a
 standalone profile and never serves it, parked or not, so `stop` and `start` on
@@ -370,9 +370,9 @@ answers `409` with the same explanation (rendered as an inline notice on the Sys
 page). "Restart" restarts the multiplexer (the process that actually serves the
 profile) instead of spawning a `-p coder gateway restart` that
 could only fail. Because that restart reconnects every bot on the device, both apps
-first ask *"Restart the shared gateway? All bots on this device reconnect: default,
-coder, research"* (the list is the running gateway's `served_profiles`) and report
-*"Shared gateway restarted (3 bots)"* when it completes. A standalone profile keeps
+first ask _"Restart the shared gateway? All bots on this device reconnect: default,
+coder, research"_ (the list is the running gateway's `served_profiles`) and report
+_"Shared gateway restarted (3 bots)"_ when it completes. A standalone profile keeps
 the plain restart. `/api/status?profile=coder` carries the same list as
 `gateway_shared_with` (null for a standalone gateway).
 "Served" is read from the running gateway's own record (`served_profiles` in the
@@ -383,7 +383,7 @@ environment, or when profiles were added after the gateway started.
 The setup flows follow the same rule: `minerva -p coder setup gateway`, `minerva -p coder setup`,
 `minerva -p coder gateway setup` and `minerva -p coder import` configure the profile's bots but
 skip the "install the gateway background service" step for a served profile, printing
-*"Profile 'coder' is already served by the default multiplexer"* instead of registering a
+_"Profile 'coder' is already served by the default multiplexer"_ instead of registering a
 stray unit or plist that could only sit dead. Add the bot token and the running multiplexer
 picks it up.
 
@@ -433,14 +433,14 @@ no API server is enabled); it serves three kinds of profile-prefixed paths:
   is not being served; `minerva gateway status --profile work` shows
   `whatsapp: not served under multiplex (shared ingress owned by default)`.
   The one exception is a profile that opted out with `gateway.standalone:
-  true` — it runs its own WhatsApp bridge and relay in its own gateway, as any
+true` — it runs its own WhatsApp bridge and relay in its own gateway, as any
   standalone gateway does.
 
 Authentication follows the profile named in the URL. Unprefixed endpoints keep
 using the default listener's existing credentials.
 
 - `/p/coder/...` API-server requests must use `API_SERVER_KEY` from
-  `~/.hermes/profiles/coder/.env`; the default listener key is rejected. Under
+  `~/.minerva/profiles/coder/.env`; the default listener key is rejected. Under
   the multiplexer that key only authenticates the prefix — it does not turn on a
   second `api_server` listener in the secondary profile, so you do not need to
   pin `platforms.api_server.enabled: false` in the secondary's `config.yaml`.
@@ -486,16 +486,16 @@ channel secret, Teams app credentials, BlueBubbles password, …) and runs under
 coder's runtime scope; the default profile's own `/path` is untouched, and a
 profile that has no adapter for a path gets `404`, never another profile's bot.
 
-| Platform | Secondary profile's callback URL on the shared listener | Verified with the named profile's |
-|---|---|---|
-| Twilio SMS (`sms`) | `https://<host>/p/<profile>/webhooks/twilio` | `TWILIO_AUTH_TOKEN` signature (`SMS_WEBHOOK_URL` must be this URL) |
-| LINE (`line`) | `https://<host>/p/<profile>/line/webhook` (media: `/p/<profile>/line/media/...`) | `LINE_CHANNEL_SECRET` |
-| Microsoft Teams (`teams`) | `https://<host>/p/<profile>/api/messages` | Bot Framework token for `TEAMS_CLIENT_ID` |
-| BlueBubbles (`bluebubbles`) | `http://<host>/p/<profile>/bluebubbles-webhook` (registered with the server automatically) | `BLUEBUBBLES_PASSWORD` |
-| Microsoft Graph (`msgraph_webhook`) | `https://<host>/p/<profile>/msgraph/webhook` | `extra.client_state` |
-| WhatsApp Cloud (`whatsapp_cloud`) | `https://<host>/p/<profile>/whatsapp/webhook` | `WHATSAPP_CLOUD_APP_SECRET` / verify token |
-| WeCom callback (`wecom_callback`) | `https://<host>/p/<profile>/wecom/callback` | the app's callback token / AES key |
-| Feishu webhook mode (`feishu`) | `https://<host>/p/<profile>/feishu/webhook` | `FEISHU_VERIFICATION_TOKEN` / `FEISHU_ENCRYPT_KEY` |
+| Platform                            | Secondary profile's callback URL on the shared listener                                    | Verified with the named profile's                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Twilio SMS (`sms`)                  | `https://<host>/p/<profile>/webhooks/twilio`                                               | `TWILIO_AUTH_TOKEN` signature (`SMS_WEBHOOK_URL` must be this URL) |
+| LINE (`line`)                       | `https://<host>/p/<profile>/line/webhook` (media: `/p/<profile>/line/media/...`)           | `LINE_CHANNEL_SECRET`                                              |
+| Microsoft Teams (`teams`)           | `https://<host>/p/<profile>/api/messages`                                                  | Bot Framework token for `TEAMS_CLIENT_ID`                          |
+| BlueBubbles (`bluebubbles`)         | `http://<host>/p/<profile>/bluebubbles-webhook` (registered with the server automatically) | `BLUEBUBBLES_PASSWORD`                                             |
+| Microsoft Graph (`msgraph_webhook`) | `https://<host>/p/<profile>/msgraph/webhook`                                               | `extra.client_state`                                               |
+| WhatsApp Cloud (`whatsapp_cloud`)   | `https://<host>/p/<profile>/whatsapp/webhook`                                              | `WHATSAPP_CLOUD_APP_SECRET` / verify token                         |
+| WeCom callback (`wecom_callback`)   | `https://<host>/p/<profile>/wecom/callback`                                                | the app's callback token / AES key                                 |
+| Feishu webhook mode (`feishu`)      | `https://<host>/p/<profile>/feishu/webhook`                                                | `FEISHU_VERIFICATION_TOKEN` / `FEISHU_ENCRYPT_KEY`                 |
 
 `<host>` is the public hostname (tunnel, reverse proxy) in front of the default
 profile's listener; a custom `webhook_path` in the profile's config moves the
@@ -586,7 +586,7 @@ profile B receives B's value for such a name, or nothing if B has none, never th
 default profile's. MCP servers are connected **per profile**: two profiles that
 both name a server `github` with their own token get two connections and each
 sees only its own tools; profiles whose `mcp_servers` entry is identical (same
-route *and* credentials, including mTLS `client_cert`/`client_key`) share one
+route _and_ credentials, including mTLS `client_cert`/`client_key`) share one
 connection, and an owner's `/reload-mcp`
 re-registers the sharing profiles' tools without them reloading. `auth: oauth`
 servers are never shared across profiles: each profile holds its own token under
@@ -662,38 +662,38 @@ their stdin payload carries a `profile` field naming the profile that fired them
 A quick reference for what a multiplexed turn resolves from **its own**
 profile and never shares with the default or any sibling:
 
-| Concern | Resolved from | Behaviour when the profile lacks it |
-|---|---|---|
-| Provider keys, bot tokens, `${VAR}` refs in `config.yaml` | The profile's own `.env` (its secret scope) | Unresolved / no adapter — never the default profile's value |
-| Authorization (`GATEWAY_ALLOW_ALL_USERS`, `GATEWAY_ALLOWED_USERS`, per-platform allowlists and allow-all opt-ins) | The owning profile's `.env` and `config.yaml` | Closed — a default-profile opt-in never opens a secondary's bot |
-| Slash-command gating (`allow_admin_from`, `user_allowed_commands`, `group_allow_admin_from`; see [Slash commands](../reference/slash-commands.md)) | The profile whose bot received the message — a secondary's own platform `extra` block governs its bots, not the default profile's | Fail closed: a served profile whose config the multiplexer has not loaded is gated with an **empty** admin list and no user-enabled commands, so only the always-allowed floor (`/help`, `/whoami`) runs — never the default profile's open policy |
-| HTTP endpoints (`/p/<profile>/api/...`, `/p/<profile>/webhooks/...`, platform event callbacks) | The named profile's `API_SERVER_KEY`, `profile:`-bound webhook routes, and its own adapter | `401`/`404`; delivery without an adapter is `502`/`503`, never another profile's bot |
-| Inbound-port platforms (`/p/<profile>/webhooks/twilio`, `/p/<profile>/line/webhook`, `/p/<profile>/api/messages`, …) | The named profile's own adapter and its secret (Twilio auth token, LINE channel secret, Teams app, BlueBubbles password, …); replies leave through that adapter | `401`/`403` on a wrong secret, `404` when the profile has no such adapter — never the default profile's adapter |
-| Adapter settings (`*_REQUIRE_MENTION`, `*_REACTIONS`, `*_ALLOW_BOTS`, `*_PROXY`, Discord `allow_mentions`, Matrix `allowed_users` / `ignore_user_patterns`, webhook host/port/URL, Matrix thread/session/E2EE policy, Discord backfill/attachment caps, Buzz reply mode, A2A agent card / public URL, WhatsApp bridge policy, Yuanbao home channel) | The owning profile, in this order: explicit `.env` value → its `config.yaml` → the adapter's default | The adapter's documented default — never the default profile's setting. Single-profile installs keep env-over-YAML exactly as each platform page documents |
-| `MEDIA:` attachment denylist | Every home under `profiles/` plus the default home, enumerated at check time | A turn can never attach another profile's `.env`, `auth.json`, `state.db`, sessions or token stores |
-| stdio MCP child environment | Safe baseline + the profile's scoped values for secret-source names + the server's own `env:` | A name the profile lacks is absent from the child — no default-profile fallthrough |
-| Outbound egress (`send_message`, shutdown/restart/`/update` notices, `/loop` wakeups, `profile:`-bound webhook delivery, `github_comment` tokens) | The profile's own connected adapter and `.env` | Clear failure; never posts through the default profile's bot |
-| Session namespace | `agent:<profile>:…` (default keeps `agent:main:…`) | Two profiles on the same chat never share history |
-| Logs | `agent.log` / `errors.log` / `gateway.log` under the profile's own home | — |
-| Terminal sandbox settings (`terminal.*`, SSH targets) | The profile's `config.yaml` | Documented default; unparsable config → execution refused |
-| Working directory of a turn (unset `terminal.cwd`) | Same rule as a standalone gateway: `$HOME` for the local backend, sandbox default otherwise | Never the directory the multiplexer process was launched from |
-| Command approvals (`command_allowlist`, "always" choices) | The profile's own `config.yaml` | A default-profile "always" never pre-approves a secondary's command; a secondary's choice is saved to its own config |
-| Sandbox credential-file mounts (`terminal.credential_files`), `security.redact_secrets`, `browser.*` engine/headed flags, `lsp.*`, auxiliary-provider health marks, `logs/mcp-stderr.log` | The profile's own `config.yaml` / `.env` | Documented default — never the launch profile's cached value |
-| Cloud-SDK credential clients (Bedrock boto3 clients + model discovery, Azure Entra credential), credential-fetched catalogs (DeepInfra, Copilot context limits, Nous reasoning caps, Ramp Router efforts, xAI / OpenRouter image models, custom-endpoint `/models`), Camofox VNC address, computer-use aux-vision routing, skill-sync push, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Yuanbao "active" adapter, Langfuse client | The profile's own `.env` / `config.yaml` / `<home>/cache` | Documented default — never the launch profile's cached value or its credentials |
-| Session-search knobs (`sessions.cjk_fts`, `sessions.search_slow_ms`) | The profile's `config.yaml` | Documented default — never the default profile's bridged value |
-| RoomLink capability catalog and the signed execution policy it advertises to a remote Bot (`approvals.mode`, `agent.max_turns`, `platform_toolsets.api_server`) | The served profile named by the request (`/p/<profile>/v1/room-members/...`, the RPC `profile` param); `target_profile` is **required** on every catalog — there is no `HERMES_PROFILE` fallback | Invitation/capabilities fail with the offending `target_profile` named; a profile that does not exist is refused, never resolved from the launch profile's config |
-| Platform proxies (`TELEGRAM_PROXY`, `DISCORD_PROXY`, `HTTPS_PROXY`, …) | The profile's own `.env` | Direct connection — never the default profile's proxy |
-| MCP discovery in the Desktop/dashboard backend | Once per served profile home | A profile selected after another has already built an agent still discovers its own `mcp_servers` |
-| Settings changed from a Desktop / TUI session (`/busy`, `/verbose`, `/approval`, `/cwd`, theme and display toggles) | The `config.yaml` of the profile that owns the session, even when the RPC carries only the session id | The session's own profile is written; the launch profile's `config.yaml` and its `TERMINAL_CWD` are never touched |
-| MCP connections in the Desktop/dashboard backend and the per-profile cron ticker | Keyed per served profile even with `gateway.multiplex_profiles` off — same rule as the multiplexer | A same-named `mcp_servers` entry with other credentials is its own connection; a served profile never calls a server as another profile |
-| Dashboard actions (`minerva -p <name> …` spawned by the Desktop/dashboard) | A scrubbed child env pinned to that profile's `HERMES_HOME` | The child loads its own `.env`; the dashboard profile's tokens and ports are not inherited |
-| Every child that acts for a served profile (slash worker, Bot Chat delivery, A2A forward, `key_cmd` helper, browser driver) | That profile's own `.env` + secret sources over a credential-scrubbed base — with or without `gateway.multiplex_profiles` (the Desktop/dashboard `?profile=` route counts) | Absent from the child — a key that reached the launch process only through systemd / Compose / the shell is never inherited by another profile's child |
-| Authorization gates in a child spawned for another profile (`*_ALLOWED_USERS` / `*_ALLOWED_CHANNELS` / `*_IGNORED_CHANNELS` / `*_ALLOW_ALL_USERS` / `*_ALLOW_BOTS`, `GATEWAY_ALLOW*`) — dashboard `minerva -p <name>` actions, kanban workers, Bot Chat delivery, the post-update per-profile `gateway restart` | The child's own `.env` / `config.yaml`, loaded by the child itself | Closed (the adapter's documented default) — a gate exported into the spawning process by a unit file or the shell is dropped before the child starts, so profile B never enforces profile A's channel or user list; a same-profile child keeps it |
-| Routed-profile detection in an embedding host that mirrors the served profile into the live `HERMES_HOME` env var for legacy readers (Minerva WebUI) | The launch home the host pinned with `hermes_constants.pin_process_hermes_home()`; MCP connection keys, the launch-env strip for a served profile's children, the bridged allow-all seed and the `terminal.*` env-bridge guard all compare against it | Without a pin the live env var is the launch home, exactly as before — a host that never mutates `HERMES_HOME` needs nothing |
-| The launch (default) profile's own credentials in a `minerva serve` / dashboard process that also serves another profile | Its `.env` + secret sources over the process env **frozen the moment the first other profile is served**; not re-read afterwards | A credential rotated only in the process env (`systemctl set-environment`, a refreshed `op run` wrapper that did not re-exec) is not picked up until the process restarts — put rotating keys in `.env` or a secret source, or restart after rotating |
-| Cron `.env` tuning (`HERMES_CRON_TIMEOUT`, `HERMES_MODEL` fallback, `HERMES_CRON_MAX_PARALLEL`, prefill file), worker / Bot Chat child env | The profile's own `.env`; children never inherit the default profile's `.env` settings or bridged `TERMINAL_*` policy | Cron defaults / model refusal, exactly as a standalone `minerva -p <name> gateway run` |
-| Kanban workers and notifications for a profile's tasks | The assignee's `.env` + `config.yaml` (toolset pin, terminal backend, media policy, display language) | — |
-| `/loop` ticks, `background_process_notifications` gate, `notice_delivery`, background-process checkpoint recovery | The owning profile's `state.db` / `config.yaml` / `processes.json` | — |
+| Concern                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Resolved from                                                                                                                                                                                                                                         | Behaviour when the profile lacks it                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Provider keys, bot tokens, `${VAR}` refs in `config.yaml`                                                                                                                                                                                                                                                                                                                                                                                                                                       | The profile's own `.env` (its secret scope)                                                                                                                                                                                                           | Unresolved / no adapter — never the default profile's value                                                                                                                                                                                           |
+| Authorization (`GATEWAY_ALLOW_ALL_USERS`, `GATEWAY_ALLOWED_USERS`, per-platform allowlists and allow-all opt-ins)                                                                                                                                                                                                                                                                                                                                                                               | The owning profile's `.env` and `config.yaml`                                                                                                                                                                                                         | Closed — a default-profile opt-in never opens a secondary's bot                                                                                                                                                                                       |
+| Slash-command gating (`allow_admin_from`, `user_allowed_commands`, `group_allow_admin_from`; see [Slash commands](../reference/slash-commands.md))                                                                                                                                                                                                                                                                                                                                              | The profile whose bot received the message — a secondary's own platform `extra` block governs its bots, not the default profile's                                                                                                                     | Fail closed: a served profile whose config the multiplexer has not loaded is gated with an **empty** admin list and no user-enabled commands, so only the always-allowed floor (`/help`, `/whoami`) runs — never the default profile's open policy    |
+| HTTP endpoints (`/p/<profile>/api/...`, `/p/<profile>/webhooks/...`, platform event callbacks)                                                                                                                                                                                                                                                                                                                                                                                                  | The named profile's `API_SERVER_KEY`, `profile:`-bound webhook routes, and its own adapter                                                                                                                                                            | `401`/`404`; delivery without an adapter is `502`/`503`, never another profile's bot                                                                                                                                                                  |
+| Inbound-port platforms (`/p/<profile>/webhooks/twilio`, `/p/<profile>/line/webhook`, `/p/<profile>/api/messages`, …)                                                                                                                                                                                                                                                                                                                                                                            | The named profile's own adapter and its secret (Twilio auth token, LINE channel secret, Teams app, BlueBubbles password, …); replies leave through that adapter                                                                                       | `401`/`403` on a wrong secret, `404` when the profile has no such adapter — never the default profile's adapter                                                                                                                                       |
+| Adapter settings (`*_REQUIRE_MENTION`, `*_REACTIONS`, `*_ALLOW_BOTS`, `*_PROXY`, Discord `allow_mentions`, Matrix `allowed_users` / `ignore_user_patterns`, webhook host/port/URL, Matrix thread/session/E2EE policy, Discord backfill/attachment caps, Buzz reply mode, A2A agent card / public URL, WhatsApp bridge policy, Yuanbao home channel)                                                                                                                                             | The owning profile, in this order: explicit `.env` value → its `config.yaml` → the adapter's default                                                                                                                                                  | The adapter's documented default — never the default profile's setting. Single-profile installs keep env-over-YAML exactly as each platform page documents                                                                                            |
+| `MEDIA:` attachment denylist                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Every home under `profiles/` plus the default home, enumerated at check time                                                                                                                                                                          | A turn can never attach another profile's `.env`, `auth.json`, `state.db`, sessions or token stores                                                                                                                                                   |
+| stdio MCP child environment                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Safe baseline + the profile's scoped values for secret-source names + the server's own `env:`                                                                                                                                                         | A name the profile lacks is absent from the child — no default-profile fallthrough                                                                                                                                                                    |
+| Outbound egress (`send_message`, shutdown/restart/`/update` notices, `/loop` wakeups, `profile:`-bound webhook delivery, `github_comment` tokens)                                                                                                                                                                                                                                                                                                                                               | The profile's own connected adapter and `.env`                                                                                                                                                                                                        | Clear failure; never posts through the default profile's bot                                                                                                                                                                                          |
+| Session namespace                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `agent:<profile>:…` (default keeps `agent:main:…`)                                                                                                                                                                                                    | Two profiles on the same chat never share history                                                                                                                                                                                                     |
+| Logs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `agent.log` / `errors.log` / `gateway.log` under the profile's own home                                                                                                                                                                               | —                                                                                                                                                                                                                                                     |
+| Terminal sandbox settings (`terminal.*`, SSH targets)                                                                                                                                                                                                                                                                                                                                                                                                                                           | The profile's `config.yaml`                                                                                                                                                                                                                           | Documented default; unparsable config → execution refused                                                                                                                                                                                             |
+| Working directory of a turn (unset `terminal.cwd`)                                                                                                                                                                                                                                                                                                                                                                                                                                              | Same rule as a standalone gateway: `$HOME` for the local backend, sandbox default otherwise                                                                                                                                                           | Never the directory the multiplexer process was launched from                                                                                                                                                                                         |
+| Command approvals (`command_allowlist`, "always" choices)                                                                                                                                                                                                                                                                                                                                                                                                                                       | The profile's own `config.yaml`                                                                                                                                                                                                                       | A default-profile "always" never pre-approves a secondary's command; a secondary's choice is saved to its own config                                                                                                                                  |
+| Sandbox credential-file mounts (`terminal.credential_files`), `security.redact_secrets`, `browser.*` engine/headed flags, `lsp.*`, auxiliary-provider health marks, `logs/mcp-stderr.log`                                                                                                                                                                                                                                                                                                       | The profile's own `config.yaml` / `.env`                                                                                                                                                                                                              | Documented default — never the launch profile's cached value                                                                                                                                                                                          |
+| Cloud-SDK credential clients (Bedrock boto3 clients + model discovery, Azure Entra credential), credential-fetched catalogs (DeepInfra, Copilot context limits, Nous reasoning caps, Ramp Router efforts, xAI / OpenRouter image models, custom-endpoint `/models`), Camofox VNC address, computer-use aux-vision routing, skill-sync push, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Yuanbao "active" adapter, Langfuse client | The profile's own `.env` / `config.yaml` / `<home>/cache`                                                                                                                                                                                             | Documented default — never the launch profile's cached value or its credentials                                                                                                                                                                       |
+| Session-search knobs (`sessions.cjk_fts`, `sessions.search_slow_ms`)                                                                                                                                                                                                                                                                                                                                                                                                                            | The profile's `config.yaml`                                                                                                                                                                                                                           | Documented default — never the default profile's bridged value                                                                                                                                                                                        |
+| RoomLink capability catalog and the signed execution policy it advertises to a remote Bot (`approvals.mode`, `agent.max_turns`, `platform_toolsets.api_server`)                                                                                                                                                                                                                                                                                                                                 | The served profile named by the request (`/p/<profile>/v1/room-members/...`, the RPC `profile` param); `target_profile` is **required** on every catalog — there is no `HERMES_PROFILE` fallback                                                      | Invitation/capabilities fail with the offending `target_profile` named; a profile that does not exist is refused, never resolved from the launch profile's config                                                                                     |
+| Platform proxies (`TELEGRAM_PROXY`, `DISCORD_PROXY`, `HTTPS_PROXY`, …)                                                                                                                                                                                                                                                                                                                                                                                                                          | The profile's own `.env`                                                                                                                                                                                                                              | Direct connection — never the default profile's proxy                                                                                                                                                                                                 |
+| MCP discovery in the Desktop/dashboard backend                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Once per served profile home                                                                                                                                                                                                                          | A profile selected after another has already built an agent still discovers its own `mcp_servers`                                                                                                                                                     |
+| Settings changed from a Desktop / TUI session (`/busy`, `/verbose`, `/approval`, `/cwd`, theme and display toggles)                                                                                                                                                                                                                                                                                                                                                                             | The `config.yaml` of the profile that owns the session, even when the RPC carries only the session id                                                                                                                                                 | The session's own profile is written; the launch profile's `config.yaml` and its `TERMINAL_CWD` are never touched                                                                                                                                     |
+| MCP connections in the Desktop/dashboard backend and the per-profile cron ticker                                                                                                                                                                                                                                                                                                                                                                                                                | Keyed per served profile even with `gateway.multiplex_profiles` off — same rule as the multiplexer                                                                                                                                                    | A same-named `mcp_servers` entry with other credentials is its own connection; a served profile never calls a server as another profile                                                                                                               |
+| Dashboard actions (`minerva -p <name> …` spawned by the Desktop/dashboard)                                                                                                                                                                                                                                                                                                                                                                                                                      | A scrubbed child env pinned to that profile's `HERMES_HOME`                                                                                                                                                                                           | The child loads its own `.env`; the dashboard profile's tokens and ports are not inherited                                                                                                                                                            |
+| Every child that acts for a served profile (slash worker, Bot Chat delivery, A2A forward, `key_cmd` helper, browser driver)                                                                                                                                                                                                                                                                                                                                                                     | That profile's own `.env` + secret sources over a credential-scrubbed base — with or without `gateway.multiplex_profiles` (the Desktop/dashboard `?profile=` route counts)                                                                            | Absent from the child — a key that reached the launch process only through systemd / Compose / the shell is never inherited by another profile's child                                                                                                |
+| Authorization gates in a child spawned for another profile (`*_ALLOWED_USERS` / `*_ALLOWED_CHANNELS` / `*_IGNORED_CHANNELS` / `*_ALLOW_ALL_USERS` / `*_ALLOW_BOTS`, `GATEWAY_ALLOW*`) — dashboard `minerva -p <name>` actions, kanban workers, Bot Chat delivery, the post-update per-profile `gateway restart`                                                                                                                                                                                 | The child's own `.env` / `config.yaml`, loaded by the child itself                                                                                                                                                                                    | Closed (the adapter's documented default) — a gate exported into the spawning process by a unit file or the shell is dropped before the child starts, so profile B never enforces profile A's channel or user list; a same-profile child keeps it     |
+| Routed-profile detection in an embedding host that mirrors the served profile into the live `HERMES_HOME` env var for legacy readers (Minerva WebUI)                                                                                                                                                                                                                                                                                                                                            | The launch home the host pinned with `hermes_constants.pin_process_hermes_home()`; MCP connection keys, the launch-env strip for a served profile's children, the bridged allow-all seed and the `terminal.*` env-bridge guard all compare against it | Without a pin the live env var is the launch home, exactly as before — a host that never mutates `HERMES_HOME` needs nothing                                                                                                                          |
+| The launch (default) profile's own credentials in a `minerva serve` / dashboard process that also serves another profile                                                                                                                                                                                                                                                                                                                                                                        | Its `.env` + secret sources over the process env **frozen the moment the first other profile is served**; not re-read afterwards                                                                                                                      | A credential rotated only in the process env (`systemctl set-environment`, a refreshed `op run` wrapper that did not re-exec) is not picked up until the process restarts — put rotating keys in `.env` or a secret source, or restart after rotating |
+| Cron `.env` tuning (`HERMES_CRON_TIMEOUT`, `HERMES_MODEL` fallback, `HERMES_CRON_MAX_PARALLEL`, prefill file), worker / Bot Chat child env                                                                                                                                                                                                                                                                                                                                                      | The profile's own `.env`; children never inherit the default profile's `.env` settings or bridged `TERMINAL_*` policy                                                                                                                                 | Cron defaults / model refusal, exactly as a standalone `minerva -p <name> gateway run`                                                                                                                                                                |
+| Kanban workers and notifications for a profile's tasks                                                                                                                                                                                                                                                                                                                                                                                                                                          | The assignee's `.env` + `config.yaml` (toolset pin, terminal backend, media policy, display language)                                                                                                                                                 | —                                                                                                                                                                                                                                                     |
+| `/loop` ticks, `background_process_notifications` gate, `notice_delivery`, background-process checkpoint recovery                                                                                                                                                                                                                                                                                                                                                                               | The owning profile's `state.db` / `config.yaml` / `processes.json`                                                                                                                                                                                    | —                                                                                                                                                                                                                                                     |
 
 What is **shared** by design: the process, its PID/lock and `gateway_state.json`
 (default home), the one HTTP listener, and the `profile_routes` table (declared
@@ -754,32 +754,32 @@ gateway:
     # An entire Discord server → one profile
     - name: acme-server
       platform: discord
-      guild_id: "1234567890"
+      guild_id: '1234567890'
       profile: acme
 
     # One channel in that server → a different profile
     - name: acme-support
       platform: discord
-      guild_id: "1234567890"
-      chat_id: "9876543210"
+      guild_id: '1234567890'
+      chat_id: '9876543210'
       profile: acme-support
 
     # A Telegram group (no guild concept — chat_id only)
     - name: tg-group
       platform: telegram
-      chat_id: "-1001234567890"
+      chat_id: '-1001234567890'
       profile: tg-profile
 
     # A WhatsApp DM — write the phone number; JID and LID forms also match
     - name: owner-whatsapp
       platform: whatsapp
-      chat_id: "15551234567"
+      chat_id: '15551234567'
       profile: owner
 
     # One Teams user across DMs, groups, and channels (exact sender id)
     - name: teams-owner
       platform: teams
-      user_id: "00000000-0000-0000-0000-000000000000"
+      user_id: '00000000-0000-0000-0000-000000000000'
       profile: owner
 ```
 
@@ -818,12 +818,12 @@ with a secondary profile's dedicated bot. Messages arriving at a secondary
 profile's own bot stay in that profile:
 
 ```yaml
-    # Pin one user's DM with team_b's OWN bot to a third profile
-    - name: teamb-owner-dm
-      platform: telegram
-      bot_profile: team_b
-      chat_id: "72719239"
-      profile: ops-for-team-b
+# Pin one user's DM with team_b's OWN bot to a third profile
+- name: teamb-owner-dm
+  platform: telegram
+  bot_profile: team_b
+  chat_id: '72719239'
+  profile: ops-for-team-b
 ```
 
 Authorization for a routed message is always decided by the **receiving bot's
@@ -945,12 +945,12 @@ script.
 Each profile installs its own service with a unique name, so installations
 never clash:
 
-| Platform | Path                                                              |
-| -------- | ----------------------------------------------------------------- |
-| macOS    | `~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist`        |
-| Linux    | `~/.config/systemd/user/hermes-gateway-<profile>.service`         |
+| Platform | Path                                                        |
+| -------- | ----------------------------------------------------------- |
+| macOS    | `~/Library/LaunchAgents/ai.minerva.gateway-<profile>.plist` |
+| Linux    | `~/.config/systemd/user/hermes-gateway-<profile>.service`   |
 
-The default profile keeps the historical names: `ai.hermes.gateway.plist` /
+The default profile keeps the historical names: `ai.minerva.gateway.plist` /
 `hermes-gateway.service`.
 
 ## Viewing logs
@@ -959,18 +959,18 @@ Each profile writes to its own log files:
 
 ```bash
 # Default profile
-tail -f ~/.hermes/logs/gateway.log
-tail -f ~/.hermes/logs/gateway.error.log
+tail -f ~/.minerva/logs/gateway.log
+tail -f ~/.minerva/logs/gateway.error.log
 
 # Named profile
-tail -f ~/.hermes/profiles/<name>/logs/gateway.log
-tail -f ~/.hermes/profiles/<name>/logs/gateway.error.log
+tail -f ~/.minerva/profiles/<name>/logs/gateway.log
+tail -f ~/.minerva/profiles/<name>/logs/gateway.error.log
 ```
 
 Stream every profile's log simultaneously:
 
 ```bash
-tail -f ~/.hermes/logs/gateway.log ~/.hermes/profiles/*/logs/gateway.log
+tail -f ~/.minerva/logs/gateway.log ~/.minerva/profiles/*/logs/gateway.log
 ```
 
 The CLI also has a structured log viewer:
@@ -995,13 +995,13 @@ systemctl --user list-units 'hermes-gateway-*'   # Linux — units
 Every profile keeps its config inside its own directory:
 
 ```
-~/.hermes/profiles/<name>/
+~/.minerva/profiles/<name>/
 ├── .env              # API keys, bot tokens (chmod 600)
 ├── config.yaml       # model, provider, toolsets, gateway settings
 └── SOUL.md           # personality / system prompt
 ```
 
-The default profile uses `~/.hermes/` directly with the same three files.
+The default profile uses `~/.minerva/` directly with the same three files.
 
 Edit them with any editor or via the CLI:
 
@@ -1030,7 +1030,7 @@ to sleep when idle. Two patterns:
 ```bash
 caffeinate -dis                    # block display, idle, and system sleep
 caffeinate -dis -t 28800           # same, auto-exit after 8 hours
-caffeinate -i -w $(cat ~/.hermes/gateway.pid) &   # awake while default gateway runs
+caffeinate -i -w $(cat ~/.minerva/gateway.pid) &   # awake while default gateway runs
 
 # Persistent: run in background and forget
 nohup caffeinate -dis >/dev/null 2>&1 &
@@ -1041,15 +1041,15 @@ pmset -g assertions | grep -iE 'caffeinate|prevent|user is active'
 pkill caffeinate
 ```
 
-| Flag   | Effect                                            |
-| ------ | ------------------------------------------------- |
-| `-d`   | block display sleep                               |
-| `-i`   | block idle system sleep (default)                 |
-| `-m`   | block disk sleep                                  |
-| `-s`   | block system sleep (AC-powered Macs only)         |
-| `-u`   | simulate user activity (prevents screen lock)     |
-| `-t N` | auto-exit after `N` seconds                       |
-| `-w P` | exit when PID `P` exits                           |
+| Flag   | Effect                                        |
+| ------ | --------------------------------------------- |
+| `-d`   | block display sleep                           |
+| `-i`   | block idle system sleep (default)             |
+| `-m`   | block disk sleep                              |
+| `-s`   | block system sleep (AC-powered Macs only)     |
+| `-u`   | simulate user activity (prevents screen lock) |
+| `-t N` | auto-exit after `N` seconds                   |
+| `-w P` | exit when PID `P` exits                       |
 
 :::warning Lid-close still sleeps the Mac
 `caffeinate` cannot override the hardware-driven lid-close sleep on MacBooks.
@@ -1085,7 +1085,7 @@ To audit:
 
 ```bash
 grep -H 'TELEGRAM_BOT_TOKEN\|DISCORD_BOT_TOKEN' \
-     ~/.hermes/.env ~/.hermes/profiles/*/.env
+     ~/.minerva/.env ~/.minerva/profiles/*/.env
 ```
 
 ## Migrating from per-profile gateways
@@ -1113,7 +1113,7 @@ the host gateway with `gateway.standalone: true` (see
 ### Docker / Minerva Cloud (s6-supervised container)
 
 Inside the official image every profile has an s6 slot
-(`/run/service/gateway-<profile>`). The container's boot registers every *named*
+(`/run/service/gateway-<profile>`). The container's boot registers every _named_
 slot down and folds its autostart intent into the root slot, so a fresh boot
 already multiplexes. An **in-place** update no longer needs a container restart
 to converge either: `minerva gateway migrate --multiplex` (and the hook `hermes
@@ -1148,12 +1148,12 @@ The unattended hook only folds profiles that share **one UNIX user, one service
 domain and one `profiles/` tree** — the shape `minerva profile create` produces.
 A standalone secondary behind any of these boundaries stops the automatic path:
 
-| boundary | example |
-|---|---|
-| different service manager or scope | default on user systemd, a secondary on **system** systemd (or launchd), or the default detached with a service-managed secondary |
-| more than one installed unit on a profile | a user **and** a system unit for the same profile (the explicit command removes both) |
-| different UNIX user | a system unit with its own `User=`, or a live gateway owned by another uid; a system unit whose `User=` this host cannot resolve — on the secondary **or** on the default — counts as unknown, never as "same user" |
-| `HERMES_HOME` outside `<default home>/profiles/` | a unit pinning `HERMES_HOME=/opt/hermes/profiles/emma` |
+| boundary                                         | example                                                                                                                                                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| different service manager or scope               | default on user systemd, a secondary on **system** systemd (or launchd), or the default detached with a service-managed secondary                                                                                   |
+| more than one installed unit on a profile        | a user **and** a system unit for the same profile (the explicit command removes both)                                                                                                                               |
+| different UNIX user                              | a system unit with its own `User=`, or a live gateway owned by another uid; a system unit whose `User=` this host cannot resolve — on the secondary **or** on the default — counts as unknown, never as "same user" |
+| `HERMES_HOME` outside `<default home>/profiles/` | a unit pinning `HERMES_HOME=/opt/minerva/profiles/emma`                                                                                                                                                             |
 
 In that case `minerva update` prints the boundary it found plus
 `minerva gateway migrate --multiplex`, and changes nothing — no unit is removed
@@ -1178,7 +1178,7 @@ hermes config set gateway.auto_multiplex_migration false
 output and no changes, however eligible the install looks. The setting lives in
 config, so it survives updates — the decision is made once rather than
 re-litigated on every release. It is read from the effective config like every
-other setting, so a value pinned in the managed scope (`/etc/hermes/config.yaml`)
+other setting, so a value pinned in the managed scope (`/etc/minerva/config.yaml`)
 wins over the profile's own file. It governs the **automatic** path only:
 `minerva gateway migrate --multiplex` is an explicit request and still migrates
 (and is the supported way to opt back in). Absent or `true` keeps the default
@@ -1200,7 +1200,7 @@ Older clones that still carry them are flagged by `minerva profile list`.
 
 1. Stops each secondary profile's standalone gateway and uninstalls its
    service (systemd user/system unit or launchd agent). What was removed is
-   recorded in `~/.hermes/gateway_migration.json` for rollback.
+   recorded in `~/.minerva/gateway_migration.json` for rollback.
 2. Sets `gateway.multiplex_profiles: true` in the **default** profile's
    `config.yaml`.
 3. Restarts the default gateway — or installs and starts it on the same service
@@ -1211,10 +1211,10 @@ Older clones that still carry them are flagged by `minerva profile list`.
 
 ### Blockers and fixes
 
-| Blocker | Why | Fix |
-|---|---|---|
-| Two profiles configure the same platform credential (e.g. the same `TELEGRAM_BOT_TOKEN`) | Under one process a bot token can only be polled once; the multiplexer would park the duplicate and that profile's bot would go silent | Remove the token from the second profile, or keep it in `default` and route that profile's chats with [`profile_routes`](#routing-shared-bot-chats-to-profiles-profile_routes) |
-| A secondary profile enables a port-binding platform that has **no** `/p/<profile>/` ingress on the default listener | The multiplexer skips that whole profile (see [rule 2](#2-http-inbound-platforms-are-reached-via-a-pprofile-url-prefix)) | Disable the platform in that profile (`platforms.<name>.enabled: false`), or run the profile standalone: set `gateway.standalone: true` in its own `config.yaml` and wait for the host to rescan (at most 30 seconds), or send its `rescan-profiles` control verb. Use `minerva -p <name> gateway install --force` only where a boundary blocks the fold. |
+| Blocker                                                                                                             | Why                                                                                                                                    | Fix                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Two profiles configure the same platform credential (e.g. the same `TELEGRAM_BOT_TOKEN`)                            | Under one process a bot token can only be polled once; the multiplexer would park the duplicate and that profile's bot would go silent | Remove the token from the second profile, or keep it in `default` and route that profile's chats with [`profile_routes`](#routing-shared-bot-chats-to-profiles-profile_routes)                                                                                                                                                                            |
+| A secondary profile enables a port-binding platform that has **no** `/p/<profile>/` ingress on the default listener | The multiplexer skips that whole profile (see [rule 2](#2-http-inbound-platforms-are-reached-via-a-pprofile-url-prefix))               | Disable the platform in that profile (`platforms.<name>.enabled: false`), or run the profile standalone: set `gateway.standalone: true` in its own `config.yaml` and wait for the host to rescan (at most 30 seconds), or send its `rescan-profiles` control verb. Use `minerva -p <name> gateway install --force` only where a boundary blocks the fold. |
 
 The credential check reuses the gateway's own conflict detection, so its verdict
 matches what the multiplexer does at startup. Which port-binding platforms have
@@ -1257,7 +1257,7 @@ window, the next `minerva gateway migrate --multiplex` sees the flag on, the
 manifest, and no live multiplexer serving the migrated profiles (an installed
 but stopped default unit does not count) and resumes from the manifest instead
 of reporting "already multiplexed". A manifest on disk always means
-*unfinished*: it is the resume record, not a rollback command — there is no
+_unfinished_: it is the resume record, not a rollback command — there is no
 `--standalone` reverse, and the compensator above only ever runs inside a
 single failed apply so that no profile is left without a gateway.
 
@@ -1303,7 +1303,7 @@ If a profile's gateway shows `not running` but a process is still alive:
 
 ```bash
 ps -ef | grep "hermes_cli.*-p <profile>"
-cat ~/.hermes/profiles/<profile>/gateway.pid
+cat ~/.minerva/profiles/<profile>/gateway.pid
 kill -TERM <pid>          # graceful
 kill -KILL <pid>          # if that fails after a few seconds
 <profile> gateway start
@@ -1313,8 +1313,8 @@ kill -KILL <pid>          # if that fails after a few seconds
 
 ```bash
 # macOS
-launchctl unload ~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist
-launchctl load   ~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist
+launchctl unload ~/Library/LaunchAgents/ai.minerva.gateway-<profile>.plist
+launchctl load   ~/Library/LaunchAgents/ai.minerva.gateway-<profile>.plist
 
 # Linux
 systemctl --user restart hermes-gateway-<profile>.service

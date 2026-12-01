@@ -403,8 +403,8 @@ def slack_native_slashes() -> list[tuple[str, str, str]]:
     wanted += [(name, desc, hint or "") for name, desc, hint in _iter_plugin_command_entries()]
 
     entries: list[tuple[str, str, str]] = [
-        ("hermes", t("slash.hermes.description"), "[subcommand] [args]")]
-    seen = {"hermes"}
+        ("minerva", t("slash.minerva.description"), "[subcommand] [args]")]
+    seen = {"minerva"}
     for name, desc, hint in wanted:
         slack_name = _sanitize_slack_name(name)
         if (not slack_name or slack_name in seen or slack_name in _SLACK_RESERVED_COMMANDS

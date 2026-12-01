@@ -3,7 +3,7 @@
 ``.dockerignore`` excludes ``.git``, so ``git rev-parse HEAD`` fails inside
 the published image. CI writes ``install-stamp.json`` before ``docker build``
 (scripts/write_install_stamp.py) and it is COPY'd to the canonical
-``/opt/hermes/install-stamp.json``. ``minerva dump`` reads the
+``/opt/minerva/install-stamp.json``. ``minerva dump`` reads the
 commit from that stamp through ``hermes_cli.version_info``.
 
 A local ``docker build`` (the ``built_image`` fixture in
@@ -58,7 +58,7 @@ def _read_stamp_commit_from_image(image: str) -> str | None:
     r = subprocess.run(
         [
             "docker", "run", "--rm", "--entrypoint", "cat", image,
-            "/opt/hermes/install-stamp.json",
+            "/opt/minerva/install-stamp.json",
         ],
         capture_output=True, text=True, timeout=30,
     )

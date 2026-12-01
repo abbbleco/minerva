@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
-title: "Memory Provider Plugins"
-description: "How to build a memory provider plugin for Minerva Agent"
+title: 'Memory Provider Plugins'
+description: 'How to build a memory provider plugin for Minerva Agent'
 ---
 
 # Building a Memory Provider Plugin
@@ -16,23 +16,23 @@ Memory providers are one of two **provider plugin** types. The other is [Context
 
 Minerva discovers memory providers from four sources, in this precedence order:
 
-| Source | Location | Notes |
-|---|---|---|
-| Bundled | `plugins/memory/<name>/` | Ships with Minerva. Closed to new providers — see [CONTRIBUTING](https://github.com/abbbleco/minerva/blob/main/CONTRIBUTING.md). |
-| User | `$HERMES_HOME/plugins/<name>/` | Dropped in by the user, per profile. |
-| Project | `./.hermes/plugins/<name>/` | Opt-in via `HERMES_ENABLE_PROJECT_PLUGINS=1`. |
-| Package | `hermes_agent.memory_providers` entry point | Distribution supplied by the installation owner; nothing to copy. |
+| Source  | Location                                    | Notes                                                                                                                            |
+| ------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Bundled | `plugins/memory/<name>/`                    | Ships with Minerva. Closed to new providers — see [CONTRIBUTING](https://github.com/abbbleco/minerva/blob/main/CONTRIBUTING.md). |
+| User    | `$HERMES_HOME/plugins/<name>/`              | Dropped in by the user, per profile.                                                                                             |
+| Project | `./.minerva/plugins/<name>/`                 | Opt-in via `HERMES_ENABLE_PROJECT_PLUGINS=1`.                                                                                    |
+| Package | `hermes_agent.memory_providers` entry point | Distribution supplied by the installation owner; nothing to copy.                                                                |
 
 Earlier sources win on a name collision, so a directory dropped into a working
 tree can never shadow a shipped provider.
 
 :::note
 This is the reverse of the general plugin system's later-wins order. A memory
-provider is activated by *name* (`memory.provider`), so shadowing would
+provider is activated by _name_ (`memory.provider`), so shadowing would
 silently redirect the agent's memory rather than merely override a tool.
 :::
 
-Discovery only *enumerates* — it never imports a provider. Nothing runs until
+Discovery only _enumerates_ — it never imports a provider. Nothing runs until
 `memory.provider` names it.
 
 Entry-point discovery does not install packages. Do not inject a provider into
@@ -53,7 +53,7 @@ checks and setup commands remain separate from the Python union.
 
 A directory provider lives in `plugins/memory/<name>/` when bundled with
 Hermes, in `$HERMES_HOME/plugins/<name>/` when installed by a user, or in
-`./.hermes/plugins/<name>/` for a project-local one:
+`./.minerva/plugins/<name>/` for a project-local one:
 
 ```
 plugins/memory/my-provider/
@@ -118,17 +118,17 @@ class MyMemoryProvider(MemoryProvider):
 `initialize(session_id, **kwargs)`. Accept `**kwargs` and tolerate missing optional
 fields; callers may initialize a provider without an agent or a session database.
 
-| Keyword | Meaning |
-|---|---|
-| `hermes_home` | Active profile's storage directory. |
-| `platform` | Session surface, such as `cli`, `gui`, `acp`, or `telegram`. |
-| `session_title` | Stored session title, when available. A display label is not necessarily a user-selected identity. |
-| `session_title_source` | Stored title provenance, when available: `derived`, `llm`, or `user`. Automatic sources must not be mistaken for explicit identity overrides; missing provenance retains a provider's legacy behavior. Shared constants live in `hermes_state_common.py`. |
-| `cwd` | Non-empty logical workspace supplied as `AIAgent(cwd=...)`, available before provider initialization. Omitted for `None` or an empty string. |
-| `gateway_session_key` | Stable messaging-chat identity for per-chat session isolation. |
-| `user_id`, `user_id_alt`, `user_name`, `chat_id` | Gateway identity fields, included when present. |
-| `agent_identity` | Active profile name, when available. |
-| `agent_workspace`, `agent_context` | Runtime agent scope. `agent_workspace` is `hermes`; `agent_context` is `cron` for scheduler runs, `subagent` for `delegate_task` children, else `primary` — skip automatic writes for the non-primary values. |
+| Keyword                                          | Meaning                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hermes_home`                                    | Active profile's storage directory.                                                                                                                                                                                                                       |
+| `platform`                                       | Session surface, such as `cli`, `gui`, `acp`, or `telegram`.                                                                                                                                                                                              |
+| `session_title`                                  | Stored session title, when available. A display label is not necessarily a user-selected identity.                                                                                                                                                        |
+| `session_title_source`                           | Stored title provenance, when available: `derived`, `llm`, or `user`. Automatic sources must not be mistaken for explicit identity overrides; missing provenance retains a provider's legacy behavior. Shared constants live in `hermes_state_common.py`. |
+| `cwd`                                            | Non-empty logical workspace supplied as `AIAgent(cwd=...)`, available before provider initialization. Omitted for `None` or an empty string.                                                                                                              |
+| `gateway_session_key`                            | Stable messaging-chat identity for per-chat session isolation.                                                                                                                                                                                            |
+| `user_id`, `user_id_alt`, `user_name`, `chat_id` | Gateway identity fields, included when present.                                                                                                                                                                                                           |
+| `agent_identity`                                 | Active profile name, when available.                                                                                                                                                                                                                      |
+| `agent_workspace`, `agent_context`               | Runtime agent scope. `agent_workspace` is `hermes`; `agent_context` is `cron` for scheduler runs, `subagent` for `delegate_task` children, else `primary` — skip automatic writes for the non-primary values.                                             |
 
 Do not assume `os.getcwd()` identifies the conversation's workspace: one Desktop
 or gateway backend can serve several sessions. If `cwd` is absent and directory
@@ -150,33 +150,33 @@ workspace; absent or empty cwd remains unpinned.
 
 ### Core Lifecycle
 
-| Method | When Called | Must Implement? |
-|--------|-----------|-----------------|
-| `name` (property) | Always | **Yes** |
-| `is_available()` | Agent init, before activation | **Yes** — no network calls |
-| `initialize(session_id, **kwargs)` | Agent startup | **Yes** |
-| `get_tool_schemas()` | After init, for tool injection | **Yes** |
-| `handle_tool_call(tool_name, args, **kwargs)` | When agent uses your tools | **Yes** (if you have tools) |
+| Method                                        | When Called                    | Must Implement?             |
+| --------------------------------------------- | ------------------------------ | --------------------------- |
+| `name` (property)                             | Always                         | **Yes**                     |
+| `is_available()`                              | Agent init, before activation  | **Yes** — no network calls  |
+| `initialize(session_id, **kwargs)`            | Agent startup                  | **Yes**                     |
+| `get_tool_schemas()`                          | After init, for tool injection | **Yes**                     |
+| `handle_tool_call(tool_name, args, **kwargs)` | When agent uses your tools     | **Yes** (if you have tools) |
 
 ### Config
 
-| Method | Purpose | Must Implement? |
-|--------|---------|-----------------|
-| `get_config_schema()` | Declare config fields for `minerva memory setup` | **Yes** |
-| `save_config(values, hermes_home)` | Write non-secret config to native location | **Yes** (unless env-var-only) |
+| Method                             | Purpose                                          | Must Implement?               |
+| ---------------------------------- | ------------------------------------------------ | ----------------------------- |
+| `get_config_schema()`              | Declare config fields for `minerva memory setup` | **Yes**                       |
+| `save_config(values, hermes_home)` | Write non-secret config to native location       | **Yes** (unless env-var-only) |
 
 ### Optional Hooks
 
-| Method | When Called | Use Case |
-|--------|-----------|----------|
-| `system_prompt_block()` | System prompt assembly | Static provider info |
-| `prefetch(query, *, session_id="")` | Before each API call | Return recalled context |
-| `queue_prefetch(query, *, session_id="")` | After each turn | Pre-warm for next turn |
-| `sync_turn(user, assistant, *, session_id="", messages=None)` | After each completed turn | Persist conversation |
-| `on_session_end(messages)` | Conversation ends | Final extraction/flush |
-| `on_pre_compress(messages)` | Before context compression | Save insights before discard |
-| `on_memory_write(action, target, content, metadata=None)` | Built-in memory writes | Mirror to your backend |
-| `shutdown()` | Process exit | Clean up connections |
+| Method                                                        | When Called                | Use Case                     |
+| ------------------------------------------------------------- | -------------------------- | ---------------------------- |
+| `system_prompt_block()`                                       | System prompt assembly     | Static provider info         |
+| `prefetch(query, *, session_id="")`                           | Before each API call       | Return recalled context      |
+| `queue_prefetch(query, *, session_id="")`                     | After each turn            | Pre-warm for next turn       |
+| `sync_turn(user, assistant, *, session_id="", messages=None)` | After each completed turn  | Persist conversation         |
+| `on_session_end(messages)`                                    | Conversation ends          | Final extraction/flush       |
+| `on_pre_compress(messages)`                                   | Before context compression | Save insights before discard |
+| `on_memory_write(action, target, content, metadata=None)`     | Built-in memory writes     | Mirror to your backend       |
+| `shutdown()`                                                  | Process exit               | Clean up connections         |
 
 For native `replace` and `remove`, `metadata["previous_content"]` contains the full
 entry selected under the native-store lock. Notifications are emitted only after
@@ -201,7 +201,7 @@ default); see [Plugins — oversized-context spill](./plugins/index.md#oversized
 `on_pre_compress()` is best-effort by default: if your provider raises, the
 host logs the failure and compression proceeds. That is the right default for
 insight extraction — and the wrong one for a provider whose job is to archive
-transcript evidence to a durable store *before* the lossy rewrite. For that
+transcript evidence to a durable store _before_ the lossy rewrite. For that
 case the host offers an opt-in checkpoint contract (API v2):
 
 ```python
@@ -225,7 +225,7 @@ Operators enable enforcement per deployment:
 
 ```yaml
 compression:
-  checkpoint_required: true   # default: false
+  checkpoint_required: true # default: false
 ```
 
 With the gate on, compression **fails closed** before any lossy rewrite unless
@@ -275,12 +275,12 @@ Contract tests: `tests/agent/test_pre_compress_checkpoint_contract.py`.
 Every setup surface Minerva gives a bundled provider is driven by files in the provider's
 own directory, so a provider installed from the plugin catalog keeps all of them:
 
-| Surface | What the provider ships |
-|---|---|
-| Desktop → Capabilities → Tools → Memory (config panel) | `config_schema.py` (below) |
-| `minerva memory setup` wizard | `get_config_schema()` declares the fields the wizard prompts for, `save_config(config, hermes_home)` persists them, `post_setup(hermes_home, config)` runs afterwards for anything interactive (OAuth, first sync); `get_status_config()` feeds `minerva memory status` |
-| `minerva <provider> …` subcommands | `cli.py` with `register_cli(subparser)` ([Adding CLI Commands](#adding-cli-commands)) |
-| Python dependencies | `pyproject.toml` `[project] dependencies` (or `python_dependencies` in `plugin.yaml`); installed under Minerva' own pins at install time and re-applied across `minerva update` |
+| Surface                                                | What the provider ships                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop → Capabilities → Tools → Memory (config panel) | `config_schema.py` (below)                                                                                                                                                                                                                                              |
+| `minerva memory setup` wizard                          | `get_config_schema()` declares the fields the wizard prompts for, `save_config(config, hermes_home)` persists them, `post_setup(hermes_home, config)` runs afterwards for anything interactive (OAuth, first sync); `get_status_config()` feeds `minerva memory status` |
+| `minerva <provider> …` subcommands                     | `cli.py` with `register_cli(subparser)` ([Adding CLI Commands](#adding-cli-commands))                                                                                                                                                                                   |
+| Python dependencies                                    | `pyproject.toml` `[project] dependencies` (or `python_dependencies` in `plugin.yaml`); installed under Minerva' own pins at install time and re-applied across `minerva update`                                                                                         |
 
 Your provider's name, `memory.<name>` config section, data directory and tool names are the
 contract with existing users. A provider that moves out of core keeps all four; Minerva then
@@ -311,7 +311,7 @@ def get_config_schema(self):
         {
             "key": "project",
             "description": "Project identifier",
-            "default": "hermes",
+            "default": "minerva",
         },
     ]
 ```
@@ -369,14 +369,14 @@ With the `my-provider` entry point active, the skill is available as
 ```yaml
 name: my-provider
 version: 1.0.0
-description: "Short description of what this provider does."
+description: 'Short description of what this provider does.'
 hooks:
-  - on_session_end    # list hooks you implement
+  - on_session_end # list hooks you implement
 ```
 
 ## Threading Contract
 
-**`sync_turn()` MUST be non-blocking.** If your backend has latency (API calls, LLM processing), run the work in a daemon thread — spawned with `agent.memory_provider.spawn_context_thread`, never a bare `threading.Thread`. Profile isolation (the active `HERMES_HOME`, the per-turn secret scope) lives in `contextvars`, and a plain thread starts with an empty context: under multiplexed profiles it would silently write into the *default* profile's store, and `get_secret()` fails closed there.
+**`sync_turn()` MUST be non-blocking.** If your backend has latency (API calls, LLM processing), run the work in a daemon thread — spawned with `agent.memory_provider.spawn_context_thread`, never a bare `threading.Thread`. Profile isolation (the active `HERMES_HOME`, the per-turn secret scope) lives in `contextvars`, and a plain thread starts with an empty context: under multiplexed profiles it would silently write into the _default_ profile's store, and `get_secret()` fails closed there.
 
 ```python
 from agent.memory_provider import spawn_context_thread
@@ -408,7 +408,7 @@ workspace data.
 
 ## Profile Isolation
 
-All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.hermes`:
+All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.minerva`:
 
 ```python
 # CORRECT — profile-scoped
@@ -416,7 +416,7 @@ from hermes_constants import get_hermes_home
 data_dir = get_hermes_home() / "my-provider"
 
 # WRONG — shared across all profiles
-data_dir = Path("~/.hermes/my-provider").expanduser()
+data_dir = Path("~/.minerva/my-provider").expanduser()
 ```
 
 ## Testing
@@ -504,4 +504,3 @@ For wrapper-style providers that keep their runtime in a sidecar venv outside Mi
 - **Survival.** Ordinary Minerva updates — including managed-venv rebuild/replacement by pm — do not delete or rewrite `$HERMES_HOME/plugins/**`. An installed wrapper directory and its marker file (e.g. `mnemosyne-wrapper.json`) survive. Explicit plugin updates and deletion flows (`minerva uninstall`, `minerva plugins remove`, profile deletion, user deletion) are excluded from this guarantee.
 - **Sidecar isolation.** A plugin root with no dependency surface never joins the pm workspace dependency union; a resync or venv rebuild neither provisions deps for it nor touches its tree.
 - **Conflicts.** For native shared-venv plugins, an unsatisfiable dependency union fails loudly: the candidate plugin stays unenabled and unimported (the admission authority refuses before publishing config, reporting the plugin identity plus the resolver's reason, with a re-enable/retry path and a machine-readable pm receipt). Dependency resolution does not automatically disable other plugins or run a bisect. Explicit plugin updates, removal, and independent security gates are separate operations.
-

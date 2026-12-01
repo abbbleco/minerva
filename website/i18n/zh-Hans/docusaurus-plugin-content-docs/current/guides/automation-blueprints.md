@@ -228,7 +228,7 @@ Be concise. This goes to the on-call channel." \
 
 **触发方式：** 定时（每 30 分钟）
 
-```python title="~/.hermes/scripts/check-uptime.py"
+```python title="~/.minerva/scripts/check-uptime.py"
 import urllib.request, json, time
 
 ENDPOINTS = [
@@ -261,7 +261,7 @@ else:
 ```bash
 hermes cron create "every 30m" \
   "If the script reports OUTAGE DETECTED, summarize which services are down and suggest likely causes. If NO_ISSUES, respond with [SILENT]." \
-  --script ~/.hermes/scripts/check-uptime.py \
+  --script ~/.minerva/scripts/check-uptime.py \
   --name "Uptime monitor" \
   --deliver telegram
 ```

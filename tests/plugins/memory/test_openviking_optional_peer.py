@@ -15,7 +15,7 @@ import plugins.memory.openviking as ov
 @pytest.fixture(autouse=True)
 def isolated_config(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "minerva"))
     for key in (*ov._OPENVIKING_ENV_KEYS, "OPENVIKING_CLI_CONFIG_FILE"):
         # Track absent keys too, so setup's direct environment writes are undone.
         monkeypatch.setenv(key, "")
@@ -23,7 +23,7 @@ def isolated_config(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("source", ["env", "yaml", "actor_peer_id", "agent_id"])
-@pytest.mark.parametrize("peer", ["", "hermes", "work-assistant"])
+@pytest.mark.parametrize("peer", ["", "minerva", "work-assistant"])
 def test_configured_peer_routing_is_preserved(tmp_path, monkeypatch, source, peer):
     config = {}
     if source == "env":
@@ -63,7 +63,7 @@ def test_unconfigured_client_and_schema_do_not_supply_a_peer():
     assert "X-OpenViking-Actor-Peer" not in client._multipart_headers()
 
 
-@pytest.mark.parametrize("peer", ["", "hermes"])
+@pytest.mark.parametrize("peer", ["", "minerva"])
 def test_linked_profile_status_only_shows_a_configured_peer(tmp_path, peer):
     path = tmp_path / "ovcli.conf"
     path.write_text(
@@ -81,7 +81,7 @@ def test_linked_profile_status_only_shows_a_configured_peer(tmp_path, peer):
         assert "agent" not in display
 
 
-@pytest.mark.parametrize("peer", ["", "hermes"])
+@pytest.mark.parametrize("peer", ["", "minerva"])
 def test_memory_uri_uses_captured_peer_even_when_empty(monkeypatch, peer):
     client = ov._VikingClient("http://localhost:1933", agent=peer)
     monkeypatch.setattr(client, "get", lambda *a, **kw: {"result": {"user": "alice"}})
@@ -107,7 +107,7 @@ def test_new_setup_does_not_ask_for_or_save_peer(
 ):
     from hermes_cli import memory_setup
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     (home / ".env").write_text(
         "OPENVIKING_AGENT=old-peer\nOTHER_KEY=keep\n", encoding="utf-8"
@@ -236,7 +236,7 @@ def test_hermes_only_save_failure_leaves_process_environment_unchanged(
     assert all(os.environ[key] == "old-value" for key in ov._OPENVIKING_ENV_KEYS)
 
 
-@pytest.mark.parametrize("peer", ["", "hermes"])
+@pytest.mark.parametrize("peer", ["", "minerva"])
 def test_wire_requests_keep_writes_and_session_messages_in_the_selected_scope(
     tmp_path,
     monkeypatch,
@@ -272,7 +272,7 @@ def test_wire_requests_keep_writes_and_session_messages_in_the_selected_scope(
     server = HTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    home = tmp_path / "hermes"
+    home = tmp_path / "minerva"
     home.mkdir()
     provider_config = {"endpoint": f"http://127.0.0.1:{server.server_port}"}
     if peer:

@@ -96,7 +96,7 @@ export default function ContactCta(): JSX.Element {
         alt=""
         className="services-page_contact-bg-1440 is-about-page"
       />
-      <div className="section-separator"></div>
+      <div className="section-separator"></ div>
     </section>
   );
 }

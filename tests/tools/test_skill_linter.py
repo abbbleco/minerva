@@ -16,7 +16,7 @@ version: 1.0.0
 author: Minerva Agent
 license: MIT
 metadata:
-  hermes:
+  minerva:
     tags: [arxiv, research]
     related_skills: []
 ---

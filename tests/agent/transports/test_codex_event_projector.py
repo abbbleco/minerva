@@ -222,7 +222,7 @@ class TestMcpToolCallProjection:
             "server": "obsidian",
             "tool": "search_notes",
             "status": "completed",
-            "arguments": {"query": "hermes"},
+            "arguments": {"query": "minerva"},
             "result": {"content": [{"text": "found"}]},
             "error": None,
         }

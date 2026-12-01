@@ -78,7 +78,7 @@ async def test_discord_admin_alert_uses_owner_and_logical_destination(tmp_path, 
     from plugins.platforms.discord.adapter import DiscordAdapter
     from hermes_constants import get_hermes_home
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".minerva"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
     (root / "config.yaml").write_text("display: {suppress_warning_notifications: false}")

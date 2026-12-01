@@ -44,7 +44,7 @@ class FakeHome:
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         import pwd  # POSIX-only; the suite is Linux-gated
 
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".minerva").resolve()
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", (
             f"fixture HERMES_HOME {fixture} is the real install's live home")
@@ -56,7 +56,7 @@ class FakeHome:
             "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home),
             "PYTHONPATH": str(REPO_ROOT), "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
             TAG_VAR: self.tag,
-            # The child's ~/.hermes/state.db IS the tmp home's db; see parity/_helpers.py.
+            # The child's ~/.minerva/state.db IS the tmp home's db; see parity/_helpers.py.
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
         })
         env.update(extra or {})
@@ -77,8 +77,8 @@ class FakeHome:
 
 def make_home(root: Path) -> FakeHome:
     home = root / "home"
-    (home / ".hermes").mkdir(parents=True, exist_ok=True)
-    fh = FakeHome(root=root, home=home, hermes_home=home / ".hermes")
+    (home / ".minerva").mkdir(parents=True, exist_ok=True)
+    fh = FakeHome(root=root, home=home, hermes_home=home / ".minerva")
     fh.write_config({})
     return fh
 

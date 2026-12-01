@@ -24,10 +24,10 @@ await new Promise((resolve, reject) => {
   probe.once('error', () => reject(new Error(`Port ${port} is occupied; refusing to use another worktree server.`)))
   probe.listen(port, '127.0.0.1', () => probe.close(resolve))
 })
-for (const dir of ['.hermes/shared', 'electron', 'work']) fs.mkdirSync(path.join(sandbox, dir), { recursive: true })
+for (const dir of ['.minerva/shared', 'electron', 'work']) fs.mkdirSync(path.join(sandbox, dir), { recursive: true })
 const env = Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'SHELL'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
 Object.assign(env, {
-  HOME: sandbox, HERMES_HOME: path.join(sandbox, '.hermes'), HERMES_SHARED_AUTH_DIR: path.join(sandbox, '.hermes/shared'),
+  HOME: sandbox, HERMES_HOME: path.join(sandbox, '.minerva'), HERMES_SHARED_AUTH_DIR: path.join(sandbox, '.minerva/shared'),
   HERMES_DESKTOP_USER_DATA_DIR: path.join(sandbox, 'electron'), HERMES_DESKTOP_CWD: path.join(sandbox, 'work'),
   HERMES_DESKTOP_HERMES_ROOT: root, HERMES_DESKTOP_PYTHON: python,
   HERMES_DESKTOP_IGNORE_EXISTING: '1', HERMES_DESKTOP_APP_NAME: 'Minerva Connector Rehearsal',

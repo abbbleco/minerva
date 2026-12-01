@@ -36,7 +36,7 @@ def completion(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(home / ".minerva"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "store"))
     source = tmp_path / "selected source"
     source.mkdir()
@@ -77,11 +77,11 @@ def completion(tmp_path, monkeypatch):
     _put(site, "selected_dependency.py", "VALUE = 'selected generation'\n")
     _put(runtime_facts_path(source).parent, "facts.json", json.dumps({
         "packages": {"venv": {"environment": str(generation)}}}))
-    _put(home / ".hermes", "config.yaml",
+    _put(home / ".minerva", "config.yaml",
          f"_config_version: {DEFAULT_CONFIG['_config_version'] - 1}\nmodel:\n  default: retained-model\n")
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("HERMES_", "PYTHON", "PYTEST_", "VIRTUAL_ENV", "npm_", "NPM_"))}
-    env.update(HOME=str(home), HERMES_HOME=str(home / ".hermes"),
+    env.update(HOME=str(home), HERMES_HOME=str(home / ".minerva"),
                HERMES_RUNTIME_DIR=str(tmp_path / "store"),
                PYTHONPATH="/obsolete/pre-pm/site-packages", PYTHONHOME="/obsolete/python",
                NPM_CONFIG_OFFLINE="true", NPM_CONFIG_CACHE=str(tmp_path / "npm-cache"))
@@ -227,7 +227,7 @@ def completion(tmp_path, monkeypatch):
     def run(fault=""):
         return subprocess.run([str(python), "-I", "-B", str(runner), str(context), str(result), fault],
                               cwd=tmp_path, env=env, capture_output=True, text=True, timeout=90)
-    return source, home / ".hermes", request, context, result, run
+    return source, home / ".minerva", request, context, result, run
 
 
 @pytest.mark.platforms("posix")
@@ -380,7 +380,7 @@ def test_selected_child_builds_and_finalizes_under_parent_lock(completion):
     assert npm_python["python"] == npm_python["configured"] == environment["python"]
     assert environment["parent"] == os.getpid()
     assert environment["old_module"] is False
-    assert environment["argv"] == [str(source / "hermes"), "update"]
+    assert environment["argv"] == [str(source / "minerva"), "update"]
     assert context.read_bytes() == before
     assert json.loads((source / "restarted-plan.json").read_text())["expected_sha"] == "old-sha"
     assert json.loads((source / "resumed-token.json").read_text()) == request["windows_resume"]
@@ -432,7 +432,7 @@ def test_pre_pull_restart_enters_current_cli_with_original_arguments(completion,
     source, home, request, context, result, run = completion
     # Exercise the REAL parser without contacting a repository or supervisor.
     # The full update command's apply path is covered by its own tests.
-    request.update(restart_update=True, argv=[str(source / "hermes"), "update", argument])
+    request.update(restart_update=True, argv=[str(source / "minerva"), "update", argument])
     context.write_text(json.dumps(request), encoding="utf-8")
     child = run()
     assert child.returncode == code, child.stdout + child.stderr

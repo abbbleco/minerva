@@ -46,7 +46,7 @@ def test_cli_starts_from_a_deleted_cwd(tmp_path):
     """A child spawned into a directory that was removed since (a cron delivery from a reaped
     kanban workspace) must still reach argv parsing: a relative ``sys.path`` entry made
     ``ensure_project_root_on_path`` die in ``realpath`` → ``getcwd`` (#102941)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     gone = tmp_path / "scratch"
     gone.mkdir()
@@ -110,7 +110,7 @@ def _run_version(env_overrides: dict) -> subprocess.CompletedProcess:
 
 def test_fast_version_parity_on_termux(tmp_path):
     """The historical Termux path — the one eb4040242 broke."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     result = _run_version(
         {"HERMES_HOME": str(home), "TERMUX_VERSION": "0.118"}
@@ -121,7 +121,7 @@ def test_fast_version_parity_on_termux(tmp_path):
 
 
 def test_fast_version_reports_install_method_stamp(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     (home / ".install_method").write_text("git\n", encoding="utf-8")
     result = _run_version({"HERMES_HOME": str(home)})
@@ -193,7 +193,7 @@ def test_bootstrap_preserves_live_cwd_and_recovers_deleted_cwd(tmp_path, remove_
         "import hermes_bootstrap\n"
         "print(os.getcwd())\n"
     )
-    env = {**os.environ, "HERMES_HOME": str(tmp_path / ".hermes"),
+    env = {**os.environ, "HERMES_HOME": str(tmp_path / ".minerva"),
            "PYTHONPATH": str(REPO_ROOT)}
     env.pop("HERMES_DEV", None)
     result = subprocess.run(
@@ -207,7 +207,7 @@ def test_bootstrap_preserves_live_cwd_and_recovers_deleted_cwd(tmp_path, remove_
 
 
 def test_fast_version_parity(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".minerva"
     home.mkdir()
     result = _run_version({"HERMES_HOME": str(home)})
     assert result.returncode == 0, result.stderr
@@ -223,5 +223,5 @@ def test_termux_chat_shortcut_leaves_subcommands_to_dispatch(monkeypatch, argv):
 
     monkeypatch.setenv("PREFIX", "/data/data/com.termux/files/usr")
     monkeypatch.delenv("HERMES_TERMUX_DISABLE_FAST_CLI", raising=False)
-    monkeypatch.setattr(sys, "argv", ["hermes", *argv])
+    monkeypatch.setattr(sys, "argv", ["minerva", *argv])
     assert main._try_termux_fast_cli_launch() is False
