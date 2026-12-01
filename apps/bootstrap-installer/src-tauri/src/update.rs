@@ -456,7 +456,7 @@ async fn run_update(app: AppHandle) -> Result<()> {
     let started = Instant::now();
     let mut update = run_streamed(
         &app,
-        &hermes,
+        &minerva,
         &update_args,
         &install_root,
         &child_env,
@@ -487,7 +487,7 @@ async fn run_update(app: AppHandle) -> Result<()> {
         );
         update = run_streamed(
             &app,
-            &hermes,
+            &minerva,
             &update_args,
             &install_root,
             &child_env,
@@ -522,7 +522,7 @@ async fn run_update(app: AppHandle) -> Result<()> {
         _update_marker.complete();
         update = run_streamed(
             &app,
-            &hermes,
+            &minerva,
             &update_args,
             &install_root,
             &child_env,
@@ -587,7 +587,7 @@ async fn run_update(app: AppHandle) -> Result<()> {
         emit_stage(&app, "rebuild", StageState::Running, None, None);
         let started = Instant::now();
         let rebuild_args: Vec<String> = vec!["desktop".into(), "--build-only".into()];
-        let mut rebuild = run_streamed(&app, &hermes, &rebuild_args, &install_root, &child_env, Some("rebuild")).await?;
+        let mut rebuild = run_streamed(&app, &minerva, &rebuild_args, &install_root, &child_env, Some("rebuild")).await?;
 
         // Retry-once: the first `--build-only` can return nonzero on a still-settling
         // post-update tree or a network-blocked Electron fetch that our self-heal
@@ -607,7 +607,7 @@ async fn run_update(app: AppHandle) -> Result<()> {
             );
             rebuild = run_streamed(
                 &app,
-                &hermes,
+                &minerva,
                 &rebuild_args,
                 &install_root,
                 &child_env,
