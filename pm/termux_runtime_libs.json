@@ -22,9 +22,9 @@
       "version": "3.3.11"
     },
     "fontconfig": {
-      "sha256": "7f8b70dd7ca85b1e7cbb14a11e9e6bd4ce3189ab985aa7af51145484d85f2c61",
-      "url": "https://packages.termux.dev/apt/termux-main/pool/main/f/fontconfig/fontconfig_2.18.3_aarch64.deb",
-      "version": "2.18.3"
+      "sha256": "c0e36ace6e698259bb362925f377e0c3d728079ee124d7c3655de6900da43b10",
+      "url": "https://packages.termux.dev/apt/termux-main/pool/main/f/fontconfig/fontconfig_2.18.4_aarch64.deb",
+      "version": "2.18.4"
     },
     "freetype": {
       "sha256": "670d27d8f53ef2d887b67f8b82fa480f7132b65ac2264a39b3c5b4db637ee285",

@@ -2655,3 +2655,24 @@ Verify:
 - Migration 051 applied to eu-central-1 and verified: `whatsapp_events` present, 51
   tracked migrations, RLS enabled.
 - No runtime exercise of the worker: it needs a live portal + tenant token.
+
+# Session 61 - Retired fontconfig pin (2026-12-02)
+
+CI's `scripts/ci/archive_inputs.py` could not download
+`fontconfig_2.18.3_aarch64.deb`: the rolling Termux pool deleted that archive on
+the 2.18.4 rebuild, and archive.org refused the historical fallback (403).
+`pm/termux_runtime_libs.json` - the fontconfig row now pins
+`fontconfig_2.18.4_aarch64.deb`, version `2.18.4`, and the pool index's SHA256
+`c0e36ace6e698259bb362925f377e0c3d728079ee124d7c3655de6900da43b10`.
+
+No identity/origin mapping, endpoints, or migrations in this session. No other
+pins were touched: a repair repins only retired rows, and no other table or
+lock row was found stale in the fetch used to confirm this one. The R2 archive
+cache is keyed by digest, so the new sha256 naturally selects a new object; no
+R2 mutation was performed here.
+
+Verify:
+- Fetched `https://packages.termux.dev/apt/termux-main/dists/stable/main/binary-aarch64/Packages` -> fontconfig stanza: Version 2.18.4, `Filename: pool/main/f/fontconfig/fontconfig_2.18.4_aarch64.deb`, `SHA256: c0e36ace6e698259bb362925f377e0c3d728079ee124d7c3655de6900da43b10`.
+- `python -c "import json,pathlib; ..."` -> table parses; fontconfig sha256 is 64 lowercase hex chars and equals the index value.
+- `git diff -- pm/termux_runtime_libs.json` -> only the fontconfig row changed (sha256, url, version).
+- CI re-run not performed from this machine (no runner credentials).
