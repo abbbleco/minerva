@@ -107,14 +107,14 @@ python scripts/release.py release --commit "$(git rev-parse origin/main)" --skip
 python scripts/release.py release --commit "$(git rev-parse origin/main)" --skip-tests --remote origin
 ```
 
-| | `--skip-bundles` | `--skip-tests` |
-|---|---|---|
-| Source CI (`ci.yaml`), Nix, Termux, Windows live, install/update E2E, bootstrap identity | run | skipped |
-| Docker image | built, tested, published | built and published, `tests/docker` skipped |
-| Native PM bundle check | skipped | skipped |
-| Desktop and Termux candidates | skipped | built, signed and staged, with no native smokes or in-build test suites |
-| Signed-package upgrade acceptance (`transitions-*`, `*-packaged`) | skipped | skipped |
-| Publication | final tag, GitHub release, Docker `stable`/`latest` aliases | everything, as a normal release |
+|                                                                                          | `--skip-bundles`                                            | `--skip-tests`                                                          |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Source CI (`ci.yaml`), Nix, Termux, Windows live, install/update E2E, bootstrap identity | run                                                         | skipped                                                                 |
+| Docker image                                                                             | built, tested, published                                    | built and published, `tests/docker` skipped                             |
+| Native PM bundle check                                                                   | skipped                                                     | skipped                                                                 |
+| Desktop and Termux candidates                                                            | skipped                                                     | built, signed and staged, with no native smokes or in-build test suites |
+| Signed-package upgrade acceptance (`transitions-*`, `*-packaged`)                        | skipped                                                     | skipped                                                                 |
+| Publication                                                                              | final tag, GitHub release, Docker `stable`/`latest` aliases | everything, as a normal release                                         |
 
 The flags are written into the claim message, never passed as workflow
 inputs. `admit` reads them from the claim and emits `skip-bundles` and
@@ -309,7 +309,7 @@ build. Source checkouts are separate: `main` is their only valid channel.
 
 `--build-commit` prints its deterministic downloads-page URL before dispatch,
 including in dry runs:
-`https://hermes-assets.nousresearch.com/releases/commit/<full-sha>/index.html`.
+`https://minerva-assets.abbble.co.za/releases/commit/<full-sha>/index.html`.
 `CLOUDFLARE_R2_PUBLIC_URL` overrides the public origin. After admission, the
 commit summary runs even when a build or assembly job fails; it lists only
 receipt-backed existing downloads and marks missing binaries as not built.

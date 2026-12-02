@@ -168,7 +168,7 @@ function buildManifest(
       windowsVersion: `0.0.${sequence}.0`,
       identity,
       bundleEnv: {},
-      publicBase: 'https://hermes-assets.nousresearch.com'
+      publicBase: 'https://minerva-assets.abbble.co.za'
     },
     packages: [
       {

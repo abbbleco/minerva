@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
-title: "Android / Termux"
-description: "通过签名 APT 仓库安装适用于 aarch64 Android 的 Minerva 预发布软件包"
+title: 'Android / Termux'
+description: '通过签名 APT 仓库安装适用于 aarch64 Android 的 Minerva 预发布软件包'
 ---
 
 # 在 Android 上使用 Termux
@@ -27,7 +27,7 @@ Minerva 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处�
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://hermes-assets.nousresearch.com/releases/termux/canary/key.asc \
+     https://minerva-assets.abbble.co.za/releases/termux/canary/key.asc \
      -o "$PREFIX/etc/apt/keyrings/hermes-agent.asc"
    ```
 
@@ -49,7 +49,7 @@ Minerva 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处�
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/canary hermes-canary main" \
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://minerva-assets.abbble.co.za/releases/termux/canary hermes-canary main" \
      > "$PREFIX/etc/apt/sources.list.d/hermes-agent.list"
    ```
 

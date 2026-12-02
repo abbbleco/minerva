@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
-title: "Android / Termux"
-description: "Install Minerva Agent on Android from its signed Termux APT repository"
+title: 'Android / Termux'
+description: 'Install Minerva Agent on Android from its signed Termux APT repository'
 ---
 
 # Minerva on Android with Termux
@@ -14,10 +14,10 @@ does not run.
 
 The Termux package runs Minerva on **aarch64 (arm64-v8a)** Android devices.
 Two APT channels are published under
-`https://hermes-assets.nousresearch.com/releases/termux/<channel>`:
+`https://minerva-assets.abbble.co.za/releases/termux/<channel>`:
 
-| Channel | APT suite | Contents |
-| --- | --- | --- |
+| Channel  | APT suite       | Contents                                                                 |
+| -------- | --------------- | ------------------------------------------------------------------------ |
 | `stable` | `hermes-stable` | Tagged `vMAJOR.MINOR.PATCH` releases that passed the stable release gate |
 | `canary` | `hermes-canary` | Prerelease builds from canary tags; versions carry `~canary.<timestamp>` |
 
@@ -51,7 +51,7 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://hermes-assets.nousresearch.com/releases/termux/stable/key.asc \
+     https://minerva-assets.abbble.co.za/releases/termux/stable/key.asc \
      -o "$PREFIX/etc/apt/keyrings/hermes-agent.asc"
    ```
 
@@ -73,7 +73,7 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/stable hermes-stable main" \
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://minerva-assets.abbble.co.za/releases/termux/stable hermes-stable main" \
      > "$PREFIX/etc/apt/sources.list.d/hermes-agent.list"
    ```
 
@@ -96,11 +96,11 @@ They do not require Termux's `python` or `nodejs` packages.
 
 ## Files and updates
 
-| Contents | Location |
-| --- | --- |
-| Package files | `$PREFIX/lib/hermes-agent/` |
-| Command symlinks | `$PREFIX/bin/hermes`, `$PREFIX/bin/hermes-agent`, `$PREFIX/bin/hermes-acp` |
-| Configuration and user data | `~/.minerva/`, or the selected `HERMES_HOME` |
+| Contents                    | Location                                                                   |
+| --------------------------- | -------------------------------------------------------------------------- |
+| Package files               | `$PREFIX/lib/hermes-agent/`                                                |
+| Command symlinks            | `$PREFIX/bin/hermes`, `$PREFIX/bin/hermes-agent`, `$PREFIX/bin/hermes-acp` |
+| Configuration and user data | `~/.minerva/`, or the selected `HERMES_HOME`                               |
 
 Update through APT:
 
