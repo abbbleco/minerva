@@ -1,5 +1,5 @@
 {
-  "_comment": "Pinned runtime libraries for Python, Node, uv, and ffmpeg. The ffmpeg set follows the real binaries' recursive DT_NEEDED dependencies; libc and Android system libraries remain platform-provided. Artifacts and hashes were verified from the Termux package pool. The pool deletes a package's previous archive when it rebuilds, so a pin can 404 without warning: `minerva pm update --termux --check` reports the retired rows and `--termux` repins them.",
+  "_comment": "Pinned runtime libraries for Python, Node, uv, and ffmpeg. The ffmpeg set follows the real binaries' recursive DT_NEEDED dependencies; libc and Android system libraries remain platform-provided. Artifacts and hashes were verified from the Termux package pool. The pool deletes a package's previous archive when it rebuilds, so a pin can 404 without warning: `hermes pm update --termux --check` reports the retired rows and `--termux` repins them.",
   "licenses": {
     "sha256": "a3265cd1cf7d04754f2fb683eaf5b21918263792fd714457127900c1d6d9bcd9",
     "url": "https://packages.termux.dev/apt/termux-main/pool/main/t/termux-licenses/termux-licenses_2.2_all.deb",
@@ -47,9 +47,9 @@
       "version": "1.26-1"
     },
     "glib": {
-      "sha256": "fee438e69505cda78f29e6662afb04613947f56db3e8d1557f25a0a5c3ea7c9c",
-      "url": "https://packages.termux.dev/apt/termux-main/pool/main/g/glib/glib_2.90.0_aarch64.deb",
-      "version": "2.90.0"
+      "sha256": "132d8ce961d96a7252fd4bc2228bddd385b1b17b706a46caae6d541ae0e4b2c0",
+      "url": "https://packages.termux.dev/apt/termux-main/pool/main/g/glib/glib_2.90.1_aarch64.deb",
+      "version": "2.90.1"
     },
     "glslang": {
       "sha256": "c5b5d6cb57d5841966c4b07033d319ebf6a3df61347a484b9dc5e332d29cd721",
